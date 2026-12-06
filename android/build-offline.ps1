@@ -19,17 +19,24 @@ $stdlib = Join-Path $lib 'kotlin-stdlib-1.9.23.jar'
 $main = Join-Path $PSScriptRoot 'app/src/main'
 $classes = Join-Path $Output 'classes'
 $dex = Join-Path $Output 'dex'
+$generated = Join-Path $Output 'generated'
 $testJar = Join-Path $Output 'timer-check.jar'
 $compiled = Join-Path $Output 'resources.zip'
 $raw = Join-Path $Output 'unsigned.apk'
 $aligned = Join-Path $Output 'aligned.apk'
 $signed = Join-Path $Output 'remote-timer-lock-debug.apk'
-New-Item -ItemType Directory -Force -Path $Output, $classes, $dex | Out-Null
+New-Item -ItemType Directory -Force -Path $Output, $classes, $dex, $generated | Out-Null
+
+Invoke-Checked (Join-Path $buildTools 'aapt2.exe') @('compile', '--dir', "$main/res", '-o', $compiled)
+Invoke-Checked (Join-Path $buildTools 'aapt2.exe') @('link', '-I', $androidJar, '--manifest',
+    "$main/AndroidManifest.xml", '--java', $generated, '-o', $raw, $compiled)
+$resources = @(Get-ChildItem $generated -Filter 'R.java' -Recurse | ForEach-Object FullName)
+Invoke-Checked javac (@('-d', $classes) + $resources)
 
 $source = @(Get-ChildItem "$main/java" -Filter '*.kt' -Recurse | ForEach-Object FullName)
 $compiler = @('-cp', "$lib/*", 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler',
     '-no-stdlib', '-no-reflect', '-jvm-target', '17')
-Invoke-Checked java ($compiler + @('-classpath', "$androidJar;$stdlib", '-d', $classes) + $source)
+Invoke-Checked java ($compiler + @('-classpath', "$androidJar;$stdlib;$classes", '-d', $classes) + $source)
 $timerSource = $source | Where-Object { $_ -like '*TimerState.kt' }
 $timerCheck = Join-Path $PSScriptRoot 'app/src/testStandalone/TimerStateCheck.kt'
 Invoke-Checked java ($compiler + @('-classpath', $stdlib, '-d', $testJar, $timerSource, $timerCheck))
@@ -38,9 +45,6 @@ Invoke-Checked java @('-cp', "$testJar;$stdlib", 'io.github.blamag999.remotetime
 $bytecode = @(Get-ChildItem $classes -Filter '*.class' -Recurse | ForEach-Object FullName)
 Invoke-Checked (Join-Path $buildTools 'd8.bat') (@('--lib', $androidJar, '--min-api', '28',
     '--output', $dex, $stdlib) + $bytecode)
-Invoke-Checked (Join-Path $buildTools 'aapt2.exe') @('compile', '--dir', "$main/res", '-o', $compiled)
-Invoke-Checked (Join-Path $buildTools 'aapt2.exe') @('link', '-I', $androidJar, '--manifest',
-    "$main/AndroidManifest.xml", '-o', $raw, $compiled)
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive = [IO.Compression.ZipFile]::Open($raw, [IO.Compression.ZipArchiveMode]::Update)
 try {

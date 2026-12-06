@@ -1,8 +1,13 @@
 package io.github.blamag999.remotetimerlock
 
 import android.app.Activity
+import android.app.AlertDialog
+import android.app.admin.DevicePolicyManager
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
@@ -163,6 +168,51 @@ class ParentActivity : Activity() {
             status.text = "Đã lưu kết nối."
         }
         button("Mở cài đặt trợ năng") { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        showDeviceAdmin()
+    }
+
+    private fun showDeviceAdmin() {
+        val manager = getSystemService(DevicePolicyManager::class.java)
+        if (manager == null || !packageManager.hasSystemFeature(PackageManager.FEATURE_DEVICE_ADMIN)) {
+            label("Thiết bị không hỗ trợ quyền quản trị ứng dụng.")
+            return
+        }
+        val receiver = ComponentName(this, TimerAdminReceiver::class.java)
+        if (manager.isDeviceOwnerApp(packageName) || manager.isProfileOwnerApp(packageName)) {
+            label("Quyền quản trị do chế độ thiết bị được quản lý kiểm soát.")
+            return
+        }
+        if (manager.isAdminActive(receiver)) {
+            label("Bảo vệ chống gỡ trực tiếp đang bật.")
+            button("Chuẩn bị gỡ") {
+                AlertDialog.Builder(this)
+                    .setTitle("Tắt bảo vệ chống gỡ?")
+                    .setMessage("Sau đó bạn có thể gỡ Remote Timer Lock trong Cài đặt hệ thống.")
+                    .setNegativeButton("Hủy", null)
+                    .setPositiveButton("Tắt bảo vệ") { _, _ ->
+                        if (authorized) {
+                            manager.removeActiveAdmin(receiver)
+                            authorized = false
+                            show()
+                        }
+                    }.show()
+            }
+            return
+        }
+        label("Bảo vệ chống gỡ trực tiếp đang tắt.")
+        val status = label("")
+        button("Bật bảo vệ chống gỡ trực tiếp") {
+            val request = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+                .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, receiver)
+                .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, getString(R.string.admin_description))
+            try {
+                startActivity(request)
+            } catch (_: ActivityNotFoundException) {
+                status.text = "Fire OS hoặc Android không mở được màn hình cấp quyền quản trị."
+            } catch (_: SecurityException) {
+                status.text = "Hệ thống không cho cấp quyền quản trị cho ứng dụng này."
+            }
+        }
     }
 
     companion object {

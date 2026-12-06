@@ -30,10 +30,18 @@ Gỡ máy chủ bằng `sudo sh server/uninstall.sh`. Script giữ cấu hình, 
 
 Fire HD 10 đời 2021 thuộc Fire OS 7, tương ứng Android 9/API 28. Tên mục cài đặt và khả năng hệ thống khởi chạy lại dịch vụ trợ năng tùy firmware. Trên Android mới hơn, cài APK ngoài cửa hàng có thể yêu cầu chủ thiết bị cho phép cài đặt bị hạn chế qua giao diện Android. [Thông số Fire HD 10](https://www.developer.amazon.com/docs/device-specs/ft-identify-tablet-devices)
 
+### Bật bảo vệ chống gỡ trực tiếp
+
+1. Trong Remote Timer Lock, nhập PIN phụ huynh và chọn **Bật bảo vệ chống gỡ trực tiếp**.
+2. Đọc màn hình cấp quyền **Device Admin** của hệ thống và chọn bật. Quay về ứng dụng, nhập PIN để kiểm tra trạng thái.
+3. Khi cần gỡ, nhập PIN và chọn **Chuẩn bị gỡ**, xác nhận **Tắt bảo vệ**, rồi gỡ ứng dụng trong Cài đặt hệ thống.
+
+Android yêu cầu ngừng quyền Device Admin trước khi gỡ trực tiếp. Nếu tắt quyền từ Cài đặt hệ thống, ứng dụng chỉ có thể cung cấp lời cảnh báo. Fire OS vẫn quản lý xác nhận thu hồi Device Admin và Trợ năng. Tính năng này không yêu cầu quyền xóa thiết bị, đặt mật khẩu hệ thống hay khóa màn hình. [Android Device Admin](https://developer.android.com/work/device-admin)
+
 ## Hành vi và giới hạn
 
 - Khi trực tuyến và hệ điều hành cho chạy dịch vụ, thiết bị hỏi lệnh mỗi 5 giây. Web đánh dấu ngoại tuyến sau 18 giây không có báo cáo. Lệnh mở hết hiệu lực sau 15 giây hoặc khi thiết bị sang phiên khác. Lệnh khóa được giữ để áp dụng khi kết nối lại, trừ khi có lệnh mới hơn thay thế. Web chỉ xác nhận sau khi thiết bị báo đã áp dụng lệnh.
-- PIN bảo vệ phần cấu hình và mở khẩn cấp trong ứng dụng. Cài đặt Android, giao diện gọi khẩn cấp, thông báo hệ thống và cơ chế thu hồi quyền vẫn do Android quản lý. APK sideload thông thường không thể bắt Cài đặt hệ thống hỏi PIN riêng trước khi gỡ ứng dụng hoặc thu hồi Accessibility.
+- PIN bảo vệ phần cấu hình, mở khẩn cấp và nút chuẩn bị gỡ trong ứng dụng. Cài đặt Android, giao diện gọi khẩn cấp, thông báo hệ thống và cơ chế thu hồi quyền vẫn do Android quản lý.
 - Lớp chặn dựa trên sự kiện chuyển cửa sổ. Launcher, Cài đặt và các thành phần hệ thống thiết yếu được phép hoạt động. Hãy kiểm tra hệ thống điều hướng, cửa sổ khẩn cấp, đa cửa sổ và các giao diện riêng của Amazon trên firmware cụ thể. Nếu Accessibility bị tắt, ứng dụng bị buộc dừng hay Fire OS không chạy dịch vụ, lớp chặn không hoạt động.
 - Ứng dụng không đọc nội dung cửa sổ. Báo cáo máy chủ gồm phiên kết nối, số lệnh đã áp dụng và số giây còn lại. Mỗi bộ cài máy chủ ghép với một máy tính bảng.
 
@@ -49,6 +57,8 @@ python3 -m unittest discover -s server -v
 APK Gradle ở `android/app/build/outputs/apk/debug/app-debug.apk`. Trên Windows, nếu thiếu plugin Kotlin trong cache, `android/build-offline.ps1` có thể dùng trình biên dịch Kotlin 1.9.23 đi kèm bản phân phối Gradle 8.9. Script nhận các tham số `-Sdk`, `-GradleHome`, `-Output` và `-DebugKeystore`. Bản APK bàn giao dùng chữ ký kiểm thử. Các bản nâng cấp tại chỗ cần cùng khóa ký. Hãy dùng khóa riêng ổn định nếu vận hành lâu dài.
 
 Trên Fire HD 10, kiểm tra lần lượt mở ứng dụng khi khóa, cấp 1 phút, cắt Wi-Fi, ngủ quá thời hạn rồi đánh thức, khởi động lại khi còn thời gian, khóa từ xa, mở khẩn cấp offline, và vào Cài đặt hoặc thu hồi Accessibility. Trên TX3, khởi động lại dịch vụ trong lúc có lệnh, kiểm tra URL HTTPS từ Fire HD và điện thoại và đối chiếu xác nhận lệnh.
+
+Để kiểm thử Device Admin trên Fire HD 10, cập nhật APK bằng `adb install -r remote-timer-lock-debug.apk`, bật bảo vệ và thử gỡ qua Cài đặt. Kiểm tra Fire OS yêu cầu tắt Device Admin trước khi gỡ. Sau đó kiểm tra cả đường **Chuẩn bị gỡ** có PIN trong app và đường thu hồi hợp lệ trong Cài đặt hệ thống.
 
 ## Nguồn tham khảo
 
