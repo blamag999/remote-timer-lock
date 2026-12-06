@@ -1,0 +1,21 @@
+[Unit]
+Description=Remote Timer Lock
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=remote-timer-lock
+StateDirectoryMode=0700
+LoadCredential=config.json:/etc/remote-timer-lock/config.json
+ExecStart=/usr/bin/python3 /opt/remote-timer-lock/server.py --config ${CREDENTIALS_DIRECTORY}/config.json --state /var/lib/remote-timer-lock/state.json
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

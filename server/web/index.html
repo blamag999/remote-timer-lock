@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Remote Timer Lock</title>
+<link rel="stylesheet" href="/style.css">
+<main>
+  <h1>Remote Timer Lock</h1>
+  <form id="login">
+    <label for="token">Mã quản trị</label>
+    <input id="token" type="password" autocomplete="current-password" required>
+    <button>Đăng nhập</button>
+  </form>
+  <section id="panel" hidden>
+    <p id="status" role="status"></p>
+    <p id="remaining"></p>
+    <button id="lock" class="lock">Khóa ngay</button>
+    <div class="presets">
+      <button data-minutes="15">15 phút</button>
+      <button data-minutes="30">30 phút</button>
+      <button data-minutes="60">60 phút</button>
+      <button data-minutes="120">120 phút</button>
+    </div>
+    <form id="custom">
+      <label for="minutes">Số phút tùy chỉnh</label>
+      <input id="minutes" type="number" min="1" max="1440" required>
+      <button>Cấp thời gian</button>
+    </form>
+    <p id="ack" aria-live="polite"></p>
+  </section>
+  <p id="error" role="alert"></p>
+</main>
+<script src="/app.js" defer></script>
