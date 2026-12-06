@@ -8,6 +8,7 @@ import urllib.request
 from pathlib import Path
 
 from server import Controller, Handler, ThreadingHTTPServer
+from devices import DeviceRegistry
 
 
 class ControllerTest(unittest.TestCase):
@@ -17,59 +18,89 @@ class ControllerTest(unittest.TestCase):
         self.state = Path(self.directory.name) / "state.json"
         self.now = 100.0
         self.controller = Controller(self.state, lambda: self.now)
-        self.session = "a" * 32
 
-    def poll(self, applied=0, remaining=0, session=None):
-        return self.controller.poll(dict(nonce="b" * 32, session=session or self.session,
-                                         applied=applied, remaining=remaining))
+    def payload(self, applied=0, source=0, stage="locked", remaining=0, offered=0, outcome="none"):
+        return dict(nonce="b" * 32, session="a" * 32, applied=applied, source=source, stage=stage,
+                    remaining=remaining, offered=offered, outcome=outcome)
 
-    def test_fresh_grant_and_ack(self):
-        self.assertIsNone(self.controller.issue(15))
-        self.poll()
-        command = self.controller.issue(15)
-        self.assertEqual(self.controller.status()["state"], "pending")
-        self.assertEqual(self.poll()["command"]["id"], command)
-        self.assertNotIn("command", self.poll(command, 900))
-        self.assertEqual(self.controller.status()["state"], "applied")
-        self.now += 5
-        self.assertEqual(self.controller.status()["remaining"], 895)
-        self.now += 20
+    def poll(self, **options):
+        return self.controller.poll(self.payload(**options))
+
+    def test_grant_survives_restart_and_waits_for_start(self):
+        command = self.controller.issue(30)
         self.assertFalse(self.controller.status()["online"])
+        self.controller = Controller(self.state, lambda: self.now)
+        self.now += 60
+        self.assertEqual(self.poll()["command"], {"id": command, "minutes": 30, "valid_ms": 1740000})
+        self.assertEqual(self.poll()["command"]["id"], command)
+        self.assertNotIn("command", self.poll(applied=command, source=command, stage="waiting", offered=30))
+        status = self.controller.status()
+        self.assertEqual((status["stage"], status["remaining"], status["state"]), ("waiting", 0, "applied"))
+        self.poll(applied=command, source=command, stage="running", remaining=1800)
+        self.now += 10
+        self.assertEqual(self.controller.status()["remaining"], 1790)
+        self.now += 140
+        self.assertFalse(self.controller.status()["online"])
+        self.poll(applied=command, source=command, outcome="ended")
+        self.assertEqual(self.controller.status()["history"][0]["state"], "ended")
 
-    def test_expiration_and_new_session(self):
-        self.poll()
-        self.controller.issue(15)
-        self.assertNotIn("command", self.poll(session="c" * 32))
-        self.assertEqual(self.controller.status()["state"], "expired")
-        self.controller.issue(60)
-        self.now += 16
-        self.assertNotIn("command", self.poll(session="c" * 32))
-
-    def test_restart_drops_grant_but_preserves_lock(self):
-        self.poll()
-        grant = self.controller.issue(30)
-        self.controller = Controller(self.state)
+    def test_expiry_and_retention(self):
+        command = self.controller.issue(15)
+        self.now += 1800
+        self.controller.maintain()
         self.assertNotIn("command", self.poll())
+        self.assertEqual(self.controller.status()["state"], "expired")
+        self.assertEqual(self.controller.status()["history"][0]["id"], command)
+        self.assertEqual(self.controller.status()["history"][0]["state"], "expired")
+        self.now += 30 * 86400
+        self.controller.maintain()
+        self.assertEqual(json.loads(self.state.read_text())["history"], [])
+
+    def test_lock_cancels_pending_grant_and_is_acknowledged(self):
+        first = self.controller.issue(30)
+        second = self.controller.issue(60)
         lock = self.controller.issue(0)
-        self.assertGreater(lock, grant)
-        self.controller = Controller(self.state)
-        self.assertEqual(self.poll(grant)["command"]["minutes"], 0)
-        self.assertNotIn("command", self.poll(lock))
+        self.assertGreater(lock, second)
+        self.assertGreater(second, first)
+        self.controller = Controller(self.state, lambda: self.now)
+        self.now += 90000
+        self.assertEqual(self.poll()["command"]["minutes"], 0)
+        self.assertNotIn("command", self.poll(applied=lock))
+        self.assertEqual(self.controller.status()["state"], "applied")
+        self.assertEqual([row["state"] for row in self.controller.status()["history"]],
+                         ["locked", "cancelled", "replaced"])
+
+    def test_legacy_lock_and_lost_ack(self):
+        self.state.write_text('{"sequence":7,"lock_pending":true}')
+        self.controller = Controller(self.state, lambda: self.now)
+        self.assertEqual(self.poll()["command"]["id"], 7)
+        grant = self.controller.issue(15)
+        self.now += 1800
+        self.assertNotIn("command", self.poll())
+        self.poll(applied=grant, source=grant, stage="waiting", offered=15)
         self.assertEqual(self.controller.status()["state"], "applied")
 
-    def test_http_credentials_and_validation(self):
-        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        server.admin_token, server.device_token = "admin-test", "device-test"
-        server.controller = self.controller
-        thread = threading.Thread(target=server.serve_forever, daemon=True)
-        thread.start()
-        self.addCleanup(thread.join, 2)
-        self.addCleanup(server.server_close)
-        self.addCleanup(server.shutdown)
+    def test_http_routes(self):
+        registry = DeviceRegistry(self.state, clock=lambda: self.now)
+        first = registry.create("Fire phòng khách", "fire-home")
+        second = registry.create("Fire phòng học", "fire-study")
+        def listen(role):
+            server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+            server.role = role
+            server.registry = registry
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            self.addCleanup(thread.join, 2)
+            self.addCleanup(server.server_close)
+            self.addCleanup(server.shutdown)
+            return server
 
-        def call(path, token, body=None):
-            request = urllib.request.Request(f"http://127.0.0.1:{server.server_port}{path}",
-                                             headers={"Authorization": "Bearer " + token})
+        server, device = listen("admin"), listen("device")
+        host = f"127.0.0.1:{server.server_port}"
+
+        def call(path, body=None, token="", origin="", listener=server):
+            request = urllib.request.Request(f"http://127.0.0.1:{listener.server_port}{path}", headers={
+                "Authorization": "Bearer " + token, "Origin": origin})
             if body is not None:
                 request.add_header("Content-Type", "application/json")
                 request.data = json.dumps(body).encode()
@@ -80,21 +111,50 @@ class ControllerTest(unittest.TestCase):
             with contextlib.closing(response):
                 return response.code, response.read()
 
-        self.assertEqual(call("/", "")[0], 200)
-        self.assertEqual(call("/api/status", "device-test")[0], 401)
-        self.assertEqual(call("/api/command", "device-test", {"minutes": 0})[0], 401)
-        self.assertEqual(call("/api/poll", "admin-test", {})[0], 401)
-        self.assertEqual(call("/api/command", "admin-test", {"minutes": True})[0], 400)
-        self.assertEqual(call("/api/command", "admin-test", {"minutes": 1441})[0], 400)
-        self.assertEqual(call("/api/command", "admin-test", {"minutes": 30})[0], 409)
-        self.assertEqual(call("/api/poll", "device-test",
-                              dict(nonce="b" * 32, session=self.session, applied=0, remaining=0))[0], 200)
-        self.assertEqual(call("/api/command", "admin-test", {"minutes": 30})[0], 200)
-        code, data = call("/api/poll", "device-test",
-                          dict(nonce="c" * 32, session=self.session, applied=0, remaining=0))
+        self.assertEqual(call("/")[0], 200)
+        self.assertEqual(call("/api/status?device=" + first["id"])[0], 200)
+        command = dict(minutes=30, device=first["id"])
+        self.assertEqual(call("/api/command", command, origin="https://different.invalid")[0], 403)
+        self.assertEqual(call("/api/poll", self.payload())[0], 404)
+        self.assertEqual(call("/api/poll", self.payload(), listener=device)[0], 401)
+        self.assertEqual(call("/", listener=device)[0], 404)
+        self.assertEqual(call("/api/command", {"minutes": 30}, listener=device)[0], 404)
+        origin = f"https://{host}"
+        self.assertEqual(call("/api/command", dict(command, minutes=True), origin=origin)[0], 400)
+        self.assertEqual(call("/api/command", command, origin=origin)[0], 200)
+        client = "e" * 32
+        payload = dict(self.payload(), client=client)
+        self.assertEqual(call("/api/poll", payload, token="fire-home", listener=device)[0], 412)
+        self.assertEqual(call("/api/register", {"client": client}, token="fire-home", listener=device)[0], 200)
+        self.assertEqual(call("/api/register", {"client": "f" * 32}, token="fire-home", listener=device)[0], 409)
+        code, data = call("/api/poll", payload, token="fire-home", listener=device)
         self.assertEqual(code, 200)
-        self.assertEqual(json.loads(data)["nonce"], "c" * 32)
+        self.assertEqual(json.loads(data)["nonce"], "b" * 32)
         self.assertEqual(json.loads(data)["command"]["minutes"], 30)
+        self.assertEqual(call("/api/register", {"client": "f" * 32}, token="fire-study", listener=device)[0], 200)
+        other = call("/api/poll", dict(payload, client="f" * 32), token="fire-study", listener=device)
+        self.assertNotIn("command", json.loads(other[1]))
+        self.assertEqual(registry.get(second["id"]).status()["history"], [])
+        self.assertEqual(json.loads(call("/api/history")[1])["history"][0]["name"], "Fire phòng khách")
+        show = call("/api/device-token", {"device": first["id"]}, origin=origin)
+        self.assertEqual(json.loads(show[1])["token"], "fire-home")
+        self.assertNotIn("fire-home", call("/api/devices")[1].decode())
+        self.assertEqual(call("/api/device-unpair", {"device": first["id"]}, origin=origin)[0], 200)
+        self.assertEqual(call("/api/poll", payload, token="fire-home", listener=device)[0], 412)
+        self.assertEqual(call("/api/register", {"client": "f" * 32}, token="fire-home", listener=device)[0], 200)
+        self.assertEqual(call("/api/poll", payload, token="fire-home", listener=device)[0], 409)
+
+    def test_device_registry_restart_and_name_limit(self):
+        registry = DeviceRegistry(self.state)
+        device = registry.create("A" * 32, "fire.home")
+        with self.assertRaises(ValueError):
+            registry.create("B" * 33, "other")
+        with self.assertRaises(ValueError):
+            registry.create("Other", "fire.home")
+        self.assertEqual(registry.device_request("Bearer fire.home", "a" * 32, True, {})[0], 200)
+        registry = DeviceRegistry(self.state)
+        self.assertEqual(registry.rename(device["id"], "Phòng khách")["name"], "Phòng khách")
+        self.assertEqual(registry.device_request("Bearer fire.home", "b" * 32, True, {})[0], 409)
 
 
 if __name__ == "__main__":

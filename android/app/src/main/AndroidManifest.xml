@@ -1,8 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.blamag999.remotetimerlock"
-    android:versionCode="2" android:versionName="1.1.0">
+    android:versionCode="3" android:versionName="2.0.0">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-feature android:name="android.software.device_admin" android:required="false" />
     <queries>
         <intent>

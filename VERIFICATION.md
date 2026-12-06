@@ -1,5 +1,14 @@
 # Build và kiểm thử ngày 06/12/2026
 
+## APK và server 2.0.0 — 07/12/2026
+
+- Build APK ngoại tuyến bằng JDK 17, Kotlin 1.9.23 và Android SDK/Build-Tools 34. Android SDK xác nhận versionCode 3, minSdk 28 và chữ ký v3 hợp lệ.
+- SHA-256 của APK là `8c72543e5d3e878f9a24282af33c63e0f6caf602000400089d8c327be9b28e58`.
+- Kiểm thử Kotlin xác nhận lượt chờ không đếm trước khi bấm bắt đầu, lượt chỉ bắt đầu một lần, đồng hồ hết hạn và khóa hủy lượt chờ.
+- Sáu kiểm thử Python đạt, gồm giữ lệnh qua restart, trễ tối đa 30 phút, xóa lịch sử sau 30 ngày, nhận lại xác nhận, tách lệnh theo thiết bị, kiểm tra trùng token, gỡ ghép và ghép lại.
+- Chrome qua HTTPS nội bộ với trình giả lập API thiết bị: tạo máy, xem token, từ chối token trùng, cấp khi ngoại tuyến, bắt đầu đếm, khóa, xem cập nhật lịch sử và ghép lại. Kiểm tra chiều ngang ở kích thước 390 px. Đã kiểm tra cú pháp JavaScript và tập lệnh cài/gỡ.
+- Chưa cài trên TX3 và chưa có Fire HD 10 kết nối để xác minh bàn phím, lớp nổi, firmware, Tailscale Serve hoặc service trên phần cứng. Gói cài được bàn giao để chủ thiết bị tự cài.
+
 ## APK 1.1.0
 
 - Build ngoại tuyến thành công. Kiểm thử bộ đếm Kotlin tiếp tục đạt.

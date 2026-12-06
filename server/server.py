@@ -1,100 +1,12 @@
 import argparse
-import hmac
 import json
-import os
-import re
-import tempfile
 import threading
-import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
-ONLINE_SECONDS = 18
-GRANT_SECONDS = 15
-TOKEN = re.compile(r"[A-Za-z0-9_-]{32,128}")
-NONCE = re.compile(r"[a-f0-9]{32}")
-
-
-class Controller:
-    def __init__(self, state_path, clock=time.monotonic):
-        self.path = state_path
-        self.clock = clock
-        self.lock = threading.Lock()
-        saved = json.loads(state_path.read_text()) if state_path.exists() else {"sequence": 0}
-        self.sequence = saved["sequence"]
-        if type(self.sequence) is not int or not 0 <= self.sequence < 2**63 - 1:
-            raise ValueError("Invalid sequence")
-        self.command = (dict(id=self.sequence, minutes=0, session=None, expires=float("inf"))
-                        if saved.get("lock_pending") else None)
-        self.report = None
-
-    def issue(self, minutes):
-        with self.lock:
-            now = self.clock()
-            online = self.report is not None and now - self.report["seen"] < ONLINE_SECONDS
-            if minutes and not online:
-                return None
-            sequence = self.sequence + 1
-            temp = None
-            try:
-                with tempfile.NamedTemporaryFile(mode="w", dir=self.path.parent, delete=False) as file:
-                    temp = Path(file.name)
-                    json.dump({"sequence": sequence, "lock_pending": not minutes}, file)
-                    file.flush()
-                    os.fsync(file.fileno())
-                os.replace(temp, self.path)
-            finally:
-                if temp is not None:
-                    temp.unlink(missing_ok=True)
-            self.sequence = sequence
-            self.command = None
-            if os.name == "posix":
-                directory = os.open(self.path.parent, os.O_RDONLY | os.O_DIRECTORY)
-                try:
-                    os.fsync(directory)
-                finally:
-                    os.close(directory)
-            self.command = dict(id=sequence, minutes=minutes,
-                                session=self.report["session"] if minutes else None,
-                                expires=now + GRANT_SECONDS if minutes else float("inf"))
-            return sequence
-
-    def poll(self, body):
-        session, nonce = body["session"], body["nonce"]
-        applied, remaining = body["applied"], body["remaining"]
-        if (not isinstance(session, str) or not NONCE.fullmatch(session)
-                or not isinstance(nonce, str) or not NONCE.fullmatch(nonce)
-                or type(applied) is not int or not 0 <= applied < 2**63
-                or type(remaining) is not int or not 0 <= remaining <= 1440 * 60):
-            raise ValueError("Invalid poll")
-        with self.lock:
-            now = self.clock()
-            self.report = dict(session=session, applied=applied, remaining=remaining, seen=now)
-            result = {"nonce": nonce}
-            cmd = self.command
-            if (cmd and cmd["id"] > applied and cmd["expires"] > now
-                    and (cmd["session"] is None or cmd["session"] == session)):
-                result["command"] = {key: cmd[key] for key in ("id", "minutes")}
-                if cmd["minutes"]:
-                    result["command"]["valid_ms"] = int((cmd["expires"] - now) * 1000)
-            return result
-
-    def status(self):
-        with self.lock:
-            now = self.clock()
-            report, cmd = self.report, self.command
-            online = report is not None and now - report["seen"] < ONLINE_SECONDS
-            state = "none"
-            if cmd:
-                if (report and report["applied"] == cmd["id"]
-                        and (cmd["session"] is None or cmd["session"] == report["session"])):
-                    state = "applied"
-                elif now >= cmd["expires"] or (cmd["session"] and report["session"] != cmd["session"]):
-                    state = "expired"
-                else:
-                    state = "pending"
-            return dict(online=online, remaining=max(0, report["remaining"] - int(now - report["seen"]))
-                        if online else None, command=cmd["id"] if cmd else None, state=state)
+from controller import Controller
+from devices import DeviceRegistry
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -117,29 +29,44 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def authorized(self, token):
-        supplied = self.headers.get("Authorization", "").encode("utf-8")
-        return hmac.compare_digest(supplied, ("Bearer " + token).encode())
-
     def do_GET(self):
+        if self.server.role != "admin":
+            return self.reply(404, {"error": "not_found"})
         assets = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
                   "/style.css": ("style.css", "text/css")}
         if self.path in assets:
             filename, media = assets[self.path]
             return self.reply(200, (Path(__file__).with_name("web") / filename).read_bytes(),
                               media + "; charset=utf-8")
-        if self.path == "/api/status":
-            if not self.authorized(self.server.admin_token):
-                return self.reply(401, {"error": "unauthorized"})
-            return self.reply(200, self.server.controller.status())
+        if self.path == "/api/devices":
+            return self.reply(200, {"devices": self.server.registry.list()})
+        if self.path == "/api/history":
+            try:
+                return self.reply(200, {"history": self.server.registry.history()})
+            except OSError:
+                return self.reply(503, {"error": "storage_unavailable"})
+        url = urlsplit(self.path)
+        if url.path == "/api/status":
+            device_id = parse_qs(url.query).get("device", [""])[0]
+            controller = self.server.registry.get(device_id)
+            if controller is None:
+                return self.reply(404, {"error": "device_not_found"})
+            try:
+                return self.reply(200, controller.status())
+            except OSError:
+                return self.reply(503, {"error": "storage_unavailable"})
         self.reply(404, {"error": "not_found"})
 
     def do_POST(self):
-        tokens = {"/api/command": self.server.admin_token, "/api/poll": self.server.device_token}
-        if self.path not in tokens:
+        paths = {"admin": ("/api/command", "/api/devices", "/api/device-name", "/api/device-token", "/api/device-unpair"),
+                 "device": ("/api/poll", "/api/register")}
+        if self.path not in paths[self.server.role]:
             return self.reply(404, {"error": "not_found"})
-        if not self.authorized(tokens[self.path]):
-            return self.reply(401, {"error": "unauthorized"})
+        if self.server.role == "admin":
+            host = self.headers.get("Host", "")
+            origin = self.headers.get("Origin", "")
+            if not host or origin != "https://" + host:
+                return self.reply(403, {"error": "invalid_origin"})
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if not 0 < length <= 2048 or self.headers.get_content_type() != "application/json":
@@ -147,18 +74,41 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(length))
             if not isinstance(body, dict):
                 raise ValueError("Invalid body")
-            if self.path == "/api/poll":
-                return self.reply(200, self.server.controller.poll(body))
+            if self.server.role == "device":
+                status, result = self.server.registry.device_request(
+                    self.headers.get("Authorization", ""), body.get("client"), self.path == "/api/register", body)
+                if status == 401:
+                    return self.reply(status, {"error": "unauthorized"})
+                if status == 409:
+                    return self.reply(status, {"error": "token_in_use"})
+                if status == 412:
+                    return self.reply(status, {"error": "pairing_required"})
+                return self.reply(200, result)
+            if self.path == "/api/devices":
+                return self.reply(201, self.server.registry.create(body["name"], body["token"]))
+            device_id = body["device"]
+            if not isinstance(device_id, str):
+                raise ValueError("Invalid device")
+            if self.path == "/api/device-token":
+                token = self.server.registry.token(device_id)
+                return self.reply(200, {"token": token}) if token else self.reply(404, {"error": "device_not_found"})
+            if self.path == "/api/device-unpair":
+                device = self.server.registry.disconnect(device_id)
+                return self.reply(200, device) if device else self.reply(404, {"error": "device_not_found"})
+            if self.path == "/api/device-name":
+                device = self.server.registry.rename(device_id, body["name"])
+                return self.reply(200, device) if device else self.reply(404, {"error": "device_not_found"})
+            controller = self.server.registry.get(device_id)
+            if controller is None:
+                return self.reply(404, {"error": "device_not_found"})
             minutes = body["minutes"]
             if type(minutes) is not int or not 0 <= minutes <= 1440:
                 raise ValueError("Invalid minutes")
-            issued = self.server.controller.issue(minutes)
+            issued = controller.issue(minutes)
         except (ValueError, KeyError, TimeoutError):
             return self.reply(400, {"error": "invalid_request"})
         except OSError:
             return self.reply(503, {"error": "storage_unavailable"})
-        if issued is None:
-            return self.reply(409, {"error": "device_offline"})
         self.reply(200, {"id": issued})
 
 
@@ -168,13 +118,34 @@ def main():
     parser.add_argument("--state", required=True, type=Path)
     args = parser.parse_args()
     config = json.loads(args.config.read_text(encoding="utf-8"))
-    admin, device = config["admin_token"], config["device_token"]
-    if not TOKEN.fullmatch(admin) or not TOKEN.fullmatch(device) or admin == device:
-        raise SystemExit("Set two distinct random tokens")
-    with ThreadingHTTPServer(("127.0.0.1", config.get("port", 8765)), Handler) as server:
-        server.admin_token, server.device_token = admin, device
-        server.controller = Controller(args.state)
-        server.serve_forever()
+    admin_port = config.get("port", 8765)
+    device_port = config.get("device_port", admin_port + 1)
+    registry = DeviceRegistry(args.state, config.get("device_token"))
+    stop = threading.Event()
+    with ThreadingHTTPServer(("127.0.0.1", admin_port), Handler) as server, \
+            ThreadingHTTPServer(("127.0.0.1", device_port), Handler) as device_server:
+        server.role, device_server.role = "admin", "device"
+        server.registry = device_server.registry = registry
+
+        def maintain():
+            while not stop.wait(15):
+                for controller in registry.all_controllers():
+                    try:
+                        controller.maintain()
+                    except OSError as exc:
+                        print("State maintenance failed:", exc, flush=True)
+
+        worker = threading.Thread(target=maintain, daemon=True)
+        listener = threading.Thread(target=device_server.serve_forever, daemon=True)
+        worker.start()
+        listener.start()
+        try:
+            server.serve_forever()
+        finally:
+            stop.set()
+            worker.join()
+            device_server.shutdown()
+            listener.join()
 
 
 if __name__ == "__main__":

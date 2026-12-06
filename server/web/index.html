@@ -4,30 +4,79 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Remote Timer Lock</title>
 <link rel="stylesheet" href="/style.css">
-<main>
-  <h1>Remote Timer Lock</h1>
-  <form id="login">
-    <label for="token">Mã quản trị</label>
-    <input id="token" type="password" autocomplete="current-password" required>
-    <button>Đăng nhập</button>
-  </form>
-  <section id="panel" hidden>
-    <p id="status" role="status"></p>
-    <p id="remaining"></p>
-    <button id="lock" class="lock">Khóa ngay</button>
-    <div class="presets">
-      <button data-minutes="15">15 phút</button>
-      <button data-minutes="30">30 phút</button>
-      <button data-minutes="60">60 phút</button>
-      <button data-minutes="120">120 phút</button>
+<main class="shell">
+  <header class="top"><strong>◷ &nbsp; Remote Timer Lock</strong></header>
+  <div class="content">
+    <section class="grant" aria-labelledby="devices-title">
+      <h1 id="devices-title">Quản lý thiết bị</h1>
+      <form id="add-device" class="compact">
+        <label for="new-name">Tên nhận diện</label>
+        <input id="new-name" maxlength="32" placeholder="Ví dụ: Fire phòng khách" required>
+        <label for="new-token">Token do bạn đặt</label>
+        <div class="form-row">
+          <input id="new-token" type="password" maxlength="128" pattern="[A-Za-z0-9._\-]+" placeholder="Ví dụ: fire-phong-khach" autocomplete="off" required>
+          <button type="button" id="toggle-token" aria-pressed="false">Hiện</button>
+        </div>
+        <button class="primary">Tạo thiết bị</button>
+      </form>
+      <p id="device-feedback" role="status"></p>
+    </section>
+    <div class="command-header">
+      <label for="device-picker">Chọn thiết bị để cấp phép</label>
+      <div class="picker-row">
+        <select id="device-picker" disabled><option>Chưa có máy</option></select>
+        <span id="pair-state" role="img" aria-label="Token chưa dùng" title="Token chưa dùng" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2m2 6a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg>
+        </span>
+        <button type="button" id="reload" aria-label="Cập nhật danh sách thiết bị" title="Cập nhật danh sách thiết bị">↻</button>
+      </div>
     </div>
-    <form id="custom">
-      <label for="minutes">Số phút tùy chỉnh</label>
-      <input id="minutes" type="number" min="1" max="1440" required>
-      <button>Cấp thời gian</button>
+    <form id="rename-device" class="compact" hidden>
+      <label for="rename-name">Đổi tên thiết bị đang chọn</label>
+      <div class="form-row"><input id="rename-name" maxlength="32" required><button>Lưu tên</button></div>
     </form>
-    <p id="ack" aria-live="polite"></p>
-  </section>
-  <p id="error" role="alert"></p>
+    <div id="device-token-controls" class="device-actions" hidden>
+      <button type="button" id="view-token" aria-expanded="false" aria-controls="device-token">Xem token</button>
+      <output id="device-token" hidden></output>
+      <button type="button" class="danger" id="unpair">Gỡ kết nối</button>
+    </div>
+    <div id="unpair-confirm" class="confirm" hidden>
+      <p>Gỡ kết nối thiết bị đang chọn? Token sẽ dùng được để ghép lại và lệnh đang chờ sẽ bị hủy.</p>
+      <div class="device-actions">
+        <button type="button" id="unpair-cancel">Quay lại</button>
+        <button type="button" id="unpair-accept" class="danger">Xác nhận gỡ</button>
+      </div>
+    </div>
+    <p id="pair-feedback" role="status"></p>
+    <section class="device" aria-label="Trạng thái máy tính bảng">
+      <div><p id="device-name"></p><h2 id="device-state">Chưa nhận được trạng thái</h2></div>
+      <div class="device-actions">
+        <span id="status" class="badge" role="status">Đang kết nối…</span>
+        <button type="button" id="lock" class="danger">Khóa ngay</button>
+      </div>
+    </section>
+    <p class="ack" id="ack" aria-live="polite"></p>
+    <p id="error" role="alert"></p>
+    <section class="grant" aria-labelledby="grant-title">
+      <h2 id="grant-title">Cho phép sử dụng</h2>
+      <form id="grant-form">
+        <div class="presets" role="group" aria-label="Thời lượng sử dụng">
+          <button type="button" data-grant="30" aria-pressed="false">30 phút</button>
+          <button type="button" data-grant="60" aria-pressed="false">60 phút</button>
+          <input type="number" id="minutes" aria-label="Số phút tùy chỉnh" min="1" max="1440" placeholder="Tùy chỉnh">
+        </div>
+        <button class="primary" id="send" disabled>Bắt đầu</button>
+      </form>
+    </section>
+    <section class="history" aria-labelledby="history-title">
+      <div class="heading"><h2 id="history-title">Lịch sử lệnh</h2><p>Lưu tối đa 30 ngày</p></div>
+      <label class="picker-row" for="history-filter">Xem lịch sử
+        <select id="history-filter"><option value="all">Tất cả thiết bị</option><option value="selected">Thiết bị đang chọn</option></select>
+      </label>
+      <table><thead><tr><th scope="col">Thời điểm</th><th scope="col">Tên thiết bị</th><th scope="col">Lệnh đã gửi</th><th scope="col">Kết quả</th></tr></thead>
+      <tbody id="history"></tbody></table>
+      <button type="button" id="more" hidden>Xem thêm</button>
+    </section>
+  </div>
 </main>
 <script src="/app.js" defer></script>
