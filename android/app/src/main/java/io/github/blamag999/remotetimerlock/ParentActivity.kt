@@ -203,7 +203,7 @@ class ParentActivity : Activity() {
         label("Điều khiển từ xa", 20f, true)
         val previousUrl = prefs.getString("url", "").orEmpty()
         val previousToken = prefs.getString("token", "").orEmpty()
-        val url = field("URL máy chủ (HTTPS)", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI,
+        val url = field("URL máy chủ (HTTP LAN hoặc HTTPS)", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI,
             previousUrl)
         val token = field("Token thiết bị", PASSWORD)
         if (previousToken.isNotEmpty()) label("Bỏ trống token nếu giữ kết nối hiện tại.", 14f)
@@ -226,9 +226,9 @@ class ParentActivity : Activity() {
             val enteredToken = token.text.toString().trim()
             val endpoint = try {
                 if (enteredUrl.isEmpty() && enteredToken.isEmpty()) null else Endpoint.parse(
-                    enteredUrl, enteredToken.ifEmpty { if (enteredUrl == previousUrl) previousToken else "" })
+                    enteredUrl, enteredToken.ifEmpty { previousToken })
             } catch (_: Exception) {
-                status.text = "Kiểm tra URL HTTPS và token thiết bị."
+                status.text = "Dùng URL HTTP với IP LAN riêng hoặc URL HTTPS, cùng token thiết bị."
                 return@button
             }
             val value = code.text.toString()
@@ -240,7 +240,7 @@ class ParentActivity : Activity() {
             val edit = prefs.edit().putBoolean("configured", true)
             if (endpoint == null) edit.remove("url").remove("token")
             else edit.putString("url", endpoint.url).putString("token", endpoint.token)
-            if (changed) edit.remove("applied").remove("source")
+            if (endpoint?.token.orEmpty() != previousToken) edit.remove("applied").remove("source")
             if (value.isNotEmpty()) {
                 val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
                 edit.putString("pin", Base64.encodeToString(salt + derive(value, salt), Base64.NO_WRAP))
@@ -272,7 +272,7 @@ class ParentActivity : Activity() {
                     val issue = result.exceptionOrNull()
                     if (issue == null) finishSettings()
                     else status.text = (issue as? PairingError)?.message
-                        ?: "Không kết nối được máy chủ HTTPS. Kiểm tra URL và mạng."
+                        ?: "Không kết nối được máy chủ. Kiểm tra URL và mạng."
                 }
             }.start()
         }

@@ -38,8 +38,9 @@ $compiler = @('-cp', "$lib/*", 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler',
     '-no-stdlib', '-no-reflect', '-jvm-target', '17')
 Invoke-Checked java ($compiler + @('-classpath', "$androidJar;$stdlib;$classes", '-d', $classes) + $source)
 $timerSource = $source | Where-Object { $_ -like '*TimerState.kt' }
+$endpointSource = $source | Where-Object { $_ -like '*Endpoint.kt' }
 $timerCheck = Join-Path $PSScriptRoot 'app/src/testStandalone/TimerStateCheck.kt'
-Invoke-Checked java ($compiler + @('-classpath', $stdlib, '-d', $testJar, $timerSource, $timerCheck))
+Invoke-Checked java ($compiler + @('-classpath', $stdlib, '-d', $testJar, $timerSource, $endpointSource, $timerCheck))
 Invoke-Checked java @('-cp', "$testJar;$stdlib", 'io.github.blamag999.remotetimerlock.TimerStateCheckKt')
 
 $bytecode = @(Get-ChildItem $classes -Filter '*.class' -Recurse | ForEach-Object FullName)

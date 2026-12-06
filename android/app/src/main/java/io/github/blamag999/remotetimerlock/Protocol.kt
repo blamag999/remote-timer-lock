@@ -3,21 +3,10 @@ package io.github.blamag999.remotetimerlock
 import android.content.Context
 import android.os.SystemClock
 import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.Proxy
 import java.net.URI
 import java.util.UUID
-import javax.net.ssl.HttpsURLConnection
-
-internal data class Endpoint(val url: String, val token: String) {
-    companion object {
-        fun parse(url: String, token: String): Endpoint {
-            val uri = URI(url.trim())
-            require(uri.scheme == "https" && uri.host != null && uri.userInfo == null &&
-                uri.rawQuery == null && uri.rawFragment == null && uri.rawPath in listOf("", "/"))
-            require(token.matches(Regex("[A-Za-z0-9._-]{1,128}")))
-            return Endpoint(uri.toString().trimEnd('/'), token)
-        }
-    }
-}
 
 internal data class Command(val id: Long, val minutes: Int, val validUntil: Long)
 internal data class Report(val applied: Long, val remaining: Int, val offered: Int,
@@ -64,7 +53,9 @@ internal fun poll(endpoint: Endpoint, client: String, session: String, report: R
 }
 
 private fun request(endpoint: Endpoint, path: String, body: JSONObject): JSONObject {
-    val connection = URI(endpoint.url + path).toURL().openConnection() as HttpsURLConnection
+    val url = URI(endpoint.url + path).toURL()
+    val connection = (if (endpoint.cleartext) url.openConnection(Proxy.NO_PROXY) else url.openConnection())
+        as HttpURLConnection
     try {
         connection.requestMethod = "POST"
         connection.instanceFollowRedirects = false

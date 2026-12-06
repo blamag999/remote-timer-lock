@@ -2,11 +2,21 @@ import argparse
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from ipaddress import IPv4Address, IPv4Network
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from controller import Controller
 from devices import DeviceRegistry
+
+PRIVATE_LAN = tuple(IPv4Network(cidr) for cidr in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"))
+
+
+def validate_device_bind(value):
+    address = IPv4Address(value)
+    if str(address) != value or (value != "127.0.0.1" and not any(address in net for net in PRIVATE_LAN)):
+        raise ValueError("Use 127.0.0.1 or an explicit private LAN IPv4 address")
+    return value
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -120,10 +130,11 @@ def main():
     config = json.loads(args.config.read_text(encoding="utf-8"))
     admin_port = config.get("port", 8765)
     device_port = config.get("device_port", admin_port + 1)
+    device_bind = validate_device_bind(config.get("device_bind", "127.0.0.1"))
     registry = DeviceRegistry(args.state, config.get("device_token"))
     stop = threading.Event()
     with ThreadingHTTPServer(("127.0.0.1", admin_port), Handler) as server, \
-            ThreadingHTTPServer(("127.0.0.1", device_port), Handler) as device_server:
+            ThreadingHTTPServer((device_bind, device_port), Handler) as device_server:
         server.role, device_server.role = "admin", "device"
         server.registry = device_server.registry = registry
 

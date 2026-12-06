@@ -1,5 +1,12 @@
 # Build và kiểm thử ngày 06/12/2026
 
+## APK và server 2.0.1 — 07/12/2026
+
+- Build và xác minh chữ ký APK 2.0.1, versionCode 4, minSdk 28. SHA-256 là `095cbffb1be63d0aa48cc09696ec44d67609dec863f5663677bd727c90c3b86a`.
+- Kiểm thử Kotlin đã qua cho bộ đếm và URL máy chủ, gồm chấp nhận HTTP chỉ với IPv4 LAN riêng dạng số và tiếp tục chấp nhận HTTPS.
+- Bảy kiểm thử Python và kiểm tra cú pháp Bash đã đạt. Server kiểm tra địa chỉ thiết bị trước khi mở cổng, còn web luôn nghe loopback.
+- Chưa cập nhật trên TX3 hoặc thử HTTP LAN trên Fire HD 10 thật.
+
 ## APK và server 2.0.0 — 07/12/2026
 
 - Build APK ngoại tuyến bằng JDK 17, Kotlin 1.9.23 và Android SDK/Build-Tools 34. Android SDK xác nhận versionCode 3, minSdk 28 và chữ ký v3 hợp lệ.

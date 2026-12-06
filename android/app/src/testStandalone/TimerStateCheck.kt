@@ -1,6 +1,15 @@
 package io.github.blamag999.remotetimerlock
 
 fun main() {
+    check(Endpoint.parse("http://192.168.31.11:8766", "fire-home").cleartext)
+    check(Endpoint.parse("http://10.0.0.2", "fire-home").cleartext)
+    check(Endpoint.parse("http://172.16.0.2", "fire-home").cleartext)
+    check(!Endpoint.parse("https://tx3.example:9445", "fire-home").cleartext)
+    for (url in listOf("http://8.8.8.8", "http://example.org", "http://100.116.251.68",
+        "http://172.32.0.2", "http://0.0.0.0", "http://127.0.0.1", "http://192.168.031.11",
+        "http://fake@192.168.31.11:8766", "http://10.0.0.2/redirect")) {
+        check(runCatching { Endpoint.parse(url, "fire-home") }.isFailure)
+    }
     var elapsed = 400L
     val timer = TimerState { elapsed }
     check(timer.remaining() == 0)
@@ -29,5 +38,5 @@ fun main() {
     check(TimerState { elapsed }.remaining() == 0)
     timer.apply(0)
     check(timer.remaining() == 0)
-    println("TimerState checks passed")
+    println("TimerState and endpoint checks passed")
 }
