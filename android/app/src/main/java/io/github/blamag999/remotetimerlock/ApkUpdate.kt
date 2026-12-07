@@ -11,7 +11,7 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.provider.OpenableColumns
-import org.json.JSONObject
+import org.json.JSONArray
 import java.io.File
 import java.io.InputStream
 import java.net.HttpURLConnection
@@ -56,8 +56,10 @@ private fun <T> readRelease(initial: URL, limit: Long, read: (InputStream, () ->
 }
 
 internal fun findApkRelease(installed: String): ApkRelease? {
-    val latest = readRelease(URL("https://api.github.com/repos/$repository/releases/latest"), 262144) { input, checkTransfer ->
-        val bytes = ByteArray(262145)
+    val catalogLimit = 4 * 1024 * 1024
+    val catalog = readRelease(URL("https://api.github.com/repos/$repository/releases?per_page=50"),
+        catalogLimit.toLong()) { input, checkTransfer ->
+        val bytes = ByteArray(catalogLimit + 1)
         var size = 0
         while (size < bytes.size) {
             checkTransfer()
@@ -67,18 +69,34 @@ internal fun findApkRelease(installed: String): ApkRelease? {
             size += count
         }
         require(size < bytes.size)
-        JSONObject(String(bytes, 0, size, Charsets.UTF_8))
+        JSONArray(String(bytes, 0, size, Charsets.UTF_8))
     }
-    val tag = latest.getString("tag_name")
-    require(tag.matches(Regex("v?[0-9]+\\.[0-9]+\\.[0-9]+")))
-    val target = tag.removePrefix("v").split('.').map(String::toInt)
-    val current = installed.split('.').mapNotNull(String::toIntOrNull)
-    if (current.size == 3 && compareValuesBy(target, current, { it[0] }, { it[1] }, { it[2] }) <= 0) return null
-    val assets = latest.getJSONArray("assets")
-    val names = (0 until assets.length()).map { assets.getJSONObject(it).getString("name") }
-    val versionedAsset = "timer-lock-android-v${tag.removePrefix("v")}.apk"
-    val asset = listOf(versionedAsset, assetName).firstOrNull { it in names } ?: return null
-    return ApkRelease(tag, URL("https://github.com/$repository/releases/download/$tag/$asset"))
+    val pattern = Regex("android-v(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})")
+    val current = installed.split('.').map(String::toInt)
+    require(current.size == 3)
+    var bestVersion = current
+    var best: ApkRelease? = null
+    for (index in 0 until catalog.length()) {
+        val release = catalog.getJSONObject(index)
+        val tag = release.optString("tag_name")
+        val match = pattern.matchEntire(tag) ?: continue
+        if (!release.optBoolean("immutable") || release.optBoolean("draft", true) ||
+            release.optBoolean("prerelease", true)) continue
+        val version = match.groupValues.drop(1).map(String::toInt)
+        if (compareValuesBy(version, bestVersion, { it[0] }, { it[1] }, { it[2] }) <= 0) continue
+        val name = "timer-lock-android-v${tag.removePrefix("android-v")}.apk"
+        val url = "https://github.com/$repository/releases/download/$tag/$name"
+        val assets = release.optJSONArray("assets") ?: continue
+        if ((0 until assets.length()).any {
+            val asset = assets.getJSONObject(it)
+            asset.optString("name") == name && asset.optString("state") == "uploaded" &&
+                asset.optString("browser_download_url") == url
+        }) {
+            bestVersion = version
+            best = ApkRelease(tag, URL(url))
+        }
+    }
+    return best
 }
 
 private fun Context.updateFile() = File(cacheDir, assetName)
