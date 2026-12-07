@@ -1,5 +1,7 @@
 # Remote Timer Lock 2.0.1
 
+Đóng góp vào dự án: xem [quy tắc làm việc](AGENTS.md) và [kết quả kiểm thử](VERIFICATION.md).
+
 Web phụ huynh cấp thời gian cho những máy tính bảng Android 9 trở lên đã đăng ký. Khi nhận lượt, máy hiện **Bạn được dùng trong … phút**. Bộ đếm chỉ chạy sau khi người dùng bấm **Bắt đầu**. Trong lượt dùng, đồng hồ thu nhỏ ở góc trên. Khi hết giờ hoặc nhận **Khóa ngay**, máy hiện **Hết thời gian** và khóa.
 
 ## 1. Cài máy chủ trên Armbian TX3 Mini
