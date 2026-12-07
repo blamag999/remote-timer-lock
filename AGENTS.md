@@ -1,27 +1,32 @@
 # Quy tắc làm việc
 
-## Kiểm thử và phát hành
+## Kiểm thử & phát hành
+- Chạy test trực tiếp trên máy làm việc (kể cả Codex Cloud); cấm chạy test qua GitHub Actions.
+- GitHub Actions (`.github/workflows/`) chỉ chạy thủ công (`workflow_dispatch`) để build/đóng gói/phát hành khi người dùng cho phép rõ ràng từng thao tác. Quyền chạy test ≠ quyền build APK/gói bàn giao.
+- Tên gói phát hành: `timer-lock-android-vX.Y.Z.apk`, `timer-lock-dashboard-vX.Y.Z.tar.gz`, `timer-lock-windows-vX.Y.Z.exe`.
 
-- Chạy mọi bài kiểm thử trực tiếp trên máy làm việc, kể cả máy Codex Cloud. Cấm chạy test bằng GitHub Actions.
-- GitHub Actions dùng để build APK, đóng gói Windows hoặc phát hành lên GitHub Releases. Chỉ kích hoạt workflow khi người dùng cho phép rõ ràng. Workflow phải chạy thủ công (`workflow_dispatch`), không tự chạy khi push, tạo tag, mở PR hoặc đến lịch.
-- Trong quá trình phát triển, chỉnh sửa mã nguồn, test và tài liệu trong phạm vi công việc. Chỉ build, đóng gói hoặc phát hành khi người dùng cho phép rõ ràng từng thao tác. Quyền chạy test không bao gồm quyền tạo APK hoặc gói bàn giao.
-- Tên tệp phát hành gồm thành phần và phiên bản: `timer-lock-android-vX.Y.Z.apk`, `timer-lock-dashboard-vX.Y.Z.tar.gz`, `timer-lock-windows-vX.Y.Z.exe`.
+## Hiệu năng & tài nguyên
+- Giữ Android/Windows nhẹ khi chạy nền: ưu tiên sự kiện có sẵn, hẹn đúng thời điểm, chỉ cập nhật đồng hồ mỗi giây khi đang hiển thị, gộp dữ liệu vào nhịp liên lạc sẵn có.
+- Giới hạn tác vụ mạng đồng thời, đặt timeout, giãn retry khi lỗi liên tiếp; giải phóng timer/callback/luồng/kết nối/lớp phủ khi kết thúc vòng đời.
+- Kiểm tra lúc ngủ, tắt màn hình, mất mạng; ghi rõ phần đã đo thật vs mô phỏng/đọc mã.
 
-## Hiệu năng và tài nguyên
+## Tài liệu & bảo mật
+- Không đưa cấu hình thật (IP LAN, URL, tên máy, token, mật khẩu, khóa) vào repo/mockup/test; dùng placeholder (`IP_LAN_CUA_BAN`, `URL_API_CUA_BAN`).
+- Viết ngắn gọn, không lặp lại. `README.md` cho cài đặt/sử dụng, `VERIFICATION.md` cho kết quả test mới nhất & giới hạn (chỉ ghi việc đã chạy thật). Commit và push thay đổi + ghi chú bàn giao lên GitHub.
 
-- Giữ ứng dụng Android và Windows nhẹ khi chạy nền. Ưu tiên sự kiện có sẵn và hẹn đúng thời điểm cần xử lý. Chỉ cập nhật đồng hồ mỗi giây khi cần hiển thị. Gửi dữ liệu cùng chu kỳ liên lạc hiện có nếu phù hợp.
-- Giới hạn số tác vụ mạng đồng thời, đặt thời gian chờ và giãn khoảng thử lại khi lỗi liên tiếp. Dừng lịch chờ, hủy đăng ký callback và giải phóng luồng, kết nối, lớp phủ khi vòng đời tương ứng kết thúc.
-- Kiểm tra lúc máy chờ, màn hình tắt, mất mạng và qua nhiều lượt sử dụng. Khi có thiết bị thật, đo RAM và CPU trước/sau trong cùng điều kiện. Ghi rõ phần đã đo và phần mới kiểm tra bằng mã nguồn hoặc mô phỏng.
+## Tối ưu token
+- Tìm vị trí bằng `rg`/tìm kiếm trước khi mở tệp; chỉ đọc đúng khoảng dòng cần sửa, không đọc toàn bộ tệp lớn (>200 dòng) hoặc `README.md` khi bản đồ và lệnh dưới đây đã đủ.
+- Không đọc `docs/*-mockup.html` hoặc `docs/verification-archive.md` trừ khi được yêu cầu sửa mockup/tra cứu lịch sử; luôn giữ chúng trong `.ignore`, `.cursorignore`, `.claudeignore`.
+- Chỉ giữ kết quả kiểm thử phiên bản mới nhất trong `VERIFICATION.md`; chuyển bản cũ sang `docs/verification-archive.md` khi sang chu kỳ phát hành mới.
+- Viết ngắn gọn; khi thêm/đổi vị trí tệp chính, cập nhật lại mục **Bản đồ mã nguồn**.
 
-## Tài liệu và bàn giao
+## Bản đồ mã nguồn (tránh dò file)
+- `server/`: `server.py` (HTTP), `controller.py` (lượt/thống kê), `devices.py` (thiết bị/token), `updates.py` & `server-update.py` (OTA), `web/` (`index.html`, `app.js`, `style.css`), `test_server.py`, `test_updates.py`.
+- `android/app/src/main/java/.../remotetimerlock/`: `ParentActivity.kt`, `LockService.kt`, `Protocol.kt`, `TimerState.kt`, `PollPacing.kt`, `UsageOutbox.kt`, `ApkUpdate.kt`, `Endpoint.kt`; test: `android/app/src/testStandalone/`.
+- `windows/`: `TimerApplication.cs`, `DeviceClient.cs`, `GateForm.cs`, `UpdateForm.cs`, `WindowsUpdate.cs`, `WindowsScreen.cs`, `update-client.ps1`.
+- `scripts/`: `create-release-keys.sh`, `setup-release-secrets.sh`, `prepare-release.sh`.
 
-- Không đưa cấu hình triển khai thật vào repo, mockup hoặc gói bàn giao. IP LAN, URL nội bộ, tên máy riêng, token, mật khẩu và khóa do người dùng khai báo tại nơi triển khai. Tài liệu và cấu hình mẫu dùng placeholder, chẳng hạn `IP_LAN_CUA_BAN` hoặc `URL_API_CUA_BAN`. Kiểm thử chỉ dùng dữ liệu giả.
-- Viết ngắn gọn, dẫn tới tệp hoặc mục liên quan và tránh lặp lại nội dung. Khi hoàn thành, ghi vào repo các thay đổi, quyết định cần biết, kết quả kiểm thử và việc còn lại để phiên sau tiếp nối. Commit và đẩy các thay đổi cùng ghi chú bàn giao lên GitHub. Không để thông tin cần cho bàn giao chỉ trong máy local hoặc chat.
-- Đặt tài liệu đúng chỗ: `README.md` cho cài đặt và sử dụng, `VERIFICATION.md` cho kết quả kiểm thử và giới hạn đã biết. Chỉ ghi những gì thực sự đã chạy và kết quả quan sát được.
-
-## Cấu trúc repo
-
-- `android/` chứa ứng dụng Android, cấu hình build và kiểm thử Kotlin.
-- `server/` chứa máy chủ Python, tập lệnh triển khai và kiểm thử Python. Giao diện web nằm trong `server/web/`.
-- `windows/` chứa client Windows, cấu hình mẫu và tập lệnh đăng ký tự chạy sau đăng nhập.
-- Đặt tệp mới cạnh thành phần liên quan và dùng tên dễ tìm. Khi di chuyển tệp, cập nhật các đường dẫn trong tài liệu, tập lệnh và cấu hình liên quan.
+## Lệnh kiểm thử nhanh
+- Server: `python3 -m unittest discover -s server -v`
+- Android: `gradle -p android :app:assembleDebug` (hoặc `android/build-offline.ps1` trên Windows)
+- Windows: `dotnet build windows/TimerLock.Windows.csproj`

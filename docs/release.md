@@ -1,0 +1,21 @@
+# Thiết lập ký và phát hành chung
+
+Nếu đã cài GitHub CLI, JDK và OpenSSL trên máy cá nhân, cách nhanh nhất là đăng nhập bằng tài khoản quản trị repo (`gh auth login --hostname github.com --web`), rồi chạy từ checkout:
+
+```sh
+bash scripts/setup-release-secrets.sh "$HOME/TimerLockSigning"
+```
+
+Script kiểm tra quyền trước khi tạo khóa, tạo `release-signing` giới hạn vào `main` nếu chưa có, rồi tải bốn secret ký lên GitHub. Script dừng nếu phát hiện một trong bốn secret đã tồn tại. Giữ thư mục sao lưu mới ở nơi riêng tư, vì GitHub không trả lại giá trị các secret đã nạp.
+
+Trên máy tin cậy, sao lưu khóa riêng và mật khẩu ngoài repo. Android dùng khóa hiện tại của APK 2.0.1, nhập vào PKCS12 với alias `timer-lock-android`. Server dùng khóa riêng `release-private.pem` để ký manifest OTA.
+
+- **Android:** APK phát hành giữ chứng chỉ ký của 2.0.1.
+- **Máy chủ:** dùng gói `dashboard-bootstrap` để cài lần đầu có OTA. Khi cài, truyền `RTL_RELEASE_PUBLIC_KEY` trỏ tới `release-public.pem` trong gói sau khi đối chiếu với khóa công khai trên máy tạo khóa. Khi nâng cấp máy đang dùng, chỉ truyền `RTL_DEVICE_BIND` nếu muốn đổi địa chỉ nghe API.
+- **Windows:** workflow **Package Windows client** ký EXE bằng Authenticode. Release chung ký cả manifest Windows để `autoupdate.bat` kiểm tra khi bạn chạy thủ công. Certificate `windows-signing-public.cer` xác minh EXE, còn `release-public.cer` xác minh manifest. Chứng chỉ Authenticode này tự ký.
+
+Trong GitHub Environment `release-signing`, đặt `ANDROID_SIGNING_P12_B64` và `RELEASE_SIGNING_KEY_B64` là Base64 của hai tệp khóa riêng, cùng `ANDROID_SIGNING_PASSWORD` và `RELEASE_SIGNING_PASSWORD`. Chỉ khi cần workflow tự Publish, thêm `RELEASE_POLICY_TOKEN` có quyền **Administration: Read** cho repo để xác nhận Immutable Releases trước khi phát hành. Giới hạn môi trường vào `main`.
+
+Thêm `WINDOWS_SIGNING_PFX_B64` và `WINDOWS_SIGNING_PASSWORD` vào cùng môi trường ký Windows.
+
+Chạy **Package Timer Lock components** trên `main` và chọn `android`, `server`, `windows` hoặc `all`. Các gói được build độc lập. Phát hành artifact đã xác minh thành Release bất biến theo tag `android-vX.Y.Z`, `server-vX.Y.Z` hoặc `windows-vX.Y.Z` tương ứng. Hai trình OTA chỉ tìm tag của chính mình. Khi chỉ sửa một thành phần, chỉ tăng phiên bản thành phần đó và chạy lại mục đó. Với Android, tăng cả `versionCode`.
