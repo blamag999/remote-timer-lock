@@ -25,38 +25,104 @@ legend { padding: 0; margin-bottom: 9px; font-weight: 700; }
 .stage { width: 100%; min-height: 400px; border-radius: 22px; background: #dce4de; padding: 16px; display: grid; place-items: center; }
 .frame { position: relative; overflow: hidden; border-radius: 18px; background: #172823; box-shadow: 0 12px 34px #26372a36; }
 .device { position: absolute; inset: 0 auto auto 0; display: flex; flex-direction: column; transform-origin: top left; padding: 9px; container-type: size; background: #162521; }
-/* Android colors and dimensions from TimerUi.kt, LockService.kt and ParentActivity.kt. */
-.app { --ink: #142d24; --muted: #506559; --surface: #fafcfb; --tint: #e6f3eb; --accent: #19593e; display: flex; flex-direction: column; position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 14px; background: var(--surface); color: var(--ink); font: 16px Roboto, Arial, sans-serif; }
-.app.large-text { font-size: 20.8px; }
+/* Retain the APK palette and scale content within the simulated device. */
+.app { --ink: #142d24; --muted: #506559; --surface: #fafcfb; --tint: #e6f3eb; --accent: #19593e; --type-scale: 1; --gutter: clamp(20px, 7cqi, 64px); --space: clamp(12px, 2.2cqi, 22px); display: flex; flex-direction: column; position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 14px; background: var(--surface); color: var(--ink); font: calc(clamp(16px, 13px + .85cqi, 20px) * var(--type-scale)) / 1.45 Roboto, Arial, sans-serif; }
+.app.large-text { --type-scale: 1.3; }
 .system-bar { height: 24px; flex: 0 0 24px; background: var(--accent); color: white; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: .75em; }
 .navigation-bar { height: 24px; flex: 0 0 24px; background: var(--ink); display: grid; place-items: center; }
 .navigation-bar::after { content: ''; border-radius: 3px; width: 72px; height: 3px; background: #fff; }
 .screen { flex: 1; min-height: 0; overflow: auto; }
 .screen[hidden], .keyboard[hidden] { display: none; }
-.lock { display: flex; flex-direction: column; padding: 12px 24px 24px; background: var(--tint); }
-.lock-header { display: flex; justify-content: flex-end; }
-.lock .hero { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
-.lock h2 { min-height: 86px; display: grid; place-items: center; margin: 0; font-size: 2em; }
-.lock .copy { display: grid; place-items: center; min-height: 46px; margin: 0; color: var(--muted); }
-.app button { min-height: 48px; padding: 6px 16px; border-radius: 3px; border: 0; box-shadow: inset 0 4px var(--button-bed), inset 0 -4px var(--button-bed); background: var(--tint); color: var(--ink); font-size: .875em; font-weight: 500; }
-.app button.primary { color: white; background: var(--accent); }
-.lock button { --button-bed: #e6f3eb; }
-.lock-header button { filter: drop-shadow(0 1px 1px #142d2440); }
-.lock .primary { width: 180px; }
-.content { padding: 26px 20px; --button-bed: #fafcfb; }
-.content h2 { margin: 0; padding: 7px 0; font-size: 1.875em; }
-.content h3 { margin: 0; padding: 7px 0; font-size: 1.25em; }
-.content p, .content label { display: block; margin: 0; padding: 7px 0; }
-.content small { display: block; padding: 7px 0; font-size: .875em; }
-.content input { width: 100%; min-height: 46px; padding: 10px 12px; border: 0; border-radius: 8px; background: var(--tint); color: inherit; }
-.content button { display: block; width: 100%; }
-.status { min-height: 14px; }
-.overlay-demo { position: relative; min-height: 100%; padding: 68px 6% 24px; background: #eef1ee; --button-bed: #eef1ee; }
-.overlay-demo h2 { margin: 0; font-size: 1.5em; }
-.overlay-demo .copy { color: var(--muted); }
-.counter { position: absolute; top: 12px; right: 12px; padding: 6px 11px; background: var(--accent); color: white; border-radius: 9px; font-size: .9375em; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
-.keyboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 8px 7%; background: #dce7df; --button-bed: #dce7df; }
-.keyboard button { min-height: 38px; padding: 4px; }
+.lock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  padding: clamp(12px, 2.4cqh, 28px) var(--gutter) clamp(22px, 5cqh, 56px);
+  background: var(--tint);
+}
+.lock-header { display: flex; justify-content: flex-end; width: min(100%, 600px); margin-inline: auto; }
+.lock .hero {
+  width: min(100%, 560px);
+  margin: auto;
+  display: grid;
+  justify-items: center;
+  gap: var(--space);
+  text-align: center;
+}
+.lock h2 {
+  max-width: 22ch;
+  margin: 0;
+  font-size: clamp(1.55em, 1.1em + 2.5cqi, 2.3em);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.lock .copy { max-width: 38ch; margin: 0; color: var(--muted); text-wrap: pretty; }
+.lock .copy:empty { display: none; }
+.app button {
+  min-height: clamp(48px, 7cqh, 62px);
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #b3cbbd;
+  background: var(--tint);
+  color: var(--ink);
+  font-size: .95em;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.app button.primary { color: white; background: var(--accent); border-color: var(--accent); }
+.lock .primary { width: clamp(160px, 64%, 280px); max-width: 100%; margin-top: 4px; }
+.pin, .grant { display: flex; flex-direction: column; }
+.content {
+  width: min(calc(100% - 2 * var(--gutter)), var(--content-max, 480px));
+  margin-inline: auto;
+  padding-block: clamp(20px, 4cqh, 44px);
+  overflow-wrap: anywhere;
+}
+.pin .content { --content-max: 380px; margin-block: auto; }
+#grant .content { --content-max: 420px; margin-block: auto; }
+.content h2 {
+  margin: 0 0 var(--space);
+  font-size: clamp(1.4em, 1.12em + 1.55cqi, 1.9em);
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+.content h3 { margin: 0 0 8px; font-size: 1.15em; line-height: 1.25; }
+.content p, .content label { display: block; margin: 0; padding-block: 6px; }
+.content small { display: block; padding-block: 6px; color: var(--muted); font-size: .875em; }
+.content input {
+  width: 100%;
+  min-height: clamp(48px, 7cqh, 56px);
+  padding: 10px 12px;
+  border: 1px solid #b3cbbd;
+  border-radius: 8px;
+  background: var(--tint);
+  color: inherit;
+}
+.content-group + .content-group { margin-top: var(--space); padding-top: var(--space); border-top: 1px solid #d6e6dc; }
+.content-group > button { max-width: 100%; }
+.actions {
+  display: grid;
+  width: min(100%, 300px);
+  gap: 8px;
+  margin: var(--space) auto 0;
+}
+.durations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.durations button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.content .status { padding: 0; }
+.content .status:not(:empty) { padding-block: 6px; }
+.overlay-demo { position: relative; min-height: 100%; padding-block: 68px 24px; background: #eef1ee; }
+.overlay-content { width: min(calc(100% - 2 * var(--gutter)), 480px); margin-inline: auto; text-align: center; }
+.overlay-content h2 { margin: 0; font-size: 1.5em; }
+.overlay-content .copy { color: var(--muted); }
+.counter {
+  position: absolute; top: 12px; right: clamp(12px, 2cqi, 22px);
+  padding: 6px 11px; background: var(--accent); color: white; border-radius: 9px;
+  font-size: .9375em; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none;
+}
+.keyboard { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; width: min(calc(100% - 2 * var(--gutter)), 420px); margin-inline: auto; padding: 8px; background: #dce7df; border-radius: 10px 10px 0 0; }
+.app .keyboard button { min-height: 42px; padding: 4px; }
 figcaption { margin: 10px 2px; color: #41554f; font-size: .92rem; }
 @media (max-width: 700px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
@@ -68,7 +134,7 @@ figcaption { margin: 10px 2px; color: #41554f; font-size: .92rem; }
 <body>
 <main>
   <h1>Remote Timer Lock</h1>
-  <p class="lead">Giao diện APK 2.0.1 mô phỏng theo mã Android và tệp APK có sẵn.</p>
+  <p class="lead">Bố cục co giãn đề xuất cho giao diện Android 2.0.1.</p>
   <div class="layout">
     <aside class="controls" aria-label="Điều khiển mockup">
       <fieldset id="profiles">
@@ -115,9 +181,11 @@ figcaption { margin: 10px 2px; color: #41554f; font-size: .92rem; }
               <section class="screen" id="running" hidden>
                 <div class="overlay-demo">
                   <output class="counter" id="countdown" aria-label="Thời gian còn lại">30:00</output>
-                  <h2>Ứng dụng bên dưới lớp phủ</h2>
-                  <p class="copy" id="touch-status">Ô đếm nằm trên góc phải khi sử dụng ứng dụng khác.</p>
-                  <button data-sample="Xem">Thử chạm</button>
+                  <div class="overlay-content">
+                    <h2>Ứng dụng bên dưới lớp phủ</h2>
+                    <p class="copy" id="touch-status">Ô đếm nằm trên góc phải khi sử dụng ứng dụng khác.</p>
+                    <button data-sample="Xem">Thử chạm</button>
+                  </div>
                 </div>
               </section>
               <section class="screen lock" id="ended" hidden>
@@ -134,44 +202,58 @@ figcaption { margin: 10px 2px; color: #41554f; font-size: .92rem; }
                   <label for="pin-code">Mật khẩu hoặc PIN</label>
                   <input id="pin-code" type="password" autocomplete="off">
                   <p class="status"></p>
-                  <button class="primary" id="confirm">Xác nhận</button>
-                  <button class="pin-back">Quay lại</button>
+                  <div class="actions">
+                    <button class="primary" id="confirm">Xác nhận</button>
+                    <button class="pin-back">Quay lại</button>
+                  </div>
                 </div>
               </section>
-              <section class="screen" id="grant" hidden>
+              <section class="screen grant" id="grant" hidden>
                 <div class="content">
                   <h2>Chọn thời gian sử dụng</h2>
                   <p id="selection">Đã chọn 30 phút</p>
                   <label for="minutes">Số phút tùy chỉnh</label>
                   <input id="minutes" type="number" min="1" max="1440">
                   <p class="status" id="grant-status" aria-live="polite"></p>
-                  <button data-minutes="15">15 phút</button>
-                  <button data-minutes="30">30 phút</button>
-                  <button data-minutes="60">60 phút</button>
-                  <button data-minutes="120">120 phút</button>
-                  <button class="primary" id="grant-confirm">Xác nhận</button>
-                  <button class="pin-back">Quay lại</button>
+                  <div class="durations" role="group" aria-label="Thời gian có sẵn">
+                    <button data-minutes="15" aria-pressed="false">15 phút</button>
+                    <button data-minutes="30" aria-pressed="true">30 phút</button>
+                    <button data-minutes="60" aria-pressed="false">60 phút</button>
+                    <button data-minutes="120" aria-pressed="false">120 phút</button>
+                  </div>
+                  <div class="actions">
+                    <button class="primary" id="grant-confirm">Xác nhận</button>
+                    <button class="pin-back">Quay lại</button>
+                  </div>
                 </div>
               </section>
               <section class="screen settings" id="settings" hidden>
                 <div class="content">
                   <h2>Thiết lập nguyên tắc</h2>
-                  <p><strong>Dịch vụ trợ năng · Đang bật</strong></p>
-                  <button data-system>Mở cài đặt trợ năng</button>
-                  <p><strong>Bảo vệ chống gỡ trực tiếp · Đang tắt</strong></p>
-                  <button data-system>Bật bảo vệ</button>
-                  <h3>Điều khiển từ xa</h3>
-                  <label for="server-url">URL máy chủ (HTTP LAN hoặc HTTPS)</label>
-                  <input id="server-url" type="url" value="http://192.168.31.11:8766">
-                  <label for="device-token">Token thiết bị</label>
-                  <input id="device-token" type="password" autocomplete="off">
-                  <small>Bỏ trống token nếu giữ kết nối hiện tại.</small>
-                  <label for="new-pin">Đổi mã xác nhận</label>
-                  <input id="new-pin" type="password" autocomplete="off">
-                  <small>Tối thiểu 8 ký tự. Bỏ trống để giữ mã hiện tại.</small>
-                  <p class="status" id="settings-status" aria-live="polite"></p>
-                  <button class="primary pin-back">Hoàn tất cài đặt</button>
-                  <button class="pin-back">Quay lại</button>
+                  <div class="content-group">
+                    <p><strong>Dịch vụ trợ năng · Đang bật</strong></p>
+                    <button data-system>Mở cài đặt trợ năng</button>
+                  </div>
+                  <div class="content-group">
+                    <p><strong>Bảo vệ chống gỡ trực tiếp · Đang tắt</strong></p>
+                    <button data-system>Bật bảo vệ</button>
+                  </div>
+                  <div class="content-group">
+                    <h3>Điều khiển từ xa</h3>
+                    <label for="server-url">URL máy chủ (HTTP LAN hoặc HTTPS)</label>
+                    <input id="server-url" type="url" value="http://192.168.31.11:8766">
+                    <label for="device-token">Token thiết bị</label>
+                    <input id="device-token" type="password" autocomplete="off">
+                    <small>Bỏ trống token nếu giữ kết nối hiện tại.</small>
+                    <label for="new-pin">Đổi mã xác nhận</label>
+                    <input id="new-pin" type="password" autocomplete="off">
+                    <small>Tối thiểu 8 ký tự. Bỏ trống để giữ mã hiện tại.</small>
+                    <p class="status" id="settings-status" aria-live="polite"></p>
+                  </div>
+                  <div class="actions">
+                    <button class="primary pin-back">Hoàn tất cài đặt</button>
+                    <button class="pin-back">Quay lại</button>
+                  </div>
                 </div>
               </section>
               <div id="keyboard" class="keyboard" aria-label="Bàn phím minh họa" hidden></div>
@@ -264,7 +346,9 @@ document.querySelector('#large-text').onchange = event => app.classList.toggle('
 keyboardToggle.onchange = () => showKeyboard(keyboardToggle.checked);
 for (const button of document.querySelectorAll('.pin-back')) button.onclick = () => showScreen(previousLock);
 const minutesInput = document.querySelector('#minutes');
-for (const button of document.querySelectorAll('[data-minutes]')) button.onclick = () => {
+const durationButtons = [...document.querySelectorAll('[data-minutes]')];
+for (const button of durationButtons) button.onclick = () => {
+  for (const option of durationButtons) option.setAttribute('aria-pressed', option === button);
   selectedMinutes = Number(button.dataset.minutes);
   minutesInput.value = '';
   document.querySelector('#selection').textContent = 'Đã chọn ' + selectedMinutes + ' phút';
