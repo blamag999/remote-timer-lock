@@ -6,6 +6,8 @@ Mở [mockup bố cục đề xuất cho APK 2.0.1](docs/android-mockup.html) tr
 
 Trong **Cài đặt phụ huynh**, tab **Thiết lập** có mục chỉnh chu kỳ 10–120 giây. Tab **Khóa & Cập nhật** có danh sách ứng dụng để thêm hoặc xóa ngoại lệ, tùy chọn tạm dừng media và OTA theo yêu cầu. Các thao tác dùng dữ liệu mô phỏng.
 
+Mockup Android và luồng thao tác đã được chốt tại commit `f3aca64`. Mở [mockup dashboard web](docs/web-mockup.html) từ checkout để duyệt thông tin thiết bị và **Cập nhật máy chủ**. Mục **Kịch bản mô phỏng** cho phép thử cập nhật thành công hoặc khôi phục bản trước.
+
 Web phụ huynh cấp thời gian cho những máy tính bảng Android 9 trở lên đã đăng ký. Khi nhận lượt, máy hiện **Bạn được dùng trong … phút**. Bộ đếm chỉ chạy sau khi người dùng bấm **Bắt đầu**. Trong lượt dùng, đồng hồ thu nhỏ ở góc trên. Khi hết giờ hoặc nhận **Khóa ngay**, máy hiện **Hết thời gian** và khóa.
 
 ## 1. Cài máy chủ trên Armbian TX3 Mini

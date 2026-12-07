@@ -1,5 +1,10 @@
 # Build và kiểm thử ngày 06/12/2026
 
+## Mockup dashboard web
+
+- Dựa trên dashboard hiện hành. Thêm phiên bản APK, chu kỳ và lần liên lạc cuối theo từng thiết bị, cùng luồng cập nhật máy chủ theo yêu cầu.
+- Chromium đã qua 8 tổ hợp chiều rộng và giao diện sáng/tối. Đã thử tạo, đổi tên, xem token, gỡ kết nối, cấp giờ, khóa, lọc lịch sử, hủy cập nhật, cập nhật thành công và khôi phục bản trước. Các thao tác dùng dữ liệu trong bộ nhớ và không gọi API thật.
+
 ## Mockup giao diện hiện hành của APK 2.0.1
 
 - Xác nhận APK có sẵn là 2.0.1 (versionCode 4) và đối chiếu nhãn trong DEX với `TimerUi.kt`, `LockService.kt` và `ParentActivity.kt`. Mockup dùng màu, kích thước và thứ tự thành phần từ mã Android.

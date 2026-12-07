@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Remote Timer Lock · Mockup web</title>
+<link rel="stylesheet" href="../server/web/style.css">
+<style>
+.shell .demo-label { font-size: 14px; }
+.shell .server-update { display: grid; gap: 9px; border-top: 1px solid var(--line); padding-top: 16px; }
+.shell .server-update button { justify-self: start; }
+.shell .server-update .update-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.shell .server-update [role="status"] { min-height: 1.45em; font-size: 14px; }
+.shell .server-update select { width: auto; max-width: 100%; }
+.shell .device { align-items: start; }
+.shell .device-meta { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--subtle); }
+.shell .device-meta div { min-width: 0; }
+.shell .device-meta dd { margin: 0; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+</style>
+<main class="shell">
+  <header class="top"><strong>◷ &nbsp; Remote Timer Lock</strong><p class="demo-label">Mockup · Dữ liệu mô phỏng</p></header>
+  <div class="content">
+    <section class="grant" aria-labelledby="devices-title">
+      <h1 id="devices-title">Quản lý thiết bị</h1>
+      <form id="add-device" class="compact">
+        <label for="new-name">Tên nhận diện</label>
+        <input id="new-name" maxlength="32" placeholder="Ví dụ: Fire phòng khách" required>
+        <label for="new-token">Token do bạn đặt</label>
+        <div class="form-row">
+          <input id="new-token" type="password" maxlength="128" pattern="[A-Za-z0-9._\-]+" placeholder="Ví dụ: fire-phong-khach" autocomplete="off" required>
+          <button type="button" id="toggle-token" aria-pressed="false">Hiện</button>
+        </div>
+        <button class="primary">Tạo thiết bị</button>
+      </form>
+      <p id="device-feedback" role="status"></p>
+    </section>
+    <div class="command-header">
+      <label for="device-picker">Chọn thiết bị để cấp phép</label>
+      <div class="picker-row">
+        <select id="device-picker" disabled><option>Chưa có máy</option></select>
+        <span id="pair-state" role="img" aria-label="Token chưa dùng" title="Token chưa dùng" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2m2 6a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg>
+        </span>
+        <button type="button" id="reload" aria-label="Cập nhật danh sách thiết bị" title="Cập nhật danh sách thiết bị">↻</button>
+      </div>
+    </div>
+    <form id="rename-device" class="compact" hidden>
+      <label for="rename-name">Đổi tên thiết bị đang chọn</label>
+      <div class="form-row"><input id="rename-name" maxlength="32" required><button>Lưu tên</button></div>
+    </form>
+    <div id="device-token-controls" class="device-actions" hidden>
+      <button type="button" id="view-token" aria-expanded="false" aria-controls="device-token">Xem token</button>
+      <output id="device-token" hidden></output>
+      <button type="button" class="danger" id="unpair">Gỡ kết nối</button>
+    </div>
+    <div id="unpair-confirm" class="confirm" hidden>
+      <p>Gỡ kết nối thiết bị đang chọn? Token sẽ dùng được để ghép lại và lệnh đang chờ sẽ bị hủy.</p>
+      <div class="device-actions">
+        <button type="button" id="unpair-cancel">Quay lại</button>
+        <button type="button" id="unpair-accept" class="danger">Xác nhận gỡ</button>
+      </div>
+    </div>
+    <p id="pair-feedback" role="status"></p>
+    <section class="device" aria-label="Trạng thái máy tính bảng">
+      <div>
+        <p id="device-name"></p><h2 id="device-state">Chưa nhận được trạng thái</h2>
+        <dl class="device-meta" aria-label="Thông tin thiết bị">
+          <div><dt>Phiên bản APK</dt><dd id="apk-version">—</dd></div>
+          <div><dt>Chu kỳ liên lạc</dt><dd id="poll-period">—</dd></div>
+          <div><dt>Liên lạc lần cuối</dt><dd id="last-contact">—</dd></div>
+        </dl>
+      </div>
+      <div class="device-actions">
+        <span id="status" class="badge" role="status">Đang kết nối…</span>
+        <button type="button" id="lock" class="danger">Khóa ngay</button>
+      </div>
+    </section>
+    <p class="ack" id="ack" aria-live="polite"></p>
+    <p id="error" role="alert"></p>
+    <section class="grant" aria-labelledby="grant-title">
+      <h2 id="grant-title">Cho phép sử dụng</h2>
+      <form id="grant-form">
+        <div class="presets" role="group" aria-label="Thời lượng sử dụng">
+          <button type="button" data-grant="30" aria-pressed="false">30 phút</button>
+          <button type="button" data-grant="60" aria-pressed="false">60 phút</button>
+          <input type="number" id="minutes" aria-label="Số phút tùy chỉnh" min="1" max="1440" placeholder="Tùy chỉnh">
+        </div>
+        <button class="primary" id="send" disabled>Bắt đầu</button>
+      </form>
+    </section>
+    <section class="history" aria-labelledby="history-title">
+      <div class="heading"><h2 id="history-title">Lịch sử lệnh</h2><p>Lưu tối đa 30 ngày</p></div>
+      <label class="picker-row" for="history-filter">Xem lịch sử
+        <select id="history-filter"><option value="all">Tất cả thiết bị</option><option value="selected">Thiết bị đang chọn</option></select>
+      </label>
+      <table><thead><tr><th scope="col">Thời điểm</th><th scope="col">Tên thiết bị</th><th scope="col">Lệnh đã gửi</th><th scope="col">Kết quả</th></tr></thead>
+      <tbody id="history"></tbody></table>
+      <button type="button" id="more" hidden>Xem thêm</button>
+    </section>
+    <section class="server-update" aria-labelledby="server-update-title">
+      <div class="heading">
+        <h2 id="server-update-title">Cập nhật máy chủ</h2>
+        <p>Phiên bản hiện tại: <strong id="server-version">2.0.1</strong></p>
+      </div>
+      <button type="button" id="check-server-update">Kiểm tra bản cập nhật</button>
+      <div id="release-info" hidden>
+        <strong>Bản mẫu 2.0.2</strong>
+        <p>Hiển thị phiên bản APK và chu kỳ liên lạc của từng thiết bị.</p>
+      </div>
+      <button class="primary" type="button" id="prepare-server-update" hidden>Tải và cài đặt</button>
+      <div class="confirm" id="confirm-server-update" hidden>
+        <p>Máy chủ sẽ khởi động lại trong khi cập nhật. Thiết lập và lịch sử lệnh được giữ lại.</p>
+        <div class="update-actions">
+          <button type="button" id="cancel-server-update">Quay lại</button>
+          <button class="primary" type="button" id="install-server-update">Xác nhận cập nhật</button>
+        </div>
+      </div>
+      <p id="server-update-status" role="status"></p>
+      <details>
+        <summary>Kịch bản mô phỏng</summary>
+        <label for="update-scenario">Kết quả kiểm tra sau khi khởi động</label>
+        <select id="update-scenario">
+          <option value="success">Thành công</option>
+          <option value="rollback">Thất bại và trở về bản trước</option>
+        </select>
+      </details>
+    </section>
+  </div>
+</main>
+<script src="web-mockup.js" defer></script>
+<script src="../server/web/app.js" defer></script>
