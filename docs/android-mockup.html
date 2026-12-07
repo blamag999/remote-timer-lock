@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote Timer Lock · Mockup Android</title>
+<style>
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #182a27; background: #efefe9; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid #347a68; outline-offset: 3px; }
+main { max-width: 1180px; margin: auto; padding: clamp(16px, 4vw, 52px); }
+h1 { margin: 0 0 8px; font-size: clamp(28px, 5vw, 52px); letter-spacing: -.05em; }
+.lead { margin: 0 0 28px; color: #41554f; }
+.layout { display: grid; grid-template-columns: 225px minmax(0, 1fr); gap: 20px; align-items: start; }
+.controls { display: grid; gap: 12px; padding: 18px; background: #fffefa; border: 1px solid #d9ded6; border-radius: 20px; }
+fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 5px; }
+legend { padding: 0; margin-bottom: 9px; font-weight: 700; }
+.controls button { text-align: left; border: 1px solid transparent; color: inherit; border-radius: 10px; background: #f4f5ef; padding: 9px 11px; min-height: 44px; }
+.controls button[aria-pressed="true"] { background: #d4ebdf; border-color: #89b2a0; font-weight: 700; }
+.controls label { display: flex; align-items: center; min-height: 44px; gap: 8px; }
+.preview { min-width: 0; margin: 0; }
+.stage { width: 100%; min-height: 400px; border-radius: 22px; background: #dce4de; padding: 16px; display: grid; place-items: center; }
+.frame { position: relative; overflow: hidden; border-radius: 18px; background: #172823; box-shadow: 0 12px 34px #26372a36; }
+.device { position: absolute; inset: 0 auto auto 0; display: flex; flex-direction: column; transform-origin: top left; padding: 9px; container-type: size; background: #162521; }
+.app { display: flex; flex-direction: column; position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 14px; background: #f8f8ef; color: #162e26; font-size: 1em; }
+.app.large-text { font-size: 1.3em; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 5%; background: #eaf0e6; font-size: .82em; }
+.topbar span:last-child { text-align: right; }
+.screen { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+.screen[hidden], .keyboard[hidden] { display: none; }
+.content { width: min(88%, 560px); margin: auto; padding: clamp(20px, 4cqh, 38px) 0; }
+.hero { text-align: center; }
+.eyebrow { color: #315d4e; font-weight: 700; margin: 0 0 10px; }
+.app h2 { margin: 0; font-size: clamp(1.65em, 4.5cqi, 2.65em); line-height: 1.12; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.metric { font-size: clamp(2.5em, 10cqi, 3.75em); font-weight: 800; letter-spacing: -.06em; margin: 8px 0; line-height: 1; }
+.copy { margin: 12px 0 0; color: #415951; line-height: 1.5; }
+.actions { display: grid; gap: 10px; margin-top: clamp(20px, 4cqh, 40px); }
+.app button { min-height: clamp(52px, 8cqh, 72px); padding: 10px 14px; border-radius: 14px; border: 1px solid #a4b7ac; background: #fcfcf6; color: #244638; font-weight: 700; }
+.app button.primary { color: #fff; border-color: #18523f; background: #18523f; }
+.settings .content, .pin .content { margin: auto; }
+.fields { display: grid; gap: 14px; margin-top: 20px; }
+.fields label { display: grid; gap: 6px; font-weight: 650; }
+.fields input { min-width: 0; width: 100%; min-height: 48px; padding: 9px 11px; border-radius: 10px; border: 1px solid #a4b7ac; background: white; color: inherit; }
+.overlay-demo { position: relative; min-height: 100%; padding: 80px 6% 28px; background: #f0f2e9; }
+.counter { position: absolute; top: 14px; right: 5%; padding: 7px 12px; background: #18523f; color: white; border-radius: 13px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
+.samples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; margin-top: 20px; }
+.samples button { min-height: 85px; }
+.keyboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 8px 7%; background: #dce7df; }
+.keyboard button { min-height: 38px; padding: 4px; border-radius: 8px; }
+figcaption { margin: 10px 2px; color: #41554f; font-size: .92rem; }
+@container (min-width: 800px) and (orientation: landscape) {
+  .lock .content { width: min(86%, 830px); display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(24px, 5cqi, 60px); align-items: center; }
+  .lock .hero { text-align: left; }
+  .lock .actions { margin: 0; }
+}
+@media (max-width: 700px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  fieldset { display: flex; flex-wrap: wrap; }
+  .stage { min-height: 280px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Remote Timer Lock</h1>
+  <p class="lead">Mockup Android để duyệt bố cục, cỡ chữ và vùng chạm.</p>
+  <div class="layout">
+    <aside class="controls" aria-label="Điều khiển mockup">
+      <fieldset id="profiles">
+        <legend>Kích thước thiết bị</legend>
+        <button data-profile="portrait">10 inch · Dọc</button>
+        <button data-profile="landscape">10 inch · Ngang</button>
+        <button data-profile="small">Dưới 10 inch · Dọc</button>
+      </fieldset>
+      <fieldset id="screens">
+        <legend>Màn hình</legend>
+        <button data-screen="waiting">Chờ bắt đầu</button>
+        <button data-screen="running">Đang đếm</button>
+        <button data-screen="ended">Hết thời gian</button>
+        <button data-screen="pin">Nhập mã xác nhận</button>
+        <button data-screen="settings">Cài đặt phụ huynh</button>
+      </fieldset>
+      <label><input id="large-text" type="checkbox"> Cỡ chữ lớn</label>
+    </aside>
+    <figure class="preview">
+      <div class="stage">
+        <div class="frame">
+          <div class="device">
+            <div class="app">
+              <header class="topbar"><strong>Remote Timer Lock</strong><span id="orientation"></span></header>
+              <section class="screen lock" id="waiting">
+                <div class="content">
+                  <div class="hero">
+                    <p class="eyebrow">Chờ bắt đầu</p>
+                    <h2>Bạn được dùng trong</h2>
+                    <p class="metric">30 phút</p>
+                    <p class="copy">Bộ đếm bắt đầu khi bạn bấm Bắt đầu.</p>
+                  </div>
+                  <div class="actions">
+                    <button class="primary" data-go="running">Bắt đầu</button>
+                    <button data-pin-target="settings">Cài đặt</button>
+                  </div>
+                </div>
+              </section>
+              <section class="screen" id="running" hidden>
+                <div class="overlay-demo">
+                  <output class="counter" id="countdown" aria-label="Thời gian còn lại">30:00</output>
+                  <h2>Ứng dụng minh họa</h2>
+                  <p class="copy" id="touch-status">Chạm thử để kiểm tra vùng thao tác bên dưới ô đếm.</p>
+                  <div class="samples">
+                    <button data-sample="Đọc">Đọc</button>
+                    <button data-sample="Xem">Xem</button>
+                    <button data-sample="Nghe">Nghe</button>
+                  </div>
+                </div>
+              </section>
+              <section class="screen lock" id="ended" hidden>
+                <div class="content">
+                  <div class="hero"><p class="eyebrow">Đã khóa</p><h2>Hết thời gian</h2><p class="copy">Bạn có thể nhờ phụ huynh cấp thêm thời gian.</p></div>
+                  <div class="actions">
+                    <button class="primary" data-pin-target="waiting">Mở khóa</button>
+                    <button data-pin-target="settings">Cài đặt</button>
+                  </div>
+                </div>
+              </section>
+              <section class="screen pin" id="pin" hidden>
+                <div class="content">
+                  <h2>Nhập mã xác nhận</h2>
+                  <div class="fields">
+                    <label>Mật khẩu hoặc PIN <input id="pin-code" type="password" placeholder="Dữ liệu thử" autocomplete="off"></label>
+                    <button id="keyboard-toggle" aria-controls="keyboard" aria-expanded="false">Hiện bàn phím mẫu</button>
+                  </div>
+                  <div class="actions">
+                    <button class="primary" id="confirm">Xác nhận</button>
+                    <button data-go="ended">Quay lại</button>
+                  </div>
+                </div>
+              </section>
+              <section class="screen settings" id="settings" hidden>
+                <div class="content">
+                  <h2>Thiết lập nguyên tắc</h2>
+                  <div class="fields">
+                    <label>URL máy chủ <input type="url" value="http://192.168.31.11:8766"></label>
+                    <label>Token thiết bị <input type="password" value="du-lieu-thu"></label>
+                    <label>Chu kỳ liên lạc (giây) <input type="number" value="30" min="10" max="120"></label>
+                    <label style="display:flex;align-items:center"><input style="width:auto;min-height:initial" type="checkbox" checked> Cho phép mở ứng dụng Đồng hồ khi khóa</label>
+                  </div>
+                  <div class="actions"><button class="primary" data-go="waiting">Hoàn tất cài đặt</button></div>
+                </div>
+              </section>
+              <div id="keyboard" class="keyboard" aria-label="Bàn phím minh họa" hidden></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><span id="dimensions"></span> · Tỷ lệ xem thay đổi để vừa cửa sổ. Các kích thước là mẫu mô phỏng.</figcaption>
+    </figure>
+  </div>
+</main>
+<script>
+const profiles = {
+  portrait: { width: 720, height: 1152, label: '10 inch · Dọc' },
+  landscape: { width: 1152, height: 720, label: '10 inch · Ngang' },
+  small: { width: 360, height: 780, label: 'Dưới 10 inch · Khóa dọc' }
+};
+const stage = document.querySelector('.stage');
+const frame = document.querySelector('.frame');
+const device = document.querySelector('.device');
+const app = document.querySelector('.app');
+const profileButtons = [...document.querySelectorAll('[data-profile]')];
+const screenButtons = [...document.querySelectorAll('[data-screen]')];
+const screens = [...document.querySelectorAll('.screen')];
+const pinCode = document.querySelector('#pin-code');
+const keyboard = document.querySelector('#keyboard');
+const keyboardToggle = document.querySelector('#keyboard-toggle');
+let profile = 'portrait';
+let pinTarget = 'settings';
+let timer;
+
+function fit() {
+  const { width, height } = profiles[profile];
+  const scale = Math.min((stage.clientWidth - 32) / width, 680 / height, 1);
+  device.style.width = width + 'px';
+  device.style.height = height + 'px';
+  device.style.transform = 'scale(' + scale + ')';
+  frame.style.width = Math.round(width * scale) + 'px';
+  frame.style.height = Math.round(height * scale) + 'px';
+}
+
+function chooseProfile(name) {
+  profile = name;
+  const { width, height, label } = profiles[name];
+  document.querySelector('#orientation').textContent = label;
+  document.querySelector('#dimensions').textContent = width + ' × ' + height + ' dp';
+  for (const button of profileButtons) button.setAttribute('aria-pressed', button.dataset.profile === name);
+  fit();
+}
+
+function showKeyboard(visible) {
+  keyboard.hidden = !visible;
+  keyboardToggle.setAttribute('aria-expanded', visible);
+  keyboardToggle.textContent = visible ? 'Ẩn bàn phím mẫu' : 'Hiện bàn phím mẫu';
+}
+
+function showScreen(name) {
+  clearInterval(timer);
+  showKeyboard(false);
+  pinCode.value = '';
+  for (const screen of screens) screen.hidden = screen.id !== name;
+  for (const button of screenButtons) button.setAttribute('aria-pressed', button.dataset.screen === name);
+  if (name !== 'running') return;
+  const end = Date.now() + 30 * 60 * 1000;
+  const countdown = document.querySelector('#countdown');
+  function update() {
+    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    countdown.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+    if (left === 0) showScreen('ended');
+  }
+  update();
+  timer = setInterval(update, 250);
+}
+
+for (const button of profileButtons) button.onclick = () => chooseProfile(button.dataset.profile);
+for (const button of screenButtons) button.onclick = () => showScreen(button.dataset.screen);
+for (const button of document.querySelectorAll('[data-go]')) button.onclick = () => showScreen(button.dataset.go);
+for (const button of document.querySelectorAll('[data-pin-target]')) button.onclick = () => {
+  pinTarget = button.dataset.pinTarget;
+  showScreen('pin');
+};
+for (const button of document.querySelectorAll('[data-sample]')) button.onclick = () => {
+  document.querySelector('#touch-status').textContent = 'Đã chạm thao tác ' + button.dataset.sample + '.';
+};
+document.querySelector('#large-text').onchange = event => app.classList.toggle('large-text', event.target.checked);
+keyboardToggle.onclick = () => showKeyboard(keyboard.hidden);
+document.querySelector('#confirm').onclick = () => showScreen(pinTarget);
+for (const key of ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Xóa', '0', 'Xong']) {
+  const button = document.createElement('button');
+  button.textContent = key;
+  button.onclick = () => {
+    if (key === 'Xong') showKeyboard(false);
+    else if (key === 'Xóa') pinCode.value = pinCode.value.slice(0, -1);
+    else pinCode.value += key;
+  };
+  keyboard.append(button);
+}
+chooseProfile(profile);
+showScreen('waiting');
+new ResizeObserver(fit).observe(stage);
+</script>
+</body>
+</html>

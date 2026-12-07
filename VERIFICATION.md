@@ -1,5 +1,10 @@
 # Build và kiểm thử ngày 06/12/2026
 
+## Mockup bố cục Android
+
+- Chromium đã qua 60 tổ hợp trên mockup: 3 cấu hình thiết bị, 5 trạng thái, 2 cỡ chữ và 2 chiều rộng trình duyệt. Đã thử bộ đếm, bàn phím mẫu và chuyển màn hình.
+- Kích thước mô phỏng: 720 × 1152 dp và 1152 × 720 dp cho 10 inch, 360 × 780 dp cho màn hình nhỏ. Còn cần duyệt bố cục và kiểm tra hướng hiển thị trên thiết bị Android thật khi triển khai.
+
 ## APK và server 2.0.1 — 07/12/2026
 
 - Build và xác minh chữ ký APK 2.0.1, versionCode 4, minSdk 28. SHA-256 là `095cbffb1be63d0aa48cc09696ec44d67609dec863f5663677bd727c90c3b86a`.
