@@ -3,21 +3,91 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Remote Timer Lock · Mockup web</title>
-<link rel="stylesheet" href="../server/web/style.css">
+<!-- CSS snapshot from server/web/style.css for offline review. -->
 <style>
-.shell .demo-label { font-size: 14px; }
+body {color-scheme:light dark;--canvas:light-dark(#edf3ef,#15201c);--paper:light-dark(#fff,#1d2a25);--ink:light-dark(#172c23,#f2f8f3);--subtle:light-dark(#52665b,#b7c8bd);--line:light-dark(#cddbd2,#435b4f);--accent:light-dark(#1b5a40,#a5e7bc);--on:light-dark(#fff,#122f21);--tint:light-dark(#e3f0e8,#263f33);--danger:light-dark(#9b2539,#ffb9c2);--danger-bg:light-dark(#fff0f2,#3c232b);font:16px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink)}
+.shell * {box-sizing:border-box}
+.shell [hidden] {display:none!important}
+.shell {border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+.shell .top,.shell .heading {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.shell .top {min-height:66px;padding:8px clamp(14px,4vw,30px);border-bottom:1px solid var(--line)}
+.shell .brand {font-weight:650}
+.shell svg {width:17px;height:17px}
+.shell .content {padding:clamp(15px,4vw,30px);display:grid;gap:16px}
+.shell .content > .heading {margin-bottom:2px}
+.shell h1,.shell h2,.shell p {margin:0}
+.shell h1 {font-size:clamp(25px,4vw,36px);line-height:1.14;letter-spacing:-.033em}
+.shell h2 {font-size:20px;line-height:1.2}
+.shell p {color:var(--subtle)}
+.shell button,.shell input {font:inherit;min-height:44px;border-radius:9px;border:1px solid var(--line);padding:7px 12px;background:var(--paper);color:var(--ink)}
+.shell input {width:100%;min-width:0}
+.shell button {justify-content:center;font-weight:600}
+.shell button:disabled {opacity:.55}
+.shell .primary {background:var(--accent);color:var(--on);border-color:transparent}
+.shell .danger {color:var(--danger);background:var(--danger-bg);border-color:transparent}
+.shell .badge {background:var(--tint);color:var(--accent);border-radius:999px;padding:5px 10px;font-size:14px;font-weight:650}
+.shell .badge.offline {background:var(--canvas);color:var(--subtle)}
+.shell .device {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:17px;background:var(--canvas);border-radius:13px}
+.shell .device p {font-size:14px;margin-bottom:5px}
+.shell .device h2 {font-size:clamp(22px,4vw,29px);font-variant-numeric:tabular-nums}
+.shell .ack {font-size:14px;min-height:21px}
+.shell .grant,.shell .history,.shell form {display:grid;gap:9px}
+.shell .presets {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.shell .presets button[aria-pressed="true"],.shell .presets input.selected {background:var(--tint);color:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.shell .grant .primary {justify-self:start;min-width:132px}
+.shell .history {border-top:1px solid var(--line);padding-top:16px}
+.shell .history .heading p,.shell table {font-size:14px}
+.shell table {width:100%;border-collapse:collapse;text-align:left}
+.shell th,.shell td {padding:9px 6px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.shell td:first-child,.shell th:first-child {padding-inline-start:0}
+.shell tbody tr:last-child td {border-bottom:0}
+.shell .presets button {padding-inline:5px}
+.shell .presets input {padding-inline:7px}
+
+body {margin:0;padding:clamp(10px,3vw,28px);background:var(--canvas)}
+.shell {max-width:810px;margin:auto}
+.shell button {display:flex;align-items:center;gap:8px}
+#error:empty {display:none}
+#error {color:var(--danger)}
+#more {justify-self:start}
+.shell select {font:inherit;width:100%;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);padding:7px 12px}
+.shell .device-picker {display:grid;gap:6px}
+.shell .device-picker span,.shell #device-feedback {font-size:14px;color:var(--subtle)}
+.shell summary {cursor:pointer;padding-block:6px}
+.shell details form {margin:8px 0 10px;max-width:420px}
+.shell .compact {max-width:420px}
+.shell .compact > button {justify-self:start}
+.shell .form-row {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.shell .picker-row,.shell .device-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.shell .picker-row {flex-wrap:nowrap}
+.shell .command-header {border-top:1px solid var(--line);padding-top:14px;display:grid;gap:7px;justify-items:start}
+.shell #device-picker {width:fit-content;max-width:calc(100% - 86px);min-width:0}
+.shell #history-filter {width:auto;max-width:100%}
+.shell #reload {width:44px;padding:0;font-size:22px;flex:none}
+.shell #pair-state {display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:7px;background:var(--tint);color:var(--accent)}
+.shell #pair-state.unpaired {background:var(--danger-bg);color:var(--danger)}
+.shell #pair-state svg {width:15px;height:15px}
+.shell .device-actions .badge {min-width:92px;text-align:center}
+.shell .device-actions output {font:14px ui-monospace,monospace;overflow-wrap:anywhere;background:var(--canvas);padding:7px;border-radius:8px}
+.shell .confirm {display:grid;gap:8px;border:1px solid var(--line);border-radius:9px;padding:12px}
+.shell #device-feedback:empty,.shell #pair-feedback:empty {display:none}
+.shell .presets {display:flex;flex-wrap:wrap;justify-self:start;width:fit-content;max-width:100%}
+.shell .presets button {min-width:76px;padding-inline:8px}
+.shell .presets input {width:100px;padding-inline:8px}
+</style>
+<style>
+.demo-label { max-width: 810px; margin: 10px auto; font-size: 14px; color: var(--subtle); }
 .shell .server-update { display: grid; gap: 9px; border-top: 1px solid var(--line); padding-top: 16px; }
 .shell .server-update button { justify-self: start; }
 .shell .server-update .update-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .shell .server-update [role="status"] { min-height: 1.45em; font-size: 14px; }
 .shell .server-update select { width: auto; max-width: 100%; }
-.shell .device { align-items: start; }
 .shell .device-meta { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--subtle); }
 .shell .device-meta div { min-width: 0; }
 .shell .device-meta dd { margin: 0; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
 </style>
 <main class="shell">
-  <header class="top"><strong>◷ &nbsp; Remote Timer Lock</strong><p class="demo-label">Mockup · Dữ liệu mô phỏng</p></header>
+  <header class="top"><strong>◷ &nbsp; Remote Timer Lock</strong></header>
   <div class="content">
     <section class="grant" aria-labelledby="devices-title">
       <h1 id="devices-title">Quản lý thiết bị</h1>
@@ -61,19 +131,17 @@
     </div>
     <p id="pair-feedback" role="status"></p>
     <section class="device" aria-label="Trạng thái máy tính bảng">
-      <div>
-        <p id="device-name"></p><h2 id="device-state">Chưa nhận được trạng thái</h2>
-        <dl class="device-meta" aria-label="Thông tin thiết bị">
-          <div><dt>Phiên bản APK</dt><dd id="apk-version">—</dd></div>
-          <div><dt>Chu kỳ liên lạc</dt><dd id="poll-period">—</dd></div>
-          <div><dt>Liên lạc lần cuối</dt><dd id="last-contact">—</dd></div>
-        </dl>
-      </div>
+      <div><p id="device-name"></p><h2 id="device-state">Chưa nhận được trạng thái</h2></div>
       <div class="device-actions">
         <span id="status" class="badge" role="status">Đang kết nối…</span>
         <button type="button" id="lock" class="danger">Khóa ngay</button>
       </div>
     </section>
+    <dl class="device-meta" aria-label="Thông tin thiết bị">
+      <div><dt>Phiên bản APK</dt><dd id="apk-version">—</dd></div>
+      <div><dt>Chu kỳ liên lạc</dt><dd id="poll-period">—</dd></div>
+      <div><dt>Liên lạc lần cuối</dt><dd id="last-contact">—</dd></div>
+    </dl>
     <p class="ack" id="ack" aria-live="polite"></p>
     <p id="error" role="alert"></p>
     <section class="grant" aria-labelledby="grant-title">
@@ -126,5 +194,461 @@
     </section>
   </div>
 </main>
-<script src="web-mockup.js" defer></script>
-<script src="../server/web/app.js" defer></script>
+<p class="demo-label">Mockup · Dữ liệu mô phỏng</p>
+<script>
+"use strict";
+
+(() => {
+  const el = id => document.getElementById(id);
+  const now = () => Math.floor(Date.now() / 1000);
+  const time = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "medium" });
+  const devices = new Map([
+    ["fire-room", { name: "Fire phòng khách", token: "mau-phong-khach", paired: true,
+      online: true, apk: "2.0.2", period: 30, last: now(), stage: "locked" }],
+    ["fire-study", { name: "Fire phòng học", token: "mau-phong-hoc", paired: true,
+      online: false, apk: "2.0.1", period: null, last: now() - 300, stage: "locked" }]
+  ]);
+  const history = [
+    { created: now() - 1800, device: "fire-room", name: "Fire phòng khách", minutes: 30, state: "ended" },
+    { created: now() - 3600, device: "fire-study", name: "Fire phòng học", minutes: 0, state: "locked" }
+  ];
+  let sequence = 0;
+  const publicDevice = (id, row) => ({ id, name: row.name, paired: row.paired });
+  const reply = (body, status = 200) => new Response(JSON.stringify(body), {
+    status, headers: { "Content-Type": "application/json" }
+  });
+
+  // The production dashboard uses this in-memory API only while viewing the mockup.
+  window.fetch = async (path, options = {}) => {
+    const url = new URL(path, location.href);
+    const route = url.pathname;
+    const body = JSON.parse(options.body || "{}");
+    const id = url.searchParams.get("device") || body.device;
+    const row = devices.get(id);
+    if (route === "/api/devices" && options.method !== "POST") {
+      return reply({ devices: [...devices].map(([key, device]) => publicDevice(key, device)) });
+    }
+    if (route === "/api/history") return reply({ history });
+    if (route === "/api/devices" || route === "/api/device-name") {
+      const creating = route === "/api/devices";
+      const name = body.name?.trim();
+      if (!name || name.length > 32 || (creating && (
+        !/^[A-Za-z0-9._-]{1,128}$/.test(body.token) ||
+        [...devices.values()].some(device => device.token === body.token)
+      ))) return reply({}, 400);
+      if (creating) {
+        const key = "demo-" + ++sequence;
+        const device = { name, token: body.token, paired: false, stage: "locked" };
+        devices.set(key, device);
+        return reply(publicDevice(key, device), 201);
+      }
+      if (!row) return reply({}, 404);
+      row.name = name;
+      return reply(publicDevice(id, row));
+    }
+    if (!row) return reply({}, 404);
+
+    switch (route) {
+      case "/api/status":
+        el("apk-version").textContent = row.apk || "—";
+        el("poll-period").textContent = row.period ? row.period + " giây" : "Chưa báo cáo";
+        el("last-contact").textContent = row.last ? time.format(row.last * 1000) : "Chưa liên lạc";
+        return reply({ online: !!row.online, stage: row.stage, state: row.state || "none", offered: row.offered });
+      case "/api/device-token":
+        return reply({ token: row.token });
+      case "/api/device-unpair":
+        Object.assign(row, { paired: false, online: false, stage: "locked", state: "none",
+          last: null, apk: null, period: null });
+        for (const entry of history) {
+          if (entry.device === id && entry.state === "pending") entry.state = "unpaired";
+        }
+        return reply(publicDevice(id, row));
+      case "/api/command": {
+        const minutes = body.minutes;
+        if (!Number.isInteger(minutes) || minutes < 0 || minutes > 1440) return reply({}, 400);
+        const state = row.online ? (minutes ? "waiting" : "locked") : "pending";
+        if (row.online) Object.assign(row, { last: now(), stage: state, offered: minutes });
+        row.state = row.online ? "applied" : "pending";
+        history.unshift({ created: now(), device: id, name: row.name, minutes, state });
+        return reply({ id: ++sequence });
+      }
+      default:
+        return reply({}, 404);
+    }
+  };
+
+  const currentVersion = el("server-version");
+  const check = el("check-server-update");
+  const release = el("release-info");
+  const prepare = el("prepare-server-update");
+  const confirm = el("confirm-server-update");
+  const feedback = el("server-update-status");
+  const scenario = el("update-scenario");
+  const latest = "2.0.2";
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+  check.onclick = () => {
+    const available = currentVersion.textContent !== latest;
+    release.hidden = !available;
+    prepare.hidden = !available;
+    confirm.hidden = true;
+    feedback.textContent = available ? "Có bản cập nhật " + latest + "." : "Đang dùng bản mới nhất.";
+  };
+  prepare.onclick = () => {
+    prepare.hidden = true;
+    confirm.hidden = false;
+    el("install-server-update").focus();
+  };
+  el("cancel-server-update").onclick = () => {
+    confirm.hidden = true;
+    prepare.hidden = false;
+    prepare.focus();
+  };
+  el("install-server-update").onclick = async () => {
+    confirm.hidden = true;
+    check.disabled = true;
+    scenario.disabled = true;
+    feedback.textContent = "Đang tải và xác minh chữ ký gói cập nhật…";
+    await wait(700);
+    feedback.textContent = "Đang khởi động lại và kiểm tra máy chủ…";
+    await wait(900);
+    if (scenario.value === "rollback") {
+      feedback.textContent = "Kiểm tra thất bại. Máy chủ đã khôi phục phiên bản " + currentVersion.textContent + ".";
+      prepare.hidden = false;
+    } else {
+      currentVersion.textContent = latest;
+      release.hidden = true;
+      feedback.textContent = "Máy chủ đã cập nhật lên " + latest + ".";
+    }
+    check.disabled = false;
+    scenario.disabled = false;
+    check.focus();
+  };
+})();
+</script>
+<!-- Dashboard script snapshot from server/web/app.js. -->
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const presets = [...document.querySelectorAll("[data-grant]")];
+const custom = get("minutes");
+const send = get("send");
+const lock = get("lock");
+const picker = get("device-picker");
+const measure = document.createElement("canvas").getContext("2d");
+const filter = get("history-filter");
+const format = new Intl.DateTimeFormat("vi-VN", {
+  day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+});
+const states = {
+  pending: "Đang chờ máy kết nối", waiting: "Đã nhận · Chờ bắt đầu",
+  running: "Đang sử dụng", ended: "Đã hết giờ", locked: "Đã khóa",
+  closed: "Đã kết thúc lượt", replaced: "Đã được thay thế",
+  cancelled: "Đã hủy do lệnh khóa", expired: "Không gửi được · Đã hủy",
+  unpaired: "Đã hủy do gỡ kết nối"
+};
+let selected = "";
+let busy = false;
+let connected = false;
+let refreshInProgress = false;
+let revision = 0;
+let history = [];
+let historyLimit = 10;
+let devices = [];
+let deviceId = "";
+
+function minutesSelected() {
+  return selected === "custom" ? custom.valueAsNumber : Number(selected);
+}
+
+function updateControls() {
+  const value = minutesSelected();
+  presets.forEach(button => button.setAttribute("aria-pressed", String(selected === button.dataset.grant)));
+  custom.classList.toggle("selected", selected === "custom");
+  send.disabled = busy || !connected || !deviceId || !Number.isInteger(value) || value < 1 || value > 1440;
+  lock.disabled = busy || !connected || !deviceId;
+  picker.disabled = busy || !devices.length;
+  get("rename-device").hidden = !deviceId;
+  get("device-token-controls").hidden = !deviceId;
+  get("unpair").disabled = busy || !devices.find(device => device.id === deviceId)?.paired;
+  get("unpair-accept").disabled = busy;
+}
+
+function chooseDevice(id) {
+  if (deviceId === id) return;
+  deviceId = id;
+  historyLimit = 10;
+  showHistory();
+  hideToken();
+  get("unpair-confirm").hidden = true;
+  get("pair-feedback").textContent = "";
+  selected = "";
+  custom.value = "";
+  get("status").textContent = "Đang kết nối…";
+  get("device-state").textContent = "Chưa nhận được trạng thái";
+  get("ack").textContent = "";
+  get("rename-name").value = devices.find(device => device.id === id)?.name || "";
+}
+
+function showDevices(next) {
+  if (JSON.stringify(devices) !== JSON.stringify(next)) {
+    devices = next;
+    const chosen = next.find(device => device.id === deviceId) || next[0];
+    chooseDevice(chosen?.id || "");
+    picker.replaceChildren();
+    for (const device of devices) picker.add(new Option(device.name, device.id));
+    if (!devices.length) picker.add(new Option("Chưa có máy", ""));
+    picker.value = deviceId;
+    get("rename-name").value = chosen?.name || "";
+  }
+  const device = devices.find(row => row.id === deviceId);
+  get("device-name").textContent = device?.name || "";
+  const indicator = get("pair-state");
+  indicator.hidden = !device;
+  indicator.classList.toggle("unpaired", !device?.paired);
+  const label = device?.paired ? "Token đã dùng" : "Token chưa dùng";
+  indicator.setAttribute("aria-label", label);
+  indicator.title = label;
+  const font = getComputedStyle(picker);
+  measure.font = font.fontSize + " " + font.fontFamily;
+  picker.style.width = Math.ceil(measure.measureText(device?.name || "Chưa có máy").width + 42) + "px";
+}
+
+function showHistory() {
+  const body = get("history");
+  const entries = filter.value === "selected" ? history.filter(entry => entry.device === deviceId) : history;
+  body.replaceChildren();
+  for (const entry of entries.slice(0, historyLimit)) {
+    const row = body.insertRow();
+    for (const value of [format.format(entry.created * 1000), entry.name,
+      entry.minutes ? "Cho phép " + entry.minutes + " phút" : "Khóa ngay", states[entry.state]]) {
+      row.insertCell().textContent = value;
+    }
+  }
+  if (!entries.length) {
+    const cell = body.insertRow().insertCell();
+    cell.colSpan = 4;
+    cell.textContent = "Chưa có lệnh trong 30 ngày.";
+  }
+  get("more").hidden = entries.length <= historyLimit;
+}
+
+function showStatus(status) {
+  get("status").textContent = status.online ? "Trực tuyến" : "Ngoại tuyến";
+  get("status").classList.toggle("offline", !status.online);
+  let state = "Máy đang khóa";
+  if (!status.online) state = "Chưa nhận được trạng thái";
+  else if (status.stage === "waiting") state = status.offered + " phút · Chờ bắt đầu";
+  else if (status.stage === "running" && status.remaining > 0) {
+    state = Math.floor(status.remaining / 60) + ":" + String(status.remaining % 60).padStart(2, "0") + " còn lại";
+  }
+  get("device-state").textContent = state;
+  const ack = {
+    none: "", pending: "Đang chờ máy nhận lệnh.", applied: "Máy đã xác nhận nhận lệnh.",
+    expired: "Không gửi được lệnh trong 30 phút. Lệnh đã hủy."
+  };
+  const text = ack[status.state] || "";
+  if (get("ack").textContent !== text) get("ack").textContent = text;
+}
+
+async function refresh() {
+  if (busy || refreshInProgress) return;
+  refreshInProgress = true;
+  const version = revision;
+  try {
+    const options = { cache: "no-store", signal: AbortSignal.timeout(4000) };
+    const list = await fetch("/api/devices", options);
+    if (!list.ok) throw new Error();
+    const result = await list.json();
+    if (version !== revision) return;
+    showDevices(result.devices);
+    const wasConnected = connected;
+    connected = true;
+    if (!wasConnected) get("error").textContent = "";
+    if (!deviceId) {
+      get("status").textContent = "Chưa có thiết bị";
+      return;
+    }
+    const [response, log] = await Promise.all([
+      fetch("/api/status?device=" + encodeURIComponent(deviceId), options),
+      fetch("/api/history", options)
+    ]);
+    if (!response.ok) throw new Error();
+    const status = await response.json();
+    if (version === revision) showStatus(status);
+    if (log.ok) {
+      const result = await log.json();
+      if (version === revision && JSON.stringify(history) !== JSON.stringify(result.history)) {
+        history = result.history;
+        showHistory();
+      }
+    }
+  } catch {
+    if (version !== revision) return;
+    connected = false;
+    get("status").textContent = "Mất kết nối máy chủ";
+    get("status").classList.add("offline");
+    get("device-state").textContent = "Chưa nhận được trạng thái";
+  } finally {
+    refreshInProgress = false;
+    updateControls();
+  }
+}
+
+async function command(minutes) {
+  if (busy || !connected || !deviceId) return;
+  busy = true;
+  revision++;
+  updateControls();
+  get("error").textContent = "";
+  try {
+    const response = await fetch("/api/command", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ minutes, device: deviceId }), signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) throw new Error();
+    get("ack").textContent = "Đang chờ máy nhận lệnh.";
+  } catch {
+    get("error").textContent = "Không nhận được xác nhận lưu lệnh từ máy chủ. Kiểm tra trạng thái trước khi gửi lại.";
+  } finally {
+    busy = false;
+    updateControls();
+    refresh();
+  }
+}
+
+async function manage(path, body, creating) {
+  if (busy) return;
+  busy = true;
+  revision++;
+  updateControls();
+  const feedback = get("device-feedback");
+  try {
+    const response = await fetch(path, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body), signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) {
+      feedback.textContent = response.status === 400
+        ? "Tên hoặc token không hợp lệ, hoặc đã được dùng. Chọn giá trị khác."
+        : "Máy chủ chưa lưu được thay đổi.";
+      return;
+    }
+    const device = await response.json();
+    if (creating) {
+      showDevices([...devices, device]);
+      chooseDevice(device.id);
+      picker.value = deviceId;
+      get("add-device").reset();
+      setInputVisible(false);
+      feedback.textContent = "Đã tạo thiết bị. Dùng token bạn vừa đặt trong APK.";
+    } else {
+      showDevices(devices.map(row => row.id === device.id ? device : row));
+      feedback.textContent = "Đã lưu tên thiết bị.";
+    }
+  } catch {
+    feedback.textContent = "Không nhận được xác nhận lưu từ máy chủ.";
+  } finally {
+    busy = false;
+    updateControls();
+    refresh();
+  }
+}
+
+function hideToken() {
+  get("device-token").textContent = "";
+  get("device-token").hidden = true;
+  get("view-token").textContent = "Xem token";
+  get("view-token").setAttribute("aria-expanded", "false");
+}
+
+function setInputVisible(visible) {
+  get("new-token").type = visible ? "text" : "password";
+  get("toggle-token").textContent = visible ? "Ẩn" : "Hiện";
+  get("toggle-token").setAttribute("aria-pressed", String(visible));
+}
+
+get("toggle-token").addEventListener("click", () => setInputVisible(get("new-token").type === "password"));
+get("reload").addEventListener("click", refresh);
+filter.addEventListener("change", () => { historyLimit = 10; showHistory(); });
+get("view-token").addEventListener("click", async () => {
+  if (!get("device-token").hidden) { hideToken(); return; }
+  const target = deviceId;
+  if (!target) return;
+  try {
+    const response = await fetch("/api/device-token", {method: "POST",
+      headers: {"Content-Type": "application/json"}, body: JSON.stringify({device: target})});
+    if (!response.ok) throw new Error();
+    const result = await response.json();
+    if (target !== deviceId) return;
+    get("device-token").textContent = result.token;
+    get("device-token").hidden = false;
+    get("view-token").textContent = "Ẩn token";
+    get("view-token").setAttribute("aria-expanded", "true");
+  } catch {
+    if (target === deviceId) get("pair-feedback").textContent = "Không lấy được token từ máy chủ.";
+  }
+});
+get("unpair").addEventListener("click", () => { get("unpair-confirm").hidden = false; });
+get("unpair-cancel").addEventListener("click", () => { get("unpair-confirm").hidden = true; });
+get("unpair-accept").addEventListener("click", async () => {
+  if (busy || !deviceId) return;
+  busy = true;
+  revision++;
+  updateControls();
+  try {
+    const response = await fetch("/api/device-unpair", {method: "POST",
+      headers: {"Content-Type": "application/json"}, body: JSON.stringify({device: deviceId}),
+      signal: AbortSignal.timeout(8000)});
+    if (!response.ok) throw new Error();
+    const device = await response.json();
+    showDevices(devices.map(row => row.id === device.id ? device : row));
+    get("unpair-confirm").hidden = true;
+    get("pair-feedback").textContent = "Đã gỡ kết nối. Có thể dùng lại token để ghép máy.";
+  } catch {
+    get("pair-feedback").textContent = "Không nhận được xác nhận gỡ kết nối.";
+  } finally {
+    busy = false;
+    updateControls();
+    refresh();
+  }
+});
+
+picker.addEventListener("change", () => {
+  revision++;
+  chooseDevice(picker.value);
+  showDevices(devices);
+  updateControls();
+  refresh();
+});
+get("add-device").addEventListener("submit", event => {
+  event.preventDefault();
+  manage("/api/devices", {name: get("new-name").value, token: get("new-token").value}, true);
+});
+get("rename-device").addEventListener("submit", event => {
+  event.preventDefault();
+  if (deviceId) manage("/api/device-name", {device: deviceId, name: get("rename-name").value}, false);
+});
+
+presets.forEach(button => button.addEventListener("click", () => {
+  selected = button.dataset.grant;
+  custom.value = "";
+  updateControls();
+}));
+function selectCustom() {
+  selected = "custom";
+  updateControls();
+}
+custom.addEventListener("focus", selectCustom);
+custom.addEventListener("input", selectCustom);
+get("grant-form").addEventListener("submit", event => {
+  event.preventDefault();
+  if (!send.disabled) command(minutesSelected());
+});
+lock.addEventListener("click", () => command(0));
+get("more").addEventListener("click", () => { historyLimit += 10; showHistory(); });
+showHistory();
+updateControls();
+refresh();
+setInterval(refresh, 3000);
+</script>
