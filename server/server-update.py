@@ -152,7 +152,13 @@ def run(action):
     previous = json.loads(RESULT.read_text(encoding="utf-8"))
     if previous.get("state") != "available" or previous.get("available") != version:
         raise ValueError("Release changed. Check for updates again.")
-    bundle = fetch(RELEASE + "/download/" + tag + "/rtl-server.tar.gz", MAX_BUNDLE)
+    root = RELEASE + "/download/" + tag + "/"
+    try:
+        bundle = fetch(root + "timer-lock-dashboard-v" + version + ".tar.gz", MAX_BUNDLE)
+    except HTTPError as error:
+        if error.code != 404:
+            raise
+        bundle = fetch(root + "rtl-server.tar.gz", MAX_BUNDLE)
     if hashlib.sha256(bundle).hexdigest() != digest:
         raise ValueError("Unexpected package digest")
     target = Path(tempfile.mkdtemp(dir=BASE / "releases", prefix=version + "-"))

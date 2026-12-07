@@ -14,16 +14,20 @@ Web phụ huynh cấp thời gian cho những máy tính bảng Android 9 trở 
 
 - Trên APK, **Thiết lập → Điều khiển từ xa** có chu kỳ mặc định 30 giây, tùy chỉnh 10–120 giây theo từng máy. Dashboard hiển thị bản APK, chu kỳ và lần liên lạc cuối. Máy dùng APK cũ vẫn kết nối với chu kỳ đang có.
 - Trong **Khóa & Cập nhật**, chọn ứng dụng ngoại lệ từ danh sách ứng dụng trên máy. Tạm dừng media khi khóa cần cấp quyền truy cập thông báo, chỉ áp dụng cho phiên media hỗ trợ lệnh tạm dừng và không tự phát lại.
-- Cả APK và server chỉ tìm bản phát hành khi người quản trị bấm **Kiểm tra cập nhật**. APK tải `remote-timer-lock.apk` từ bản GitHub Release ổn định mới hơn, kiểm tra tên gói và chữ ký khớp APK đang cài. Android yêu cầu xác nhận cài và có thể yêu cầu cấp quyền cài từ nguồn này một lần.
-- Trên TX3, lần cài đầu của 2.1.0 có thể truyền `RTL_RELEASE_PUBLIC_KEY` trỏ đến tệp PEM khóa công khai dùng xác minh gói. Server cập nhật từ ba tệp GitHub Release `rtl-server.json`, `rtl-server.json.sig` và `rtl-server.tar.gz`. Manifest gồm `tag`, `version` và `sha256` của gói. Chữ ký rời dùng OpenSSL SHA-256. Gói chứa `server.py`, `controller.py`, `devices.py`, `updates.py`, `VERSION` và ba tệp `web/index.html`, `web/app.js`, `web/style.css` tại đúng đường dẫn. Gói OTA phải giữ tương thích với định dạng trạng thái hiện hành để phiên bản trước đọc được sau khi khôi phục.
+- Cả APK và server chỉ tìm bản phát hành khi người quản trị bấm **Kiểm tra cập nhật**. APK tìm `timer-lock-android-vX.Y.Z.apk` trong bản Release ổn định mới hơn và còn hỗ trợ tên cũ `remote-timer-lock.apk`. APK kiểm tra tên gói và chữ ký, sau đó yêu cầu xác nhận cài đặt trên Android.
+- Trên TX3, lần cài đầu có thể truyền `RTL_RELEASE_PUBLIC_KEY` trỏ đến PEM khóa công khai. Server đọc `rtl-server.json`, `rtl-server.json.sig` và `timer-lock-dashboard-vX.Y.Z.tar.gz` (tên cũ `rtl-server.tar.gz` vẫn được hỗ trợ). Manifest gồm `tag`, `version` và `sha256`. Chữ ký rời dùng OpenSSL SHA-256. Gói chứa `server.py`, `controller.py`, `devices.py`, `updates.py`, `VERSION` và ba tệp `web/index.html`, `web/app.js`, `web/style.css`. Bản OTA phải giữ tương thích định dạng trạng thái để có thể khôi phục.
 - Worker systemd chỉ chạy khi dashboard gửi yêu cầu. Sau khi xác minh và đổi phiên bản, worker khởi động lại, kiểm tra phiên bản và API thiết bị. Khi kiểm tra lỗi, worker chuyển lại phiên bản trước. Cấu hình và trạng thái nằm ngoài thư mục phiên bản.
 
-## Yêu cầu bổ sung: thời lượng ứng dụng ước tính
+## Thời lượng ứng dụng ước tính
 
 - Mỗi lần liên lạc định kỳ, client Android hoặc Windows gửi mã lượt, mã báo cáo, mốc lấy mẫu và tên ứng dụng đang hiển thị nếu màn hình đang bật và lượt đang chạy. Dùng nhịp liên lạc sẵn có. Client không cần đo thời lượng từng ứng dụng hay lưu mọi lần chuyển cửa sổ.
 - Máy chủ cộng khoảng giữa hai mốc hợp lệ liên tiếp của cùng thiết bị và lượt vào ứng dụng ở mốc trước. Ví dụ, nhịp 30 giây báo YouTube từ 00:00 đến 09:30, rồi báo Chrome ở 10:00, thì chốt YouTube khoảng 10 phút và bắt đầu tính Chrome từ 10:00. Những lần chuyển ứng dụng giữa hai mốc có thể bị bỏ qua.
 - Mốc đầu tiên chỉ mở khoảng tính. Chỉ cộng tối đa một chu kỳ cho mỗi cặp báo cáo. Ngắt khoảng tính khi mất liên lạc, tắt màn hình, khóa hoặc kết thúc lượt. Khi nhận lại báo cáo trùng, máy chủ xác nhận theo cùng mã và không cộng lại. Nếu phải gửi lại, giữ mốc lấy mẫu gốc để thời gian chờ gửi không làm tăng thống kê.
-- Dashboard hiển thị **thời lượng ước tính theo lượt**. Dữ liệu chỉ gồm tên ứng dụng và thời lượng ước tính, không thu thập URL, tên video, nội dung màn hình hoặc thời gian phát nền. Yêu cầu này chưa triển khai.
+- Dashboard hiển thị **thời lượng ước tính theo lượt**. Dữ liệu chỉ gồm tên ứng dụng và thời lượng ước tính, không thu thập URL, tên video, nội dung màn hình hoặc thời gian phát nền. Hàng đợi cục bộ giữ tối đa 128 mốc và gửi tối đa 16 mốc mỗi lần. Khi mất mạng quá lâu, mốc cũ nhất có thể bị bỏ. Máy chủ không nối thời lượng qua mốc bị thiếu.
+
+## Windows
+
+Mã nguồn client ở [windows/](windows/README.md). Dùng cùng URL API thiết bị và một token riêng cho mỗi PC. APK và Windows cảnh báo trước 5 phút và 1 phút. Màn hình chặn Windows có thêm nút **Tắt máy**.
 
 ## 1. Cài máy chủ trên Armbian TX3 Mini
 

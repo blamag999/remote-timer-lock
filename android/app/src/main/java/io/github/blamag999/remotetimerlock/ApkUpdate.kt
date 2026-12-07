@@ -75,8 +75,10 @@ internal fun findApkRelease(installed: String): ApkRelease? {
     val current = installed.split('.').mapNotNull(String::toIntOrNull)
     if (current.size == 3 && compareValuesBy(target, current, { it[0] }, { it[1] }, { it[2] }) <= 0) return null
     val assets = latest.getJSONArray("assets")
-    if ((0 until assets.length()).none { assets.getJSONObject(it).getString("name") == assetName }) return null
-    return ApkRelease(tag, URL("https://github.com/$repository/releases/download/$tag/$assetName"))
+    val names = (0 until assets.length()).map { assets.getJSONObject(it).getString("name") }
+    val versionedAsset = "timer-lock-android-v${tag.removePrefix("v")}.apk"
+    val asset = listOf(versionedAsset, assetName).firstOrNull { it in names } ?: return null
+    return ApkRelease(tag, URL("https://github.com/$repository/releases/download/$tag/$asset"))
 }
 
 private fun Context.updateFile() = File(cacheDir, assetName)

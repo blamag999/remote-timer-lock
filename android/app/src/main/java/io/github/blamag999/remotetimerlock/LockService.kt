@@ -9,6 +9,9 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
+import android.util.LruCache
+import org.json.JSONArray
 import android.net.ConnectivityManager
 import android.net.Network
 import android.os.Build
@@ -50,6 +53,15 @@ class LockService : AccessibilityService() {
     private var overlayRetryAt = 0L
     private var wasOpen = false
     private val version by lazy { apkVersion() }
+    private val outbox by lazy { UsageOutbox(applicationContext) }
+    private val appLabels = LruCache<String, String>(24)
+    private var usageRun: String? = null
+    private var usageSource = 0L
+    private var usageBoundary: UsagePoint? = null
+    private var initialMinutes = 0
+    private var warningLevel = 0
+    private var warningUntil = 0L
+    private var counterStyle = -1
     internal var pairingError: String? = null
         private set
 
@@ -62,6 +74,9 @@ class LockService : AccessibilityService() {
     private val screen = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             screenOn = intent.action != Intent.ACTION_SCREEN_OFF
+            if (!screenOn) usageRun?.let {
+                if (usageBoundary == null) usageBoundary = UsagePoint(it, SystemClock.elapsedRealtime(), null, usageSource)
+            }
             if (screenOn) overlayRetryAt = 0L
             refresh()
             if (screenOn) requestPoll()
@@ -157,7 +172,12 @@ class LockService : AccessibilityService() {
     }
 
     private fun startUsage() {
+        initialMinutes = timer.offered
         if (!timer.start()) return
+        warningLevel = 0
+        warningUntil = 0L
+        usageRun = nonce()
+        usageSource = timer.source
         refresh()
         requestPoll()
     }
@@ -198,8 +218,22 @@ class LockService : AccessibilityService() {
         val requestSession = session
         pacing.attempted(SystemClock.elapsedRealtime())
         val report = Report(applied, timer.remaining(), timer.offered, timer.source, timer.outcome, version, pollSeconds())
+        val point = usageRun?.let { run ->
+            val running = report.remaining > 0
+            val name = foreground?.takeIf { running && screenOn && !parentInForeground &&
+                it !in essential && it !in home &&
+                !getSystemService(KeyguardManager::class.java).isKeyguardLocked }?.let(::applicationLabel)
+            if (!running) usageRun = null
+            UsagePoint(run, SystemClock.elapsedRealtime(), name, usageSource)
+        }
+        val points = listOfNotNull(usageBoundary, point)
+        usageBoundary = null
         worker.execute {
-            val result = runCatching { poll(target, client, requestSession, report) }
+            val samples = runCatching { outbox.pending(target, points) }.getOrElse { JSONArray() }
+            val result = runCatching { poll(target, client, requestSession, report, samples) }
+            result.getOrNull()?.let { response ->
+                if (response.usageAck > 0) runCatching { outbox.acknowledge(response.usageAck) }
+            }
             handler.post {
                 inFlight = false
                 if (active !== this) return@post
@@ -218,7 +252,7 @@ class LockService : AccessibilityService() {
                     }
                 } else if (result.isSuccess) {
                     pairingError = null
-                    result.getOrNull()?.let { apply(it) }
+                    result.getOrNull()?.command?.let { apply(it) }
                 }
                 val sendAgain = reportAgain
                 reportAgain = false
@@ -226,6 +260,14 @@ class LockService : AccessibilityService() {
                 else schedulePoll(pacing.delay(pollSeconds()))
             }
         }
+    }
+
+    private fun applicationLabel(pkg: String): String = appLabels.get(pkg) ?: run {
+        val label = runCatching {
+            packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+        }.getOrDefault(pkg).filterNot { it.isISOControl() }.trim().take(58).ifBlank { pkg.take(58) }
+        appLabels.put(pkg, label)
+        label
     }
 
     private fun apply(command: Command) {
@@ -284,8 +326,34 @@ class LockService : AccessibilityService() {
         val label = counter
         if (open && label != null) {
             val seconds = remaining % 60
-            val display = "${remaining / 60}:${seconds.toString().padStart(2, '0')}"
+            val level = when {
+                remaining <= 60 -> 2
+                remaining <= 300 && initialMinutes >= 5 -> 1
+                else -> 0
+            }
+            if (level > warningLevel) {
+                warningLevel = level
+                warningUntil = now + 6500L
+            }
+            val warning = if (now >= warningUntil) "" else when (warningLevel) {
+                2 -> "\nSắp hết thời gian dùng máy"
+                1 -> "\nSắp hết giờ, lưu công việc lại"
+                else -> ""
+            }
+            val display = "${remaining / 60}:${seconds.toString().padStart(2, '0')}$warning"
             if (label.text != display) label.text = display
+            val pulse = level == 2 && seconds % 2 == 0
+            val style = level * 2 + if (pulse) 1 else 0
+            if (style != counterStyle) {
+                counterStyle = style
+                val background = label.background as GradientDrawable
+                background.setColor(when (level) {
+                    2 -> Color.rgb(127, 28, 39)
+                    1 -> Color.rgb(122, 70, 0)
+                    else -> accent
+                })
+                background.setStroke(if (pulse) dp(2) else 0, Color.rgb(255, 202, 117))
+            }
             handler.postDelayed(displayTick, (timer.millisLeft() - 1L).coerceAtLeast(0L) % 1000L + 1L)
         } else if (overlay == null && overlayRetryAt > now) {
             val retry = overlayRetryAt - now
@@ -378,6 +446,7 @@ class LockService : AccessibilityService() {
         overlay = null
         overlayMode = ""
         counter = null
+        counterStyle = -1
     }
 
     override fun onInterrupt() = Unit
@@ -393,6 +462,9 @@ class LockService : AccessibilityService() {
         pollAt = Long.MAX_VALUE
         reportAgain = false
         foreground = null
+        usageRun = null
+        usageBoundary = null
+        appLabels.evictAll()
         wasOpen = false
         overlayRetryAt = 0L
         timer.lock("closed")

@@ -48,6 +48,9 @@ class Controller:
         self.history = saved.get("history", [])
         self.last_state = saved.get("last_state", "none")
         self.report = None
+        self.usage = saved.get("usage", {})
+        self.sample_sequence = saved.get("sample_sequence", 0)
+        self.last_sample = saved.get("last_sample")
         self.storage_failed = False
 
     def check_storage(self):
@@ -57,7 +60,8 @@ class Controller:
     def save(self):
         try:
             write_atomic(self.path, dict(sequence=self.sequence, pending=self.pending, history=self.history,
-                                          last_state=self.last_state))
+                                          last_state=self.last_state, usage=self.usage,
+                                          sample_sequence=self.sample_sequence, last_sample=self.last_sample))
         except OSError:
             self.storage_failed = True
             raise
@@ -72,6 +76,11 @@ class Controller:
         recent = [entry for entry in self.history if now - entry["created"] < HISTORY_SECONDS]
         if len(recent) != len(self.history):
             self.history = recent
+            changed = True
+        expired_runs = [run for run, entry in self.usage.items() if now - entry["seen"] >= HISTORY_SECONDS]
+        for run in expired_runs:
+            del self.usage[run]
+        if expired_runs:
             changed = True
         return changed
 
@@ -94,11 +103,67 @@ class Controller:
             self.save()
             return self.sequence
 
+    @staticmethod
+    def validate_samples(samples):
+        if not isinstance(samples, list) or len(samples) > 16:
+            raise ValueError("Invalid usage samples")
+        for item in samples:
+            if not isinstance(item, list) or len(item) != 5:
+                raise ValueError("Invalid usage sample")
+            seq, run, elapsed, name, source = item
+            if (type(seq) is not int or not 1 <= seq < 2**63 or not isinstance(run, str)
+                    or not NONCE.fullmatch(run) or type(elapsed) is not int or not 0 <= elapsed < 2**63
+                    or (name is not None and (not isinstance(name, str) or not 1 <= len(name) <= 60
+                                              or any(ord(char) < 32 for char in name)))
+                    or type(source) is not int or not 0 <= source < 2**63):
+                raise ValueError("Invalid usage sample")
+        if any(first[0] >= second[0] for first, second in zip(samples, samples[1:])):
+            raise ValueError("Usage samples are out of order")
+
+    def record_samples(self, samples, interval, now):
+        changed = False
+        for sample in samples:
+            seq, run, elapsed, name, source = sample
+            if seq <= self.sample_sequence:
+                continue
+            previous = self.last_sample
+            self.sample_sequence = seq
+            changed = True
+            entry = self.usage.get(run)
+            if entry and seq <= entry.get("last_seq", 0):
+                self.last_sample = None
+                continue
+            self.last_sample = sample if name else None
+            if name and not entry:
+                entry = self.usage.setdefault(run, {"seen": now, "source": source, "apps": {}})
+            if entry:
+                entry["last_seq"] = seq
+                entry["seen"] = now
+            if not previous or not entry:
+                continue
+            prev_seq, prev_run, prev_time, prev_name, prev_source = previous
+            distance = elapsed - prev_time
+            if (prev_seq + 1 != seq or prev_run != run or prev_source != source
+                    or not 0 < distance <= (2 * interval + 10) * 1000):
+                continue
+            apps = entry["apps"]
+            if prev_name in apps or len(apps) < 100:
+                apps[prev_name] = apps.get(prev_name, 0) + min(distance, interval * 1000)
+        while len(self.usage) > 200:
+            del self.usage[min(self.usage, key=lambda run: self.usage[run]["seen"])]
+        return changed
+
     def poll(self, body):
         session, nonce = body["session"], body["nonce"]
         applied, remaining, offered = body["applied"], body["remaining"], body["offered"]
         stage, outcome, source = body["stage"], body["outcome"], body["source"]
-        version, interval = body.get("apk_version"), body.get("poll_seconds")
+        version = body.get("client_version", body.get("apk_version"))
+        platform = body.get("platform", "android")
+        interval = body.get("poll_seconds")
+        samples = body.get("usage_samples", [])
+        self.validate_samples(samples)
+        if platform not in ("android", "windows") or (samples and interval is None):
+            raise ValueError("Invalid client report")
         if (version is not None and (not isinstance(version, str) or not re.fullmatch(r"[a-zA-Z0-9.+_-]{1,32}", version))
                 or interval is not None and (type(interval) is not int or not 10 <= interval <= 120)):
             raise ValueError("Invalid device metadata")
@@ -115,7 +180,9 @@ class Controller:
             self.check_storage()
             now = self.clock()
             changed = self.refresh(now)
-            report = dict(seen=now, stage=stage, remaining=remaining, offered=offered, apk_version=version, poll_seconds=interval)
+            if samples:
+                changed = self.record_samples(samples, interval, now) or changed
+            report = dict(seen=now, stage=stage, remaining=remaining, offered=offered, apk_version=version, poll_seconds=interval, platform=platform)
             entry = self.history_entry(source)
             for previous in self.history:
                 if previous["minutes"] and previous["id"] != source and previous["state"] in ("waiting", "running"):
@@ -142,6 +209,8 @@ class Controller:
                 self.save()
             self.report = report
             result = {"nonce": nonce}
+            if samples:
+                result["usage_ack"] = self.sample_sequence
             cmd = self.pending
             if cmd and cmd["id"] > applied:
                 result["command"] = {"id": cmd["id"], "minutes": cmd["minutes"]}
@@ -165,6 +234,9 @@ class Controller:
                         remaining=max(0, report["remaining"] - age) if online else None,
                         offered=report["offered"] if online else None, state=self.last_state,
                         apk_version=report.get("apk_version") if report else None,
+                        platform=report.get("platform") if report else None,
+                        usage=[dict(entry, apps=dict(entry["apps"])) for entry in sorted(
+                            self.usage.values(), key=lambda entry: entry["seen"], reverse=True)[:20]],
                         poll_seconds=interval, last_seen=report["seen"] if report else None,
                         command=self.sequence or None, history=[dict(entry) for entry in self.history])
 
@@ -182,5 +254,7 @@ class Controller:
                     entry["state"] = "unpaired"
             self.pending = None
             self.report = None
+            self.sample_sequence = 0
+            self.last_sample = None
             self.last_state = "none"
             self.save()

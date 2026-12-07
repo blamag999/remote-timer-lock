@@ -58,7 +58,7 @@
       </div>
     </section>
     <dl class="device-meta" aria-label="Thông tin thiết bị">
-      <div><dt>Bản APK</dt><dd id="apk-version">—</dd></div>
+      <div><dt>Bản client</dt><dd id="apk-version">—</dd></div>
       <div><dt>Chu kỳ</dt><dd id="poll-period">—</dd></div>
       <div><dt>Lần cuối</dt><dd id="last-contact">—</dd></div>
     </dl>
@@ -87,6 +87,13 @@
         <tbody id="history"></tbody></table>
       </div>
       <button type="button" id="more" class="keep-space" hidden>Xem thêm</button>
+    </section>
+    <section class="history" aria-labelledby="usage-title">
+      <div class="heading"><h2 id="usage-title">Ứng dụng đã dùng</h2><p>Thời lượng ước tính</p></div>
+      <div class="history-scroll" tabindex="0" aria-label="Thống kê ứng dụng">
+        <table><thead><tr><th scope="col">Lượt</th><th scope="col">Ứng dụng</th><th scope="col">Thời lượng</th></tr></thead>
+          <tbody id="usage-history"></tbody></table>
+      </div>
     </section>
     <section class="server-update" aria-labelledby="server-update-title">
       <div class="heading">

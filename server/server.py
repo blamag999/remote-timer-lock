@@ -84,7 +84,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(403, {"error": "invalid_origin"})
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= 2048 or self.headers.get_content_type() != "application/json":
+            if not 0 < length <= (8192 if self.path == "/api/poll" else 2048) or self.headers.get_content_type() != "application/json":
                 raise ValueError("Invalid body")
             body = json.loads(self.rfile.read(length))
             if not isinstance(body, dict):

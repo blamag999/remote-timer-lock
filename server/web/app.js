@@ -25,6 +25,7 @@ let history = [];
 let historyLimit = 10;
 let devices = [];
 let deviceId = "";
+let usageSnapshot = null;
 
 function minutesSelected() {
   return selected === "custom" ? custom.valueAsNumber : Number(selected);
@@ -56,6 +57,7 @@ function chooseDevice(id) {
   get("status").textContent = "Đang kết nối…";
   get("device-state").textContent = "Chưa có trạng thái";
   get("ack").textContent = "";
+  showUsage([]);
   for (const id of ["apk-version", "poll-period", "last-contact"]) get(id).textContent = "—";
   get("rename-name").value = devices.find(device => device.id === id)?.name || "";
 }
@@ -104,8 +106,36 @@ function showHistory() {
   get("more").hidden = entries.length <= historyLimit;
 }
 
+function showUsage(entries) {
+  const snapshot = JSON.stringify(entries);
+  if (snapshot === usageSnapshot) return;
+  usageSnapshot = snapshot;
+  const rows = get("usage-history");
+  rows.replaceChildren();
+  for (const entry of entries) {
+    for (const [name, duration] of Object.entries(entry.apps).sort((a, b) => b[1] - a[1])) {
+      const row = rows.insertRow();
+      const seconds = Math.round(duration / 1000);
+      for (const value of [entry.source ? "#" + entry.source : format.format(entry.seen * 1000),
+        name, Math.floor(seconds / 60) + " phút " + seconds % 60 + " giây"]) {
+        const cell = row.insertCell();
+        const text = document.createElement("span");
+        text.textContent = value;
+        cell.append(text);
+      }
+    }
+  }
+  if (!rows.rows.length) {
+    const cell = rows.insertRow().insertCell();
+    cell.colSpan = 3;
+    cell.textContent = "Chưa có thống kê.";
+  }
+}
+
 function showStatus(status) {
-  get("apk-version").textContent = status.apk_version || "—";
+  const platform = status.platform === "windows" ? "Windows" : "Android";
+  get("apk-version").textContent = status.apk_version ? platform + " " + status.apk_version : "—";
+  showUsage(status.usage || []);
   get("poll-period").textContent = status.poll_seconds ? status.poll_seconds + " giây" : "Chưa báo cáo";
   get("last-contact").textContent = status.last_seen != null ? format.format(status.last_seen * 1000) : "Chưa liên lạc";
   get("status").textContent = status.online ? "Trực tuyến" : "Ngoại tuyến";

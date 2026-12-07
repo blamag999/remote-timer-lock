@@ -51,6 +51,26 @@ class ControllerTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.controller.poll(dict(self.payload(), poll_seconds=invalid))
 
+    def test_usage_estimates_survive_retry_and_restart(self):
+        run = "c" * 32
+        def report(samples):
+            return self.controller.poll(dict(self.payload(stage="running", remaining=3600),
+                platform="windows", client_version="1.0.0", poll_seconds=30, usage_samples=samples))
+
+        first = [[index + 1, run, index * 30000, "YouTube", 0] for index in range(16)]
+        second = [[index + 1, run, index * 30000, "YouTube" if index < 20 else "Chrome", 0]
+                  for index in range(16, 22)]
+        self.assertEqual(report(first)["usage_ack"], 16)
+        self.assertEqual(report(second)["usage_ack"], 22)
+        self.controller = Controller(self.state, lambda: self.now)
+        self.assertEqual(report(second)["usage_ack"], 22)
+        self.assertEqual(self.controller.status()["usage"][0]["apps"], {"YouTube": 600000, "Chrome": 30000})
+        report([[23, run, 900000, "Chrome", 0], [24, run, 930000, None, 0],
+                [25, run, 960000, "Chrome", 0]])
+        self.assertEqual(self.controller.status()["usage"][0]["apps"]["Chrome"], 60000)
+        with self.assertRaises(ValueError):
+            report([[26, run, 990000, "x" * 61, 0]])
+
     def test_grant_survives_restart_and_waits_for_start(self):
         command = self.controller.issue(30)
         self.assertFalse(self.controller.status()["online"])
