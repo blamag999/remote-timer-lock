@@ -83,6 +83,38 @@ function Get-ReleaseData([uri]$Url, [IO.Stream]$Output, [long]$Limit) {
     }
 }
 
+function Assert-ReleaseSignature($Release, [string]$PublicCertificate) {
+    if (!(Test-Path -LiteralPath $PublicCertificate -PathType Leaf)) {
+        throw 'Thiếu chứng chỉ công khai release-public.cer.'
+    }
+    $manifest = [IO.MemoryStream]::new()
+    $signature = [IO.MemoryStream]::new()
+    try {
+        $base = $Release.Url.AbsoluteUri.Substring(0, $Release.Url.AbsoluteUri.LastIndexOf('/') + 1)
+        Get-ReleaseData ([uri]($base + 'rtl-windows.json')) $manifest 16KB
+        Get-ReleaseData ([uri]($base + 'rtl-windows.json.sig')) $signature 16KB
+        $bytes = $manifest.ToArray()
+        $cert = [Security.Cryptography.X509Certificates.X509Certificate2]::new($PublicCertificate)
+        try {
+            $rsa = [Security.Cryptography.X509Certificates.RSACertificateExtensions]::GetRSAPublicKey($cert)
+            if (!$rsa) { throw 'Khóa xác minh Windows không phải RSA.' }
+            try {
+                $valid = $rsa.VerifyData($bytes, $signature.ToArray(),
+                    [Security.Cryptography.HashAlgorithmName]::SHA256, [Security.Cryptography.RSASignaturePadding]::Pkcs1)
+                if (!$valid) { throw 'Chữ ký manifest Windows không hợp lệ.' }
+            } finally { $rsa.Dispose() }
+        } finally { $cert.Dispose() }
+        $info = [Text.Encoding]::UTF8.GetString($bytes) | ConvertFrom-Json
+        if ($info.tag -cne $Release.Tag -or $info.version -cne $Release.Version.ToString() -or
+            $info.asset -cne $Release.Name -or $info.sha256 -ine $Release.Sha256) {
+            throw 'Manifest đã ký không khớp tệp Windows trên Release.'
+        }
+    } finally {
+        $manifest.Dispose()
+        $signature.Dispose()
+    }
+}
+
 function Select-Release($Releases, [version]$Installed) {
     $best = $null
     foreach ($release in $Releases) {
@@ -100,7 +132,7 @@ function Select-Release($Releases, [version]$Installed) {
         $url = "https://github.com/blamag999/remote-timer-lock/releases/download/$($release.tag_name)/$($asset.name)"
         if ($asset.browser_download_url -cne $url) { continue }
         $best = @{
-            Id = [long]$release.id; Name = $asset.name; Version = $version; Url = [uri]$url
+            Id = [long]$release.id; Tag = $release.tag_name; Name = $asset.name; Version = $version; Url = [uri]$url
             Size = [long]$asset.size; Sha256 = $asset.digest.Substring(7)
         }
     }
@@ -166,6 +198,7 @@ try {
         [void][Windows.Forms.MessageBox]::Show('Không có bản Windows bất biến mới.', 'Cập nhật Timer Lock')
         exit 0
     }
+    Assert-ReleaseSignature $release (Join-Path $InstallDirectory 'release-public.cer')
     $expected = $release.Version
     $staging = Join-Path $InstallDirectory ('.rtl-update-' + [guid]::NewGuid().ToString('N') + '.exe')
     if ($Candidate) {

@@ -29,6 +29,18 @@ Web phụ huynh cấp thời gian cho những máy tính bảng Android 9 trở 
 
 Mã nguồn client ở [windows/](windows/README.md). Dùng cùng URL API thiết bị và một token riêng cho mỗi PC. APK và Windows cảnh báo trước 5 phút và 1 phút. Màn hình chặn Windows có thêm nút **Tắt máy**.
 
+## Thiết lập ký và phát hành chung
+
+Trên máy tin cậy, chạy `sh scripts/create-release-keys.sh DUONG_DAN_THU_MUC_MOI` với JDK, OpenSSL và Git. Chọn thư mục ngoài repo và sao lưu khóa riêng cùng mật khẩu. Android dùng khóa `android-signing.p12`. Máy chủ và Windows dùng chung khóa ký manifest `release-private.pem`. Bản cài nhận phần công khai tương ứng.
+
+- **Android:** cài thủ công APK đầu tiên ký bằng khóa mới. Thiết bị đang dùng APK ký bằng khóa khác cần gỡ bản cũ và ghép lại nếu không tìm được khóa cũ. Các bản OTA tiếp theo dùng lại khóa mới.
+- **Máy chủ:** dùng gói `dashboard-bootstrap` để cài lần đầu có OTA. Khi cài, truyền `RTL_RELEASE_PUBLIC_KEY` trỏ tới `release-public.pem` trong gói sau khi đối chiếu với khóa công khai trên máy tạo khóa. Khi nâng cấp máy đang dùng, chỉ truyền `RTL_DEVICE_BIND` nếu muốn đổi địa chỉ nghe API.
+- **Windows:** dùng ZIP chung chứa `release-public.cer`, script và EXE. Giữ CER trong thư mục cài đặt được admin bảo vệ. CER chỉ dùng để kiểm tra manifest OTA, không cần nhập vào kho chứng chỉ tin cậy Windows. So sánh khóa công khai trong CER với `release-public.pem` gốc trước khi cài.
+
+Trong GitHub Environment `release-signing`, đặt `ANDROID_SIGNING_P12_B64` và `RELEASE_SIGNING_KEY_B64` là Base64 của hai tệp khóa riêng, cùng `ANDROID_SIGNING_PASSWORD` và `RELEASE_SIGNING_PASSWORD`. Chỉ khi cần workflow tự Publish, thêm `RELEASE_POLICY_TOKEN` có quyền **Administration: Read** cho repo để xác nhận Immutable Releases trước khi phát hành. Giới hạn môi trường vào `main`.
+
+Chạy **Package or publish all components** trên `main`. Mặc định workflow tạo artifact `timer-lock-all` để kiểm tra. Chọn **publish** khi đã cho phép tạo Release bất biến chứa cả ba thành phần. Tag dùng phiên bản Android và server, hiện cùng `2.1.0`. Windows có phiên bản riêng, hiện `1.0.0`. Khi phát hành bản mới, tăng phiên bản và `versionCode` của APK, tăng phiên bản server và tăng phiên bản Windows nếu muốn Windows nhận cập nhật. Giữ cùng khóa ký xuyên các lần phát hành.
+
 ## 1. Cài máy chủ trên Armbian TX3 Mini
 
 Cần Python 3.8 trở lên, systemd 247 trở lên và Tailscale đã đăng nhập trên TX3. Giải nén gói trên TX3, vào thư mục có `server`, rồi chạy. Thay các giá trị viết hoa bằng cấu hình của bạn trước khi chạy.
