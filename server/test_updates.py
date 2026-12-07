@@ -51,6 +51,15 @@ class UpdateTest(unittest.TestCase):
             worker.extract(self.bundle("../escaped"), self.root, "2.2.0")
         self.assertFalse((self.root.parent / "escaped").exists())
 
+    def test_catalog_ignores_other_components_and_unverified_releases(self):
+        default = dict(immutable=True, draft=False, prerelease=False)
+        releases = [dict(default, tag_name=tag) for tag in
+                    ("windows-v9.0.0", "android-v9.0.0", "server-v2.2.0", "server-v2.10.0")]
+        releases.append(dict(default, tag_name="server-v4.0.0", immutable=False))
+        releases.append(dict(default, tag_name="server-v5.0.0", prerelease=True))
+        with patch.object(worker, "fetch", return_value=json.dumps(releases).encode()):
+            self.assertEqual(worker.latest_server_release(), "server-v2.10.0")
+
     def test_failed_health_check_restores_previous_version(self):
         releases = self.root / "releases"
         previous = releases / "previous"
@@ -68,7 +77,7 @@ class UpdateTest(unittest.TestCase):
                 raise RuntimeError("unhealthy")
 
         with patch.multiple(worker, BASE=self.root, CURRENT=current, RESULT=self.result), \
-                patch.object(worker, "manifest", return_value=("v2.2.0", "2.2.0", digest)), \
+                patch.object(worker, "manifest", return_value=("server-v2.2.0", "2.2.0", digest)), \
                 patch.object(worker, "fetch", return_value=bundle), \
                 patch.object(worker, "restart_and_check", side_effect=health) as restart:
             worker.run("install")

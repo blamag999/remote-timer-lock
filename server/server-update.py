@@ -20,6 +20,8 @@ BASE = Path("/opt/remote-timer-lock")
 CURRENT = BASE / "current"
 REQUEST = Path("/var/lib/remote-timer-lock/update-request")
 RELEASE = "https://github.com/blamag999/remote-timer-lock/releases"
+CATALOG = "https://api.github.com/repos/blamag999/remote-timer-lock/releases"
+SERVER_TAG = re.compile(r"server-v([0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6})")
 TAG = re.compile(r"v?[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}")
 MAX_BUNDLE = 5 * 1024 * 1024
 FILES = {"server.py", "controller.py", "devices.py", "updates.py", "VERSION",
@@ -29,7 +31,7 @@ FILES = {"server.py", "controller.py", "devices.py", "updates.py", "VERSION",
 def validate_url(url):
     parsed = urlsplit(url)
     if (parsed.scheme != "https" or parsed.username is not None or parsed.port not in (None, 443)
-            or parsed.hostname not in {"github.com", "release-assets.githubusercontent.com",
+            or parsed.hostname not in {"github.com", "api.github.com", "release-assets.githubusercontent.com",
                                        "objects.githubusercontent.com"}):
         raise ValueError("Unexpected download host")
 
@@ -55,8 +57,23 @@ def read_version(value):
     return tuple(int(part) for part in value.lstrip("v").split("."))
 
 
+def latest_server_release():
+    releases = json.loads(fetch(CATALOG + "?per_page=50", 4 * 1024 * 1024))
+    eligible = []
+    for release in releases:
+        tag = release.get("tag_name", "")
+        match = SERVER_TAG.fullmatch(tag)
+        if (match and release.get("immutable") is True and release.get("draft") is False
+                and release.get("prerelease") is False):
+            eligible.append((read_version(match.group(1)), tag))
+    if not eligible:
+        raise ValueError("No immutable server release found")
+    return max(eligible)[1]
+
+
 def manifest(work):
-    url = RELEASE + "/latest/download/rtl-server.json"
+    expected_tag = latest_server_release()
+    url = RELEASE + "/download/" + expected_tag + "/rtl-server.json"
     content = fetch(url, 16384)
     signature = fetch(url + ".sig", 16384)
     document, signed = work / "manifest", work / "signature"
@@ -68,8 +85,11 @@ def manifest(work):
     data = json.loads(content)
     tag = data["tag"]
     version = data["version"]
-    if read_version(tag) != read_version(version) or version.startswith("v"):
+    if tag != expected_tag or tag != "server-v" + version or version.startswith("v"):
         raise ValueError("Release tag and version differ")
+    read_version(version)
+    if data["asset"] != "timer-lock-dashboard-v" + version + ".tar.gz":
+        raise ValueError("Unexpected server asset")
     if not re.fullmatch(r"[0-9a-f]{64}", data["sha256"]):
         raise ValueError("Invalid bundle digest")
     return tag, version, data["sha256"]

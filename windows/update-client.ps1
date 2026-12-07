@@ -120,13 +120,13 @@ function Select-Release($Releases, [version]$Installed) {
     foreach ($release in $Releases) {
         if ($release.immutable -isnot [bool] -or !$release.immutable -or $release.draft -ne $false -or
             $release.prerelease -ne $false -or [long]$release.id -le 0 -or
-            $release.tag_name -notmatch '^[A-Za-z0-9._-]+$') { continue }
+            $release.tag_name -cnotmatch '^windows-v[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}$') { continue }
         $executables = @($release.assets | Where-Object { $_.name -like '*.exe' })
         if ($executables.Count -ne 1) { continue }
         $asset = $executables[0]
         if ($asset.name -cnotmatch '^timer-lock-windows-v([0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6})\.exe$') { continue }
         $version = [version]$Matches[1]
-        if ($asset.name -cne "timer-lock-windows-v$version.exe" -or $version -le $Installed -or
+        if ($release.tag_name -cne "windows-v$version" -or $asset.name -cne "timer-lock-windows-v$version.exe" -or $version -le $Installed -or
             ($best -and $version -le $best.Version) -or $asset.state -ne 'uploaded' -or
             $asset.digest -notmatch '^sha256:[0-9a-fA-F]{64}$' -or $asset.size -le 0 -or $asset.size -gt 256MB) { continue }
         $url = "https://github.com/blamag999/remote-timer-lock/releases/download/$($release.tag_name)/$($asset.name)"
@@ -142,8 +142,8 @@ function Select-Release($Releases, [version]$Installed) {
 function Find-Release([string]$Current, [long]$Id) {
     $catalog = [IO.MemoryStream]::new()
     try {
-        $path = if ($Id -gt 0) { "releases/$Id" } else { 'releases?per_page=10' }
-        Get-ReleaseData ([uri]("https://api.github.com/repos/blamag999/remote-timer-lock/" + $path)) $catalog 1MB
+        $path = if ($Id -gt 0) { "releases/$Id" } else { 'releases?per_page=50' }
+        Get-ReleaseData ([uri]("https://api.github.com/repos/blamag999/remote-timer-lock/" + $path)) $catalog 4MB
         $releases = [Text.Encoding]::UTF8.GetString($catalog.ToArray()) | ConvertFrom-Json
     } finally { $catalog.Dispose() }
     $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($Current)

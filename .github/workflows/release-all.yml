@@ -1,31 +1,20 @@
-name: Package or publish Android, server and Windows
+name: Package Timer Lock components
 
 on:
   workflow_dispatch:
     inputs:
-      publish:
-        description: Publish an immutable GitHub Release after packaging
-        type: boolean
-        default: false
+      component:
+        description: Component to package
+        type: choice
+        options: [all, android, server, windows]
+        default: all
 
 permissions:
   contents: read
 
-concurrency:
-  group: timer-lock-release
-  cancel-in-progress: false
-
 jobs:
-  windows:
-    if: github.ref == 'refs/heads/main'
-    uses: ./.github/workflows/windows-package.yml
-    secrets:
-      WINDOWS_SIGNING_PFX_B64: ${{ secrets.WINDOWS_SIGNING_PFX_B64 }}
-      WINDOWS_SIGNING_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PASSWORD }}
-
-  package:
-    if: github.ref == 'refs/heads/main'
-    needs: windows
+  android:
+    if: github.ref == 'refs/heads/main' && (inputs.component == 'all' || inputs.component == 'android')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: release-signing
@@ -41,70 +30,69 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - uses: actions/download-artifact@v4
-        with:
-          name: timer-lock-windows
-          path: delivery
-      - name: Build Android
-        run: |
-          set -euo pipefail
-          gradle --no-daemon -p android :app:assembleRelease
-
-      - name: Sign APK and server OTA
+      - run: gradle --no-daemon -p android :app:assembleRelease
+      - name: Sign and verify APK
         env:
           ANDROID_SIGNING_P12_B64: ${{ secrets.ANDROID_SIGNING_P12_B64 }}
           ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
-          RELEASE_SIGNING_KEY_B64: ${{ secrets.RELEASE_SIGNING_KEY_B64 }}
-          RELEASE_SIGNING_PASSWORD: ${{ secrets.RELEASE_SIGNING_PASSWORD }}
-        run: bash scripts/prepare-release.sh
-
-      - name: Verify Windows Authenticode signature
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install --yes osslsigncode
-          work=$(mktemp -d)
-          trap 'rm -rf "$work"' EXIT
-          openssl x509 -inform DER -in delivery/windows-signing-public.cer -out "$work/windows-signing-public.pem"
-          osslsigncode verify -CAfile "$work/windows-signing-public.pem" -in delivery/timer-lock-windows-v*.exe
-
+        run: bash scripts/prepare-release.sh android
       - uses: actions/upload-artifact@v4
         with:
-          name: timer-lock-all
+          name: timer-lock-android-release
           path: delivery/*
           if-no-files-found: error
           compression-level: 0
 
-  publish:
-    if: github.ref == 'refs/heads/main' && inputs.publish
-    needs: package
+  server:
+    if: github.ref == 'refs/heads/main' && (inputs.component == 'all' || inputs.component == 'server')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: release-signing
-    permissions:
-      contents: write
     steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s server -v
+      - name: Sign and verify server OTA
+        env:
+          RELEASE_SIGNING_KEY_B64: ${{ secrets.RELEASE_SIGNING_KEY_B64 }}
+          RELEASE_SIGNING_PASSWORD: ${{ secrets.RELEASE_SIGNING_PASSWORD }}
+        run: bash scripts/prepare-release.sh server
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timer-lock-server-release
+          path: delivery/*
+          if-no-files-found: error
+          compression-level: 0
+
+  windows:
+    if: github.ref == 'refs/heads/main' && (inputs.component == 'all' || inputs.component == 'windows')
+    uses: ./.github/workflows/windows-package.yml
+    secrets:
+      WINDOWS_SIGNING_PFX_B64: ${{ secrets.WINDOWS_SIGNING_PFX_B64 }}
+      WINDOWS_SIGNING_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PASSWORD }}
+
+  windows-ota:
+    needs: windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release-signing
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: timer-lock-all
+          name: timer-lock-windows
           path: delivery
-      - name: Check repository release policy
-        env:
-          GH_TOKEN: ${{ secrets.RELEASE_POLICY_TOKEN }}
+      - name: Install Authenticode verifier
         run: |
-          set -euo pipefail
-          test -n "$GH_TOKEN" || { echo 'Set RELEASE_POLICY_TOKEN with Administration read access.'; exit 1; }
-          test "$(gh api "repos/$GITHUB_REPOSITORY/immutable-releases" --jq '.enabled')" = true \
-            || { echo 'Immutable releases must be enabled.'; exit 1; }
-      - name: Create draft, upload assets and publish
+          sudo apt-get update
+          sudo apt-get install --yes osslsigncode
+      - name: Verify EXE and sign Windows OTA
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          tag=$(jq -er '.tag' delivery/rtl-server.json)
-          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --draft --title "Timer Lock $tag" --generate-notes
-          gh release upload "$tag" delivery/* --repo "$GITHUB_REPOSITORY"
-          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
-          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.immutable')" = true
+          RELEASE_SIGNING_KEY_B64: ${{ secrets.RELEASE_SIGNING_KEY_B64 }}
+          RELEASE_SIGNING_PASSWORD: ${{ secrets.RELEASE_SIGNING_PASSWORD }}
+        run: bash scripts/prepare-release.sh windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timer-lock-windows-release
+          path: delivery/*
+          if-no-files-found: error
+          compression-level: 0

@@ -49,7 +49,7 @@ Trong GitHub Environment `release-signing`, đặt `ANDROID_SIGNING_P12_B64` và
 
 Thêm `WINDOWS_SIGNING_PFX_B64` và `WINDOWS_SIGNING_PASSWORD` vào cùng môi trường ký Windows.
 
-Chạy **Package or publish Android, server and Windows** trên `main`. Mặc định workflow tạo artifact `timer-lock-all` để kiểm tra. Chọn **publish** để tạo Release bất biến khi đã cấu hình token kiểm tra chính sách. Tag dùng chung phiên bản Android và server, hiện là `2.1.0`. Khi phát hành bản mới, tăng phiên bản cùng `versionCode` của APK, tăng phiên bản server và tăng phiên bản Windows nếu có cập nhật Windows. Giữ cùng khóa ký qua các lần phát hành.
+Chạy **Package Timer Lock components** trên `main` và chọn `android`, `server`, `windows` hoặc `all`. Các gói được build độc lập. Phát hành artifact đã xác minh thành Release bất biến theo tag `android-vX.Y.Z`, `server-vX.Y.Z` hoặc `windows-vX.Y.Z` tương ứng. Hai trình OTA chỉ tìm tag của chính mình. Khi chỉ sửa một thành phần, chỉ tăng phiên bản thành phần đó và chạy lại mục đó. Với Android, tăng cả `versionCode`.
 
 ## 1. Cài máy chủ trên Armbian TX3 Mini
 
