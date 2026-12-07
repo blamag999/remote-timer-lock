@@ -8,7 +8,7 @@ internal sealed class GateForm : Form
     private readonly Label status = new();
     private readonly Button start = new();
 
-    internal GateForm(Screen monitor, Action onStart)
+    internal GateForm(Screen monitor, Action onStart, Action<GateForm> onSettings)
     {
         StartPosition = FormStartPosition.Manual;
         FormBorderStyle = FormBorderStyle.None;
@@ -17,9 +17,9 @@ internal sealed class GateForm : Form
         TopMost = true;
         BackColor = Color.FromArgb(232, 242, 234);
         ForeColor = Color.FromArgb(20, 45, 36);
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 6 };
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 7 };
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-        for (int i = 0; i < 4; i++) layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        for (int i = 0; i < 5; i++) layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
 
         title.Font = new Font("Segoe UI", 28, FontStyle.Bold);
@@ -38,6 +38,10 @@ internal sealed class GateForm : Form
         start.Click += (_, _) => onStart();
         layout.Controls.Add(start, 0, 3);
 
+        var settings = new Button { Text = "Cài đặt", Size = new Size(220, 50), Anchor = AnchorStyles.None };
+        settings.Click += (_, _) => onSettings(this);
+        layout.Controls.Add(settings, 0, 4);
+
         var shutdown = new Button { Text = "Tắt máy", Size = new Size(220, 50), Anchor = AnchorStyles.None };
         shutdown.Click += (_, _) =>
         {
@@ -53,7 +57,7 @@ internal sealed class GateForm : Form
                 MessageBox.Show(this, "Windows chưa nhận được yêu cầu tắt máy.", "Remote Timer Lock");
             }
         };
-        layout.Controls.Add(shutdown, 0, 4);
+        layout.Controls.Add(shutdown, 0, 5);
         Controls.Add(layout);
         FormClosing += (_, args) =>
         {

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote Timer Lock · Mockup Windows</title>
+<style>
+:root { color-scheme:light; font:16px/1.45 "Segoe UI",system-ui,sans-serif; color:#142d24; background:#eef3ef; }
+* { box-sizing:border-box; }
+[hidden] { display:none!important; }
+body { margin:0; }
+main { max-width:1120px; padding:clamp(16px,4vw,44px); margin:auto; }
+h1,h2,h3,p { margin:0; }
+h1 { font-size:clamp(26px,4vw,42px); letter-spacing:-.035em; }
+h2 { font-size:clamp(23px,4vw,34px); }
+h3 { font-size:19px; }
+button,select { font:inherit; color:inherit; }
+button,select { min-height:44px; padding:7px 13px; border:1px solid #acbfb3; border-radius:8px; background:#fafcfb; }
+button { cursor:pointer; font-weight:650; }
+button:disabled { opacity:.52; cursor:default; }
+button:focus-visible,select:focus-visible { outline:3px solid #398872; outline-offset:2px; }
+.primary { color:#fff; background:#19593e; border-color:#19593e; }
+.subtitle,.note { color:#506559; }
+.preview-nav { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0; }
+.preview-nav button[aria-pressed=true] { border-color:#19593e; background:#d7ebdf; }
+.desktop { min-height:500px; border:1px solid #b9cec1; border-radius:13px; background:#e6f3eb; overflow:hidden; }
+.titlebar { min-height:46px; display:flex; align-items:center; padding:8px 18px; border-bottom:1px solid #c5d8cb; background:#fafcfb; font-size:14px; }
+.screen { min-height:450px; }
+.lock { display:grid; place-items:center; text-align:center; padding:24px; }
+.hero { width:min(100%,500px); }
+.hero p { margin:9px 0 18px; }
+.gate-actions { display:grid; gap:8px; width:min(100%,240px); margin:auto; }
+.gate-actions button { min-height:49px; }
+.gate-actions .quiet { background:transparent; }
+.workspace { position:relative; padding:70px clamp(18px,5vw,48px) 24px; background:#f3f6f3; }
+.counter { position:absolute; top:14px; right:18px; padding:7px 12px; border-radius:8px; color:white; background:#19593e; text-align:center; min-width:88px; font-variant-numeric:tabular-nums; pointer-events:none; }
+.counter[data-warning=five] { background:#784500; }
+.counter[data-warning=one] { background:#811d2a; }
+.panel { padding:clamp(17px,4vw,35px); background:#fafcfb; }
+.columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:18px 0 12px; }
+.section { border:1px solid #c5d8cb; border-radius:10px; padding:15px; display:grid; gap:8px; align-content:start; }
+.section dl { margin:0; display:grid; grid-template-columns:1fr; gap:5px; }
+.section dd { margin:0 0 8px; overflow-wrap:anywhere; }
+.section .buttons { display:flex; flex-wrap:wrap; gap:8px; }
+#update-feedback { min-height:2.9em; }
+dialog { width:min(calc(100% - 32px),420px); border:1px solid #b9cec1; border-radius:12px; padding:18px; background:#fafcfb; color:inherit; }
+dialog::backdrop { background:#10261d66; }
+dialog p { margin:8px 0 12px; }
+@media (max-width:640px) { .columns { grid-template-columns:minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Timer Lock cho Windows</h1>
+  <p class="subtitle">Mockup tương tác · Dữ liệu mô phỏng</p>
+  <nav class="preview-nav" aria-label="Màn hình để duyệt">
+    <button data-preview="locked">Đang khóa</button>
+    <button data-preview="waiting">Chờ bắt đầu</button>
+    <button data-preview="running">Đang dùng</button>
+    <button data-preview="ended">Hết giờ</button>
+    <button data-preview="settings">Cài đặt</button>
+  </nav>
+  <div class="desktop">
+    <header class="titlebar">Remote Timer Lock</header>
+    <section class="screen lock" id="gate">
+      <div class="hero">
+        <h2 id="headline"></h2>
+        <p id="subheadline" class="note"></p>
+        <div class="gate-actions">
+          <button class="primary" id="start">Bắt đầu</button>
+          <button class="quiet" id="settings-open">Cài đặt</button>
+          <button class="quiet" id="shutdown-open">Tắt máy</button>
+        </div>
+      </div>
+    </section>
+    <section class="screen workspace" id="workspace" hidden>
+      <output class="counter" id="mock-counter"></output>
+      <h2>Cửa sổ đang làm việc</h2>
+      <p class="note">Ô đếm nằm ở góc trên bên phải.</p>
+      <p><label for="warning">Xem cảnh báo </label>
+        <select id="warning">
+          <option value="normal">Đang dùng</option>
+          <option value="five">Còn 5 phút</option>
+          <option value="one">Còn 1 phút</option>
+        </select>
+      </p>
+    </section>
+    <section class="screen panel" id="settings" hidden>
+      <h2>Cài đặt</h2>
+      <div class="columns">
+        <section class="section">
+          <h3>Kết nối thiết bị</h3>
+          <dl>
+            <dt>Máy chủ</dt><dd>http://192.168.31.11:8766</dd>
+            <dt>Chu kỳ liên lạc</dt><dd>30 giây</dd>
+          </dl>
+          <p class="note">Thiết lập trong client.json.</p>
+        </section>
+        <section class="section">
+          <h3>Cập nhật ứng dụng</h3>
+          <p>Đang dùng: <strong id="version">1.0.0</strong></p>
+          <div class="buttons">
+            <button id="check-update">Kiểm tra cập nhật</button>
+            <button id="prepare-update" class="primary" disabled>Tải và cài đặt</button>
+          </div>
+          <p id="update-feedback" class="note" role="status"></p>
+        </section>
+      </div>
+      <button id="back" type="button">Quay lại</button>
+    </section>
+  </div>
+</main>
+<dialog id="shutdown-dialog">
+  <form method="dialog">
+    <h3>Tắt máy Windows?</h3>
+    <p>Bản xem thử sẽ mô phỏng thao tác tắt máy.</p>
+    <button value="cancel" autofocus>Quay lại</button>
+    <button value="shutdown">Tắt máy</button>
+  </form>
+</dialog>
+<dialog id="update-dialog">
+  <form method="dialog">
+    <h3>Xác nhận cập nhật</h3>
+    <p>Bản mới sẽ thay tệp chạy cố định. Bản hiện tại được lưu để khôi phục.</p>
+    <button value="cancel" autofocus>Quay lại</button>
+    <button class="primary" value="install">Xác nhận quản trị</button>
+  </form>
+</dialog>
+<script>
+const el = id => document.getElementById(id);
+const previews = [...document.querySelectorAll('[data-preview]')];
+const details = {
+  locked: ['Máy đang khóa', 'Chờ cấp thời gian từ dashboard.'],
+  waiting: ['Bạn được dùng trong 30 phút', 'Thời gian tính từ lúc bạn bấm Bắt đầu.'],
+  ended: ['Hết thời gian', 'Chờ cấp thêm thời gian.']
+};
+let lastGate = 'locked';
+function select(name) {
+  const isGate = name in details;
+  el('gate').hidden = !isGate;
+  el('workspace').hidden = name !== 'running';
+  el('settings').hidden = name !== 'settings';
+  if (isGate) {
+    lastGate = name;
+    el('headline').textContent = details[name][0];
+    el('subheadline').textContent = details[name][1];
+    el('start').hidden = name !== 'waiting';
+  }
+  for (const button of previews) button.setAttribute('aria-pressed', button.dataset.preview === name);
+}
+function showWarning() {
+  const state = el('warning').value;
+  const content = {
+    normal: '12:34',
+    five: '05:00 · Sắp hết giờ, lưu công việc lại',
+    one: '01:00 · Sắp hết thời gian dùng máy'
+  };
+  el('mock-counter').dataset.warning = state;
+  el('mock-counter').textContent = content[state];
+}
+for (const button of previews) button.onclick = () => select(button.dataset.preview);
+el('settings-open').onclick = () => select('settings');
+el('back').onclick = () => select(lastGate);
+el('start').onclick = () => select('running');
+el('warning').onchange = showWarning;
+el('shutdown-open').onclick = () => el('shutdown-dialog').showModal();
+el('shutdown-dialog').onclose = () => {
+  if (el('shutdown-dialog').returnValue === 'shutdown') {
+    select('locked');
+    el('subheadline').textContent = 'Đã yêu cầu tắt máy · mô phỏng.';
+  }
+};
+el('check-update').onclick = () => {
+  const available = el('version').textContent !== '1.0.1';
+  el('prepare-update').disabled = !available;
+  el('update-feedback').textContent = available ? 'Có bản 1.0.1.' : 'Không có bản Windows mới.';
+};
+el('prepare-update').onclick = () => {
+  el('update-feedback').textContent = 'Đã tải và xác minh chữ ký · mô phỏng.';
+  el('update-dialog').showModal();
+};
+el('update-dialog').onclose = () => {
+  const apply = el('update-dialog').returnValue === 'install';
+  el('update-feedback').textContent = apply ? 'Đã cập nhật lên 1.0.1 · mô phỏng.' : 'Đã hủy cập nhật.';
+  if (apply) {
+    el('version').textContent = '1.0.1';
+    el('prepare-update').disabled = true;
+  }
+};
+showWarning();
+select('locked');
+</script>
+</body>
+</html>

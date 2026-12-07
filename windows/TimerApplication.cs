@@ -31,6 +31,8 @@ internal sealed class TimerApplication : ApplicationContext
     private bool sessionLocked;
     private long retryAt;
     private long lastPoll = -1000L;
+    private bool settingsOpen;
+    private bool announcedReady;
 
     internal TimerApplication(ClientSettings settings)
     {
@@ -151,6 +153,7 @@ internal sealed class TimerApplication : ApplicationContext
                 Apply(command, sent);
             }
             feedback = "";
+            AnnounceReady();
             failures = 0;
             retryAt = 0;
         }
@@ -223,13 +226,45 @@ internal sealed class TimerApplication : ApplicationContext
             {
                 foreach (var monitor in Screen.AllScreens)
                 {
-                    var gate = new GateForm(monitor, StartUsage);
+                    var gate = new GateForm(monitor, StartUsage, OpenSettings);
                     gates.Add(gate);
                     gate.Show();
                 }
             }
             foreach (var gate in gates) gate.UpdateText(offer, outcome, feedback);
         }
+    }
+
+    private void OpenSettings(GateForm owner)
+    {
+        if (settingsOpen || SecondsLeft > 0) return;
+        settingsOpen = true;
+        try
+        {
+            using var form = new UpdateForm(settings);
+            form.ShowDialog(owner);
+        }
+        finally { settingsOpen = false; }
+    }
+
+    private void AnnounceReady()
+    {
+        if (announcedReady) return;
+        announcedReady = true;
+        var root = AppContext.BaseDirectory;
+        var marker = Path.Combine(root, "update-health.txt");
+        if (!File.Exists(marker)) return;
+        try
+        {
+            var directory = File.ReadAllText(marker).Trim();
+            if (!System.Text.RegularExpressions.Regex.IsMatch(directory, @"\A\.rtl-health-[a-f0-9]{32}\z")) return;
+            var proof = Path.Combine(root, directory);
+            var temp = Path.Combine(proof, "ready.tmp");
+            File.WriteAllText(temp, Environment.ProcessId + "|" + WindowsUpdate.InstalledVersion.ToString(3));
+            File.Move(temp, Path.Combine(proof, "ready"), overwrite: true);
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 
     private void CloseGates()
