@@ -1,9 +1,10 @@
 # Build và kiểm thử ngày 06/12/2026
 
-## Mockup bố cục Android
+## Mockup giao diện hiện hành của APK 2.0.1
 
-- Chromium đã qua 60 tổ hợp trên mockup: 3 cấu hình thiết bị, 5 trạng thái, 2 cỡ chữ và 2 chiều rộng trình duyệt. Đã thử bộ đếm, bàn phím mẫu và chuyển màn hình.
-- Kích thước mô phỏng: 720 × 1152 dp và 1152 × 720 dp cho 10 inch, 360 × 780 dp cho màn hình nhỏ. Còn cần duyệt bố cục và kiểm tra hướng hiển thị trên thiết bị Android thật khi triển khai.
+- Xác nhận APK có sẵn là 2.0.1 (versionCode 4) và đối chiếu nhãn trong DEX với `TimerUi.kt`, `LockService.kt` và `ParentActivity.kt`. Mockup dùng màu, kích thước và thứ tự thành phần từ mã Android.
+- Chromium đã qua 84 tổ hợp mô phỏng: 3 cấu hình, 7 trạng thái, 2 cỡ chữ và 2 chiều rộng trình duyệt. Đã thử bàn phím mẫu, luồng cấp giờ và bộ đếm.
+- Khung mô phỏng: 720 × 1152 dp, 1152 × 720 dp và 360 × 780 dp. ADB không thấy thiết bị kết nối, nên vị trí thanh hệ thống, kiểu nút gốc và bàn phím Fire OS còn cần đối chiếu trên máy thật.
 
 ## APK và server 2.0.1 — 07/12/2026
 
