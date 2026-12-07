@@ -54,6 +54,7 @@ internal fun poll(endpoint: Endpoint, client: String, session: String, report: R
 }
 
 private fun request(endpoint: Endpoint, path: String, body: JSONObject): JSONObject {
+    val deadline = SystemClock.elapsedRealtime() + 12_000L
     val url = URI(endpoint.url + path).toURL()
     val connection = (if (endpoint.cleartext) url.openConnection(Proxy.NO_PROXY) else url.openConnection())
         as HttpURLConnection
@@ -77,8 +78,10 @@ private fun request(endpoint: Endpoint, path: String, body: JSONObject): JSONObj
             val buffer = CharArray(2049)
             var size = 0
             while (size < buffer.size) {
+                check(!Thread.currentThread().isInterrupted && SystemClock.elapsedRealtime() < deadline)
                 val count = it.read(buffer, size, buffer.size - size)
                 if (count < 0) break
+                check(count > 0)
                 size += count
             }
             require(size < buffer.size)

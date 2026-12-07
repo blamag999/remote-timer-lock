@@ -9,6 +9,7 @@ import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import android.provider.OpenableColumns
 import org.json.JSONObject
 import java.io.File
@@ -23,9 +24,14 @@ private const val maxApkBytes = 50 * 1024 * 1024L
 
 internal data class ApkRelease(val tag: String, val url: URL)
 
-private fun <T> readRelease(initial: URL, limit: Long, read: (InputStream) -> T): T {
+private fun <T> readRelease(initial: URL, limit: Long, read: (InputStream, () -> Unit) -> T): T {
     var url = initial
+    val deadline = SystemClock.elapsedRealtime() + if (limit == maxApkBytes) 180_000L else 30_000L
+    val checkTransfer = {
+        check(!Thread.currentThread().isInterrupted && SystemClock.elapsedRealtime() < deadline)
+    }
     repeat(5) {
+        checkTransfer()
         require(url.protocol == "https" && url.userInfo == null && (url.port == -1 || url.port == 443))
         require(url.host in setOf("api.github.com", "github.com", "release-assets.githubusercontent.com",
             "objects.githubusercontent.com"))
@@ -40,7 +46,7 @@ private fun <T> readRelease(initial: URL, limit: Long, read: (InputStream) -> T)
             } else {
                 check(status == 200)
                 require(connection.contentLengthLong <= limit)
-                return connection.inputStream.use(read)
+                return connection.inputStream.use { read(it, checkTransfer) }
             }
         } finally {
             connection.disconnect()
@@ -50,12 +56,14 @@ private fun <T> readRelease(initial: URL, limit: Long, read: (InputStream) -> T)
 }
 
 internal fun findApkRelease(installed: String): ApkRelease? {
-    val latest = readRelease(URL("https://api.github.com/repos/$repository/releases/latest"), 262144) { input ->
+    val latest = readRelease(URL("https://api.github.com/repos/$repository/releases/latest"), 262144) { input, checkTransfer ->
         val bytes = ByteArray(262145)
         var size = 0
         while (size < bytes.size) {
+            checkTransfer()
             val count = input.read(bytes, size, bytes.size - size)
             if (count < 0) break
+            check(count > 0)
             size += count
         }
         require(size < bytes.size)
@@ -77,13 +85,15 @@ internal fun Context.downloadApk(release: ApkRelease) {
     val target = updateFile()
     val temporary = File.createTempFile("rtl-update-", ".apk", cacheDir)
     try {
-        readRelease(release.url, maxApkBytes) { input ->
+        readRelease(release.url, maxApkBytes) { input, checkTransfer ->
             temporary.outputStream().use { output ->
                 val buffer = ByteArray(8192)
                 var total = 0L
                 while (true) {
+                    checkTransfer()
                     val count = input.read(buffer)
                     if (count < 0) break
+                    check(count > 0)
                     total += count
                     require(total <= maxApkBytes)
                     output.write(buffer, 0, count)

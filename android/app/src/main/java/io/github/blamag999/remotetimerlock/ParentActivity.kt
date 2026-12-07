@@ -28,6 +28,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import java.security.MessageDigest
 import java.security.SecureRandom
+import java.util.concurrent.Executors
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
@@ -47,6 +48,7 @@ class ParentActivity : Activity() {
     private var captureSettingsDraft: (() -> SettingsDraft)? = null
     private var availableApk: ApkRelease? = null
     private var updating = false
+    private val worker = Executors.newSingleThreadExecutor()
     private val prefs get() = preferences()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -92,6 +94,11 @@ class ParentActivity : Activity() {
             captureSettingsDraft = null
             authenticate(promptOnly = true)
         }
+    }
+
+    override fun onDestroy() {
+        worker.shutdownNow()
+        super.onDestroy()
     }
 
     private fun render(title: String, maxWidth: Int = 480) {
@@ -393,17 +400,17 @@ class ParentActivity : Activity() {
             }
             saving = true
             status.text = "Đang kiểm tra token…"
-            Thread {
+            worker.execute {
                 val result = runCatching { register(endpoint, client) }
                 runOnUiThread {
                     saving = false
-                    if (isFinishing || !authorized || !status.isAttachedToWindow) return@runOnUiThread
+                    if (isFinishing || isDestroyed || !authorized || !status.isAttachedToWindow) return@runOnUiThread
                     val issue = result.exceptionOrNull()
                     if (issue == null) finishSettings()
                     else status.text = (issue as? PairingError)?.message
                         ?: "Không kết nối được máy chủ. Kiểm tra URL và mạng."
                 }
-            }.start()
+            }
         }
         button("Quay lại") { finish() }
     }
@@ -464,7 +471,7 @@ class ParentActivity : Activity() {
             }
             updating = true
             status.text = "Đang tải và xác minh APK…"
-            Thread {
+            worker.execute {
                 val result = runCatching { downloadApk(release) }
                 runOnUiThread {
                     updating = false
@@ -476,14 +483,14 @@ class ParentActivity : Activity() {
                         }
                     }
                 }
-            }.start()
+            }
         }
         update.visibility = if (availableApk == null) android.view.View.INVISIBLE else android.view.View.VISIBLE
         button("Kiểm tra bản cập nhật") {
             if (!authorized || updating) return@button
             updating = true
             status.text = "Đang kiểm tra…"
-            Thread {
+            worker.execute {
                 val result = runCatching { findApkRelease(apkVersion()) }
                 runOnUiThread {
                     updating = false
@@ -496,7 +503,7 @@ class ParentActivity : Activity() {
                         else -> "Có bản cập nhật ${availableApk?.tag}."
                     }
                 }
-            }.start()
+            }
         }
         layout.addView(update)
         button("Quay lại") { finish() }

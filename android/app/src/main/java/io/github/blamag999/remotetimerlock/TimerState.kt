@@ -39,7 +39,7 @@ internal class TimerState(private val now: () -> Long) {
         return true
     }
 
-    fun remaining(): Int {
-        return ((deadline - now()).coerceAtLeast(0L) + 999L).div(1000L).toInt()
-    }
+    fun millisLeft(): Long = (deadline - now()).coerceAtLeast(0L)
+
+    fun remaining(): Int = ((millisLeft() + 999L) / 1000L).toInt()
 }

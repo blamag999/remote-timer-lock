@@ -14,6 +14,7 @@ import android.net.Network
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.Gravity
@@ -23,7 +24,6 @@ import android.view.accessibility.AccessibilityEvent
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.ScrollView
-import java.util.Locale
 import java.util.concurrent.Executors
 
 class LockService : AccessibilityService() {
@@ -42,7 +42,12 @@ class LockService : AccessibilityService() {
     private var applied = 0L
     private var inFlight = false
     private var reportAgain = false
-    private var registered = false
+    private var receiverRegistered = false
+    private var networkRegistered = false
+    private var screenOn = false
+    private var pollAt = Long.MAX_VALUE
+    private val pacing = PollPacing()
+    private var overlayRetryAt = 0L
     private var wasOpen = false
     private val version by lazy { apkVersion() }
     internal var pairingError: String? = null
@@ -50,39 +55,33 @@ class LockService : AccessibilityService() {
 
     private val connectivity = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
-            handler.post { sync() }
+            requestPoll()
         }
     }
 
     private val screen = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            screenOn = intent.action != Intent.ACTION_SCREEN_OFF
+            if (screenOn) overlayRetryAt = 0L
             refresh()
-            if (intent.action != Intent.ACTION_SCREEN_OFF) sync()
+            if (screenOn) requestPoll()
         }
     }
 
-    private val tick = object : Runnable {
-        override fun run() {
-            refresh()
-            handler.postDelayed(this, 1000)
-        }
-    }
-
-    private val pollCycle = object : Runnable {
-        override fun run() {
-            sync()
-            handler.postDelayed(this, pollSeconds() * 1000L)
-        }
+    private val displayTick = Runnable { refresh() }
+    private val pollCycle = Runnable {
+        pollAt = Long.MAX_VALUE
+        sync()
     }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         active = this
+        screenOn = getSystemService(PowerManager::class.java).isInteractive
         essential = essentialPackages()
         home = packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
             .map { it.activityInfo.packageName }.toSet()
-        reloadConnection()
-        if (!registered) {
+        if (!receiverRegistered) {
             val filter = IntentFilter().apply {
                 addAction(Intent.ACTION_SCREEN_ON)
                 addAction(Intent.ACTION_SCREEN_OFF)
@@ -93,13 +92,14 @@ class LockService : AccessibilityService() {
             } else {
                 registerReceiver(screen, filter)
             }
-            network.registerDefaultNetworkCallback(connectivity)
-            registered = true
+            receiverRegistered = true
         }
-        handler.removeCallbacks(tick)
-        handler.removeCallbacks(pollCycle)
-        handler.post(tick)
-        handler.post(pollCycle)
+        if (!networkRegistered) {
+            networkRegistered = runCatching {
+                network.registerDefaultNetworkCallback(connectivity, handler)
+            }.isSuccess
+        }
+        reloadConnection()
     }
 
     private fun essentialPackages(): Set<String> = buildSet {
@@ -119,31 +119,34 @@ class LockService : AccessibilityService() {
         val prefs = preferences()
         applied = prefs.getLong("applied", 0L)
         timer.prepare(0, prefs.getLong("source", 0L).coerceAtMost(applied))
+        pacing.reset()
+        cancelScheduledPoll()
         endpoint = runCatching {
             Endpoint.parse(prefs.getString("url", "").orEmpty(), prefs.getString("token", "").orEmpty())
         }.getOrNull()
         refresh()
-        sync()
+        requestPoll()
     }
 
     internal fun prepareLocal(minutes: Int) {
         timer.prepare(minutes)
         preferences().edit().remove("source").apply()
         refresh()
-        sync()
+        requestPoll()
     }
 
     internal fun configurationFinished(connectionChanged: Boolean) {
         pairingError = null
         if (connectionChanged) reloadConnection() else {
             refresh()
-            sync()
+            requestPoll()
         }
     }
 
     internal fun refreshSettings() {
-        handler.removeCallbacks(pollCycle)
-        handler.post(pollCycle)
+        pacing.reset()
+        cancelScheduledPoll()
+        requestPoll()
         refresh()
     }
 
@@ -156,41 +159,71 @@ class LockService : AccessibilityService() {
     private fun startUsage() {
         if (!timer.start()) return
         refresh()
-        sync()
+        requestPoll()
+    }
+
+    private fun cancelScheduledPoll() {
+        handler.removeCallbacks(pollCycle)
+        pollAt = Long.MAX_VALUE
+    }
+
+    private fun schedulePoll(delay: Long) {
+        if (active !== this || endpoint == null || !isConfigured()) return
+        val whenUptime = SystemClock.uptimeMillis() + delay
+        if (whenUptime >= pollAt) return
+        handler.removeCallbacks(pollCycle)
+        pollAt = whenUptime
+        handler.postAtTime(pollCycle, whenUptime)
+    }
+
+    private fun requestPoll() {
+        if (active !== this || endpoint == null || !isConfigured()) return
+        if (inFlight) {
+            reportAgain = true
+        } else {
+            schedulePoll(pacing.eventDelay(SystemClock.elapsedRealtime(), pollSeconds()))
+        }
     }
 
     private fun sync() {
-        if (active !== this || !isConfigured()) return
+        if (active !== this || !isConfigured() || inFlight) return
         val target = endpoint ?: return
-        val client = runCatching { clientId() }.getOrNull() ?: return
-        if (inFlight) {
-            reportAgain = true
+        val client = runCatching { clientId() }.getOrNull()
+        if (client == null) {
+            pacing.failed(SystemClock.elapsedRealtime())
+            schedulePoll(pacing.delay(pollSeconds()))
             return
         }
         inFlight = true
         val requestSession = session
+        pacing.attempted(SystemClock.elapsedRealtime())
         val report = Report(applied, timer.remaining(), timer.offered, timer.source, timer.outcome, version, pollSeconds())
         worker.execute {
             val result = runCatching { poll(target, client, requestSession, report) }
             handler.post {
                 inFlight = false
-                if (active === this && session == requestSession) {
-                    val issue = result.exceptionOrNull()
-                    if (issue is PairingError) {
-                        pairingError = issue.message
-                        if (timer.source != 0L) {
-                            timer.lock("locked")
-                            refresh()
-                        }
-                    } else if (result.isSuccess) {
-                        pairingError = null
-                        result.getOrNull()?.let { apply(it) }
-                    }
-                }
-                if (reportAgain) {
+                if (active !== this) return@post
+                if (session != requestSession) {
                     reportAgain = false
-                    sync()
+                    requestPoll()
+                    return@post
                 }
+                val issue = result.exceptionOrNull()
+                if (issue != null) pacing.failed(SystemClock.elapsedRealtime()) else pacing.succeeded()
+                if (issue is PairingError) {
+                    pairingError = issue.message
+                    if (timer.source != 0L) {
+                        timer.lock("locked")
+                        refresh()
+                    }
+                } else if (result.isSuccess) {
+                    pairingError = null
+                    result.getOrNull()?.let { apply(it) }
+                }
+                val sendAgain = reportAgain
+                reportAgain = false
+                if (sendAgain && result.isSuccess) requestPoll()
+                else schedulePoll(pacing.delay(pollSeconds()))
             }
         }
     }
@@ -208,7 +241,8 @@ class LockService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
-        if (pkg == packageName || pkg == "android" || pkg == "com.android.systemui") return
+        if (!screenOn || pkg == foreground || pkg == packageName || pkg == "android" ||
+            pkg == "com.android.systemui") return
         val ime = ComponentName.unflattenFromString(
             Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD).orEmpty()
         )
@@ -218,8 +252,9 @@ class LockService : AccessibilityService() {
     }
 
     private fun refresh() {
+        handler.removeCallbacks(displayTick)
         if (active !== this) return
-        if (timer.expire()) sync()
+        if (timer.expire()) requestPoll()
         val remaining = timer.remaining()
         val open = remaining > 0
         if (wasOpen && !open && preferences().getBoolean("pause_media", false)) {
@@ -227,25 +262,34 @@ class LockService : AccessibilityService() {
         }
         wasOpen = open
         val exceptions = preferences().getStringSet("lock_exceptions", emptySet()).orEmpty()
-        if (!isConfigured() || parentInForeground || (!open && foreground in exceptions && foreground !in home) ||
+        if (!screenOn || !isConfigured() || parentInForeground || (!open && foreground in exceptions && foreground !in home) ||
             getSystemService(KeyguardManager::class.java).isKeyguardLocked || foreground in essential) {
             hideOverlay()
+            if (open) handler.postDelayed(displayTick, timer.millisLeft().coerceAtLeast(1L))
             return
         }
         val mode = when {
-            remaining > 0 -> "running"
+            open -> "running"
             timer.offered > 0 -> "waiting:${timer.offered}"
             timer.outcome != "none" -> "ended"
             else -> "locked"
         }
-        if (mode != overlayMode) {
+        val now = SystemClock.uptimeMillis()
+        if (mode != overlayMode && now >= overlayRetryAt) {
             hideOverlay()
-            if (remaining > 0) showCounter() else showLock()
+            if (open) showCounter() else showLock()
             if (overlay != null) overlayMode = mode
+            else overlayRetryAt = now + 30_000L
         }
-        if (remaining > 0) {
-            val display = String.format(Locale.US, "%d:%02d", remaining / 60, remaining % 60)
-            if (counter?.text != display) counter?.text = display
+        val label = counter
+        if (open && label != null) {
+            val seconds = remaining % 60
+            val display = "${remaining / 60}:${seconds.toString().padStart(2, '0')}"
+            if (label.text != display) label.text = display
+            handler.postDelayed(displayTick, (timer.millisLeft() - 1L).coerceAtLeast(0L) % 1000L + 1L)
+        } else if (overlay == null && overlayRetryAt > now) {
+            val retry = overlayRetryAt - now
+            handler.postDelayed(displayTick, if (open) minOf(retry, timer.millisLeft().coerceAtLeast(1L)) else retry)
         }
     }
 
@@ -346,12 +390,20 @@ class LockService : AccessibilityService() {
     private fun stop() {
         if (active === this) active = null
         handler.removeCallbacksAndMessages(null)
+        pollAt = Long.MAX_VALUE
+        reportAgain = false
+        foreground = null
+        wasOpen = false
+        overlayRetryAt = 0L
         timer.lock("closed")
         hideOverlay()
-        if (registered) {
-            unregisterReceiver(screen)
-            network.unregisterNetworkCallback(connectivity)
-            registered = false
+        if (receiverRegistered) {
+            runCatching { unregisterReceiver(screen) }
+            receiverRegistered = false
+        }
+        if (networkRegistered) {
+            runCatching { network.unregisterNetworkCallback(connectivity) }
+            networkRegistered = false
         }
     }
 
