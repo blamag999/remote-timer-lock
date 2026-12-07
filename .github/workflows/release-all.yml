@@ -1,4 +1,4 @@
-name: Package or publish all components
+name: Package or publish Android and server
 
 on:
   workflow_dispatch:
@@ -16,13 +16,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  windows:
-    if: github.ref == 'refs/heads/main'
-    uses: ./.github/workflows/windows-package.yml
-
   package:
     if: github.ref == 'refs/heads/main'
-    needs: windows
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: release-signing
@@ -35,17 +30,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - uses: actions/download-artifact@v4
-        with:
-          name: timer-lock-windows
-          path: delivery
       - name: Build Android
         run: |
           set -euo pipefail
           sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
           gradle --no-daemon -p android :app:assembleRelease
 
-      - name: Sign APK and prepare all packages
+      - name: Sign APK and server OTA
         env:
           ANDROID_SIGNING_P12_B64: ${{ secrets.ANDROID_SIGNING_P12_B64 }}
           ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
@@ -79,8 +70,8 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$GH_TOKEN" || { echo 'Set RELEASE_POLICY_TOKEN with Administration read access.'; exit 1; }
-          response=$(gh api --include "repos/$GITHUB_REPOSITORY/immutable-releases")
-          grep -Eq '^HTTP/[^ ]+ 204([[:space:]]|$)' <<< "$response" || { echo 'Immutable releases must be enabled.'; exit 1; }
+          test "$(gh api "repos/$GITHUB_REPOSITORY/immutable-releases" --jq '.enabled')" = true \
+            || { echo 'Immutable releases must be enabled.'; exit 1; }
       - name: Create draft, upload assets and publish
         env:
           GH_TOKEN: ${{ github.token }}
