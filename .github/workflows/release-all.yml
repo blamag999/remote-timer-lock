@@ -1,4 +1,4 @@
-name: Package or publish Android and server
+name: Package or publish Android, server and Windows
 
 on:
   workflow_dispatch:
@@ -16,8 +16,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  windows:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/windows-package.yml
+
   package:
     if: github.ref == 'refs/heads/main'
+    needs: windows
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: release-signing
@@ -30,6 +35,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - uses: actions/download-artifact@v4
+        with:
+          name: timer-lock-windows
+          path: delivery
       - name: Build Android
         run: |
           set -euo pipefail

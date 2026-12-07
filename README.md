@@ -43,11 +43,13 @@ Trên máy tin cậy, sao lưu khóa riêng và mật khẩu ngoài repo. Androi
 
 - **Android:** APK phát hành giữ chứng chỉ ký của 2.0.1.
 - **Máy chủ:** dùng gói `dashboard-bootstrap` để cài lần đầu có OTA. Khi cài, truyền `RTL_RELEASE_PUBLIC_KEY` trỏ tới `release-public.pem` trong gói sau khi đối chiếu với khóa công khai trên máy tạo khóa. Khi nâng cấp máy đang dùng, chỉ truyền `RTL_DEVICE_BIND` nếu muốn đổi địa chỉ nghe API.
-- **Windows:** workflow **Package Windows client** tạo ZIP và EXE riêng cho việc cập nhật thủ công. Script `autoupdate.bat` hiện vẫn yêu cầu chữ ký manifest Windows. Release Android và server không cung cấp manifest đó.
+- **Windows:** workflow **Package Windows client** ký EXE bằng Authenticode. Release chung ký cả manifest Windows để `autoupdate.bat` kiểm tra khi bạn chạy thủ công. Certificate `windows-signing-public.cer` xác minh EXE, còn `release-public.cer` xác minh manifest. Chứng chỉ Authenticode này tự ký.
 
 Trong GitHub Environment `release-signing`, đặt `ANDROID_SIGNING_P12_B64` và `RELEASE_SIGNING_KEY_B64` là Base64 của hai tệp khóa riêng, cùng `ANDROID_SIGNING_PASSWORD` và `RELEASE_SIGNING_PASSWORD`. Chỉ khi cần workflow tự Publish, thêm `RELEASE_POLICY_TOKEN` có quyền **Administration: Read** cho repo để xác nhận Immutable Releases trước khi phát hành. Giới hạn môi trường vào `main`.
 
-Chạy **Package or publish Android and server** trên `main`. Mặc định workflow tạo artifact `timer-lock-all` để kiểm tra. Chọn **publish** để tạo Release bất biến khi đã cấu hình token kiểm tra chính sách. Tag dùng chung phiên bản Android và server, hiện là `2.1.0`. Khi phát hành bản mới, tăng phiên bản cùng `versionCode` của APK và tăng phiên bản server. Giữ cùng khóa ký qua các lần phát hành.
+Thêm `WINDOWS_SIGNING_PFX_B64` và `WINDOWS_SIGNING_PASSWORD` vào cùng môi trường ký Windows.
+
+Chạy **Package or publish Android, server and Windows** trên `main`. Mặc định workflow tạo artifact `timer-lock-all` để kiểm tra. Chọn **publish** để tạo Release bất biến khi đã cấu hình token kiểm tra chính sách. Tag dùng chung phiên bản Android và server, hiện là `2.1.0`. Khi phát hành bản mới, tăng phiên bản cùng `versionCode` của APK, tăng phiên bản server và tăng phiên bản Windows nếu có cập nhật Windows. Giữ cùng khóa ký qua các lần phát hành.
 
 ## 1. Cài máy chủ trên Armbian TX3 Mini
 

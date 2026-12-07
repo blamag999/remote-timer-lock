@@ -11,10 +11,15 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 version=$(tr -d '\r\n' < server/VERSION)
 android=$(sed -n "s/^[[:space:]]*versionName '\([^']*\)'.*/\1/p" android/app/build.gradle)
+windows=$(sed -n 's/.*<Version>\([^<]*\)<\/Version>.*/\1/p' windows/TimerLock.Windows.csproj)
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$android" == "$version" ]]
+[[ "$windows" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 tag="v$version"
+win_exe="timer-lock-windows-v$windows.exe"
+win_zip="timer-lock-windows-v$windows-win-x64.zip"
 server_bundle="timer-lock-dashboard-v$version.tar.gz"
 mkdir -p delivery
+test -s "delivery/$win_exe" && test -s "delivery/$win_zip"
 
 printf '%s' "$ANDROID_SIGNING_P12_B64" | base64 --decode > "$work/android.p12"
 printf '%s' "$RELEASE_SIGNING_KEY_B64" | base64 --decode > "$work/release.pem"
@@ -31,6 +36,8 @@ keytool -exportcert -rfc -keystore "$work/android.p12" -storetype PKCS12 -alias 
     -storepass:env ANDROID_SIGNING_PASSWORD -file delivery/android-signing-public.pem
 
 openssl pkey -in "$work/release.pem" -passin env:RELEASE_SIGNING_PASSWORD -pubout -out delivery/release-public.pem
+openssl req -new -x509 -key "$work/release.pem" -passin env:RELEASE_SIGNING_PASSWORD -sha256 \
+    -days 3650 -subj '/CN=Timer Lock Releases' -outform DER -out delivery/release-public.cer
 tar -C server -czf "delivery/$server_bundle" server.py controller.py devices.py updates.py VERSION \
     web/index.html web/app.js web/style.css
 
@@ -45,6 +52,13 @@ write_manifest() {
         "delivery/rtl-$component.json"
 }
 write_manifest server "$version" "$server_bundle"
+write_manifest windows "$windows" "$win_exe"
+mkdir "$work/windows"
+unzip -q "delivery/$win_zip" -d "$work/windows"
+cmp "$work/windows/timer-lock-windows.exe" "delivery/$win_exe"
+cp delivery/release-public.cer "$work/windows/"
+rm "delivery/$win_zip"
+(cd "$work/windows" && zip -q -r "$OLDPWD/delivery/$win_zip" .)
 mkdir "$work/bootstrap"
 
 mkdir "$work/bootstrap/server"

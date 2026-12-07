@@ -9,8 +9,10 @@ permissions:
 
 jobs:
   package:
+    if: github.ref == 'refs/heads/main'
     runs-on: windows-2022
     timeout-minutes: 20
+    environment: release-signing
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -30,6 +32,41 @@ jobs:
           Copy-Item (Join-Path $publish 'timer-lock-windows.exe') -Destination $package
           Copy-Item -Path @('windows/autoupdate.bat', 'windows/update-client.ps1', 'windows/register-logon-task.ps1', 'windows/client.example.json', 'windows/README.md', 'docs/windows-mockup.html') -Destination $package
 
+      - name: Sign and verify Windows executable
+        shell: pwsh
+        env:
+          WINDOWS_SIGNING_PFX_B64: ${{ secrets.WINDOWS_SIGNING_PFX_B64 }}
+          WINDOWS_SIGNING_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PASSWORD }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (!$env:WINDOWS_SIGNING_PFX_B64 -or !$env:WINDOWS_SIGNING_PASSWORD) { throw 'Missing Windows signing secrets.' }
+          $pfx = Join-Path $env:RUNNER_TEMP 'timer-lock-signing.pfx'
+          $public = Join-Path $env:RUNNER_TEMP 'windows-signing-public.cer'
+          $exe = Join-Path $env:RUNNER_TEMP 'timer-lock-package/timer-lock-windows.exe'
+          $tool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if (!$tool) { throw 'Windows SDK SignTool is unavailable.' }
+          try {
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_SIGNING_PFX_B64))
+            $cert = [Security.Cryptography.X509Certificates.X509Certificate2]::new($pfx, $env:WINDOWS_SIGNING_PASSWORD,
+              [Security.Cryptography.X509Certificates.X509KeyStorageFlags]::EphemeralKeySet)
+            [IO.File]::WriteAllBytes($public, $cert.RawData)
+            & $tool.FullName sign /fd SHA256 /f $pfx /p $env:WINDOWS_SIGNING_PASSWORD $exe
+            if ($LASTEXITCODE -ne 0) { throw 'Authenticode signing failed.' }
+            Import-Certificate -FilePath $public -CertStoreLocation Cert:\CurrentUser\Root | Out-Null
+            try {
+              & $tool.FullName verify /pa $exe
+              if ($LASTEXITCODE -ne 0) { throw 'Authenticode verification failed.' }
+              if ((Get-AuthenticodeSignature $exe).SignerCertificate.Thumbprint -ne $cert.Thumbprint) {
+                throw 'Unexpected signer certificate.'
+              }
+            } finally {
+              Remove-Item -LiteralPath "Cert:\CurrentUser\Root\$($cert.Thumbprint)"
+            }
+          } finally {
+            if (Test-Path -LiteralPath $pfx) { Remove-Item -LiteralPath $pfx -Force }
+          }
+
       - name: Prepare Windows downloads
         shell: pwsh
         run: |
@@ -40,6 +77,7 @@ jobs:
           $delivery = Join-Path $env:RUNNER_TEMP 'timer-lock-delivery'
           New-Item -ItemType Directory -Path $delivery | Out-Null
           Copy-Item (Join-Path $package 'timer-lock-windows.exe') (Join-Path $delivery "timer-lock-windows-v$version.exe")
+          Copy-Item (Join-Path $env:RUNNER_TEMP 'windows-signing-public.cer') -Destination $package
           Get-FileHash (Join-Path $delivery "timer-lock-windows-v$version.exe") -Algorithm SHA256 | Format-List Hash
           Compress-Archive -Path (Join-Path $package '*') -DestinationPath (Join-Path $delivery "timer-lock-windows-v$version-win-x64.zip")
 
