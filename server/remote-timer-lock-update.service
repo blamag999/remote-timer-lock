@@ -1,0 +1,10 @@
+[Unit]
+Description=Apply a requested Remote Timer Lock update
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/remote-timer-lock-updater/server-update.py
+PrivateTmp=yes
+ProtectHome=yes
+NoNewPrivileges=yes
+TimeoutStartSec=infinity

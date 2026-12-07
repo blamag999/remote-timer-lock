@@ -1,4 +1,4 @@
-# Remote Timer Lock 2.0.1
+# Remote Timer Lock
 
 Đóng góp vào dự án: xem [quy tắc làm việc](AGENTS.md) và [kết quả kiểm thử](VERIFICATION.md).
 
@@ -9,6 +9,14 @@ Trong **Cài đặt phụ huynh**, tab **Thiết lập** có mục chỉnh chu k
 Mockup Android và luồng thao tác đã được chốt tại commit `f3aca64`. Mở trực tiếp [mockup dashboard web](docs/web-mockup.html) trong trình duyệt để duyệt thông tin thiết bị và **Cập nhật máy chủ**. CSS và JavaScript được nhúng trong tệp HTML. Mục **Kịch bản mô phỏng** cho phép thử cập nhật thành công hoặc khôi phục bản trước.
 
 Web phụ huynh cấp thời gian cho những máy tính bảng Android 9 trở lên đã đăng ký. Khi nhận lượt, máy hiện **Bạn được dùng trong … phút**. Bộ đếm chỉ chạy sau khi người dùng bấm **Bắt đầu**. Trong lượt dùng, đồng hồ thu nhỏ ở góc trên. Khi hết giờ hoặc nhận **Khóa ngay**, máy hiện **Hết thời gian** và khóa.
+
+## Tính năng nguồn 2.1.0
+
+- Trên APK, **Thiết lập → Điều khiển từ xa** có chu kỳ mặc định 30 giây, tùy chỉnh 10–120 giây theo từng máy. Dashboard hiển thị bản APK, chu kỳ và lần liên lạc cuối. Máy dùng APK cũ vẫn kết nối với chu kỳ đang có.
+- Trong **Khóa & Cập nhật**, chọn ứng dụng ngoại lệ từ danh sách ứng dụng trên máy. Tạm dừng media khi khóa cần cấp quyền truy cập thông báo, chỉ áp dụng cho phiên media hỗ trợ lệnh tạm dừng và không tự phát lại.
+- Cả APK và server chỉ tìm bản phát hành khi người quản trị bấm **Kiểm tra cập nhật**. APK tải `remote-timer-lock.apk` từ bản GitHub Release ổn định mới hơn, kiểm tra tên gói và chữ ký khớp APK đang cài. Android yêu cầu xác nhận cài và có thể yêu cầu cấp quyền cài từ nguồn này một lần.
+- Trên TX3, lần cài đầu của 2.1.0 có thể truyền `RTL_RELEASE_PUBLIC_KEY` trỏ đến tệp PEM khóa công khai dùng xác minh gói. Server cập nhật từ ba tệp GitHub Release `rtl-server.json`, `rtl-server.json.sig` và `rtl-server.tar.gz`. Manifest gồm `tag`, `version` và `sha256` của gói. Chữ ký rời dùng OpenSSL SHA-256. Gói chứa `server.py`, `controller.py`, `devices.py`, `updates.py`, `VERSION` và ba tệp `web/index.html`, `web/app.js`, `web/style.css` tại đúng đường dẫn. Gói OTA phải giữ tương thích với định dạng trạng thái hiện hành để phiên bản trước đọc được sau khi khôi phục.
+- Worker systemd chỉ chạy khi dashboard gửi yêu cầu. Sau khi xác minh và đổi phiên bản, worker khởi động lại, kiểm tra phiên bản và API thiết bị. Khi kiểm tra lỗi, worker chuyển lại phiên bản trước. Cấu hình và trạng thái nằm ngoài thư mục phiên bản.
 
 ## 1. Cài máy chủ trên Armbian TX3 Mini
 

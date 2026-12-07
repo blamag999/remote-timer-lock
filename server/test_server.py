@@ -33,6 +33,24 @@ class ControllerTest(unittest.TestCase):
     def poll(self, **options):
         return self.controller.poll(self.payload(**options))
 
+    def test_device_metadata_and_online_window(self):
+        self.poll()
+        self.assertIsNone(self.controller.status()["poll_seconds"])
+        self.now += 120
+        self.assertTrue(self.controller.status()["online"])
+        self.controller.poll(dict(self.payload(), poll_seconds=30, apk_version="2.1.0"))
+        seen = self.now
+        self.now += 69
+        self.assertTrue(self.controller.status()["online"])
+        self.now += 1
+        status = self.controller.status()
+        self.assertFalse(status["online"])
+        self.assertEqual((status["poll_seconds"], status["apk_version"], status["last_seen"]),
+                         (30, "2.1.0", seen))
+        for invalid in (0, 121, True, "30"):
+            with self.assertRaises(ValueError):
+                self.controller.poll(dict(self.payload(), poll_seconds=invalid))
+
     def test_grant_survives_restart_and_waits_for_start(self):
         command = self.controller.issue(30)
         self.assertFalse(self.controller.status()["online"])

@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch for a Remote Timer Lock update request
+
+[Path]
+PathExists=/var/lib/remote-timer-lock/update-request
+
+[Install]
+WantedBy=multi-user.target

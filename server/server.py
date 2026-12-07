@@ -8,6 +8,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from controller import Controller
 from devices import DeviceRegistry
+from updates import Updates
 
 PRIVATE_LAN = tuple(IPv4Network(cidr) for cidr in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"))
 
@@ -48,6 +49,9 @@ class Handler(BaseHTTPRequestHandler):
             filename, media = assets[self.path]
             return self.reply(200, (Path(__file__).with_name("web") / filename).read_bytes(),
                               media + "; charset=utf-8")
+        if self.path == "/api/update":
+            updates = getattr(self.server, "updates", None)
+            return self.reply(200, updates.status()) if updates else self.reply(404, {"error": "not_found"})
         if self.path == "/api/devices":
             return self.reply(200, {"devices": self.server.registry.list()})
         if self.path == "/api/history":
@@ -68,7 +72,8 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(404, {"error": "not_found"})
 
     def do_POST(self):
-        paths = {"admin": ("/api/command", "/api/devices", "/api/device-name", "/api/device-token", "/api/device-unpair"),
+        paths = {"admin": ("/api/command", "/api/devices", "/api/device-name", "/api/device-token", "/api/device-unpair",
+                           "/api/update-check", "/api/update-install"),
                  "device": ("/api/poll", "/api/register")}
         if self.path not in paths[self.server.role]:
             return self.reply(404, {"error": "not_found"})
@@ -94,6 +99,12 @@ class Handler(BaseHTTPRequestHandler):
                 if status == 412:
                     return self.reply(status, {"error": "pairing_required"})
                 return self.reply(200, result)
+            if self.path in ("/api/update-check", "/api/update-install"):
+                updates = getattr(self.server, "updates", None)
+                if not updates:
+                    return self.reply(503, {"error": "update_unavailable"})
+                code, result = updates.submit("check" if self.path == "/api/update-check" else "install")
+                return self.reply(code, result)
             if self.path == "/api/devices":
                 return self.reply(201, self.server.registry.create(body["name"], body["token"]))
             device_id = body["device"]
@@ -137,6 +148,7 @@ def main():
             ThreadingHTTPServer((device_bind, device_port), Handler) as device_server:
         server.role, device_server.role = "admin", "device"
         server.registry = device_server.registry = registry
+        server.updates = Updates(args.state)
 
         def maintain():
             while not stop.wait(15):

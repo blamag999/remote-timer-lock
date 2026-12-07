@@ -22,6 +22,7 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.ScrollView
 import java.util.Locale
 import java.util.concurrent.Executors
 
@@ -42,6 +43,8 @@ class LockService : AccessibilityService() {
     private var inFlight = false
     private var reportAgain = false
     private var registered = false
+    private var wasOpen = false
+    private val version by lazy { apkVersion() }
     internal var pairingError: String? = null
         private set
 
@@ -68,7 +71,7 @@ class LockService : AccessibilityService() {
     private val pollCycle = object : Runnable {
         override fun run() {
             sync()
-            handler.postDelayed(this, 60_000)
+            handler.postDelayed(this, pollSeconds() * 1000L)
         }
     }
 
@@ -76,6 +79,8 @@ class LockService : AccessibilityService() {
         super.onServiceConnected()
         active = this
         essential = essentialPackages()
+        home = packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
+            .map { it.activityInfo.packageName }.toSet()
         reloadConnection()
         if (!registered) {
             val filter = IntentFilter().apply {
@@ -136,6 +141,18 @@ class LockService : AccessibilityService() {
         }
     }
 
+    internal fun refreshSettings() {
+        handler.removeCallbacks(pollCycle)
+        handler.post(pollCycle)
+        refresh()
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        hideOverlay()
+        refresh()
+    }
+
     private fun startUsage() {
         if (!timer.start()) return
         refresh()
@@ -152,7 +169,7 @@ class LockService : AccessibilityService() {
         }
         inFlight = true
         val requestSession = session
-        val report = Report(applied, timer.remaining(), timer.offered, timer.source, timer.outcome)
+        val report = Report(applied, timer.remaining(), timer.offered, timer.source, timer.outcome, version, pollSeconds())
         worker.execute {
             val result = runCatching { poll(target, client, requestSession, report) }
             handler.post {
@@ -204,7 +221,13 @@ class LockService : AccessibilityService() {
         if (active !== this) return
         if (timer.expire()) sync()
         val remaining = timer.remaining()
-        if (!isConfigured() || parentInForeground ||
+        val open = remaining > 0
+        if (wasOpen && !open && preferences().getBoolean("pause_media", false)) {
+            pauseActiveMedia()
+        }
+        wasOpen = open
+        val exceptions = preferences().getStringSet("lock_exceptions", emptySet()).orEmpty()
+        if (!isConfigured() || parentInForeground || (!open && foreground in exceptions && foreground !in home) ||
             getSystemService(KeyguardManager::class.java).isKeyguardLocked || foreground in essential) {
             hideOverlay()
             return
@@ -226,6 +249,8 @@ class LockService : AccessibilityService() {
         }
     }
 
+    private var home = emptySet<String>()
+
     private fun showCounter() {
         val label = textLabel("", 15f, true).apply {
             background = rounded(accent, 9)
@@ -244,46 +269,49 @@ class LockService : AccessibilityService() {
     }
 
     private fun showLock() {
+        val layoutWidth = resources.configuration.screenWidthDp
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(tint)
-            isClickable = true
-            setPadding(dp(24), dp(12), dp(24), dp(24))
-        }
-        val header = LinearLayout(this).apply { gravity = Gravity.END }
-        header.addView(actionButton("Cài đặt") { openParent(ParentActivity.SETTINGS) })
-        panel.addView(header)
-        val center = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
+            setPadding(dp(18), dp(16), dp(18), dp(16))
         }
-        panel.addView(center, LinearLayout.LayoutParams(-1, 0, 1f))
+        val contentWidth = dp((layoutWidth * .86f).toInt().coerceAtMost(560))
+        val buttonWidth = dp((layoutWidth * .55f).toInt().coerceIn(140, 280))
+        val buttonHeight = dp((resources.configuration.screenHeightDp * .07f).toInt().coerceIn(48, 62))
         val offered = timer.offered
         val headline = when {
             offered > 0 -> "Bạn được dùng trong $offered phút"
             timer.outcome != "none" -> "Hết thời gian"
             else -> "Máy đang khóa"
         }
-        center.addView(textLabel(headline, 32f, true).apply {
+        panel.addView(textLabel(headline, (layoutWidth * .065f).coerceIn(26f, 42f), true).apply {
             gravity = Gravity.CENTER
-            minHeight = dp(86)
-        }, LinearLayout.LayoutParams(-1, -2))
-        center.addView(textLabel(when {
-            offered > 0 -> "Bộ đếm bắt đầu khi bạn bấm Bắt đầu."
+        }, LinearLayout.LayoutParams(contentWidth, -2))
+        val subtitle = when {
+            offered > 0 -> "Thời gian tính từ lúc bạn bấm Bắt đầu."
             timer.outcome != "none" -> "Máy đang khóa"
             else -> ""
-        }).apply {
+        }
+        if (subtitle.isNotEmpty()) panel.addView(textLabel(subtitle).apply {
             gravity = Gravity.CENTER
             setTextColor(muted)
-            minHeight = dp(46)
-        }, LinearLayout.LayoutParams(-1, -2))
-        center.addView(actionButton(if (offered > 0) "Bắt đầu" else "Mở khóa", true) {
+            setPadding(0, dp(10), 0, 0)
+        }, LinearLayout.LayoutParams(contentWidth, -2))
+        panel.addView(actionButton(if (offered > 0) "Bắt đầu" else "Mở khóa", true) {
             if (timer.offered > 0) startUsage() else openParent(ParentActivity.GRANT)
-        }, LinearLayout.LayoutParams(dp(180), dp(48)))
+        }, LinearLayout.LayoutParams(buttonWidth, buttonHeight).apply { topMargin = dp(16) })
+        panel.addView(actionButton("Cài đặt") { openParent(ParentActivity.SETTINGS) },
+            LinearLayout.LayoutParams(buttonWidth, buttonHeight).apply { topMargin = dp(6) })
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            isClickable = true
+            setBackgroundColor(tint)
+            addView(panel)
+        }
         val params = WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.OPAQUE)
-        attach(panel, params)
+        attach(scroll, params)
     }
 
     private fun openParent(mode: String) {

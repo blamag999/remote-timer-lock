@@ -34,12 +34,29 @@ temp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 os.replace(temp, path)
 PY
 fi
-install -d -m 0755 /opt/remote-timer-lock/web
-install -m 0644 "$source_dir/server.py" "$source_dir/controller.py" "$source_dir/devices.py" /opt/remote-timer-lock/
-install -m 0644 "$source_dir/web/"* /opt/remote-timer-lock/web/
-install -m 0644 "$source_dir/remote-timer-lock.service" /etc/systemd/system/remote-timer-lock.service
+base=/opt/remote-timer-lock
+updater=/opt/remote-timer-lock-updater
+install -d -m 0755 "$base/releases" "$updater"
+if [ -n "${RTL_RELEASE_PUBLIC_KEY:-}" ]; then
+    /usr/bin/openssl pkey -pubin -in "$RTL_RELEASE_PUBLIC_KEY" -noout
+    install -m 0644 "$RTL_RELEASE_PUBLIC_KEY" "$updater/release.pem"
+fi
+release=$(mktemp -d "$base/releases/install.XXXXXX")
+install -d -m 0755 "$release/web"
+install -m 0644 "$source_dir/server.py" "$source_dir/controller.py" "$source_dir/devices.py" \
+    "$source_dir/updates.py" "$source_dir/VERSION" "$release/"
+install -m 0644 "$source_dir/web/"* "$release/web/"
+chmod 0755 "$release"
+switch=$(mktemp -d "$base/.switch.XXXXXX")
+ln -s "$release" "$switch/current"
+mv -Tf "$switch/current" "$base/current"
+rmdir "$switch"
+install -m 0644 "$source_dir/server-update.py" "$source_dir/updates.py" "$source_dir/VERSION" "$updater/"
+install -m 0644 "$source_dir/remote-timer-lock.service" "$source_dir/remote-timer-lock-update.service" \
+    "$source_dir/remote-timer-lock-update.path" /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable remote-timer-lock.service
 systemctl restart remote-timer-lock.service
 systemctl is-active remote-timer-lock.service
+systemctl enable --now remote-timer-lock-update.path
 echo "Mở web quản trị để tạo token cho từng máy tính bảng."

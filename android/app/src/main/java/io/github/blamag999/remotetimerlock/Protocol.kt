@@ -10,7 +10,7 @@ import java.util.UUID
 
 internal data class Command(val id: Long, val minutes: Int, val validUntil: Long)
 internal data class Report(val applied: Long, val remaining: Int, val offered: Int,
-    val source: Long, val outcome: String) {
+    val source: Long, val outcome: String, val version: String, val pollSeconds: Int) {
     val stage: String
         get() = when {
             offered > 0 -> "waiting"
@@ -38,6 +38,7 @@ internal fun poll(endpoint: Endpoint, client: String, session: String, report: R
     val nonce = nonce()
     val body = JSONObject().put("nonce", nonce).put("session", session).put("client", client)
         .put("applied", report.applied).put("remaining", report.remaining).put("offered", report.offered)
+        .put("apk_version", report.version).put("poll_seconds", report.pollSeconds)
         .put("source", report.source).put("outcome", report.outcome).put("stage", report.stage)
     val started = SystemClock.elapsedRealtime()
     val response = request(endpoint, "/api/poll", body)
@@ -87,3 +88,9 @@ private fun request(endpoint: Endpoint, path: String, body: JSONObject): JSONObj
         connection.disconnect()
     }
 }
+
+internal fun Context.pollSeconds(): Int =
+    preferences().getInt("poll_seconds", 30).coerceIn(10, 120)
+
+internal fun Context.apkVersion(): String =
+    packageManager.getPackageInfo(packageName, 0).versionName.orEmpty().ifEmpty { "unknown" }

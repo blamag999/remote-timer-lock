@@ -98,6 +98,10 @@ class Controller:
         session, nonce = body["session"], body["nonce"]
         applied, remaining, offered = body["applied"], body["remaining"], body["offered"]
         stage, outcome, source = body["stage"], body["outcome"], body["source"]
+        version, interval = body.get("apk_version"), body.get("poll_seconds")
+        if (version is not None and (not isinstance(version, str) or not re.fullmatch(r"[a-zA-Z0-9.+_-]{1,32}", version))
+                or interval is not None and (type(interval) is not int or not 10 <= interval <= 120)):
+            raise ValueError("Invalid device metadata")
         if (not isinstance(session, str) or not NONCE.fullmatch(session)
                 or not isinstance(nonce, str) or not NONCE.fullmatch(nonce)
                 or type(applied) is not int or not 0 <= applied < 2**63
@@ -111,7 +115,7 @@ class Controller:
             self.check_storage()
             now = self.clock()
             changed = self.refresh(now)
-            report = dict(seen=now, stage=stage, remaining=remaining, offered=offered)
+            report = dict(seen=now, stage=stage, remaining=remaining, offered=offered, apk_version=version, poll_seconds=interval)
             entry = self.history_entry(source)
             for previous in self.history:
                 if previous["minutes"] and previous["id"] != source and previous["state"] in ("waiting", "running"):
@@ -153,11 +157,15 @@ class Controller:
             if self.refresh(now):
                 self.save()
             report = self.report
-            online = report is not None and now - report["seen"] < ONLINE_SECONDS
+            interval = report.get("poll_seconds") if report else None
+            online_window = 2 * interval + 10 if interval else ONLINE_SECONDS
+            online = report is not None and now - report["seen"] < online_window
             age = max(0, int(now - report["seen"])) if report else 0
             return dict(online=online, stage=report["stage"] if online else None,
                         remaining=max(0, report["remaining"] - age) if online else None,
                         offered=report["offered"] if online else None, state=self.last_state,
+                        apk_version=report.get("apk_version") if report else None,
+                        poll_seconds=interval, last_seen=report["seen"] if report else None,
                         command=self.sequence or None, history=[dict(entry) for entry in self.history])
 
     def maintain(self):

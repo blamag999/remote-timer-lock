@@ -5,17 +5,16 @@ const custom = get("minutes");
 const send = get("send");
 const lock = get("lock");
 const picker = get("device-picker");
-const measure = document.createElement("canvas").getContext("2d");
 const filter = get("history-filter");
 const format = new Intl.DateTimeFormat("vi-VN", {
   day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
 });
 const states = {
-  pending: "Đang chờ máy kết nối", waiting: "Đã nhận · Chờ bắt đầu",
-  running: "Đang sử dụng", ended: "Đã hết giờ", locked: "Đã khóa",
-  closed: "Đã kết thúc lượt", replaced: "Đã được thay thế",
-  cancelled: "Đã hủy do lệnh khóa", expired: "Không gửi được · Đã hủy",
-  unpaired: "Đã hủy do gỡ kết nối"
+  pending: "Chờ kết nối", waiting: "Chờ bắt đầu",
+  running: "Đang dùng", ended: "Đã hết giờ", locked: "Đã khóa",
+  closed: "Đã kết thúc", replaced: "Đã thay thế",
+  cancelled: "Hủy do khóa", expired: "Hết hạn",
+  unpaired: "Hủy do ngắt ghép"
 };
 let selected = "";
 let busy = false;
@@ -50,13 +49,14 @@ function chooseDevice(id) {
   historyLimit = 10;
   showHistory();
   hideToken();
-  get("unpair-confirm").hidden = true;
+  get("unpair-confirm").close();
   get("pair-feedback").textContent = "";
   selected = "";
   custom.value = "";
   get("status").textContent = "Đang kết nối…";
-  get("device-state").textContent = "Chưa nhận được trạng thái";
+  get("device-state").textContent = "Chưa có trạng thái";
   get("ack").textContent = "";
+  for (const id of ["apk-version", "poll-period", "last-contact"]) get(id).textContent = "—";
   get("rename-name").value = devices.find(device => device.id === id)?.name || "";
 }
 
@@ -73,15 +73,14 @@ function showDevices(next) {
   }
   const device = devices.find(row => row.id === deviceId);
   get("device-name").textContent = device?.name || "";
+  get("device-name").title = device?.name || "";
   const indicator = get("pair-state");
   indicator.hidden = !device;
   indicator.classList.toggle("unpaired", !device?.paired);
   const label = device?.paired ? "Token đã dùng" : "Token chưa dùng";
   indicator.setAttribute("aria-label", label);
   indicator.title = label;
-  const font = getComputedStyle(picker);
-  measure.font = font.fontSize + " " + font.fontFamily;
-  picker.style.width = Math.ceil(measure.measureText(device?.name || "Chưa có máy").width + 42) + "px";
+
 }
 
 function showHistory() {
@@ -92,30 +91,36 @@ function showHistory() {
     const row = body.insertRow();
     for (const value of [format.format(entry.created * 1000), entry.name,
       entry.minutes ? "Cho phép " + entry.minutes + " phút" : "Khóa ngay", states[entry.state]]) {
-      row.insertCell().textContent = value;
+      const text = document.createElement("span");
+      text.textContent = value;
+      row.insertCell().append(text);
     }
   }
   if (!entries.length) {
     const cell = body.insertRow().insertCell();
     cell.colSpan = 4;
-    cell.textContent = "Chưa có lệnh trong 30 ngày.";
+    cell.textContent = "Chưa có lệnh.";
   }
   get("more").hidden = entries.length <= historyLimit;
 }
 
 function showStatus(status) {
+  get("apk-version").textContent = status.apk_version || "—";
+  get("poll-period").textContent = status.poll_seconds ? status.poll_seconds + " giây" : "Chưa báo cáo";
+  get("last-contact").textContent = status.last_seen != null ? format.format(status.last_seen * 1000) : "Chưa liên lạc";
   get("status").textContent = status.online ? "Trực tuyến" : "Ngoại tuyến";
   get("status").classList.toggle("offline", !status.online);
   let state = "Máy đang khóa";
-  if (!status.online) state = "Chưa nhận được trạng thái";
+  if (!status.online) state = "Chưa có trạng thái";
   else if (status.stage === "waiting") state = status.offered + " phút · Chờ bắt đầu";
   else if (status.stage === "running" && status.remaining > 0) {
     state = Math.floor(status.remaining / 60) + ":" + String(status.remaining % 60).padStart(2, "0") + " còn lại";
   }
   get("device-state").textContent = state;
+  get("device-state").title = state;
   const ack = {
-    none: "", pending: "Đang chờ máy nhận lệnh.", applied: "Máy đã xác nhận nhận lệnh.",
-    expired: "Không gửi được lệnh trong 30 phút. Lệnh đã hủy."
+    none: "", pending: "Chờ máy nhận lệnh.", applied: "Máy đã nhận lệnh.",
+    expired: "Đã hủy lệnh sau 30 phút."
   };
   const text = ack[status.state] || "";
   if (get("ack").textContent !== text) get("ack").textContent = text;
@@ -156,9 +161,9 @@ async function refresh() {
   } catch {
     if (version !== revision) return;
     connected = false;
-    get("status").textContent = "Mất kết nối máy chủ";
+    get("status").textContent = "Mất kết nối";
     get("status").classList.add("offline");
-    get("device-state").textContent = "Chưa nhận được trạng thái";
+    get("device-state").textContent = "Chưa có trạng thái";
   } finally {
     refreshInProgress = false;
     updateControls();
@@ -177,9 +182,9 @@ async function command(minutes) {
       body: JSON.stringify({ minutes, device: deviceId }), signal: AbortSignal.timeout(8000)
     });
     if (!response.ok) throw new Error();
-    get("ack").textContent = "Đang chờ máy nhận lệnh.";
+    get("ack").textContent = "Chờ máy nhận lệnh.";
   } catch {
-    get("error").textContent = "Không nhận được xác nhận lưu lệnh từ máy chủ. Kiểm tra trạng thái trước khi gửi lại.";
+    get("error").textContent = "Chưa rõ lệnh đã lưu. Kiểm tra trước khi gửi lại.";
   } finally {
     busy = false;
     updateControls();
@@ -200,8 +205,8 @@ async function manage(path, body, creating) {
     });
     if (!response.ok) {
       feedback.textContent = response.status === 400
-        ? "Tên hoặc token không hợp lệ, hoặc đã được dùng. Chọn giá trị khác."
-        : "Máy chủ chưa lưu được thay đổi.";
+        ? "Tên hoặc token sai hay đã dùng."
+        : "Chưa lưu được thay đổi.";
       return;
     }
     const device = await response.json();
@@ -211,13 +216,13 @@ async function manage(path, body, creating) {
       picker.value = deviceId;
       get("add-device").reset();
       setInputVisible(false);
-      feedback.textContent = "Đã tạo thiết bị. Dùng token bạn vừa đặt trong APK.";
+      feedback.textContent = "Đã tạo máy. Nhập token vào APK.";
     } else {
       showDevices(devices.map(row => row.id === device.id ? device : row));
-      feedback.textContent = "Đã lưu tên thiết bị.";
+      feedback.textContent = "Đã lưu tên.";
     }
   } catch {
-    feedback.textContent = "Không nhận được xác nhận lưu từ máy chủ.";
+    feedback.textContent = "Chưa có xác nhận lưu.";
   } finally {
     busy = false;
     updateControls();
@@ -256,11 +261,11 @@ get("view-token").addEventListener("click", async () => {
     get("view-token").textContent = "Ẩn token";
     get("view-token").setAttribute("aria-expanded", "true");
   } catch {
-    if (target === deviceId) get("pair-feedback").textContent = "Không lấy được token từ máy chủ.";
+    if (target === deviceId) get("pair-feedback").textContent = "Không lấy được token.";
   }
 });
-get("unpair").addEventListener("click", () => { get("unpair-confirm").hidden = false; });
-get("unpair-cancel").addEventListener("click", () => { get("unpair-confirm").hidden = true; });
+get("unpair").addEventListener("click", () => { get("unpair-confirm").showModal(); });
+get("unpair-cancel").addEventListener("click", () => { get("unpair-confirm").close(); });
 get("unpair-accept").addEventListener("click", async () => {
   if (busy || !deviceId) return;
   busy = true;
@@ -273,10 +278,10 @@ get("unpair-accept").addEventListener("click", async () => {
     if (!response.ok) throw new Error();
     const device = await response.json();
     showDevices(devices.map(row => row.id === device.id ? device : row));
-    get("unpair-confirm").hidden = true;
-    get("pair-feedback").textContent = "Đã gỡ kết nối. Có thể dùng lại token để ghép máy.";
+    get("unpair-confirm").close();
+    get("pair-feedback").textContent = "Đã gỡ kết nối. Token dùng lại được.";
   } catch {
-    get("pair-feedback").textContent = "Không nhận được xác nhận gỡ kết nối.";
+    get("pair-feedback").textContent = "Chưa xác nhận gỡ kết nối.";
   } finally {
     busy = false;
     updateControls();
@@ -321,3 +326,67 @@ showHistory();
 updateControls();
 refresh();
 setInterval(refresh, 3000);
+
+const updateCheck = get("check-server-update");
+const updatePrepare = get("prepare-server-update");
+const updateDialog = get("confirm-server-update");
+const updateInstall = get("install-server-update");
+const updateStatus = get("server-update-status");
+let updateBusy = false;
+let updateRequest = false;
+
+function showUpdate(result) {
+  get("server-version").textContent = result.version || "—";
+  updateBusy = result.state === "working";
+  updateCheck.disabled = updateBusy || result.state === "disabled";
+  updatePrepare.hidden = result.state !== "available";
+  updateStatus.textContent = result.state === "disabled"
+    ? "Chưa cấu hình khóa xác minh cập nhật."
+    : (result.message || "");
+}
+
+async function refreshUpdate() {
+  if (updateRequest) return;
+  updateRequest = true;
+  try {
+    const response = await fetch("/api/update", { cache: "no-store", signal: AbortSignal.timeout(4000) });
+    if (!response.ok) throw new Error();
+    showUpdate(await response.json());
+  } catch {
+    updateStatus.textContent = updateBusy ? "Đang chờ máy chủ khởi động lại…" : "Chưa đọc được trạng thái cập nhật.";
+  } finally {
+    updateRequest = false;
+  }
+}
+
+async function submitUpdate(action) {
+  if (updateBusy || updateRequest) return;
+  updateRequest = true;
+  updateCheck.disabled = true;
+  updatePrepare.hidden = true;
+  updateStatus.textContent = "Đang gửi yêu cầu…";
+  try {
+    const response = await fetch("/api/update-" + action, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: "{}", signal: AbortSignal.timeout(4000)
+    });
+    const result = await response.json();
+    if (!result.state) throw new Error();
+    showUpdate(result);
+  } catch {
+    updateStatus.textContent = "Chưa xác nhận yêu cầu cập nhật.";
+    updateCheck.disabled = false;
+  } finally {
+    updateRequest = false;
+  }
+}
+
+updateCheck.addEventListener("click", () => submitUpdate("check"));
+updatePrepare.addEventListener("click", () => updateDialog.showModal());
+get("cancel-server-update").addEventListener("click", () => updateDialog.close());
+updateInstall.addEventListener("click", () => {
+  updateDialog.close();
+  submitUpdate("install");
+});
+refreshUpdate();
+setInterval(refreshUpdate, 3000);
