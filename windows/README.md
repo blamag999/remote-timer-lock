@@ -6,7 +6,14 @@ Client WinForms .NET 8 dùng API thiết bị của server. Phiên bản nguồn
 
 1. Giữ một tài khoản admin riêng có mật khẩu và dùng tài khoản thường cho người cần quản lý. Đặt client trong thư mục chỉ admin có quyền sửa.
 2. Tạo thiết bị PC và token riêng trên dashboard. Sao chép `client.example.json` thành `client.json` cạnh chương trình, thay URL API thiết bị, token và chu kỳ 10–120 giây. Giới hạn quyền đọc tệp cấu hình cho tài khoản dùng app và admin. Dùng HTTPS hoặc địa chỉ IPv4 LAN riêng dạng số cho HTTP.
-3. Dùng `register-logon-task.ps1` dưới quyền admin với `-User <tài-khoản-thường> -Executable <đường-dẫn-exe>`. Tác vụ đăng nhập và kiểm tra khởi chạy lại mỗi phút chạy trong phiên của tài khoản được chọn, ở mức quyền thường. Task Scheduler bỏ qua lượt mới nếu client đang chạy. Trên máy thật, kiểm tra tác vụ và thời điểm lớp chặn hiện sau khi đăng nhập trước khi dùng thường xuyên.
+3. Dùng `register-logon-task.ps1` dưới quyền admin với `-User <tài-khoản-thường> -Executable <đường-dẫn-tới-timer-lock-windows.exe>`. Tác vụ đăng nhập và kiểm tra khởi chạy lại mỗi phút chạy trong phiên của tài khoản được chọn, ở mức quyền thường. Task Scheduler bỏ qua lượt mới nếu client đang chạy. Trên máy thật, kiểm tra tác vụ và thời điểm lớp chặn hiện sau khi đăng nhập trước khi dùng thường xuyên.
+
+## Tên tệp khi cập nhật
+
+- Bản tải về dùng tên `timer-lock-windows-vX.Y.Z.exe`. Tác vụ đăng nhập luôn trỏ tới đường dẫn cố định `timer-lock-windows.exe` trong thư mục cài đặt.
+- Sau khi xác minh chữ ký và kết thúc lượt đang dùng, quản trị viên tạm dừng tác vụ khởi chạy và thoát client. Đưa bản hiện tại thành `timer-lock-windows-backup.exe`, rồi đưa bản mới vào đúng đường dẫn `timer-lock-windows.exe`. Khi triển khai trình cập nhật, ưu tiên thay tệp có tạo bản sao lưu trong một thao tác để giảm khoảng trống giữa hai lần đổi tên.
+- Bật lại tác vụ và kiểm tra client mới khởi động, liên lạc được với server. Nếu lỗi, khôi phục bản sao lưu về tên cố định rồi chạy lại tác vụ. Giữ `client.json` và thư mục dữ liệu người dùng để giữ ghép nối và hàng đợi.
+- Quy trình này dùng bản phát hành Windows dạng một tệp thực thi độc lập. Client hiện chưa tự tải hoặc tự thay tệp.
 
 ## Hành vi
 

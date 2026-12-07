@@ -6,7 +6,11 @@ param(
     [Parameter(Mandatory)][string]$Executable
 )
 $ErrorActionPreference = 'Stop'
-$program = (Get-Item -LiteralPath $Executable).FullName
+$client = Get-Item -LiteralPath $Executable
+if ($client.PSIsContainer -or $client.Name -ine 'timer-lock-windows.exe') {
+    throw 'Register the fixed client path ending in timer-lock-windows.exe.'
+}
+$program = $client.FullName
 $directory = Split-Path -Parent $program
 if (!(Test-Path -LiteralPath (Join-Path $directory 'client.json') -PathType Leaf)) {
     throw 'client.json is missing beside the executable.'
