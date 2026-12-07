@@ -120,7 +120,8 @@ legend { padding: 0; margin-bottom: 9px; font-weight: 700; }
 .content .durations input { min-width: 0; text-align: center; font-weight: 600; }
 .durations input::placeholder { color: var(--muted); opacity: 1; }
 .durations :is([aria-pressed="true"], input[data-selected]) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.content .status { padding: 0; }
+.content .status { min-block-size: 1lh; padding: 0; font-size: .875em; }
+.content .status[data-error] { color: #9b2c24; }
 .content .choice { display: flex; align-items: center; gap: 10px; min-height: 48px; }
 .choice input { flex: 0 0 20px; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 .content [hidden] { display: none; }
@@ -313,9 +314,10 @@ figcaption { margin: 10px 2px; color: #41554f; font-size: .92rem; }
                       </div>
                       <small id="poll-hint">10–120 giây</small>
                       <p id="poll-status" class="status" role="status"></p>
-                      <label for="new-pin">Đổi mã xác nhận</label>
-                      <input id="new-pin" class="field-secret" type="password" maxlength="128" autocomplete="off" aria-describedby="new-pin-hint">
-                      <small id="new-pin-hint">8–128 ký tự. Bỏ trống để giữ mã hiện tại.</small>
+                      <label id="new-pin-label" for="new-pin">Đặt mã xác nhận</label>
+                      <input id="new-pin" class="field-secret" type="password" minlength="8" maxlength="32" autocomplete="off" aria-describedby="new-pin-hint new-pin-status">
+                      <small id="new-pin-hint">8–32 ký tự. Có thể bỏ trống.</small>
+                      <p class="status" id="new-pin-status" role="status"></p>
                       <p class="status" id="settings-status" aria-live="polite"></p>
                     </div>
                     <div class="actions">
@@ -336,7 +338,7 @@ figcaption { margin: 10px 2px; color: #41554f; font-size: .92rem; }
                         <button id="close-apps">Đóng danh sách</button>
                       </div>
                       <ul class="app-list" id="exception-list" aria-label="Ứng dụng ngoại lệ"></ul>
-                      <small id="app-status" role="status"></small>
+                      <small class="status" id="app-status" role="status"></small>
                       <label class="choice"><input id="pause-media" type="checkbox"> Tạm dừng media khi khóa</label>
                       <small>Áp dụng cho ứng dụng hỗ trợ tạm dừng qua điều khiển phát media.</small>
                     </div>
@@ -397,8 +399,11 @@ const installedApps = new Map([
 const allowedApps = new Set();
 let pauseMediaOnLock = false;
 let mediaPlaying = false;
+let hasConfirmationCode = false;
 const pollInterval = document.querySelector('#poll-interval');
 const pollStatus = document.querySelector('#poll-status');
+const newPin = document.querySelector('#new-pin');
+const newPinStatus = document.querySelector('#new-pin-status');
 const trialResult = document.querySelector('#trial-result');
 const pauseMedia = document.querySelector('#pause-media');
 
@@ -437,6 +442,12 @@ function showScreen(name) {
     pollInterval.value = '';
     pollInterval.removeAttribute('aria-invalid');
     pollStatus.textContent = '';
+    newPin.value = '';
+    validateNewPin();
+    document.querySelector('#settings-status').textContent = '';
+    document.querySelector('#new-pin-label').textContent = hasConfirmationCode ? 'Đổi mã xác nhận' : 'Đặt mã xác nhận';
+    document.querySelector('#new-pin-hint').textContent = hasConfirmationCode
+      ? '8–32 ký tự. Bỏ trống để giữ mã hiện tại.' : '8–32 ký tự. Có thể bỏ trống.';
     pauseMedia.checked = pauseMediaOnLock;
     selectSettingsTab('tab-principles');
     setAppPicker(false);
@@ -501,7 +512,7 @@ document.querySelector('#grant-confirm').onclick = () => {
   showScreen('waiting');
 };
 for (const button of document.querySelectorAll('[data-system]')) button.onclick = () => {
-  document.querySelector('#settings-status').textContent = 'Thao tác này mở màn hình hệ thống trên Android.';
+  document.querySelector('#settings-status').textContent = 'Mở cài đặt Android.';
 };
 const settingsTabs = [...document.querySelectorAll('.settings-tabs [role="tab"]')];
 function selectSettingsTab(id, focus = false) {
@@ -528,7 +539,7 @@ for (const tab of settingsTabs) {
 function saveInterval() {
   const seconds = Number(pollInterval.value);
   if (!/^\d{2,3}$/.test(pollInterval.value) || seconds < 10 || seconds > 120) {
-    pollStatus.textContent = 'Nhập chu kỳ từ 10 đến 120 giây.';
+    pollStatus.textContent = 'Nhập từ 10 đến 120 giây.';
     pollInterval.setAttribute('aria-invalid', 'true');
     pollInterval.focus();
     return false;
@@ -541,8 +552,24 @@ function saveInterval() {
 }
 document.querySelector('#save-device-settings').onclick = saveInterval;
 pollInterval.onkeydown = event => { if (event.key === 'Enter') saveInterval(); };
+function validateNewPin() {
+  const value = newPin.value;
+  const invalid = value !== '' && (value.length < 8 || value.length > 32 || value.trim() === '');
+  newPinStatus.textContent = invalid ? 'Nhập mã từ 8 đến 32 ký tự.' : '';
+  newPinStatus.toggleAttribute('data-error', invalid);
+  if (invalid) newPin.setAttribute('aria-invalid', 'true');
+  else newPin.removeAttribute('aria-invalid');
+  return !invalid;
+}
+newPin.oninput = validateNewPin;
 document.querySelector('#finish-settings').onclick = () => {
+  if (!validateNewPin()) {
+    newPin.focus();
+    return;
+  }
   if (pollInterval.value && !saveInterval()) return;
+  if (newPin.value) hasConfirmationCode = true;
+  newPin.value = '';
   showScreen(previousLock);
 };
 pauseMedia.onchange = () => { pauseMediaOnLock = pauseMedia.checked; };
@@ -632,12 +659,12 @@ document.querySelector('#check-update').onclick = () => {
   installer.hidden = true;
   const hasUpdate = apkVersion.textContent === '2.0.1';
   installUpdate.hidden = !hasUpdate;
-  updateStatus.textContent = hasUpdate ? 'Có bản mẫu 2.0.2.' : 'Bạn đang dùng bản mẫu mới nhất.';
+  updateStatus.textContent = hasUpdate ? 'Có bản mẫu 2.0.2.' : 'Đang dùng bản mới nhất.';
 };
 installUpdate.onclick = () => {
   installUpdate.hidden = true;
   installer.hidden = false;
-  updateStatus.textContent = 'Đã tải bản mẫu 2.0.2. Hãy xác nhận cài đặt.';
+  updateStatus.textContent = 'Đã tải bản mẫu 2.0.2.';
   document.querySelector('#confirm-install').focus();
 };
 document.querySelector('#cancel-install').onclick = () => {
@@ -649,7 +676,7 @@ document.querySelector('#cancel-install').onclick = () => {
 document.querySelector('#confirm-install').onclick = () => {
   installer.hidden = true;
   apkVersion.textContent = '2.0.2';
-  updateStatus.textContent = 'Đã cập nhật bản mẫu lên 2.0.2.';
+  updateStatus.textContent = 'Đã cập nhật lên 2.0.2.';
   document.querySelector('#check-update').focus();
 };
 document.querySelector('#confirm').onclick = () => showScreen(pinTarget);
