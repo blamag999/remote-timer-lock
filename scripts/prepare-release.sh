@@ -56,6 +56,7 @@ write_manifest windows "$windows" "$win_exe"
 mkdir "$work/windows"
 unzip -q "delivery/$win_zip" -d "$work/windows"
 cmp "$work/windows/timer-lock-windows.exe" "delivery/$win_exe"
+cp "$work/windows/windows-signing-public.cer" delivery/
 cp delivery/release-public.cer "$work/windows/"
 rm "delivery/$win_zip"
 (cd "$work/windows" && zip -q -r "$OLDPWD/delivery/$win_zip" .)

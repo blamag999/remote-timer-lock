@@ -56,6 +56,16 @@ jobs:
           RELEASE_SIGNING_PASSWORD: ${{ secrets.RELEASE_SIGNING_PASSWORD }}
         run: bash scripts/prepare-release.sh
 
+      - name: Verify Windows Authenticode signature
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes osslsigncode
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          openssl x509 -inform DER -in delivery/windows-signing-public.cer -out "$work/windows-signing-public.pem"
+          osslsigncode verify -CAfile "$work/windows-signing-public.pem" -in delivery/timer-lock-windows-v*.exe
+
       - uses: actions/upload-artifact@v4
         with:
           name: timer-lock-all

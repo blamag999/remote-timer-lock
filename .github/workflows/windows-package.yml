@@ -58,15 +58,9 @@ jobs:
             [IO.File]::WriteAllBytes($public, $cert.RawData)
             & $tool.FullName sign /fd SHA256 /f $pfx /p $env:WINDOWS_SIGNING_PASSWORD $exe
             if ($LASTEXITCODE -ne 0) { throw 'Authenticode signing failed.' }
-            Import-Certificate -FilePath $public -CertStoreLocation Cert:\CurrentUser\Root | Out-Null
-            try {
-              & $tool.FullName verify /pa $exe
-              if ($LASTEXITCODE -ne 0) { throw 'Authenticode verification failed.' }
-              if ((Get-AuthenticodeSignature $exe).SignerCertificate.Thumbprint -ne $cert.Thumbprint) {
-                throw 'Unexpected signer certificate.'
-              }
-            } finally {
-              Remove-Item -LiteralPath "Cert:\CurrentUser\Root\$($cert.Thumbprint)"
+            $signature = Get-AuthenticodeSignature $exe
+            if ($signature.SignerCertificate.Thumbprint -ne $cert.Thumbprint -or $signature.Status -eq 'HashMismatch') {
+              throw 'Unexpected signer certificate or file signature.'
             }
           } finally {
             if (Test-Path -LiteralPath $pfx) { Remove-Item -LiteralPath $pfx -Force }
