@@ -31,6 +31,14 @@ Mã nguồn client ở [windows/](windows/README.md). Dùng cùng URL API thiế
 
 ## Thiết lập ký và phát hành chung
 
+Nếu đã cài GitHub CLI, JDK và OpenSSL trên máy cá nhân, cách nhanh nhất là đăng nhập bằng tài khoản quản trị repo (`gh auth login --hostname github.com --web`), rồi chạy từ checkout:
+
+```sh
+bash scripts/setup-release-secrets.sh "$HOME/TimerLockSigning"
+```
+
+Script kiểm tra quyền trước khi tạo khóa, tạo `release-signing` giới hạn vào `main` nếu chưa có, rồi tải bốn secret ký lên GitHub. Script dừng nếu phát hiện một trong bốn secret đã tồn tại. Giữ thư mục sao lưu mới ở nơi riêng tư, vì GitHub không trả lại giá trị các secret đã nạp.
+
 Trên máy tin cậy, chạy `sh scripts/create-release-keys.sh DUONG_DAN_THU_MUC_MOI` với JDK, OpenSSL và Git. Chọn thư mục ngoài repo và sao lưu khóa riêng cùng mật khẩu. Android dùng khóa `android-signing.p12`. Máy chủ và Windows dùng chung khóa ký manifest `release-private.pem`. Bản cài nhận phần công khai tương ứng.
 
 - **Android:** cài thủ công APK đầu tiên ký bằng khóa mới. Thiết bị đang dùng APK ký bằng khóa khác cần gỡ bản cũ và ghép lại nếu không tìm được khóa cũ. Các bản OTA tiếp theo dùng lại khóa mới.
