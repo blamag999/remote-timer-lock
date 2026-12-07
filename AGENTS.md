@@ -15,6 +15,7 @@
 
 ## Tài liệu và bàn giao
 
+- Không đưa cấu hình triển khai thật vào repo, mockup hoặc gói bàn giao. IP LAN, URL nội bộ, tên máy riêng, token, mật khẩu và khóa do người dùng khai báo tại nơi triển khai. Tài liệu và cấu hình mẫu dùng placeholder, chẳng hạn `IP_LAN_CUA_BAN` hoặc `URL_API_CUA_BAN`. Kiểm thử chỉ dùng dữ liệu giả.
 - Viết ngắn gọn, dẫn tới tệp hoặc mục liên quan và tránh lặp lại nội dung. Khi hoàn thành, ghi vào repo các thay đổi, quyết định cần biết, kết quả kiểm thử và việc còn lại để phiên sau tiếp nối. Commit và đẩy các thay đổi cùng ghi chú bàn giao lên GitHub. Không để thông tin cần cho bàn giao chỉ trong máy local hoặc chat.
 - Đặt tài liệu đúng chỗ: `README.md` cho cài đặt và sử dụng, `VERIFICATION.md` cho kết quả kiểm thử và giới hạn đã biết. Chỉ ghi những gì thực sự đã chạy và kết quả quan sát được.
 

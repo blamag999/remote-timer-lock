@@ -144,10 +144,10 @@ body {margin:0;padding:clamp(10px,3vw,28px);background:var(--canvas)}
       <h1 id="devices-title">Quản lý thiết bị</h1>
       <form id="add-device" class="compact">
         <label for="new-name">Tên thiết bị</label>
-        <input id="new-name" maxlength="32" placeholder="Ví dụ: Fire phòng khách" required>
+        <input id="new-name" maxlength="32" placeholder="Nhập tên thiết bị" required>
         <label for="new-token">Token</label>
         <div class="form-row">
-          <input id="new-token" type="password" maxlength="128" pattern="[A-Za-z0-9._\-]+" placeholder="Ví dụ: fire-phong-khach" autocomplete="off" required>
+          <input id="new-token" type="password" maxlength="128" pattern="[A-Za-z0-9._\-]+" placeholder="Nhập token tự đặt" autocomplete="off" required>
           <button type="button" id="toggle-token" aria-pressed="false">Hiện</button>
         </div>
         <button class="primary">Tạo thiết bị</button>
@@ -254,14 +254,14 @@ body {margin:0;padding:clamp(10px,3vw,28px);background:var(--canvas)}
   const now = () => Math.floor(Date.now() / 1000);
   const time = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "medium" });
   const devices = new Map([
-    ["fire-room", { name: "Fire phòng khách", token: "mau-phong-khach", paired: true,
+    ["fire-room", { name: "Thiết bị mẫu A", token: "TOKEN_MAU_A", paired: true,
       online: true, apk: "2.0.2", period: 30, last: now(), stage: "locked" }],
-    ["fire-study", { name: "Fire phòng học", token: "mau-phong-hoc", paired: true,
+    ["fire-study", { name: "Thiết bị mẫu B", token: "TOKEN_MAU_B", paired: true,
       online: false, apk: "2.0.1", period: null, last: now() - 300, stage: "locked" }]
   ]);
   const history = [
-    { created: now() - 1800, device: "fire-room", name: "Fire phòng khách", minutes: 30, state: "ended" },
-    { created: now() - 3600, device: "fire-study", name: "Fire phòng học", minutes: 0, state: "locked" }
+    { created: now() - 1800, device: "fire-room", name: "Thiết bị mẫu A", minutes: 30, state: "ended" },
+    { created: now() - 3600, device: "fire-study", name: "Thiết bị mẫu B", minutes: 0, state: "locked" }
   ];
   let sequence = 0;
   const publicDevice = (id, row) => ({ id, name: row.name, paired: row.paired });

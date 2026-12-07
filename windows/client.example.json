@@ -1,5 +1,5 @@
 {
-  "server": "http://192.168.31.11:8766",
-  "token": "replace-with-device-token",
+  "server": "URL_API_CUA_BAN",
+  "token": "",
   "pollSeconds": 30
 }

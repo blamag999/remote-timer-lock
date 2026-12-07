@@ -8,3 +8,10 @@ __pycache__/
 /windows/bin/
 /windows/obj/
 /windows/client.json
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx

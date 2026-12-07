@@ -13,9 +13,9 @@ from devices import DeviceRegistry
 
 class ControllerTest(unittest.TestCase):
     def test_device_bind_requires_loopback_or_private_lan_ipv4(self):
-        for host in ("127.0.0.1", "192.168.31.11", "10.0.0.2", "172.31.0.2"):
+        for host in ("127.0.0.1", "192.168.0.2", "10.0.0.2", "172.31.0.2"):
             self.assertEqual(validate_device_bind(host), host)
-        for host in ("0.0.0.0", "100.116.251.68", "172.32.0.2", "192.168.031.11", "tx3.local", "::1"):
+        for host in ("0.0.0.0", "100.64.0.2", "172.32.0.2", "192.168.000.2", "example.invalid", "::1"):
             with self.assertRaises(ValueError):
                 validate_device_bind(host)
 

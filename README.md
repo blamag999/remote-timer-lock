@@ -31,25 +31,25 @@ Mã nguồn client ở [windows/](windows/README.md). Dùng cùng URL API thiế
 
 ## 1. Cài máy chủ trên Armbian TX3 Mini
 
-Cần Python 3.8 trở lên, systemd 247 trở lên và Tailscale đã đăng nhập trên TX3. Giải nén gói trên TX3, vào thư mục có `server`, rồi chạy. Thay địa chỉ ví dụ bằng IP LAN hiện tại của TX3 nếu cần.
+Cần Python 3.8 trở lên, systemd 247 trở lên và Tailscale đã đăng nhập trên TX3. Giải nén gói trên TX3, vào thư mục có `server`, rồi chạy. Thay các giá trị viết hoa bằng cấu hình của bạn trước khi chạy.
 
 ```sh
-sudo RTL_DEVICE_BIND=192.168.31.11 sh server/install.sh
+sudo RTL_DEVICE_BIND=IP_LAN_CUA_BAN sh server/install.sh
 systemctl status remote-timer-lock --no-pager
-sudo ss -ltnp '( sport = :8765 or sport = :8766 or sport = :9444 )'
+sudo ss -ltnp
 sudo tailscale serve status
 ```
 
-Cổng web phải nghe tại `127.0.0.1:8765`, còn API thiết bị nghe tại `192.168.31.11:8766`. Tập lệnh giữ cấu hình, token, lịch sử và bộ đếm lệnh hiện có. Nếu đã có proxy HTTPS 9444 trỏ đến `127.0.0.1:8765`, giữ nguyên. Nếu chưa có và 9444 đang trống, chạy:
+Cổng web phải nghe tại `127.0.0.1:8765`, còn API thiết bị nghe tại `IP_LAN_CUA_BAN:8766`. Tập lệnh giữ cấu hình, token, lịch sử và bộ đếm lệnh hiện có. Nếu đã có Tailscale Serve trỏ đến `127.0.0.1:8765`, giữ cấu hình đó. Khi thiết lập mới, chọn một cổng HTTPS còn trống:
 
 ```sh
-sudo tailscale serve --bg --https=9444 http://127.0.0.1:8765
+sudo tailscale serve --bg --https=CONG_HTTPS_CUA_BAN http://127.0.0.1:8765
 sudo tailscale serve status
 ```
 
-Mở URL HTTPS cổng 9444 trên thiết bị phụ huynh đã kết nối Tailscale. Giới hạn cổng quản trị cho thiết bị của phụ huynh vì web không yêu cầu mật khẩu. Máy tính bảng dùng Wi-Fi LAN và truy cập API HTTP cổng 8766. Có thể ngừng proxy HTTPS 9445 nếu từng tạo riêng cho API Remote Timer Lock và đã xác nhận đích đó không phục vụ ứng dụng khác. [Quyền Tailscale theo cổng](https://tailscale.com/docs/features/access-control/grants/grants-explained) [Tailscale Serve](https://tailscale.com/docs/reference/tailscale-cli/serve)
+Mở URL HTTPS quản trị của bạn trên thiết bị phụ huynh đã kết nối Tailscale. Giới hạn cổng quản trị cho thiết bị của phụ huynh vì web không yêu cầu mật khẩu. Máy tính bảng dùng Wi-Fi LAN và truy cập API HTTP cổng 8766.  [Quyền Tailscale theo cổng](https://tailscale.com/docs/features/access-control/grants/grants-explained) [Tailscale Serve](https://tailscale.com/docs/reference/tailscale-cli/serve)
 
-Trong **Quản lý thiết bị**, đặt tên tối đa 32 ký tự và tự đặt token gồm chữ không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang. Ví dụ `fire-phong-khach`. Một token chỉ được ghép với một bản cài APK tại một thời điểm. APK chỉ chấp nhận HTTP khi máy chủ là địa chỉ IPv4 LAN riêng dạng số. Token truyền qua kết nối LAN HTTP không được mã hóa. Nếu cần dùng HTTPS cho APK, ứng dụng vẫn hỗ trợ URL HTTPS.
+Trong **Quản lý thiết bị**, đặt tên tối đa 32 ký tự và tự đặt token gồm chữ không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang. Một token chỉ được ghép với một bản cài APK tại một thời điểm. APK chỉ chấp nhận HTTP khi máy chủ là địa chỉ IPv4 LAN riêng dạng số. Token truyền qua kết nối LAN HTTP không được mã hóa. Nếu cần dùng HTTPS cho APK, ứng dụng vẫn hỗ trợ URL HTTPS.
 
 **Xem token** chỉ có trên web quản trị. Server lưu token để có thể hiện lại, trong thư mục trạng thái systemd chỉ dành cho dịch vụ và quản trị hệ thống. Bảo vệ quyền truy cập dashboard và bản sao lưu. Khi cần cài lại APK sau khi xóa dữ liệu, chọn thiết bị, bấm **Gỡ kết nối**, xác nhận, rồi nhập lại token trên bản cài mới. Lệnh chờ bị hủy. Một lượt đã bắt đầu trên máy đang ngoại tuyến có thể tiếp tục đến hạn hoặc đến khi máy liên lạc lại. Biểu tượng liên kết xanh/đỏ cạnh ô chọn cho biết token đã/chưa được ghép. **Trực tuyến / Ngoại tuyến** cạnh **Khóa ngay** là trạng thái liên lạc.
 
@@ -61,7 +61,7 @@ Gỡ bằng `sudo sh server/uninstall.sh`. Tập lệnh giữ cấu hình, file 
 
 1. Kết nối máy tính bảng vào cùng mạng LAN với TX3.
 2. Cài APK trực tiếp hoặc dùng `adb install -r remote-timer-lock-debug.apk` nếu đã bật gỡ lỗi USB. APK bàn giao dùng cùng khóa ký thử với 1.1.0.
-3. Mở ứng dụng vào **Thiết lập nguyên tắc**, bật **Dịch vụ trợ năng**, rồi nhập URL LAN **http://192.168.31.11:8766** và token thiết bị. Nếu đã có PIN từ 1.1.0, nhập PIN cũ để vào.
+3. Mở ứng dụng vào **Thiết lập nguyên tắc**, bật **Dịch vụ trợ năng**, rồi nhập URL LAN theo mẫu `http://IP_LAN_CUA_BAN:8766` và token thiết bị. Nếu đã có PIN từ 1.1.0, nhập PIN cũ để vào.
 4. Có thể đặt mã xác nhận từ 8 đến 128 ký tự, toàn số hoặc có chữ. Nếu để trống ở lần đầu, người có máy có thể dùng nút **Mở khóa** hoặc **Cài đặt** mà không cần mã. Bấm **Hoàn tất cài đặt**.
 5. Nếu muốn ngăn gỡ trực tiếp, bật **Bảo vệ chống gỡ trực tiếp**. Fire OS vẫn quản lý việc thu hồi Device Admin và Trợ năng. Nút **Chuẩn bị gỡ** đi qua xác thực nếu đã tạo mã. [Android Device Admin](https://developer.android.com/work/device-admin)
 
