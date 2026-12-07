@@ -5,6 +5,7 @@
 - Dựa trên dashboard hiện hành. Thêm phiên bản APK, chu kỳ và lần liên lạc cuối theo từng thiết bị, cùng luồng cập nhật máy chủ theo yêu cầu.
 - Chromium đã qua 8 tổ hợp chiều rộng và giao diện sáng/tối. Đã thử tạo, đổi tên, xem token, gỡ kết nối, cấp giờ, khóa, lọc lịch sử, hủy cập nhật, cập nhật thành công và khôi phục bản trước. Các thao tác dùng dữ liệu trong bộ nhớ và không gọi API thật.
 - Sau khi nhúng CSS và JavaScript, Chromium đã đối chiếu kích thước và kiểu hiển thị các khối cũ với `server/web` ở 390 px và 1280 px, chế độ sáng và tối. Đã thử cấp giờ và OTA từ thư mục chỉ có tệp HTML, không tải tài nguyên phụ.
+- Sau khi rút gọn nhãn và dành chỗ cho phản hồi, Chromium đã so sánh vị trí và kích thước các khối ở 320, 390, 768 và 1280 px, cả sáng và tối. Đã thử đổi thiết bị, tên dài, hiện/ẩn token và lỗi, lọc lịch sử, hộp xác nhận, cập nhật thành công và khôi phục. Các khối được đo giữ nguyên vị trí.
 
 ## Mockup giao diện hiện hành của APK 2.0.1
 
