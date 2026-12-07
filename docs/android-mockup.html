@@ -86,7 +86,7 @@ legend { padding: 0; margin-bottom: 9px; font-weight: 700; }
   padding-block: clamp(20px, 4cqh, 44px);
   overflow-wrap: anywhere;
 }
-.pin .content { --content-max: 380px; margin-block: auto; }
+.pin .content { --content-max: 300px; margin-block: auto; }
 #grant .content { --content-max: 420px; margin-block: auto; }
 .content h2 {
   margin: 0 0 var(--space);
@@ -116,8 +116,10 @@ legend { padding: 0; margin-bottom: 9px; font-weight: 700; }
   margin: var(--space) auto 0;
 }
 .durations { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.app .durations button { padding-inline: 5px; }
-.durations button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.app .durations :is(button, input) { padding-inline: 4px; font-size: .88em; }
+.content .durations input { min-width: 0; text-align: center; font-weight: 600; }
+.durations input::placeholder { color: var(--muted); opacity: 1; }
+.durations :is([aria-pressed="true"], input[data-selected]) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .content .status { padding: 0; }
 .content .choice { display: flex; align-items: center; gap: 10px; min-height: 48px; }
 .choice input { flex: 0 0 20px; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
@@ -139,7 +141,6 @@ legend { padding: 0; margin-bottom: 9px; font-weight: 700; }
 .content input.field-short { width: 7ch; }
 .content input.field-url { width: min(100%, 36ch); }
 .content input.field-secret { width: min(100%, 24ch); }
-#custom-duration { margin-top: 8px; }
 .app-list { list-style: none; padding: 0; margin: 8px 0; }
 .app-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid #d6e6dc; }
 .app-list button { flex: none; }
@@ -255,7 +256,7 @@ figcaption { margin: 10px 2px; color: #41554f; font-size: .92rem; }
                 <div class="content">
                   <h2>Mã xác nhận</h2>
                   <label for="pin-code">Mật khẩu hoặc PIN</label>
-                  <input id="pin-code" class="field-secret" type="password" maxlength="128" aria-describedby="pin-hint" autocomplete="off">
+                  <input id="pin-code" type="password" maxlength="128" aria-describedby="pin-hint" autocomplete="off">
                   <small id="pin-hint">Nhập mã đã đặt, tối đa 128 ký tự.</small>
                   <p class="status"></p>
                   <div class="actions">
@@ -270,13 +271,9 @@ figcaption { margin: 10px 2px; color: #41554f; font-size: .92rem; }
                   <div class="durations" role="group" aria-label="Thời lượng sử dụng">
                     <button data-minutes="30" aria-pressed="true">30 phút</button>
                     <button data-minutes="60" aria-pressed="false">60 phút</button>
-                    <button data-minutes="custom" aria-pressed="false">Tùy chỉnh</button>
+                    <input id="minutes" type="text" inputmode="numeric" maxlength="4" placeholder="Tùy chỉnh" aria-label="Số phút tùy chỉnh" aria-describedby="minutes-hint grant-status">
                   </div>
-                  <div id="custom-duration" hidden>
-                    <label for="minutes">Số phút tùy chỉnh</label>
-                    <input id="minutes" class="field-short" type="text" inputmode="numeric" maxlength="4" aria-describedby="minutes-hint grant-status">
-                    <small id="minutes-hint">Từ 1 đến 1440 phút (1–4 chữ số).</small>
-                  </div>
+                  <small id="minutes-hint">Tùy chỉnh: 1–1440 phút.</small>
                   <p class="status" id="grant-status" role="alert"></p>
                   <div class="actions">
                     <button class="primary" id="grant-confirm">Xác nhận</button>
@@ -304,17 +301,17 @@ figcaption { margin: 10px 2px; color: #41554f; font-size: .92rem; }
                       <h3>Điều khiển từ xa</h3>
                       <label for="server-url">URL máy chủ (HTTP LAN hoặc HTTPS)</label>
                       <input id="server-url" class="field-url" type="url" value="http://192.168.31.11:8766" aria-describedby="url-hint">
-                      <small id="url-hint">Nhập URL đầy đủ. Độ dài tùy địa chỉ máy chủ.</small>
+                      <small id="url-hint">Nhập URL máy chủ</small>
                       <label for="device-token">Token thiết bị</label>
                       <input id="device-token" class="field-secret" type="password" maxlength="128" autocomplete="off" aria-describedby="token-hint">
-                      <small id="token-hint">1–128 ký tự: chữ không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang. Bỏ trống để giữ token hiện tại.</small>
+                      <small id="token-hint">Nhập token. Bỏ trống để giữ token hiện tại.</small>
                       <p>Chu kỳ liên lạc với máy chủ (giây): <strong id="poll-current">30</strong></p>
                       <label for="poll-interval">Chu kỳ mới</label>
                       <div class="compact-row poll-row">
                         <input id="poll-interval" class="field-short" type="text" inputmode="numeric" maxlength="3" aria-describedby="poll-hint poll-status">
                         <button id="save-device-settings">Lưu</button>
                       </div>
-                      <small id="poll-hint">10–120 giây (2–3 chữ số).</small>
+                      <small id="poll-hint">10–120 giây</small>
                       <p id="poll-status" class="status" role="status"></p>
                       <label for="new-pin">Đổi mã xác nhận</label>
                       <input id="new-pin" class="field-secret" type="password" maxlength="128" autocomplete="off" aria-describedby="new-pin-hint">
@@ -472,14 +469,22 @@ for (const button of document.querySelectorAll('.pin-back')) button.onclick = ()
 const minutesInput = document.querySelector('#minutes');
 const durationButtons = [...document.querySelectorAll('[data-minutes]')];
 const grantStatus = document.querySelector('#grant-status');
-for (const button of durationButtons) button.onclick = () => {
-  for (const option of durationButtons) option.setAttribute('aria-pressed', option === button);
-  selectedDuration = button.dataset.minutes;
-  document.querySelector('#custom-duration').hidden = selectedDuration !== 'custom';
+function selectDuration(value) {
+  selectedDuration = value;
+  for (const option of durationButtons) option.setAttribute('aria-pressed', option.dataset.minutes === value);
+  minutesInput.toggleAttribute('data-selected', value === 'custom');
+}
+function clearGrantError() {
   grantStatus.textContent = '';
   minutesInput.removeAttribute('aria-invalid');
-  if (selectedDuration === 'custom') minutesInput.focus();
+}
+for (const button of durationButtons) button.onclick = () => {
+  selectDuration(button.dataset.minutes);
+  minutesInput.value = '';
+  clearGrantError();
 };
+minutesInput.onfocus = () => selectDuration('custom');
+minutesInput.oninput = clearGrantError;
 document.querySelector('#grant-confirm').onclick = () => {
   const isCustom = selectedDuration === 'custom';
   const minutes = Number(isCustom ? minutesInput.value : selectedDuration);

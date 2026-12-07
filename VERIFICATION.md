@@ -6,6 +6,7 @@
 - Bản đề xuất sau đối chiếu giữ màu, nhãn và luồng thao tác. Nội dung có lề hai bên và giới hạn chiều rộng 380–560 dp tùy màn hình. Nút trong giao diện chính cao tối thiểu 48 dp. Đây là thay đổi trong mockup.
 - Chromium đã qua 84 tổ hợp mô phỏng: 3 cấu hình, 7 trạng thái, 2 cỡ chữ và 2 chiều rộng trình duyệt. Đã kiểm tra chỉ một màn hình hiển thị, căn giữa, lề hai bên, không tràn ngang, bàn phím mẫu, luồng cấp giờ và bộ đếm.
 - Sau khi đổi bố cục, Chromium đã qua 84 tổ hợp trên ba khung màn hình. Đã kiểm tra nút Cài đặt bằng kích thước nút chính, lỗi khi bỏ trống Tùy chỉnh, biên chu kỳ 10–120 giây, chuyển tab bằng bàn phím, thêm và xóa ngoại lệ, báo thức và OTA thủ công. Danh sách ứng dụng là dữ liệu mẫu. Chưa triển khai vào APK hoặc server.
+- Chromium đã qua 12 tổ hợp cho màn hình mã xác nhận và ô Tùy chỉnh đặt cùng hàng với nút chọn giờ. Đã kiểm tra căn thẳng cột, nhập số không làm dịch nút xác nhận, phản hồi khi nhập sai và ba dòng hướng dẫn đã rút gọn.
 - Khung mô phỏng: 720 × 1152 dp, 1152 × 720 dp và 360 × 780 dp. ADB không thấy thiết bị kết nối, nên vị trí thanh hệ thống, kiểu nút gốc và bàn phím Fire OS còn cần đối chiếu trên máy thật.
 
 ## APK và server 2.0.1 — 07/12/2026
