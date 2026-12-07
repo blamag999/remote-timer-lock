@@ -5,6 +5,7 @@
 - Xác nhận APK có sẵn là 2.0.1 (versionCode 4) và đối chiếu nhãn trong DEX với `TimerUi.kt`, `LockService.kt` và `ParentActivity.kt`. Mockup dùng màu, kích thước và thứ tự thành phần từ mã Android.
 - Bản đề xuất sau đối chiếu giữ màu, nhãn và luồng thao tác. Nội dung có lề hai bên và giới hạn chiều rộng 380–560 dp tùy màn hình. Nút trong giao diện chính cao tối thiểu 48 dp. Đây là thay đổi trong mockup.
 - Chromium đã qua 84 tổ hợp mô phỏng: 3 cấu hình, 7 trạng thái, 2 cỡ chữ và 2 chiều rộng trình duyệt. Đã kiểm tra chỉ một màn hình hiển thị, căn giữa, lề hai bên, không tràn ngang, bàn phím mẫu, luồng cấp giờ và bộ đếm.
+- Với các mục mới, Chromium đã qua 36 kiểm tra bố cục. Đã thử giá trị mặc định 30 giây, biên 10–120 giây và giá trị sai, lưu rồi mở lại cài đặt, ngoại lệ Đồng hồ, tạm dừng media và xác nhận hoặc hủy OTA thủ công. Chưa triển khai vào APK hoặc server.
 - Khung mô phỏng: 720 × 1152 dp, 1152 × 720 dp và 360 × 780 dp. ADB không thấy thiết bị kết nối, nên vị trí thanh hệ thống, kiểu nút gốc và bàn phím Fire OS còn cần đối chiếu trên máy thật.
 
 ## APK và server 2.0.1 — 07/12/2026
