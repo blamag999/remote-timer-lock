@@ -1,24 +1,23 @@
 ﻿param(
     [string]$Candidate,
+    [long]$ReleaseId,
     [string]$TaskName,
-    [string]$InstallDirectory = $PSScriptRoot,
-    [switch]$VerifyOnly
+    [string]$InstallDirectory = $PSScriptRoot
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 
-function Assert-Update([string]$Current, [string]$Staged, [version]$Expected) {
-    $old = Get-AuthenticodeSignature -LiteralPath $Current
-    $new = Get-AuthenticodeSignature -LiteralPath $Staged
-    if ($old.Status -ne 'Valid' -or $new.Status -ne 'Valid' -or
-        $old.SignerCertificate.Thumbprint -ne $new.SignerCertificate.Thumbprint) {
-        throw 'Bản cập nhật không có chữ ký hợp lệ hoặc khác nhà phát hành.'
+function Assert-Update([string]$Current, [string]$Staged, $Release) {
+    $stagedFile = Get-Item -LiteralPath $Staged
+    if ($stagedFile.Length -ne $Release.Size -or
+        (Get-FileHash -LiteralPath $Staged -Algorithm SHA256).Hash -ine $Release.Sha256) {
+        throw 'SHA-256 hoặc kích thước tệp không khớp Release.'
     }
     $oldInfo = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($Current)
     $newInfo = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($Staged)
     $oldVersion = [version]::new($oldInfo.ProductMajorPart, $oldInfo.ProductMinorPart, $oldInfo.ProductBuildPart)
     $newVersion = [version]::new($newInfo.ProductMajorPart, $newInfo.ProductMinorPart, $newInfo.ProductBuildPart)
-    if ($newVersion -ne $Expected -or $newVersion -le $oldVersion) {
+    if ($newVersion -ne $Release.Version -or $newVersion -le $oldVersion) {
         throw 'Phiên bản tệp không khớp hoặc không mới hơn bản đang cài.'
     }
 }
@@ -84,29 +83,40 @@ function Get-ReleaseData([uri]$Url, [IO.Stream]$Output, [long]$Limit) {
     }
 }
 
-function Find-Release([string]$Current) {
+function Select-Release($Releases, [version]$Installed) {
+    $best = $null
+    foreach ($release in $Releases) {
+        if ($release.immutable -isnot [bool] -or !$release.immutable -or $release.draft -ne $false -or
+            $release.prerelease -ne $false -or [long]$release.id -le 0 -or
+            $release.tag_name -notmatch '^[A-Za-z0-9._-]+$') { continue }
+        $executables = @($release.assets | Where-Object { $_.name -like '*.exe' })
+        if ($executables.Count -ne 1) { continue }
+        $asset = $executables[0]
+        if ($asset.name -cnotmatch '^timer-lock-windows-v([0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6})\.exe$') { continue }
+        $version = [version]$Matches[1]
+        if ($asset.name -cne "timer-lock-windows-v$version.exe" -or $version -le $Installed -or
+            ($best -and $version -le $best.Version) -or $asset.state -ne 'uploaded' -or
+            $asset.digest -notmatch '^sha256:[0-9a-fA-F]{64}$' -or $asset.size -le 0 -or $asset.size -gt 256MB) { continue }
+        $url = "https://github.com/blamag999/remote-timer-lock/releases/download/$($release.tag_name)/$($asset.name)"
+        if ($asset.browser_download_url -cne $url) { continue }
+        $best = @{
+            Id = [long]$release.id; Name = $asset.name; Version = $version; Url = [uri]$url
+            Size = [long]$asset.size; Sha256 = $asset.digest.Substring(7)
+        }
+    }
+    return $best
+}
+
+function Find-Release([string]$Current, [long]$Id) {
     $catalog = [IO.MemoryStream]::new()
     try {
-        Get-ReleaseData ([uri]'https://api.github.com/repos/blamag999/remote-timer-lock/releases?per_page=10') $catalog 1MB
+        $path = if ($Id -gt 0) { "releases/$Id" } else { 'releases?per_page=10' }
+        Get-ReleaseData ([uri]("https://api.github.com/repos/blamag999/remote-timer-lock/" + $path)) $catalog 1MB
         $releases = [Text.Encoding]::UTF8.GetString($catalog.ToArray()) | ConvertFrom-Json
     } finally { $catalog.Dispose() }
     $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($Current)
     $installed = [version]::new($info.ProductMajorPart, $info.ProductMinorPart, $info.ProductBuildPart)
-    $best = $null
-    foreach ($release in $releases) {
-        if ($release.draft -or $release.prerelease) { continue }
-        foreach ($asset in $release.assets) {
-            if ($asset.name -notmatch '^timer-lock-windows-v([0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6})\.exe$') { continue }
-            $version = [version]$Matches[1]
-            $link = [uri]$asset.browser_download_url
-            if ($version -le $installed -or ($best -and $version -le $best.Version) -or
-                $link.Host -ne 'github.com' -or
-                !$link.AbsolutePath.StartsWith('/blamag999/remote-timer-lock/releases/download/') -or
-                !$link.AbsolutePath.EndsWith('/' + $asset.name)) { continue }
-            $best = @{ Version = $version; Url = $link }
-        }
-    }
-    return $best
+    return Select-Release $releases $installed
 }
 
 $staging = $null
@@ -117,20 +127,8 @@ $replaced = $false
 try {
     $current = Join-Path $InstallDirectory 'timer-lock-windows.exe'
     $backup = Join-Path $InstallDirectory 'timer-lock-windows-backup.exe'
-    $file = $null
-    if ($Candidate) {
-        $file = Get-Item -LiteralPath $Candidate
-        $pattern = '^timer-lock-windows-v([0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6})\.exe$'
-        $nameMatch = [regex]::Match($file.Name, $pattern)
-        if ($file.PSIsContainer -or !$nameMatch.Success -or $file.Length -gt 128MB) {
-            throw 'Tên hoặc kích thước tệp không hợp lệ.'
-        }
-        $expected = [version]$nameMatch.Groups[1].Value
-    }
-    if ($VerifyOnly) {
-        if (!$file) { throw 'Thiếu tệp cần kiểm tra.' }
-        Assert-Update $current $file.FullName $expected
-        exit 0
+    if (($Candidate -and $ReleaseId -le 0) -or (!$Candidate -and $ReleaseId -ne 0)) {
+        throw 'Thiếu ID Release cho tệp cập nhật.'
     }
 
     $principal = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
@@ -162,28 +160,30 @@ try {
     if ($taskSid -ne $sid.Value) { throw 'Tác vụ không thuộc tài khoản được quản lý.' }
 
     $lockFile = [IO.File]::Open((Join-Path $InstallDirectory 'update.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
-    if ((Get-AuthenticodeSignature -LiteralPath $current).Status -ne 'Valid') {
-        throw 'Bản đang cài chưa có chữ ký Authenticode được Windows tin cậy. Cập nhật chưa thực hiện.'
+    $release = Find-Release $current $ReleaseId
+    if (!$release -or ($ReleaseId -gt 0 -and $release.Id -ne $ReleaseId)) {
+        if ($ReleaseId -gt 0) { throw 'Release đã chọn không đáp ứng điều kiện cập nhật.' }
+        [void][Windows.Forms.MessageBox]::Show('Không có bản Windows bất biến mới.', 'Cập nhật Timer Lock')
+        exit 0
     }
+    $expected = $release.Version
     $staging = Join-Path $InstallDirectory ('.rtl-update-' + [guid]::NewGuid().ToString('N') + '.exe')
-    if ($file) {
+    if ($Candidate) {
+        $file = Get-Item -LiteralPath $Candidate
+        if ($file.PSIsContainer -or $file.Name -cne $release.Name -or $file.Length -ne $release.Size) {
+            throw 'Tệp đã tải không khớp Release.'
+        }
         Copy-Item -LiteralPath $file.FullName -Destination $staging
     } else {
-        $release = Find-Release $current
-        if (!$release) {
-            [void][Windows.Forms.MessageBox]::Show('Không có bản Windows mới.', 'Cập nhật Timer Lock')
-            exit 0
-        }
-        $expected = $release.Version
         $result = [Windows.Forms.MessageBox]::Show(
             "Tải và cài bản $expected sau khi lượt sử dụng kết thúc?", 'Cập nhật Timer Lock',
             'YesNo', 'Question', 'Button2')
         if ($result -ne 'Yes') { exit 0 }
         $output = [IO.File]::Create($staging)
-        try { Get-ReleaseData $release.Url $output 128MB }
+        try { Get-ReleaseData $release.Url $output $release.Size }
         finally { $output.Dispose() }
     }
-    Assert-Update $current $staging $expected
+    Assert-Update $current $staging $release
 
     $proof = Join-Path $InstallDirectory ('.rtl-health-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $proof | Out-Null
@@ -235,9 +235,7 @@ try {
         Enable-ScheduledTask -TaskName $TaskName -TaskPath '\' | Out-Null
         Start-ScheduledTask -TaskName $TaskName -TaskPath '\'
     }
-    if (!$VerifyOnly) {
-        [void][Windows.Forms.MessageBox]::Show($reason, 'Cập nhật Timer Lock')
-    }
+    [void][Windows.Forms.MessageBox]::Show($reason, 'Cập nhật Timer Lock')
     exit 1
 } finally {
     if ($proof) {

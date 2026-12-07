@@ -78,7 +78,7 @@ internal sealed class UpdateForm : Form
                 if (!IsDisposed)
                     status.Text = available is null ? "Không có bản Windows mới." : "Có bản " + available.Version.ToString(3) + ".";
             }
-            catch (Exception error) when (error is HttpRequestException or IOException or OperationCanceledException or
+            catch (Exception error) when (error is HttpRequestException or IOException or InvalidDataException or OperationCanceledException or
                 System.Text.Json.JsonException or FormatException or InvalidOperationException or KeyNotFoundException)
             {
                 available = null;
@@ -90,12 +90,12 @@ internal sealed class UpdateForm : Form
         {
             if (busy || available is null) return;
             SetBusy(true);
-            status.Text = "Đang tải và xác minh…";
+            status.Text = "Đang tải và kiểm tra SHA-256…";
             try
             {
                 using var identity = WindowsIdentity.GetCurrent();
                 string task = "Remote Timer Lock - " + (identity.User?.Value ?? throw new IOException("Không đọc được tài khoản."));
-                var path = await update.DownloadAndVerify(available, task, lifetime.Token);
+                var path = await update.DownloadAndVerify(available, lifetime.Token);
                 if (IsDisposed) return;
                 if (MessageBox.Show(this, "Thay tệp chương trình và khởi động lại Timer Lock?",
                     Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
@@ -105,10 +105,10 @@ internal sealed class UpdateForm : Form
                 }
                 applying = true;
                 status.Text = "Chờ xác nhận quyền quản trị…";
-                await update.Install(path, task);
+                await update.Install(path, available.Id, task);
                 if (!IsDisposed) status.Text = "Đã áp dụng bản cập nhật.";
             }
-            catch (Exception error) when (error is HttpRequestException or IOException or OperationCanceledException or
+            catch (Exception error) when (error is HttpRequestException or IOException or InvalidDataException or OperationCanceledException or
                 UnauthorizedAccessException or System.ComponentModel.Win32Exception)
             {
                 if (!IsDisposed)

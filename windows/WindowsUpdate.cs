@@ -1,12 +1,13 @@
 using System.Text;
 using System.Diagnostics;
+using System.Security.Cryptography;
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace TimerLock.Windows;
 
-internal sealed record WindowsRelease(Version Version, Uri Download)
+internal sealed record WindowsRelease(long Id, Version Version, Uri Download, long Size, string Sha256)
 {
     internal string FileName => $"timer-lock-windows-v{Version.ToString(3)}.exe";
 }
@@ -14,7 +15,7 @@ internal sealed record WindowsRelease(Version Version, Uri Download)
 internal sealed class WindowsUpdate : IDisposable
 {
     private const string Releases = "https://api.github.com/repos/blamag999/remote-timer-lock/releases?per_page=10";
-    private const long ExecutableLimit = 128L * 1024 * 1024;
+    private const long ExecutableLimit = 256L * 1024 * 1024;
     private static readonly Regex AssetName = new(@"\Atimer-lock-windows-v([0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6})\.exe\z");
     private readonly HttpClient client = new(new HttpClientHandler { AllowAutoRedirect = false });
     private readonly string helper = Path.Combine(AppContext.BaseDirectory, "update-client.ps1");
@@ -40,27 +41,42 @@ internal sealed class WindowsUpdate : IDisposable
         using var buffer = new MemoryStream();
         await CopyBounded(stream, buffer, 1024 * 1024, timeout.Token);
         using var catalog = JsonDocument.Parse(buffer.ToArray());
+        return SelectRelease(catalog.RootElement, InstalledVersion);
+    }
+
+    internal static WindowsRelease? SelectRelease(JsonElement catalog, Version installed)
+    {
         WindowsRelease? best = null;
-        foreach (var release in catalog.RootElement.EnumerateArray())
+        foreach (var release in catalog.EnumerateArray())
         {
-            if (release.GetProperty("draft").GetBoolean() || release.GetProperty("prerelease").GetBoolean()) continue;
-            foreach (var asset in release.GetProperty("assets").EnumerateArray())
-            {
-                var match = AssetName.Match(asset.GetProperty("name").GetString() ?? "");
-                if (!match.Success) continue;
-                var version = Version.Parse(match.Groups[1].Value + ".0");
-                if (version <= InstalledVersion || best is not null && version <= best.Version) continue;
-                var url = new Uri(asset.GetProperty("browser_download_url").GetString()!);
-                if (url.Host != "github.com" ||
-                    !url.AbsolutePath.StartsWith("/blamag999/remote-timer-lock/releases/download/", StringComparison.Ordinal) ||
-                    !url.AbsolutePath.EndsWith("/" + match.Value, StringComparison.Ordinal)) continue;
-                best = new WindowsRelease(version, url);
-            }
+            if (!release.TryGetProperty("immutable", out var immutable) || immutable.ValueKind != JsonValueKind.True ||
+                release.GetProperty("draft").GetBoolean() || release.GetProperty("prerelease").GetBoolean()) continue;
+            var executables = release.GetProperty("assets").EnumerateArray()
+                .Where(asset => (asset.GetProperty("name").GetString() ?? "").EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                .Take(2).ToArray();
+            if (executables.Length != 1) continue;
+            var asset = executables[0];
+            var match = AssetName.Match(asset.GetProperty("name").GetString() ?? "");
+            if (!match.Success || asset.GetProperty("state").GetString() != "uploaded" ||
+                !asset.TryGetProperty("digest", out var digest) || digest.ValueKind != JsonValueKind.String) continue;
+            var hash = digest.GetString()!;
+            var version = Version.Parse(match.Groups[1].Value + ".0");
+            var size = asset.GetProperty("size").GetInt64();
+            var id = release.GetProperty("id").GetInt64();
+            var tag = release.GetProperty("tag_name").GetString() ?? "";
+            if (version <= installed || best is not null && version <= best.Version || id <= 0 ||
+                size <= 0 || size > ExecutableLimit ||
+                !Regex.IsMatch(hash, @"\Asha256:[0-9a-fA-F]{64}\z") ||
+                !Regex.IsMatch(tag, @"\A[A-Za-z0-9._-]+\z") ||
+                match.Groups[1].Value != version.ToString(3)) continue;
+            var address = $"https://github.com/blamag999/remote-timer-lock/releases/download/{tag}/{match.Value}";
+            if (asset.GetProperty("browser_download_url").GetString() != address) continue;
+            best = new WindowsRelease(id, version, new Uri(address), size, hash[7..]);
         }
         return best;
     }
 
-    internal async Task<string> DownloadAndVerify(WindowsRelease release, string taskName, CancellationToken cancel)
+    internal async Task<string> DownloadAndVerify(WindowsRelease release, CancellationToken cancel)
     {
         Directory.CreateDirectory(stage);
         var path = Path.Combine(stage, release.FileName);
@@ -69,22 +85,15 @@ internal sealed class WindowsUpdate : IDisposable
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
             timeout.CancelAfter(TimeSpan.FromMinutes(3));
             using var response = await Get(release.Download, timeout.Token);
-            if (response.Content.Headers.ContentLength > ExecutableLimit)
-                throw new InvalidDataException("Tệp cập nhật quá lớn.");
+            if (response.Content.Headers.ContentLength is long length && length != release.Size)
+                throw new InvalidDataException("Kích thước tệp không khớp Release.");
             await using (var input = await response.Content.ReadAsStreamAsync(timeout.Token))
             await using (var output = File.Create(path))
-                await CopyBounded(input, output, ExecutableLimit, timeout.Token);
-
-            var command = PowerShell(path, taskName, verifyOnly: true);
-            using var process = Process.Start(command) ?? throw new IOException("Không mở được trình xác minh.");
-            try { await process.WaitForExitAsync(timeout.Token); }
-            catch (OperationCanceledException)
-            {
-                if (!process.HasExited) process.Kill();
-                throw;
-            }
-            if (process.ExitCode != 0)
-                throw new InvalidDataException("Không xác minh được chữ ký hoặc phiên bản.");
+                await CopyBounded(input, output, release.Size, timeout.Token);
+            await using var file = File.OpenRead(path);
+            var hash = Convert.ToHexString(await SHA256.HashDataAsync(file, timeout.Token));
+            if (file.Length != release.Size || !hash.Equals(release.Sha256, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("SHA-256 hoặc kích thước tệp không khớp Release.");
             return path;
         }
         catch
@@ -94,9 +103,9 @@ internal sealed class WindowsUpdate : IDisposable
         }
     }
 
-    internal async Task Install(string path, string taskName)
+    internal async Task Install(string path, long releaseId, string taskName)
     {
-        using var process = Process.Start(PowerShell(path, taskName, verifyOnly: false))
+        using var process = Process.Start(PowerShell(path, releaseId, taskName))
             ?? throw new IOException("Windows chưa mở trình cập nhật.");
         handedOff = true;
         try
@@ -108,7 +117,7 @@ internal sealed class WindowsUpdate : IDisposable
         finally { handedOff = false; }
     }
 
-    private ProcessStartInfo PowerShell(string path, string taskName, bool verifyOnly)
+    private ProcessStartInfo PowerShell(string path, long releaseId, string taskName)
     {
         var root = new DirectoryInfo(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles));
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
@@ -119,15 +128,13 @@ internal sealed class WindowsUpdate : IDisposable
             directory = directory.Parent;
         }
         static string Quote(string value) => "'" + value.Replace("'", "''") + "'";
-        var script = $"& {Quote(helper)} -Candidate {Quote(path)} -TaskName {Quote(taskName)}" +
-            (verifyOnly ? " -VerifyOnly" : "") + "; exit $LASTEXITCODE";
+        var script = $"& {Quote(helper)} -Candidate {Quote(path)} -ReleaseId {releaseId} -TaskName {Quote(taskName)}; exit $LASTEXITCODE";
         var encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
         return new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"))
         {
             Arguments = "-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand " + encoded,
-            UseShellExecute = !verifyOnly,
-            CreateNoWindow = verifyOnly,
-            Verb = verifyOnly ? "" : "runas"
+            UseShellExecute = true,
+            Verb = "runas"
         };
     }
 

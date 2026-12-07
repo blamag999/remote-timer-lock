@@ -176,7 +176,7 @@ el('check-update').onclick = () => {
   el('update-feedback').textContent = available ? 'Có bản 1.0.1.' : 'Không có bản Windows mới.';
 };
 el('prepare-update').onclick = () => {
-  el('update-feedback').textContent = 'Đã tải và xác minh chữ ký · mô phỏng.';
+  el('update-feedback').textContent = 'Đã tải và kiểm tra SHA-256 · mô phỏng.';
   el('update-dialog').showModal();
 };
 el('update-dialog').onclose = () => {

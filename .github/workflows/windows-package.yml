@@ -1,4 +1,4 @@
-name: Package signed Windows client
+name: Package Windows client
 
 on:
   workflow_dispatch:
@@ -29,56 +29,7 @@ jobs:
           Copy-Item (Join-Path $publish 'timer-lock-windows.exe') -Destination $package
           Copy-Item -Path @('windows/autoupdate.bat', 'windows/update-client.ps1', 'windows/register-logon-task.ps1', 'windows/client.example.json', 'windows/README.md', 'docs/windows-mockup.html') -Destination $package
 
-      - name: Sign and verify executable and PowerShell scripts
-        shell: pwsh
-        env:
-          WINDOWS_SIGNING_PFX: ${{ secrets.WINDOWS_SIGNING_PFX }}
-          WINDOWS_SIGNING_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PASSWORD }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          if (!$env:WINDOWS_SIGNING_PFX -or !$env:WINDOWS_SIGNING_PASSWORD) {
-            throw 'Configure WINDOWS_SIGNING_PFX and WINDOWS_SIGNING_PASSWORD before packaging.'
-          }
-          $package = Join-Path $env:RUNNER_TEMP 'timer-lock-package'
-          $pfx = Join-Path $env:RUNNER_TEMP ('timer-lock-' + [Guid]::NewGuid().ToString('N') + '.pfx')
-          $cert = $null
-          $rootAdded = $false
-          try {
-            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_SIGNING_PFX))
-            $password = ConvertTo-SecureString $env:WINDOWS_SIGNING_PASSWORD -AsPlainText -Force
-            Remove-Item Env:WINDOWS_SIGNING_PFX, Env:WINDOWS_SIGNING_PASSWORD
-            $imported = @(Import-PfxCertificate -FilePath $pfx -Password $password -CertStoreLocation Cert:\CurrentUser\My)
-            $keys = @($imported | Where-Object HasPrivateKey)
-            if ($keys.Count -ne 1) { throw 'The PFX must contain exactly one signing key.' }
-            $cert = $keys[0]
-            $codeSigning = @($cert.EnhancedKeyUsageList | Where-Object { $_.ObjectId -eq '1.3.6.1.5.5.7.3.3' })
-            if ($codeSigning.Count -eq 0) { throw 'The certificate must permit code signing.' }
-            if ($cert.Subject -eq $cert.Issuer -and !(Test-Path "Cert:\CurrentUser\Root\$($cert.Thumbprint)")) {
-              $root = [Security.Cryptography.X509Certificates.X509Store]::new('Root', 'CurrentUser')
-              try {
-                $root.Open('ReadWrite')
-                $root.Add([Security.Cryptography.X509Certificates.X509Certificate2]::new($cert.RawData))
-                $rootAdded = $true
-              } finally { $root.Dispose() }
-            }
-            foreach ($name in @('timer-lock-windows.exe', 'update-client.ps1', 'register-logon-task.ps1')) {
-              $path = Join-Path $package $name
-              $null = Set-AuthenticodeSignature -LiteralPath $path -Certificate $cert -HashAlgorithm SHA256
-              $signature = Get-AuthenticodeSignature -LiteralPath $path
-              if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Thumbprint -ne $cert.Thumbprint) {
-                throw "Signature verification failed for $name."
-              }
-            }
-            [IO.File]::WriteAllBytes((Join-Path $package 'timer-lock-windows-signing.cer'), $cert.RawData)
-          } finally {
-            Remove-Item -LiteralPath $pfx -Force -ErrorAction SilentlyContinue
-            if ($rootAdded) { Remove-Item "Cert:\CurrentUser\Root\$($cert.Thumbprint)" -ErrorAction SilentlyContinue }
-            foreach ($item in $keys) {
-              Remove-Item "Cert:\CurrentUser\My\$($item.Thumbprint)" -ErrorAction SilentlyContinue
-            }
-          }
-
-      - name: Prepare signed downloads
+      - name: Prepare Windows downloads
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -88,11 +39,12 @@ jobs:
           $delivery = Join-Path $env:RUNNER_TEMP 'timer-lock-delivery'
           New-Item -ItemType Directory -Path $delivery | Out-Null
           Copy-Item (Join-Path $package 'timer-lock-windows.exe') (Join-Path $delivery "timer-lock-windows-v$version.exe")
+          Get-FileHash (Join-Path $delivery "timer-lock-windows-v$version.exe") -Algorithm SHA256 | Format-List Hash
           Compress-Archive -Path (Join-Path $package '*') -DestinationPath (Join-Path $delivery "timer-lock-windows-v$version-win-x64.zip")
 
       - uses: actions/upload-artifact@v4
         with:
-          name: timer-lock-windows-signed
+          name: timer-lock-windows
           path: ${{ runner.temp }}/timer-lock-delivery/*
           if-no-files-found: error
           compression-level: 0

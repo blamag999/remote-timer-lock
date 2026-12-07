@@ -3,7 +3,7 @@
 ## Kiểm thử và phát hành
 
 - Chạy mọi bài kiểm thử trực tiếp trên máy làm việc, kể cả máy Codex Cloud. Cấm chạy test bằng GitHub Actions.
-- GitHub Actions dùng để build APK, đóng gói Windows có chữ ký hoặc phát hành lên GitHub Releases. Chỉ kích hoạt workflow khi người dùng cho phép rõ ràng. Workflow phải chạy thủ công (`workflow_dispatch`), không tự chạy khi push, tạo tag, mở PR hoặc đến lịch.
+- GitHub Actions dùng để build APK, đóng gói Windows hoặc phát hành lên GitHub Releases. Chỉ kích hoạt workflow khi người dùng cho phép rõ ràng. Workflow phải chạy thủ công (`workflow_dispatch`), không tự chạy khi push, tạo tag, mở PR hoặc đến lịch.
 - Trong quá trình phát triển, chỉnh sửa mã nguồn, test và tài liệu trong phạm vi công việc. Chỉ build, đóng gói hoặc phát hành khi người dùng cho phép rõ ràng từng thao tác. Quyền chạy test không bao gồm quyền tạo APK hoặc gói bàn giao.
 - Tên tệp phát hành gồm thành phần và phiên bản: `timer-lock-android-vX.Y.Z.apk`, `timer-lock-dashboard-vX.Y.Z.tar.gz`, `timer-lock-windows-vX.Y.Z.exe`.
 
