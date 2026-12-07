@@ -4,7 +4,7 @@
 
 Mở [mockup bố cục đề xuất cho APK 2.0.1](docs/android-mockup.html) trong trình duyệt để xem vùng nội dung căn giữa trên khung 10 inch dọc/ngang và khung nhỏ dọc. Chọn trạng thái, tăng cỡ chữ hoặc thử bàn phím mẫu ở màn hình xác nhận.
 
-Trong **Cài đặt phụ huynh**, mở **Điều khiển từ xa** để thử chỉnh chu kỳ 10–120 giây, **Khi máy khóa** để thử ngoại lệ ứng dụng và tạm dừng media, hoặc **Cập nhật ứng dụng** để thử OTA theo yêu cầu. Các thao tác dùng dữ liệu mô phỏng.
+Trong **Cài đặt phụ huynh**, tab **Thiết lập** có mục chỉnh chu kỳ 10–120 giây. Tab **Khóa & Cập nhật** có danh sách ứng dụng để thêm hoặc xóa ngoại lệ, tùy chọn tạm dừng media và OTA theo yêu cầu. Các thao tác dùng dữ liệu mô phỏng.
 
 Web phụ huynh cấp thời gian cho những máy tính bảng Android 9 trở lên đã đăng ký. Khi nhận lượt, máy hiện **Bạn được dùng trong … phút**. Bộ đếm chỉ chạy sau khi người dùng bấm **Bắt đầu**. Trong lượt dùng, đồng hồ thu nhỏ ở góc trên. Khi hết giờ hoặc nhận **Khóa ngay**, máy hiện **Hết thời gian** và khóa.
 

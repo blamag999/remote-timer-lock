@@ -40,7 +40,6 @@ legend { padding: 0; margin-bottom: 9px; font-weight: 700; }
   padding: clamp(12px, 2.4cqh, 28px) var(--gutter) clamp(22px, 5cqh, 56px);
   background: var(--tint);
 }
-.lock-header { display: flex; justify-content: flex-end; width: min(100%, 600px); margin-inline: auto; }
 .lock .hero {
   width: min(100%, 560px);
   margin: auto;
@@ -71,7 +70,15 @@ legend { padding: 0; margin-bottom: 9px; font-weight: 700; }
   overflow-wrap: anywhere;
 }
 .app button.primary { color: white; background: var(--accent); border-color: var(--accent); }
-.lock .primary { width: clamp(160px, 64%, 280px); max-width: 100%; margin-top: 4px; }
+.lock-actions {
+  display: grid;
+  width: clamp(160px, 64%, 280px);
+  max-width: 100%;
+  grid-auto-rows: 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+.app .lock-actions .secondary { background: transparent; border-color: #aabfb3; }
 .pin, .grant { display: flex; flex-direction: column; }
 .content {
   width: min(calc(100% - 2 * var(--gutter)), var(--content-max, 480px));
@@ -108,7 +115,8 @@ legend { padding: 0; margin-bottom: 9px; font-weight: 700; }
   gap: 8px;
   margin: var(--space) auto 0;
 }
-.durations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.durations { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.app .durations button { padding-inline: 5px; }
 .durations button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .content .status { padding: 0; }
 .content .choice { display: flex; align-items: center; gap: 10px; min-height: 48px; }
@@ -117,9 +125,26 @@ legend { padding: 0; margin-bottom: 9px; font-weight: 700; }
 .app-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .app-actions [hidden] { display: none; }
 #trial-result { margin: 8px 0 0; color: var(--muted); }
-.settings-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: var(--space); }
-.settings-links button { font-size: .85em; }
-.content .status:not(:empty) { padding-block: 6px; }
+.settings-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: var(--space);
+}
+.app .settings-tabs button { font-size: .9em; background: transparent; }
+.app .settings-tabs button[aria-selected="true"] { background: var(--tint); border-color: var(--accent); }
+.compact-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.poll-row { align-items: stretch; }
+.content input.field-short { width: 7ch; }
+.content input.field-url { width: min(100%, 36ch); }
+.content input.field-secret { width: min(100%, 24ch); }
+#custom-duration { margin-top: 8px; }
+.app-list { list-style: none; padding: 0; margin: 8px 0; }
+.app-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid #d6e6dc; }
+.app-list button { flex: none; }
+.picker { margin-top: 12px; padding: 12px; border: 1px solid #d6e6dc; border-radius: 10px; }
+.picker .app-list { max-height: clamp(144px, 32cqh, 260px); overflow: auto; }
 .overlay-demo { position: relative; min-height: 100%; padding-block: 68px 24px; background: #eef1ee; }
 .overlay-content { width: min(calc(100% - 2 * var(--gutter)), 480px); margin-inline: auto; text-align: center; }
 .overlay-content h2 { margin: 0; font-size: 1.5em; }
@@ -158,7 +183,7 @@ figcaption { margin: 10px 2px; color: #41554f; font-size: .92rem; }
         <button data-screen="running">Đang đếm</button>
         <button data-screen="ended">Hết thời gian</button>
         <button data-screen="pin">Nhập mã xác nhận</button>
-        <button data-screen="grant">Chọn thời gian sử dụng</button>
+        <button data-screen="grant">Cài đặt thời gian sử dụng</button>
         <button data-screen="settings">Cài đặt phụ huynh</button>
       </fieldset>
       <button id="alarm-demo">Thử báo thức khi khóa</button>
@@ -172,19 +197,23 @@ figcaption { margin: 10px 2px; color: #41554f; font-size: .92rem; }
             <div class="app">
               <header class="system-bar" aria-hidden="true"><span>10:00</span><span>Wi-Fi · 100%</span></header>
               <section class="screen lock" id="locked" hidden>
-                <div class="lock-header"><button data-pin-target="settings">Cài đặt</button></div>
                 <div class="hero">
                   <h2>Máy đang khóa</h2>
                   <p class="copy"></p>
-                  <button class="primary" data-pin-target="grant">Mở khóa</button>
+                  <div class="lock-actions">
+                    <button class="primary" data-pin-target="grant">Mở khóa</button>
+                    <button class="secondary" data-pin-target="settings">Cài đặt</button>
+                  </div>
                 </div>
               </section>
               <section class="screen lock" id="waiting">
-                <div class="lock-header"><button data-pin-target="settings">Cài đặt</button></div>
                 <div class="hero">
                   <h2 id="offer">Bạn được dùng trong 30 phút</h2>
-                  <p class="copy">Bộ đếm bắt đầu khi bạn bấm Bắt đầu.</p>
-                  <button class="primary" data-go="running">Bắt đầu</button>
+                  <p class="copy">Thời gian tính từ lúc bạn bấm Bắt đầu.</p>
+                  <div class="lock-actions">
+                    <button class="primary" data-go="running">Bắt đầu</button>
+                    <button class="secondary" data-pin-target="settings">Cài đặt</button>
+                  </div>
                 </div>
               </section>
               <section class="screen" id="running" hidden>
@@ -202,12 +231,14 @@ figcaption { margin: 10px 2px; color: #41554f; font-size: .92rem; }
                 </div>
               </section>
               <section class="screen lock" id="ended" hidden>
-                <div class="lock-header"><button data-pin-target="settings">Cài đặt</button></div>
                 <div class="hero">
                   <h2>Hết thời gian</h2>
                   <p class="copy">Máy đang khóa</p>
                   <p id="trial-result" role="status" hidden></p>
-                  <button class="primary" data-pin-target="grant">Mở khóa</button>
+                  <div class="lock-actions">
+                    <button class="primary" data-pin-target="grant">Mở khóa</button>
+                    <button class="secondary" data-pin-target="settings">Cài đặt</button>
+                  </div>
                 </div>
               </section>
               <section class="screen lock" id="alarm" hidden>
@@ -224,7 +255,8 @@ figcaption { margin: 10px 2px; color: #41554f; font-size: .92rem; }
                 <div class="content">
                   <h2>Mã xác nhận</h2>
                   <label for="pin-code">Mật khẩu hoặc PIN</label>
-                  <input id="pin-code" type="password" autocomplete="off">
+                  <input id="pin-code" class="field-secret" type="password" maxlength="128" aria-describedby="pin-hint" autocomplete="off">
+                  <small id="pin-hint">Nhập mã đã đặt, tối đa 128 ký tự.</small>
                   <p class="status"></p>
                   <div class="actions">
                     <button class="primary" id="confirm">Xác nhận</button>
@@ -234,17 +266,18 @@ figcaption { margin: 10px 2px; color: #41554f; font-size: .92rem; }
               </section>
               <section class="screen grant" id="grant" hidden>
                 <div class="content">
-                  <h2>Chọn thời gian sử dụng</h2>
-                  <p id="selection">Đã chọn 30 phút</p>
-                  <label for="minutes">Số phút tùy chỉnh</label>
-                  <input id="minutes" type="number" min="1" max="1440">
-                  <p class="status" id="grant-status" aria-live="polite"></p>
-                  <div class="durations" role="group" aria-label="Thời gian có sẵn">
-                    <button data-minutes="15" aria-pressed="false">15 phút</button>
+                  <h2>Cài đặt thời gian sử dụng</h2>
+                  <div class="durations" role="group" aria-label="Thời lượng sử dụng">
                     <button data-minutes="30" aria-pressed="true">30 phút</button>
                     <button data-minutes="60" aria-pressed="false">60 phút</button>
-                    <button data-minutes="120" aria-pressed="false">120 phút</button>
+                    <button data-minutes="custom" aria-pressed="false">Tùy chỉnh</button>
                   </div>
+                  <div id="custom-duration" hidden>
+                    <label for="minutes">Số phút tùy chỉnh</label>
+                    <input id="minutes" class="field-short" type="text" inputmode="numeric" maxlength="4" aria-describedby="minutes-hint grant-status">
+                    <small id="minutes-hint">Từ 1 đến 1440 phút (1–4 chữ số).</small>
+                  </div>
+                  <p class="status" id="grant-status" role="alert"></p>
                   <div class="actions">
                     <button class="primary" id="grant-confirm">Xác nhận</button>
                     <button class="pin-back">Quay lại</button>
@@ -254,62 +287,77 @@ figcaption { margin: 10px 2px; color: #41554f; font-size: .92rem; }
               <section class="screen settings" id="settings" hidden>
                 <div class="content">
                   <h2>Thiết lập nguyên tắc</h2>
-                  <nav class="settings-links" aria-label="Đến mục cài đặt">
-                    <button data-section="remote-settings">Điều khiển từ xa</button>
-                    <button data-section="locked-settings">Khi máy khóa</button>
-                    <button data-section="apk-update">Cập nhật ứng dụng</button>
-                  </nav>
-                  <div class="content-group">
-                    <p><strong>Dịch vụ trợ năng · Đang bật</strong></p>
-                    <button data-system>Mở cài đặt trợ năng</button>
+                  <div class="settings-tabs" role="tablist" aria-label="Cài đặt phụ huynh">
+                    <button id="tab-principles" role="tab" aria-selected="true" aria-controls="principles-panel">Thiết lập</button>
+                    <button id="tab-lock-update" role="tab" aria-selected="false" aria-controls="lock-update-panel" tabindex="-1">Khóa &amp; Cập nhật</button>
                   </div>
-                  <div class="content-group">
-                    <p><strong>Bảo vệ chống gỡ trực tiếp · Đang tắt</strong></p>
-                    <button data-system>Bật bảo vệ</button>
-                  </div>
-                  <div class="content-group" id="remote-settings">
-                    <h3>Điều khiển từ xa</h3>
-                    <label for="server-url">URL máy chủ (HTTP LAN hoặc HTTPS)</label>
-                    <input id="server-url" type="url" value="http://192.168.31.11:8766">
-                    <label for="device-token">Token thiết bị</label>
-                    <input id="device-token" type="password" autocomplete="off">
-                    <small>Bỏ trống token nếu giữ kết nối hiện tại.</small>
-                    <label for="poll-interval">Chu kỳ liên lạc với máy chủ (giây)</label>
-                    <input id="poll-interval" type="number" inputmode="numeric" value="30" min="10" max="120" step="1" required aria-describedby="poll-hint poll-status">
-                    <small id="poll-hint">Mỗi thiết bị có chu kỳ riêng. Từ 10 đến 120 giây, mặc định 30 giây.</small>
-                    <p id="poll-status" class="status" role="status"></p>
-                    <button id="save-device-settings">Lưu chu kỳ liên lạc</button>
-                    <label for="new-pin">Đổi mã xác nhận</label>
-                    <input id="new-pin" type="password" autocomplete="off">
-                    <small>Tối thiểu 8 ký tự. Bỏ trống để giữ mã hiện tại.</small>
-                    <p class="status" id="settings-status" aria-live="polite"></p>
-                  </div>
-                  <div class="content-group" id="locked-settings">
-                    <h3>Khi máy khóa</h3>
-                    <p><strong>Ứng dụng được phép</strong></p>
-                    <label class="choice"><input type="checkbox" name="allowed-app" value="clock" checked> Đồng hồ (báo thức)</label>
-                    <label class="choice"><input type="checkbox" name="allowed-app" value="calendar"> Lịch</label>
-                    <label class="choice"><input type="checkbox" name="allowed-app" value="calculator"> Máy tính</label>
-                    <label class="choice"><input id="pause-media" type="checkbox"> Tạm dừng media khi khóa</label>
-                    <small>Áp dụng cho ứng dụng hỗ trợ tạm dừng qua điều khiển phát media.</small>
-                  </div>
-                  <div class="content-group" id="apk-update">
-                    <h3>Cập nhật ứng dụng</h3>
-                    <p>Phiên bản hiện tại <strong id="apk-version">2.0.1</strong></p>
-                    <button id="check-update">Kiểm tra bản cập nhật</button>
-                    <p class="status" id="update-status" role="status"></p>
-                    <button id="install-update" class="primary" hidden>Tải và cài đặt</button>
-                    <div id="installer" hidden>
-                      <p><strong>Xác nhận cài đặt trên Android</strong></p>
-                      <div class="app-actions">
-                        <button id="confirm-install" class="primary">Cài đặt</button>
-                        <button id="cancel-install">Hủy</button>
+                  <div id="principles-panel" role="tabpanel" aria-labelledby="tab-principles">
+                    <div class="content-group">
+                      <p><strong>Dịch vụ trợ năng · Đang bật</strong></p>
+                      <button data-system>Mở cài đặt trợ năng</button>
+                    </div>
+                    <div class="content-group">
+                      <p><strong>Bảo vệ chống gỡ trực tiếp · Đang tắt</strong></p>
+                      <button data-system>Bật bảo vệ</button>
+                    </div>
+                    <div class="content-group" id="remote-settings">
+                      <h3>Điều khiển từ xa</h3>
+                      <label for="server-url">URL máy chủ (HTTP LAN hoặc HTTPS)</label>
+                      <input id="server-url" class="field-url" type="url" value="http://192.168.31.11:8766" aria-describedby="url-hint">
+                      <small id="url-hint">Nhập URL đầy đủ. Độ dài tùy địa chỉ máy chủ.</small>
+                      <label for="device-token">Token thiết bị</label>
+                      <input id="device-token" class="field-secret" type="password" maxlength="128" autocomplete="off" aria-describedby="token-hint">
+                      <small id="token-hint">1–128 ký tự: chữ không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang. Bỏ trống để giữ token hiện tại.</small>
+                      <p>Chu kỳ liên lạc với máy chủ (giây): <strong id="poll-current">30</strong></p>
+                      <label for="poll-interval">Chu kỳ mới</label>
+                      <div class="compact-row poll-row">
+                        <input id="poll-interval" class="field-short" type="text" inputmode="numeric" maxlength="3" aria-describedby="poll-hint poll-status">
+                        <button id="save-device-settings">Lưu</button>
                       </div>
+                      <small id="poll-hint">10–120 giây (2–3 chữ số).</small>
+                      <p id="poll-status" class="status" role="status"></p>
+                      <label for="new-pin">Đổi mã xác nhận</label>
+                      <input id="new-pin" class="field-secret" type="password" maxlength="128" autocomplete="off" aria-describedby="new-pin-hint">
+                      <small id="new-pin-hint">8–128 ký tự. Bỏ trống để giữ mã hiện tại.</small>
+                      <p class="status" id="settings-status" aria-live="polite"></p>
+                    </div>
+                    <div class="actions">
+                      <button class="primary" id="finish-settings">Hoàn tất cài đặt</button>
+                      <button class="pin-back">Quay lại</button>
                     </div>
                   </div>
-                  <div class="actions">
-                    <button class="primary" id="finish-settings">Hoàn tất cài đặt</button>
-                    <button class="pin-back">Quay lại</button>
+                  <div id="lock-update-panel" role="tabpanel" aria-labelledby="tab-lock-update" hidden>
+                    <div class="content-group" id="locked-settings">
+                      <h3>Khi máy khóa</h3>
+                      <div class="compact-row">
+                        <strong>Chọn ứng dụng ngoại lệ</strong>
+                        <button id="open-apps" aria-expanded="false" aria-controls="app-picker">Mở danh sách</button>
+                      </div>
+                      <div id="app-picker" class="picker" hidden>
+                        <strong>Ứng dụng trên thiết bị mẫu</strong>
+                        <ul class="app-list" id="installed-apps" aria-label="Ứng dụng có thể thêm"></ul>
+                        <button id="close-apps">Đóng danh sách</button>
+                      </div>
+                      <ul class="app-list" id="exception-list" aria-label="Ứng dụng ngoại lệ"></ul>
+                      <small id="app-status" role="status"></small>
+                      <label class="choice"><input id="pause-media" type="checkbox"> Tạm dừng media khi khóa</label>
+                      <small>Áp dụng cho ứng dụng hỗ trợ tạm dừng qua điều khiển phát media.</small>
+                    </div>
+                    <div class="content-group" id="apk-update">
+                      <h3>Cập nhật ứng dụng</h3>
+                      <p>Phiên bản hiện tại <strong id="apk-version">2.0.1</strong></p>
+                      <button id="check-update">Kiểm tra bản cập nhật</button>
+                      <p class="status" id="update-status" role="status"></p>
+                      <button id="install-update" class="primary" hidden>Tải và cài đặt</button>
+                      <div id="installer" hidden>
+                        <p><strong>Xác nhận cài đặt trên Android</strong></p>
+                        <div class="app-actions">
+                          <button id="confirm-install" class="primary">Cài đặt</button>
+                          <button id="cancel-install">Hủy</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="actions"><button class="pin-back">Quay lại</button></div>
                   </div>
                 </div>
               </section>
@@ -342,17 +390,19 @@ const keyboardToggle = document.querySelector('#keyboard-toggle');
 let profile = 'portrait';
 let pinTarget = 'settings';
 let previousLock = 'locked';
-let selectedMinutes = 30;
+let selectedDuration = '30';
 let offeredMinutes = 30;
 let timer;
-let savedInterval = 30;
-let allowedApps = new Set(['clock']);
+const installedApps = new Map([
+  ['clock', 'Đồng hồ'], ['calendar', 'Lịch'], ['calculator', 'Máy tính'],
+  ['camera', 'Máy ảnh'], ['books', 'Kindle'], ['youtube', 'YouTube']
+]);
+const allowedApps = new Set();
 let pauseMediaOnLock = false;
 let mediaPlaying = false;
 const pollInterval = document.querySelector('#poll-interval');
 const pollStatus = document.querySelector('#poll-status');
 const trialResult = document.querySelector('#trial-result');
-const appChoices = [...document.querySelectorAll('[name="allowed-app"]')];
 const pauseMedia = document.querySelector('#pause-media');
 
 function fit() {
@@ -387,12 +437,12 @@ function showScreen(name) {
   for (const screen of screens) screen.hidden = screen.id !== name;
   for (const button of screenButtons) button.setAttribute('aria-pressed', button.dataset.screen === name);
   if (name === 'settings') {
-    pollInterval.value = savedInterval;
+    pollInterval.value = '';
     pollInterval.removeAttribute('aria-invalid');
-    pollStatus.textContent = 'Chu kỳ đang dùng: ' + savedInterval + ' giây.';
-    for (const choice of appChoices) choice.checked = allowedApps.has(choice.value);
+    pollStatus.textContent = '';
     pauseMedia.checked = pauseMediaOnLock;
-    document.querySelector('#settings').scrollTop = 0;
+    selectSettingsTab('tab-principles');
+    setAppPicker(false);
   }
   if (name !== 'running') return;
   const end = Date.now() + offeredMinutes * 60 * 1000;
@@ -421,20 +471,26 @@ keyboardToggle.onchange = () => showKeyboard(keyboardToggle.checked);
 for (const button of document.querySelectorAll('.pin-back')) button.onclick = () => showScreen(previousLock);
 const minutesInput = document.querySelector('#minutes');
 const durationButtons = [...document.querySelectorAll('[data-minutes]')];
+const grantStatus = document.querySelector('#grant-status');
 for (const button of durationButtons) button.onclick = () => {
   for (const option of durationButtons) option.setAttribute('aria-pressed', option === button);
-  selectedMinutes = Number(button.dataset.minutes);
-  minutesInput.value = '';
-  document.querySelector('#selection').textContent = 'Đã chọn ' + selectedMinutes + ' phút';
+  selectedDuration = button.dataset.minutes;
+  document.querySelector('#custom-duration').hidden = selectedDuration !== 'custom';
+  grantStatus.textContent = '';
+  minutesInput.removeAttribute('aria-invalid');
+  if (selectedDuration === 'custom') minutesInput.focus();
 };
 document.querySelector('#grant-confirm').onclick = () => {
-  const minutes = minutesInput.value === '' ? selectedMinutes : Number(minutesInput.value);
-  const status = document.querySelector('#grant-status');
-  if (!minutesInput.validity.valid || !Number.isInteger(minutes) || minutes < 1 || minutes > 1440) {
-    status.textContent = 'Nhập từ 1 đến 1440 phút.';
+  const isCustom = selectedDuration === 'custom';
+  const minutes = Number(isCustom ? minutesInput.value : selectedDuration);
+  if (isCustom && (!/^\d{1,4}$/.test(minutesInput.value) || minutes < 1 || minutes > 1440)) {
+    grantStatus.textContent = minutesInput.value === '' ? 'Nhập số phút tùy chỉnh.' : 'Nhập từ 1 đến 1440 phút.';
+    minutesInput.setAttribute('aria-invalid', 'true');
+    minutesInput.focus();
     return;
   }
-  status.textContent = '';
+  grantStatus.textContent = '';
+  minutesInput.removeAttribute('aria-invalid');
   offeredMinutes = minutes;
   document.querySelector('#offer').textContent = 'Bạn được dùng trong ' + minutes + ' phút';
   showScreen('waiting');
@@ -442,28 +498,103 @@ document.querySelector('#grant-confirm').onclick = () => {
 for (const button of document.querySelectorAll('[data-system]')) button.onclick = () => {
   document.querySelector('#settings-status').textContent = 'Thao tác này mở màn hình hệ thống trên Android.';
 };
-for (const button of document.querySelectorAll('[data-section]')) button.onclick = () => {
-  document.querySelector('#' + button.dataset.section).scrollIntoView({block: 'start'});
-};
+const settingsTabs = [...document.querySelectorAll('.settings-tabs [role="tab"]')];
+function selectSettingsTab(id, focus = false) {
+  for (const tab of settingsTabs) {
+    const selected = tab.id === id;
+    tab.setAttribute('aria-selected', selected);
+    tab.tabIndex = selected ? 0 : -1;
+    document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
+    if (selected && focus) tab.focus();
+  }
+  document.querySelector('#settings').scrollTop = 0;
+}
+for (const tab of settingsTabs) {
+  tab.onclick = () => selectSettingsTab(tab.id);
+  tab.onkeydown = event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const target = event.key === 'Home' ? settingsTabs[0] :
+      event.key === 'End' ? settingsTabs.at(-1) : settingsTabs.find(option => option !== tab);
+    selectSettingsTab(target.id, true);
+  };
+}
+
 function saveInterval() {
-  if (!pollInterval.validity.valid) {
-    pollStatus.textContent = 'Nhập số nguyên từ 10 đến 120 giây.';
+  const seconds = Number(pollInterval.value);
+  if (!/^\d{2,3}$/.test(pollInterval.value) || seconds < 10 || seconds > 120) {
+    pollStatus.textContent = 'Nhập chu kỳ từ 10 đến 120 giây.';
     pollInterval.setAttribute('aria-invalid', 'true');
     pollInterval.focus();
     return false;
   }
-  savedInterval = pollInterval.valueAsNumber;
+  document.querySelector('#poll-current').textContent = seconds;
+  pollInterval.value = '';
   pollInterval.removeAttribute('aria-invalid');
-  pollStatus.textContent = 'Đã lưu chu kỳ ' + savedInterval + ' giây.';
+  pollStatus.textContent = 'Đã lưu chu kỳ ' + seconds + ' giây.';
   return true;
 }
 document.querySelector('#save-device-settings').onclick = saveInterval;
+pollInterval.onkeydown = event => { if (event.key === 'Enter') saveInterval(); };
 document.querySelector('#finish-settings').onclick = () => {
-  if (!saveInterval()) return;
-  allowedApps = new Set(appChoices.filter(choice => choice.checked).map(choice => choice.value));
-  pauseMediaOnLock = pauseMedia.checked;
+  if (pollInterval.value && !saveInterval()) return;
   showScreen(previousLock);
 };
+pauseMedia.onchange = () => { pauseMediaOnLock = pauseMedia.checked; };
+
+const appPicker = document.querySelector('#app-picker');
+const openApps = document.querySelector('#open-apps');
+const closeApps = document.querySelector('#close-apps');
+const appStatus = document.querySelector('#app-status');
+const exceptionList = document.querySelector('#exception-list');
+const availableList = document.querySelector('#installed-apps');
+function setAppPicker(open) {
+  appPicker.hidden = !open;
+  openApps.setAttribute('aria-expanded', open);
+}
+function appRow(id, action, onClick) {
+  const name = installedApps.get(id);
+  const row = document.createElement('li');
+  const label = document.createElement('span');
+  label.textContent = name;
+  const button = document.createElement('button');
+  button.textContent = action;
+  button.setAttribute('aria-label', action + ' ' + name);
+  button.onclick = onClick;
+  row.append(label, button);
+  return row;
+}
+function renderApps(message) {
+  exceptionList.replaceChildren();
+  availableList.replaceChildren();
+  for (const id of installedApps.keys()) {
+    if (allowedApps.has(id)) {
+      exceptionList.append(appRow(id, 'Xóa', () => {
+        allowedApps.delete(id);
+        renderApps('Đã xóa ' + installedApps.get(id) + '.');
+        (exceptionList.querySelector('button') || openApps).focus();
+      }));
+    } else {
+      availableList.append(appRow(id, 'Thêm', () => {
+        allowedApps.add(id);
+        renderApps('Đã thêm ' + installedApps.get(id) + '.');
+        setAppPicker(false);
+        openApps.focus();
+      }));
+    }
+  }
+  appStatus.textContent = message || (allowedApps.size ? '' : 'Chưa có ứng dụng ngoại lệ.');
+}
+openApps.onclick = () => {
+  const opening = appPicker.hidden;
+  setAppPicker(opening);
+  if (opening) (availableList.querySelector('button') || closeApps).focus();
+};
+closeApps.onclick = () => {
+  setAppPicker(false);
+  openApps.focus();
+};
+renderApps();
 
 function lockFromDemo() {
   trialResult.hidden = !mediaPlaying;
