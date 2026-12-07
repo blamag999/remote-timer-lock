@@ -3,6 +3,11 @@ name: Package Windows client
 on:
   workflow_dispatch:
   workflow_call:
+    secrets:
+      WINDOWS_SIGNING_PFX_B64:
+        required: true
+      WINDOWS_SIGNING_PASSWORD:
+        required: true
 
 permissions:
   contents: read
