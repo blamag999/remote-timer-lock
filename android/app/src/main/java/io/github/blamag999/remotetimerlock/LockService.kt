@@ -392,8 +392,8 @@ class LockService : AccessibilityService() {
             gravity = Gravity.CENTER
             setPadding(dp(18), dp(16), dp(18), dp(16))
         }
-        panel.addView(appLogoView(48), LinearLayout.LayoutParams(dp(48), dp(48)).apply {
-            bottomMargin = dp(12)
+        panel.addView(appLogoView(72), LinearLayout.LayoutParams(dp(72), dp(72)).apply {
+            bottomMargin = dp(14)
         })
         val contentWidth = dp((layoutWidth * .86f).toInt().coerceAtMost(560))
         val buttonWidth = dp((layoutWidth * .55f).toInt().coerceIn(140, 280))

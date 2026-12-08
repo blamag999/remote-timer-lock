@@ -130,7 +130,7 @@ class ParentActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             setPadding(0, dp(4), 0, dp(10))
-            addView(appLogoView(36))
+            addView(appLogoView(48))
             addView(textLabel(title, (width * .085f).coerceIn(22f, 34f), true).apply {
                 setPadding(dp(12), 0, 0, 0)
             })
@@ -247,7 +247,7 @@ class ParentActivity : Activity() {
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(appLogoView(38))
+            addView(appLogoView(52))
             addView(textLabel("Mã xác nhận", 28f, true).apply {
                 setPadding(dp(12), 0, 0, 0)
             })

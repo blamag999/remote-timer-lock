@@ -10,6 +10,11 @@
         android:strokeColor="#FFE4F0FE"
         android:strokeWidth="2"
         android:pathData="M28,4 H80 A24,24 0 0 1 104,28 V80 A24,24 0 0 1 80,104 H28 A24,24 0 0 1 4,80 V28 A24,24 0 0 1 28,4 Z" />
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="1.42"
+        android:scaleY="1.42">
     <!-- Left remote signal waves -->
     <path
         android:strokeColor="#FF1890FF"
@@ -118,4 +123,5 @@
         android:strokeWidth="1.8"
         android:strokeLineCap="round"
         android:pathData="M67,71 L71.2,66.8" />
+    </group>
 </vector>
