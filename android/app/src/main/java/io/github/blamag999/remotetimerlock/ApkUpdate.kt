@@ -4,6 +4,7 @@ import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.database.Cursor
 import android.database.MatrixCursor
@@ -16,6 +17,7 @@ import java.io.File
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 
 private const val repository = "blamag999/remote-timer-lock"
 private const val assetName = "remote-timer-lock.apk"
@@ -127,19 +129,21 @@ internal fun Context.downloadApk(release: ApkRelease) {
             throw ApkUpdateException("Lỗi kết nối khi tải APK. Kiểm tra mạng và thử lại.")
         }
         @Suppress("DEPRECATION")
-        val flags = PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES
-        val installed = packageManager.getPackageInfo(packageName, flags)
-        val candidate = packageManager.getPackageArchiveInfo(temporary.path, flags)
+        val installedFlags = PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES
+        val installed = packageManager.getPackageInfo(packageName, installedFlags)
+        val candidate = packageManager.getPackageArchiveInfo(temporary.path, PackageManager.GET_SIGNING_CERTIFICATES)
             ?: throw ApkUpdateException("Tệp APK tải về không hợp lệ.")
         if (candidate.packageName != packageName || candidate.longVersionCode <= installed.longVersionCode) {
             throw ApkUpdateException("Phiên bản APK không hợp lệ hoặc không mới hơn.")
         }
+        val current = installed.signerDigests()
         @Suppress("DEPRECATION")
-        val current = installed.signingInfo?.apkContentsSigners?.toSet()?.takeIf { it.isNotEmpty() }
-            ?: installed.signatures?.toSet().orEmpty()
-        @Suppress("DEPRECATION")
-        val next = candidate.signingInfo?.apkContentsSigners?.toSet()?.takeIf { it.isNotEmpty() }
-            ?: candidate.signatures?.toSet().orEmpty()
+        val next = candidate.signerDigests().ifEmpty {
+            packageManager.getPackageArchiveInfo(temporary.path, PackageManager.GET_SIGNATURES)?.signerDigests().orEmpty()
+        }
+        if (next.isEmpty()) {
+            throw ApkUpdateException("Không đọc được chữ ký từ tệp APK tải về.")
+        }
         if (current.isEmpty() || current != next) {
             throw ApkUpdateException("Chữ ký APK không khớp với bản đang cài.")
         }
@@ -149,6 +153,17 @@ internal fun Context.downloadApk(release: ApkRelease) {
     } finally {
         temporary.delete()
     }
+}
+
+private fun PackageInfo.signerDigests(): Set<String> {
+    @Suppress("DEPRECATION")
+    val signers = signingInfo?.apkContentsSigners?.takeIf { it.isNotEmpty() }
+        ?: signatures?.takeIf { it.isNotEmpty() }
+        ?: return emptySet()
+    val sha = MessageDigest.getInstance("SHA-256")
+    return signers.map { sig ->
+        sha.digest(sig.toByteArray()).joinToString("") { "%02x".format(it) }
+    }.toSet()
 }
 
 internal fun Context.apkInstallIntent() = Intent(Intent.ACTION_VIEW).apply {
