@@ -8,9 +8,13 @@ on:
         type: choice
         options: [all, android, server, windows]
         default: all
+      publish:
+        description: Publish GitHub Release after packaging
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android:
@@ -42,6 +46,19 @@ jobs:
           path: delivery/*
           if-no-files-found: error
           compression-level: 0
+      - name: Publish Android GitHub Release
+        if: inputs.publish == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n "s/^[[:space:]]*versionName '\([^']*\)'.*/\1/p" android/app/build.gradle)
+          tag="android-v$version"
+          gh release create "$tag" \
+            "delivery/timer-lock-android-v$version.apk" \
+            delivery/android-signing-public.pem \
+            --target "${{ github.sha }}" \
+            --title "Timer Lock Android $version" \
+            --notes "APK ký bằng cùng chứng chỉ với Remote Timer Lock 2.0.1 để nâng cấp OTA tại chỗ."
 
   server:
     if: github.ref == 'refs/heads/main' && (inputs.component == 'all' || inputs.component == 'server')
