@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Text;
 using System.Threading;
 using TimerLock.Windows;
@@ -18,7 +19,7 @@ static class Tests
     static void Reject(Action action, string name)
     {
         try { action(); }
-        catch (Exception error) when (error is IOException or InvalidOperationException or FormatException)
+        catch (Exception error) when (error is IOException or InvalidDataException or InvalidOperationException or FormatException)
         {
             Check(true, name);
             return;
@@ -65,6 +66,26 @@ static class Tests
         Check(Select(Release(asset, "true", "other")) == null, "wrong tag rejected");
         Check(Select(Release(asset.Replace("https://github.com/", "https://example.invalid/"))) == null, "wrong origin rejected");
         Check(FrameworkCompat.Sha256(Encoding.UTF8.GetBytes("abc")) == "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD", "SHA-256");
+        using (var response = new HttpResponseMessage { Content = new ByteArrayContent(new byte[] { 1, 2, 3 }) })
+        using (var output = new MemoryStream())
+        {
+            FrameworkCompat.CopyResponse(response, output, 3, CancellationToken.None).GetAwaiter().GetResult();
+            Check(output.ToArray().SequenceEqual(new byte[] { 1, 2, 3 }), "bounded response copy");
+        }
+        using (var response = new HttpResponseMessage { Content = new ByteArrayContent(new byte[] { 1, 2, 3 }) })
+        using (var output = new MemoryStream())
+            Reject(() => FrameworkCompat.CopyResponse(response, output, 2, CancellationToken.None).GetAwaiter().GetResult(),
+                "response limit enforced");
+        using (var response = new HttpResponseMessage { Content = new ByteArrayContent(new byte[] { 1 }) })
+        using (var output = new MemoryStream())
+        using (var cancel = new CancellationTokenSource())
+        {
+            cancel.Cancel();
+            bool canceled = false;
+            try { FrameworkCompat.CopyResponse(response, output, 1, cancel.Token).GetAwaiter().GetResult(); }
+            catch (OperationCanceledException) { canceled = true; }
+            Check(canceled, "response cancellation");
+        }
         var tick = FrameworkCompat.TickCount64;
         Thread.Sleep(20);
         Check(FrameworkCompat.TickCount64 >= tick && FrameworkCompat.ProcessId > 0, "clock and PID");

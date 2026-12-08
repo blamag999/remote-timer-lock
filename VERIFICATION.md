@@ -16,4 +16,4 @@ Candidate 1.1.0: chuyển net48 x64, dùng thư viện Framework, giữ giao th�
 | 09 Release build/local tests | NOT TESTED — Linux hiện tại không có dotnet/Mono/MSBuild, không clone trực tiếp được |
 | 10 bảo mật/khôi phục | NOT TESTED — cần review độc lập và test thực tế |
 
-Chưa chạy GitHub Actions, chưa ký, chưa tạo Release, chưa merge. HOLD MERGE/RELEASE. Bước tiếp theo: chạy windows/build-local.ps1 trên Windows x64; test riêng các hành vi thực tế, ghi số đo và kết quả; chỉ phát hành khi Owner duyệt.
+Đã đối chiếu diff candidate với baseline: không đổi mã Android/Server, chỉ phần Windows và tài liệu/packaging. Quét tĩnh các API .NET 8 đã biết; nhánh có 0 workflow runs tại lần đọc sau commit đầu. Chưa chạy GitHub Actions, chưa ký, chưa tạo Release, chưa merge. HOLD MERGE/RELEASE. Bước tiếp theo: chạy windows/build-local.ps1 trên Windows x64; test riêng các hành vi thực tế, ghi số đo và kết quả; chỉ phát hành khi Owner duyệt.

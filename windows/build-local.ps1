@@ -9,7 +9,10 @@ try {
     New-Item -ItemType Directory -Path $package -Force | Out-Null
     dotnet build (Join-Path $PSScriptRoot 'TimerLock.Windows.csproj') -c Release -o $build
     if ($LASTEXITCODE -ne 0) { throw 'Release build failed.' }
-    dotnet run --project (Join-Path $PSScriptRoot 'tests/TimerLock.Windows.Tests.csproj') -c Release
+    $testBuild = Join-Path $work 'tests'
+    dotnet build (Join-Path $PSScriptRoot 'tests/TimerLock.Windows.Tests.csproj') -c Release -o $testBuild
+    if ($LASTEXITCODE -ne 0) { throw 'Local test build failed.' }
+    & (Join-Path $testBuild 'TimerLock.Windows.Tests.exe')
     if ($LASTEXITCODE -ne 0) { throw 'Local tests failed.' }
     if (Get-ChildItem -LiteralPath $build -Filter '*.dll') { throw 'Unexpected app-local DLL.' }
     $exe = Join-Path $build 'timer-lock-windows.exe'

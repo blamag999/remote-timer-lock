@@ -157,7 +157,7 @@ internal sealed class TimerApplication : ApplicationContext
             failures = 0;
             retryAt = 0;
         }
-        catch (Exception error) when (error is HttpRequestException or IOException or
+        catch (Exception error) when (error is HttpRequestException or IOException or InvalidDataException or
             InvalidOperationException or FormatException or OperationCanceledException or KeyNotFoundException)
         {
             if (!active) return;
