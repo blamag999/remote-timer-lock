@@ -2,6 +2,7 @@ package io.github.blamag999.remotetimerlock
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.Dialog
 import android.app.admin.DevicePolicyManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
@@ -9,12 +10,20 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ActivityInfo
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.view.Gravity
+import android.view.KeyEvent
+import android.view.View
+import android.view.Window
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.text.InputFilter
 import android.text.TextWatcher
 import android.text.Editable
+import android.text.method.PasswordTransformationMethod
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -40,6 +49,7 @@ internal fun Context.isConfigured(): Boolean = preferences().let {
 
 class ParentActivity : Activity() {
     private lateinit var layout: LinearLayout
+    private var authDialog: Dialog? = null
     private var authorized = false
     private var leavingForSettings = false
     private var destination = SETTINGS
@@ -97,6 +107,8 @@ class ParentActivity : Activity() {
     }
 
     override fun onDestroy() {
+        authDialog?.dismiss()
+        authDialog = null
         worker.shutdownNow()
         super.onDestroy()
     }
@@ -114,7 +126,27 @@ class ParentActivity : Activity() {
                 addView(layout, FrameLayout.LayoutParams(dp(width), -2, Gravity.CENTER_HORIZONTAL))
             })
         })
-        label(title, (width * .085f).coerceIn(24f, 36f), true).gravity = Gravity.CENTER
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(0, dp(4), 0, dp(10))
+            addView(appLogoView(36))
+            addView(textLabel(title, (width * .085f).coerceIn(22f, 34f), true).apply {
+                setPadding(dp(12), 0, 0, 0)
+            })
+        }
+        layout.addView(header)
+        layout.fadeIn()
+    }
+
+    private fun renderMainBackdrop() {
+        val subtitle = if (destination == GRANT) "Cài đặt thời gian sử dụng" else "Thiết lập nguyên tắc"
+        render("Remote Timer Lock")
+        label(subtitle, 18f, true).gravity = Gravity.CENTER
+        label("Đang chờ xác nhận…", 14f).apply {
+            gravity = Gravity.CENTER
+            setTextColor(muted)
+        }
     }
 
     private fun label(value: String, size: Float = 16f, bold: Boolean = false): TextView =
@@ -130,7 +162,7 @@ class ParentActivity : Activity() {
     private fun compactStatus(lines: Int = 2): TextView = label("", 14f).apply {
         setLines(lines)
         setTextColor(muted)
-        accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
+        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
     }
 
     private fun textInput(type: Int, value: String = "") = EditText(this).apply {
@@ -146,7 +178,7 @@ class ParentActivity : Activity() {
 
     private fun field(title: String, type: Int, value: String = "", maxWidth: Int? = null) = textInput(type, value).also {
         label(title).apply {
-            val id = android.view.View.generateViewId()
+            val id = View.generateViewId()
             it.id = id
             labelFor = id
         }
@@ -167,27 +199,183 @@ class ParentActivity : Activity() {
             button("Tiếp tục", true) { enter() }
             return
         }
-        render("Mã xác nhận", 300)
-        val credential = field("Mật khẩu hoặc PIN", PASSWORD)
-        val status = compactStatus()
-        button("Xác nhận", true) {
+        if (!::layout.isInitialized) renderMainBackdrop()
+        showAuthDialog(saved)
+    }
+
+    private fun showAuthDialog(saved: String) {
+        if (authDialog?.isShowing == true || isFinishing || isDestroyed) return
+        val dialog = Dialog(this)
+        authDialog = dialog
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.setCancelable(false)
+        dialog.setCanceledOnTouchOutside(false)
+        dialog.setOnKeyListener { _, keyCode, event ->
+            if (keyCode == KeyEvent.KEYCODE_BACK) {
+                if (event.action == KeyEvent.ACTION_UP) {
+                    authDialog = null
+                    dialog.dismiss()
+                    finish()
+                }
+                true
+            } else false
+        }
+        dialog.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            setDimAmount(0.20f)
+            setGravity(Gravity.CENTER)
+            setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT)
+            setSoftInputMode(
+                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
+                    WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
+            )
+        }
+
+        val screenW = resources.configuration.screenWidthDp
+        val dialogW = dp((screenW * 0.90f).toInt().coerceIn(280, 400))
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(surface, 24)
+            elevation = dp(12).toFloat()
+            setPadding(dp(26), dp(24), dp(26), dp(24))
+        }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(appLogoView(38))
+            addView(textLabel("Mã xác nhận", 28f, true).apply {
+                setPadding(dp(12), 0, 0, 0)
+            })
+        }
+        card.addView(header)
+
+        val fieldId = View.generateViewId()
+        val credential = EditText(this).apply {
+            id = fieldId
+            inputType = PASSWORD
+            transformationMethod = PasswordTransformationMethod.getInstance()
+            isSingleLine = true
+            imeOptions = EditorInfo.IME_ACTION_DONE
+            textSize = 19f
+            setTextColor(ink)
+            setHintTextColor(muted)
+            hint = "Nhập mã xác nhận"
+            contentDescription = "Mật khẩu hoặc PIN"
+            minHeight = dp(60)
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = rounded(tint, 12)
+        }
+        card.addView(textLabel("Mật khẩu hoặc PIN", 19f).apply {
+            labelFor = fieldId
+            setPadding(0, dp(18), 0, dp(8))
+        })
+        card.addView(credential, LinearLayout.LayoutParams(-1, -2))
+
+        val status = textLabel("", 16f).apply {
+            setTextColor(errorInk)
+            minLines = 2
+            setPadding(0, dp(10), 0, dp(6))
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+        card.addView(status)
+
+        var verifying = false
+        lateinit var confirmButton: android.widget.Button
+        fun submitCredential() {
+            if (verifying || isFinishing || isDestroyed || authDialog !== dialog) return
             if (SystemClock.elapsedRealtime() < retryAt) {
                 status.text = "Chờ 30 giây sau lần nhập sai."
-                return@button
+                return
             }
             val candidate = credential.text.toString()
+            if (candidate.isEmpty()) {
+                status.text = "Vui lòng nhập mã xác nhận."
+                return
+            }
+            verifying = true
+            confirmButton.isEnabled = false
             credential.text.clear()
-            val bytes = Base64.decode(saved, Base64.NO_WRAP)
-            if (candidate.length in 1..128 && MessageDigest.isEqual(
-                    bytes.copyOfRange(16, bytes.size), derive(candidate, bytes.copyOf(16)))) {
-                retryAt = 0L
-                enter()
-            } else {
-                retryAt = SystemClock.elapsedRealtime() + 30_000L
-                status.text = "Mã xác nhận sai. Chờ 30 giây để thử lại."
+            worker.execute {
+                val matched = runCatching {
+                    val bytes = Base64.decode(saved, Base64.NO_WRAP)
+                    candidate.length in 1..128 && bytes.size > 16 && MessageDigest.isEqual(
+                        bytes.copyOfRange(16, bytes.size),
+                        derive(candidate, bytes.copyOf(16))
+                    )
+                }.getOrDefault(false)
+                runOnUiThread {
+                    verifying = false
+                    confirmButton.isEnabled = true
+                    if (isFinishing || isDestroyed || authDialog !== dialog) return@runOnUiThread
+                    if (matched) {
+                        retryAt = 0L
+                        hideKeyboard(credential)
+                        authDialog = null
+                        card.animateModalExit {
+                            if (!isFinishing && !isDestroyed) dialog.dismiss()
+                            enter()
+                        }
+                    } else {
+                        retryAt = SystemClock.elapsedRealtime() + 30_000L
+                        status.text = "Mã xác nhận sai. Chờ 30 giây để thử lại."
+                        credential.requestFocus()
+                    }
+                }
             }
         }
-        button("Quay lại") { finish() }
+
+        confirmButton = actionButton("Xác nhận", true) { submitCredential() }.apply {
+            minHeight = dp(60)
+            textSize = 18f
+        }
+        card.addView(confirmButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+
+        val cancelButton = actionButton("Quay lại") {
+            hideKeyboard(credential)
+            authDialog = null
+            dialog.dismiss()
+            finish()
+        }.apply {
+            minHeight = dp(56)
+            textSize = 17f
+        }
+        card.addView(cancelButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+
+        credential.setOnEditorActionListener { _, actionId, event ->
+            val enterAction = actionId == EditorInfo.IME_ACTION_DONE ||
+                (actionId == EditorInfo.IME_NULL && event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN)
+            if (enterAction) {
+                submitCredential()
+                true
+            } else false
+        }
+        credential.setOnKeyListener { _, keyCode, event ->
+            if ((keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) &&
+                event.action == KeyEvent.ACTION_DOWN) {
+                submitCredential()
+                true
+            } else false
+        }
+
+        val container = FrameLayout(this).apply {
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            addView(card, FrameLayout.LayoutParams(dialogW, -2, Gravity.CENTER))
+        }
+        val scroller = ScrollView(this).apply {
+            isFillViewport = false
+            overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
+            addView(container)
+        }
+        dialog.setContentView(scroller)
+        dialog.show()
+        card.animateModalEnter()
+        credential.requestFocus()
+    }
+
+    private fun hideKeyboard(view: View) {
+        getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(view.windowToken, 0)
     }
 
     private fun enter() {

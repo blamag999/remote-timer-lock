@@ -350,9 +350,9 @@ class LockService : AccessibilityService() {
                 background.setColor(when (level) {
                     2 -> Color.rgb(127, 28, 39)
                     1 -> Color.rgb(122, 70, 0)
-                    else -> accent
+                    else -> Color.argb(215, 20, 45, 36)
                 })
-                background.setStroke(if (pulse) dp(2) else 0, Color.rgb(255, 202, 117))
+                background.setStroke(if (pulse) dp(1) else 0, Color.rgb(255, 202, 117))
             }
             handler.postDelayed(displayTick, (timer.millisLeft() - 1L).coerceAtLeast(0L) % 1000L + 1L)
         } else if (overlay == null && overlayRetryAt > now) {
@@ -365,9 +365,11 @@ class LockService : AccessibilityService() {
 
     private fun showCounter() {
         val label = textLabel("", 15f, true).apply {
-            background = rounded(accent, 9)
+            background = rounded(Color.argb(215, 20, 45, 36), 9)
             setTextColor(Color.WHITE)
-            setPadding(dp(11), dp(6), dp(11), dp(6))
+            setShadowLayer(dp(2).toFloat(), 0f, dp(1).toFloat(), Color.argb(210, 0, 0, 0))
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+            alpha = 0.40f
         }
         val params = WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -377,7 +379,10 @@ class LockService : AccessibilityService() {
             x = dp(12)
             y = dp(12)
         }
-        if (attach(label, params)) counter = label
+        if (attach(label, params)) {
+            counter = label
+            label.fadeIn(targetAlpha = 0.40f)
+        }
     }
 
     private fun showLock() {
@@ -387,6 +392,9 @@ class LockService : AccessibilityService() {
             gravity = Gravity.CENTER
             setPadding(dp(18), dp(16), dp(18), dp(16))
         }
+        panel.addView(appLogoView(48), LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+            bottomMargin = dp(12)
+        })
         val contentWidth = dp((layoutWidth * .86f).toInt().coerceAtMost(560))
         val buttonWidth = dp((layoutWidth * .55f).toInt().coerceIn(140, 280))
         val buttonHeight = dp((resources.configuration.screenHeightDp * .07f).toInt().coerceIn(48, 62))
@@ -423,7 +431,7 @@ class LockService : AccessibilityService() {
         val params = WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.OPAQUE)
-        attach(scroll, params)
+        if (attach(scroll, params)) panel.fadeIn()
     }
 
     private fun openParent(mode: String) {
@@ -442,7 +450,10 @@ class LockService : AccessibilityService() {
     }
 
     private fun hideOverlay() {
-        overlay?.let { runCatching { windows.removeViewImmediate(it) } }
+        overlay?.let {
+            it.animate().cancel()
+            runCatching { windows.removeViewImmediate(it) }
+        }
         overlay = null
         overlayMode = ""
         counter = null
