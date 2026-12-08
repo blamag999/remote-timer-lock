@@ -1,23 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="512" height="512">
   <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#19593E"/>
-      <stop offset="100%" stop-color="#142D24"/>
+    <linearGradient id="screenGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F3F9FF"/>
+      <stop offset="100%" stop-color="#C6E3FF"/>
+    </linearGradient>
+    <linearGradient id="lockGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#24A0FF"/>
+      <stop offset="100%" stop-color="#0052E0"/>
     </linearGradient>
   </defs>
-  <!-- Rounded square app icon background -->
-  <rect x="4" y="4" width="100" height="100" rx="24" fill="url(#bgGrad)"/>
-  <!-- Phone silhouette -->
-  <rect x="33" y="28" width="36" height="54" rx="6" fill="#142D24" stroke="#FAFCFB" stroke-width="3.2"/>
-  <rect x="46" y="33" width="10" height="2.2" rx="1.1" fill="#E6F3EB"/>
-  <!-- Padlock shackle -->
-  <path d="M 44.5 48 V 44 A 6.5 6.5 0 0 1 57.5 44 V 48" fill="none" stroke="#FAFCFB" stroke-width="3" stroke-linecap="round"/>
-  <!-- Padlock body -->
-  <rect x="40" y="48" width="22" height="20" rx="4.5" fill="#FAFCFB"/>
-  <!-- Clock dial & hands inside lock -->
-  <circle cx="51" cy="58" r="6.5" fill="none" stroke="#19593E" stroke-width="1.8"/>
-  <path d="M 51 54.5 V 58 L 53.8 59.8" fill="none" stroke="#142D24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Remote control signal waves -->
-  <path d="M 69 25 A 7 7 0 0 1 76 32" fill="none" stroke="#E6F3EB" stroke-width="2.8" stroke-linecap="round"/>
-  <path d="M 69 19 A 13 13 0 0 1 82 32" fill="none" stroke="#E6F3EB" stroke-width="2.8" stroke-linecap="round"/>
+  <!-- White rounded square background -->
+  <rect x="4" y="4" width="100" height="100" rx="24" fill="#FFFFFF" stroke="#EAEFF4" stroke-width="1"/>
+  <!-- Left remote signal waves -->
+  <path d="M 34.5 47.5 A 6.5 6.5 0 0 0 34.5 56.5" fill="none" stroke="#1890FF" stroke-width="2.3" stroke-linecap="round"/>
+  <path d="M 31 44.5 A 10.5 10.5 0 0 0 31 59.5" fill="none" stroke="#147DF5" stroke-width="2.3" stroke-linecap="round"/>
+  <path d="M 27.5 41.5 A 14.5 14.5 0 0 0 27.5 62.5" fill="none" stroke="#0F62E6" stroke-width="2.3" stroke-linecap="round"/>
+  <!-- Right remote signal waves -->
+  <path d="M 73.5 47.5 A 6.5 6.5 0 0 1 73.5 56.5" fill="none" stroke="#1890FF" stroke-width="2.3" stroke-linecap="round"/>
+  <path d="M 77 44.5 A 10.5 10.5 0 0 1 77 59.5" fill="none" stroke="#147DF5" stroke-width="2.3" stroke-linecap="round"/>
+  <path d="M 80.5 41.5 A 14.5 14.5 0 0 1 80.5 62.5" fill="none" stroke="#0F62E6" stroke-width="2.3" stroke-linecap="round"/>
+  <!-- Phone body & screen -->
+  <rect x="39" y="27" width="30" height="54" rx="5.5" fill="#0F2448"/>
+  <rect x="41.5" y="30" width="25" height="48.5" rx="3.8" fill="url(#screenGrad)"/>
+  <path d="M 48 30 H 60 V 31.8 A 1.2 1.2 0 0 1 58.8 33 H 49.2 A 1.2 1.2 0 0 1 48 31.8 Z" fill="#0F2448"/>
+  <rect x="51" y="30.8" width="6" height="1" rx="0.5" fill="#4E6B99"/>
+  <!-- Padlock -->
+  <path d="M 49.5 51 V 46.5 A 4.5 4.5 0 0 1 58.5 46.5 V 51" fill="none" stroke="#0F62E6" stroke-width="2.6" stroke-linecap="round"/>
+  <rect x="45.5" y="51" width="17" height="13.5" rx="3.5" fill="url(#lockGrad)"/>
+  <circle cx="54" cy="56.2" r="1.8" fill="#FFFFFF"/>
+  <path d="M 53.1 57.4 H 54.9 L 55.4 61 H 52.6 Z" fill="#FFFFFF"/>
+  <!-- Stopwatch at bottom-right -->
+  <rect x="64.8" y="57.8" width="4.4" height="2.4" rx="0.8" fill="#5C8CD4"/>
+  <path d="M 73.8 61.5 L 75.8 63.5" stroke="#5C8CD4" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="67" cy="71" r="10.2" fill="#5C8CD4"/>
+  <circle cx="67" cy="71" r="8.2" fill="#EFF7FF"/>
+  <circle cx="67" cy="71" r="1.4" fill="#0F62E6"/>
+  <path d="M 67 71 L 71.2 66.8" stroke="#0F62E6" stroke-width="1.8" stroke-linecap="round"/>
 </svg>

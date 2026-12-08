@@ -14,12 +14,12 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 
-internal val ink = Color.rgb(20, 45, 36)
-internal val muted = Color.rgb(80, 101, 89)
-internal val surface = Color.rgb(250, 252, 251)
-internal val tint = Color.rgb(230, 243, 235)
-internal val accent = Color.rgb(25, 89, 62)
-internal val errorInk = Color.rgb(158, 42, 43)
+internal val ink = Color.rgb(15, 36, 72)
+internal val muted = Color.rgb(82, 104, 138)
+internal val surface = Color.rgb(250, 252, 255)
+internal val tint = Color.rgb(228, 240, 254)
+internal val accent = Color.rgb(15, 98, 230)
+internal val errorInk = Color.rgb(185, 28, 28)
 
 internal const val ANIM_DURATION_MS = 200L
 

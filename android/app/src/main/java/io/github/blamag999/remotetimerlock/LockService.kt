@@ -350,7 +350,7 @@ class LockService : AccessibilityService() {
                 background.setColor(when (level) {
                     2 -> Color.rgb(127, 28, 39)
                     1 -> Color.rgb(122, 70, 0)
-                    else -> Color.argb(215, 20, 45, 36)
+                    else -> Color.argb(215, 15, 36, 72)
                 })
                 background.setStroke(if (pulse) dp(1) else 0, Color.rgb(255, 202, 117))
             }
@@ -365,7 +365,7 @@ class LockService : AccessibilityService() {
 
     private fun showCounter() {
         val label = textLabel("", 15f, true).apply {
-            background = rounded(Color.argb(215, 20, 45, 36), 9)
+            background = rounded(Color.argb(215, 15, 36, 72), 9)
             setTextColor(Color.WHITE)
             setShadowLayer(dp(2).toFloat(), 0f, dp(1).toFloat(), Color.argb(210, 0, 0, 0))
             setPadding(dp(10), dp(4), dp(10), dp(4))
