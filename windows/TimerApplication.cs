@@ -47,7 +47,7 @@ internal sealed class TimerApplication : ApplicationContext
         RequestPoll();
     }
 
-    private static long Now => Environment.TickCount64;
+    private static long Now => FrameworkCompat.TickCount64;
     private long MillisLeft => Math.Max(0, deadline - Now);
     private int SecondsLeft => (int)((MillisLeft + 999) / 1000);
 
@@ -86,7 +86,7 @@ internal sealed class TimerApplication : ApplicationContext
     private static void Schedule(System.Windows.Forms.Timer timer, long delay)
     {
         timer.Stop();
-        timer.Interval = (int)Math.Clamp(delay, 1, int.MaxValue);
+        timer.Interval = (int)Math.Max(1L, Math.Min(delay, int.MaxValue));
         timer.Start();
     }
 
@@ -158,7 +158,7 @@ internal sealed class TimerApplication : ApplicationContext
             retryAt = 0;
         }
         catch (Exception error) when (error is HttpRequestException or IOException or
-            InvalidOperationException or System.Text.Json.JsonException or OperationCanceledException or KeyNotFoundException)
+            InvalidOperationException or FormatException or OperationCanceledException or KeyNotFoundException)
         {
             if (!active) return;
             failures = Math.Min(4, failures + 1);
@@ -260,8 +260,8 @@ internal sealed class TimerApplication : ApplicationContext
             if (!System.Text.RegularExpressions.Regex.IsMatch(directory, @"\A\.rtl-health-[a-f0-9]{32}\z")) return;
             var proof = Path.Combine(root, directory);
             var temp = Path.Combine(proof, "ready.tmp");
-            File.WriteAllText(temp, Environment.ProcessId + "|" + WindowsUpdate.InstalledVersion.ToString(3));
-            File.Move(temp, Path.Combine(proof, "ready"), overwrite: true);
+            File.WriteAllText(temp, FrameworkCompat.ProcessId + "|" + WindowsUpdate.InstalledVersion.ToString(3));
+            FrameworkCompat.ReplaceFile(temp, Path.Combine(proof, "ready"));
         }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }

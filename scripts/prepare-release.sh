@@ -81,6 +81,8 @@ case "${1:-}" in
         cp delivery/release-public.cer "$work/windows/"
         rm "delivery/$win_zip"
         (cd "$work/windows" && zip -q -r "$OLDPWD/delivery/$win_zip" .)
+        [ "$(wc -c < "delivery/$win_exe")" -le 500000 ] || { echo 'Windows EXE exceeds 500,000 bytes' >&2; exit 1; }
+        [ "$(wc -c < "delivery/$win_zip")" -le 1000000 ] || { echo 'Final Windows ZIP exceeds 1,000,000 bytes' >&2; exit 1; }
         ;;
     *)
         echo 'Usage: prepare-release.sh android|server|windows' >&2

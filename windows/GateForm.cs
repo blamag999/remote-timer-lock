@@ -10,6 +10,7 @@ internal sealed class GateForm : Form
 
     internal GateForm(Screen monitor, Action onStart, Action<GateForm> onSettings)
     {
+        Font = new Font("Segoe UI", 9);
         StartPosition = FormStartPosition.Manual;
         FormBorderStyle = FormBorderStyle.None;
         Bounds = monitor.Bounds;
@@ -84,6 +85,7 @@ internal sealed class CounterForm : Form
 
     internal CounterForm()
     {
+        Font = new Font("Segoe UI", 9);
         StartPosition = FormStartPosition.Manual;
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;

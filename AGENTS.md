@@ -23,10 +23,10 @@
 ## Bản đồ mã nguồn (tránh dò file)
 - `server/`: `server.py` (HTTP), `controller.py` (lượt/thống kê), `devices.py` (thiết bị/token), `updates.py` & `server-update.py` (OTA), `web/` (`index.html`, `app.js`, `style.css`), `test_server.py`, `test_updates.py`.
 - `android/app/src/main/java/.../remotetimerlock/`: `ParentActivity.kt`, `LockService.kt`, `Protocol.kt`, `TimerState.kt`, `PollPacing.kt`, `UsageOutbox.kt`, `ApkUpdate.kt`, `Endpoint.kt`; test: `android/app/src/testStandalone/`.
-- `windows/`: `TimerApplication.cs`, `DeviceClient.cs`, `GateForm.cs`, `UpdateForm.cs`, `WindowsUpdate.cs`, `WindowsScreen.cs`, `update-client.ps1`.
+- `windows/`: `TimerApplication.cs`, `DeviceClient.cs`, `GateForm.cs`, `UpdateForm.cs`, `WindowsUpdate.cs`, `WindowsScreen.cs`, `update-client.ps1`, `FrameworkCompat.cs`, `JsonWire.cs`, `tests/`, `build-local.ps1`.
 - `scripts/`: `create-release-keys.sh`, `setup-release-secrets.sh`, `prepare-release.sh`.
 
 ## Lệnh kiểm thử nhanh
 - Server: `python3 -m unittest discover -s server -v`
 - Android: `gradle -p android :app:assembleDebug` (hoặc `android/build-offline.ps1` trên Windows)
-- Windows: `dotnet build windows/TimerLock.Windows.csproj`
+- Windows (máy Windows x64, SDK 8 + .NET Framework 4.8 Developer Pack): `powershell -NoProfile -File windows/build-local.ps1`

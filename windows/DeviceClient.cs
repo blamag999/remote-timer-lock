@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
-using System.Text.Json;
 
 namespace TimerLock.Windows;
 
@@ -20,6 +19,33 @@ internal sealed class ClientState
     public long Applied { get; set; }
     public long Sequence { get; set; }
     public List<UsageSample> Pending { get; set; } = [];
+
+    // Keep the v1.0.0 on-disk schema and original SHA-256 binding.
+    internal static ClientState Parse(string text)
+    {
+        using var json = JsonDocument.Parse(text);
+        var root = json.RootElement;
+        var state = new ClientState();
+        if (root.TryGetProperty("Client", out var client)) state.Client = client.GetString() ?? throw new InvalidDataException();
+        if (root.TryGetProperty("Binding", out var binding)) state.Binding = binding.GetString() ?? throw new InvalidDataException();
+        if (root.TryGetProperty("Registered", out var registered)) state.Registered = registered.GetBoolean();
+        if (root.TryGetProperty("Applied", out var applied)) state.Applied = applied.GetInt64();
+        if (root.TryGetProperty("Sequence", out var sequence)) state.Sequence = sequence.GetInt64();
+        if (root.TryGetProperty("Pending", out var pending))
+            state.Pending = pending.EnumerateArray().Select(item => new UsageSample(
+                item.GetProperty("Sequence").GetInt64(),
+                item.GetProperty("Run").GetString() ?? throw new InvalidDataException(),
+                item.GetProperty("Time").GetInt64(),
+                item.GetProperty("App").GetString(),
+                item.GetProperty("Source").GetInt64())).ToList();
+        return state;
+    }
+
+    internal string ToJson() => JsonWire.Serialize(new
+    {
+        Client, Binding, Registered, Applied, Sequence,
+        Pending = Pending.Select(item => new { item.Sequence, item.Run, item.Time, item.App, item.Source }).ToArray()
+    });
 }
 
 internal sealed class DeviceClient : IDisposable
@@ -37,10 +63,9 @@ internal sealed class DeviceClient : IDisposable
         Directory.CreateDirectory(folder);
         path = Path.Combine(folder, "state.json");
         state = File.Exists(path)
-            ? JsonSerializer.Deserialize<ClientState>(File.ReadAllText(path)) ?? throw new InvalidDataException()
+            ? ClientState.Parse(File.ReadAllText(path))
             : new ClientState();
-        var binding = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
-            System.Text.Encoding.UTF8.GetBytes(settings.Server + "\n" + settings.Token)));
+        var binding = FrameworkCompat.Sha256(Encoding.UTF8.GetBytes(settings.Server + "\n" + settings.Token));
         if (state.Binding != binding)
         {
             state.Registered = false;
@@ -69,7 +94,7 @@ internal sealed class DeviceClient : IDisposable
     internal void StorePoint(string run, long time, string? app, long source)
     {
         var sequence = state.Sequence + 1;
-        var pending = state.Pending.TakeLast(127).Append(new UsageSample(sequence, run, time, app, source)).ToList();
+        var pending = state.Pending.Skip(Math.Max(0, state.Pending.Count - 127)).Concat(new[] { new UsageSample(sequence, run, time, app, source) }).ToList();
         Save(state.Applied, sequence, pending);
     }
 
@@ -85,10 +110,11 @@ internal sealed class DeviceClient : IDisposable
         {
             using (var output = File.Create(temp))
             {
-                JsonSerializer.Serialize(output, next);
+                var bytes = JsonWire.Utf8.GetBytes(next.ToJson());
+                output.Write(bytes, 0, bytes.Length);
                 output.Flush(flushToDisk: true);
             }
-            File.Move(temp, path, overwrite: true);
+            FrameworkCompat.ReplaceFile(temp, path);
             state.Applied = applied;
             state.Sequence = sequence;
             state.Pending = pending;
@@ -116,14 +142,14 @@ internal sealed class DeviceClient : IDisposable
         {
             client = state.Client, session, nonce, applied = state.Applied, remaining, offered = offer,
             source, outcome, stage = offer > 0 ? "waiting" : remaining > 0 ? "running" : "locked",
-            platform = "windows", client_version = "1.0.0", poll_seconds = settings.PollSeconds,
+            platform = "windows", client_version = WindowsUpdate.InstalledVersion.ToString(3), poll_seconds = settings.PollSeconds,
             usage_samples = state.Pending.Take(16).Select(sample => sample.Wire()).ToArray()
         });
         using var response = await http.PostAsync("/api/poll", content, cancel);
         if (response.StatusCode is HttpStatusCode.PreconditionFailed or HttpStatusCode.Conflict or HttpStatusCode.Unauthorized)
             throw new PairingException();
         response.EnsureSuccessStatusCode();
-        var json = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(cancel));
+        var json = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync());
         try
         {
             if (json.RootElement.GetProperty("nonce").GetString() != nonce)
@@ -144,7 +170,7 @@ internal sealed class DeviceClient : IDisposable
     }
 
     private static StringContent JsonBody(object value) =>
-        new(JsonSerializer.Serialize(value), Encoding.UTF8, "application/json");
+        new(JsonWire.Serialize(value), Encoding.UTF8, "application/json");
 
     public void Dispose() => http.Dispose();
 }

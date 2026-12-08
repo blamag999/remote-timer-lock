@@ -20,7 +20,7 @@ internal sealed class WindowsScreen : NativeWindow, IDisposable
     internal string? ForegroundApp()
     {
         if (!Interactive || GetWindowThreadProcessId(GetForegroundWindow(), out var pid) == 0 ||
-            pid == Environment.ProcessId) return null;
+            pid == FrameworkCompat.ProcessId) return null;
         try
         {
             using var process = Process.GetProcessById((int)pid);

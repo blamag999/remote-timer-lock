@@ -1,8 +1,6 @@
 using System.Text;
 using System.Diagnostics;
-using System.Security.Cryptography;
 using System.Net;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace TimerLock.Windows;
@@ -37,9 +35,8 @@ internal sealed class WindowsUpdate : IDisposable
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         timeout.CancelAfter(TimeSpan.FromSeconds(25));
         using var response = await Get(new Uri(Releases), timeout.Token);
-        await using var stream = await response.Content.ReadAsStreamAsync(timeout.Token);
         using var buffer = new MemoryStream();
-        await CopyBounded(stream, buffer, 1024 * 1024, timeout.Token);
+        await FrameworkCompat.CopyResponse(response, buffer, JsonWire.Limit, timeout.Token);
         using var catalog = JsonDocument.Parse(buffer.ToArray());
         return SelectRelease(catalog.RootElement, InstalledVersion);
     }
@@ -67,11 +64,11 @@ internal sealed class WindowsUpdate : IDisposable
             if (version <= installed || best is not null && version <= best.Version || id <= 0 ||
                 size <= 0 || size > ExecutableLimit ||
                 !Regex.IsMatch(hash, @"\Asha256:[0-9a-fA-F]{64}\z") ||
-                !Regex.IsMatch(tag, @"\A[A-Za-z0-9._-]+\z") ||
+                tag != "windows-v" + version.ToString(3) ||
                 match.Groups[1].Value != version.ToString(3)) continue;
             var address = $"https://github.com/blamag999/remote-timer-lock/releases/download/{tag}/{match.Value}";
             if (asset.GetProperty("browser_download_url").GetString() != address) continue;
-            best = new WindowsRelease(id, version, new Uri(address), size, hash[7..]);
+            best = new WindowsRelease(id, version, new Uri(address), size, hash.Substring(7));
         }
         return best;
     }
@@ -87,12 +84,10 @@ internal sealed class WindowsUpdate : IDisposable
             using var response = await Get(release.Download, timeout.Token);
             if (response.Content.Headers.ContentLength is long length && length != release.Size)
                 throw new InvalidDataException("Kích thước tệp không khớp Release.");
-            await using (var input = await response.Content.ReadAsStreamAsync(timeout.Token))
-            await using (var output = File.Create(path))
-                await CopyBounded(input, output, release.Size, timeout.Token);
-            await using var file = File.OpenRead(path);
-            var hash = Convert.ToHexString(await SHA256.HashDataAsync(file, timeout.Token));
-            if (file.Length != release.Size || !hash.Equals(release.Sha256, StringComparison.OrdinalIgnoreCase))
+            using (var output = File.Create(path))
+                await FrameworkCompat.CopyResponse(response, output, release.Size, timeout.Token);
+            var hash = await FrameworkCompat.Sha256File(path, timeout.Token);
+            if (new FileInfo(path).Length != release.Size || !hash.Equals(release.Sha256, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("SHA-256 hoặc kích thước tệp không khớp Release.");
             return path;
         }
@@ -110,7 +105,7 @@ internal sealed class WindowsUpdate : IDisposable
         handedOff = true;
         try
         {
-            await process.WaitForExitAsync();
+            await Task.Run(() => process.WaitForExit());
             if (process.ExitCode != 0)
                 throw new IOException("Chưa áp dụng được bản cập nhật. Xem thông báo của trình cập nhật.");
         }
@@ -157,19 +152,6 @@ internal sealed class WindowsUpdate : IDisposable
             throw new HttpRequestException("Không đọc được bản phát hành.");
         }
         throw new HttpRequestException("Quá nhiều lần chuyển hướng.");
-    }
-
-    private static async Task CopyBounded(Stream source, Stream target, long limit, CancellationToken cancel)
-    {
-        var buffer = new byte[8192];
-        long bytes = 0;
-        int count;
-        while ((count = await source.ReadAsync(buffer, cancel)) != 0)
-        {
-            bytes += count;
-            if (bytes > limit) throw new InvalidDataException("Tệp cập nhật quá lớn.");
-            await target.WriteAsync(buffer.AsMemory(0, count), cancel);
-        }
     }
 
     public void Dispose()

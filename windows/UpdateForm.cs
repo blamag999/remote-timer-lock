@@ -15,6 +15,7 @@ internal sealed class UpdateForm : Form
 
     internal UpdateForm(ClientSettings settings)
     {
+        Font = new Font("Segoe UI", 9);
         Text = "Cài đặt · Remote Timer Lock";
         StartPosition = FormStartPosition.CenterParent;
         ShowInTaskbar = false;
@@ -79,7 +80,7 @@ internal sealed class UpdateForm : Form
                     status.Text = available is null ? "Không có bản Windows mới." : "Có bản " + available.Version.ToString(3) + ".";
             }
             catch (Exception error) when (error is HttpRequestException or IOException or InvalidDataException or OperationCanceledException or
-                System.Text.Json.JsonException or FormatException or InvalidOperationException or KeyNotFoundException)
+                FormatException or InvalidOperationException or KeyNotFoundException)
             {
                 available = null;
                 if (!IsDisposed) status.Text = "Không kiểm tra được bản cập nhật.";

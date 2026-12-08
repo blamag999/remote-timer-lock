@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Sockets;
-using System.Text.Json;
 
 namespace TimerLock.Windows;
 
@@ -11,7 +10,10 @@ internal static class Program
     {
         using var singleInstance = new Mutex(true, @"Local\TimerLock.Windows", out bool created);
         if (!created) return;
-        ApplicationConfiguration.Initialize();
+        // Framework 4.8 uses the embedded system-DPI-aware manifest.
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        ServicePointManager.SecurityProtocol = SecurityProtocolType.SystemDefault;
         SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
         try
         {
@@ -31,9 +33,18 @@ internal sealed record ClientSettings(string Server, string Token, int PollSecon
     internal static ClientSettings Load()
     {
         var path = Path.Combine(AppContext.BaseDirectory, "client.json");
-        var settings = JsonSerializer.Deserialize<ClientSettings>(File.ReadAllText(path),
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-        if (settings is null || settings.PollSeconds is < 10 or > 120 ||
+        return Parse(File.ReadAllText(path));
+    }
+
+    internal static ClientSettings Parse(string text)
+    {
+        using var json = JsonDocument.Parse(text);
+        var root = json.RootElement;
+        var settings = new ClientSettings(
+            root.TryGetProperty("Server", out var server, true) ? server.GetString() ?? "" : "",
+            root.TryGetProperty("Token", out var token, true) ? token.GetString() ?? "" : "",
+            root.TryGetProperty("PollSeconds", out var poll, true) ? poll.GetInt32() : 30);
+        if (settings.PollSeconds is < 10 or > 120 ||
             !System.Text.RegularExpressions.Regex.IsMatch(settings.Token ?? "", @"\A[A-Za-z0-9._-]{1,128}\z") ||
             !Uri.TryCreate(settings.Server, UriKind.Absolute, out var url) ||
             !string.IsNullOrEmpty(url.UserInfo + url.Query + url.Fragment) || url.AbsolutePath != "/" ||

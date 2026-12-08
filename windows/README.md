@@ -1,6 +1,6 @@
 # Timer Lock cho Windows
 
-Client WinForms .NET 8 dùng API thiết bị của server. Phiên bản nguồn là 1.0.0. Bản xem thử Windows x64 chạy từ ZIP, có runtime đi kèm, chưa ký Authenticode và chưa đưa lên GitHub Releases. [Mockup Windows](../docs/windows-mockup.html).
+Client WinForms x64 .NET Framework 4.8 dùng API thiết bị của server. Phiên bản nguồn dự kiến 1.1.0, đang chờ kiểm thử local. Không đóng gói runtime; Windows 10/11 đã có .NET Framework 4.8 hoặc 4.8.1 không cần cài thêm. Máy build cần .NET SDK 8 và .NET Framework 4.8 Developer Pack. Bản phát hành 1.0.0 vẫn giữ nguyên. [Mockup Windows](../docs/windows-mockup.html).
 
 ## Khi được phép triển khai
 
@@ -14,6 +14,10 @@ Client WinForms .NET 8 dùng API thiết bị của server. Phiên bản nguồn
 - Khi hết lượt, mở `autoupdate.bat` hoặc vào **Cài đặt → Kiểm tra cập nhật**. Chỉ chấp nhận GitHub Release ổn định, bất biến, của repo này và có đúng một EXE Windows mang tên `timer-lock-windows-vX.Y.Z.exe`. Cả giao diện và script xác minh SHA-256 theo metadata của GitHub. Script kiểm tra lại Release theo ID, phiên bản EXE và chữ ký manifest bằng khóa trong `release-public.cer` trước khi thay tệp.
 - Script tạm dừng tác vụ, thay `timer-lock-windows.exe` và lưu `timer-lock-windows-backup.exe`. Sau đó bật lại tác vụ, kiểm tra client khởi động và nhận phản hồi từ server, rồi thử khôi phục bản cũ nếu kiểm tra thất bại. Giữ `client.json` và dữ liệu người dùng.
 - Bản đang dùng updater Authenticode cần thay thủ công **cả EXE và `update-client.ps1`** một lần bằng gói có cơ chế mới. Windows vẫn có thể cảnh báo SmartScreen hoặc áp dụng chính sách chạy PowerShell của máy.
+
+## Kiểm thử local (Windows x64)
+
+Chạy tại thư mục gốc: `powershell -NoProfile -File windows/build-local.ps1`. Script build Release, chạy test độc lập và đo EXE/ZIP thử nghiệm (không ký/không phát hành). Cần nghiệm thu UI/DPI, nhiều màn hình, offline/sleep/reboot, UAC/Task Scheduler, OTA từ 1.0.0 và rollback trên máy Windows riêng có tài khoản quản trị dự phòng. Gói chưa ký không dùng thay bản production.
 
 ## Đóng gói và phát hành Windows
 
