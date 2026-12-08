@@ -166,8 +166,11 @@ class ParentActivity : Activity() {
     }
 
     private fun textInput(type: Int, value: String = "") = EditText(this).apply {
-        inputType = type
         isSingleLine = true
+        inputType = type
+        if ((type and InputType.TYPE_TEXT_VARIATION_PASSWORD) != 0) {
+            transformationMethod = PasswordTransformationMethod.getInstance()
+        }
         setText(value)
         setTextColor(ink)
         setHintTextColor(muted)
@@ -254,9 +257,9 @@ class ParentActivity : Activity() {
         val fieldId = View.generateViewId()
         val credential = EditText(this).apply {
             id = fieldId
+            isSingleLine = true
             inputType = PASSWORD
             transformationMethod = PasswordTransformationMethod.getInstance()
-            isSingleLine = true
             imeOptions = EditorInfo.IME_ACTION_DONE
             textSize = 19f
             setTextColor(ink)
