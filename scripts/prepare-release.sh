@@ -40,7 +40,8 @@ case "${1:-}" in
         tools="$ANDROID_HOME/build-tools/34.0.0"
         apk="delivery/timer-lock-android-v$version.apk"
         "$tools/zipalign" -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$work/aligned.apk"
-        "$tools/apksigner" sign --ks "$work/android.p12" --ks-type PKCS12 --ks-key-alias timer-lock-android \
+        "$tools/apksigner" sign --v2-signing-enabled true --v3-signing-enabled true \
+            --ks "$work/android.p12" --ks-type PKCS12 --ks-key-alias timer-lock-android \
             --ks-pass env:ANDROID_SIGNING_PASSWORD --out "$apk" "$work/aligned.apk"
         "$tools/apksigner" verify --print-certs "$apk" | tee "$work/android-certificate.txt"
         grep -Fxq 'Signer #1 certificate SHA-256 digest: 26009941f42f5fc44dcdcd0ea42f352d410f7ce45c7805bd025f52c37a85cc68' \

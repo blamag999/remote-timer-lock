@@ -126,15 +126,20 @@ internal fun Context.downloadApk(release: ApkRelease) {
         } catch (_: Exception) {
             throw ApkUpdateException("Lỗi kết nối khi tải APK. Kiểm tra mạng và thử lại.")
         }
-        val flags = PackageManager.GET_SIGNING_CERTIFICATES
+        @Suppress("DEPRECATION")
+        val flags = PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES
         val installed = packageManager.getPackageInfo(packageName, flags)
         val candidate = packageManager.getPackageArchiveInfo(temporary.path, flags)
             ?: throw ApkUpdateException("Tệp APK tải về không hợp lệ.")
         if (candidate.packageName != packageName || candidate.longVersionCode <= installed.longVersionCode) {
             throw ApkUpdateException("Phiên bản APK không hợp lệ hoặc không mới hơn.")
         }
-        val current = installed.signingInfo?.apkContentsSigners?.toSet().orEmpty()
-        val next = candidate.signingInfo?.apkContentsSigners?.toSet().orEmpty()
+        @Suppress("DEPRECATION")
+        val current = installed.signingInfo?.apkContentsSigners?.toSet()?.takeIf { it.isNotEmpty() }
+            ?: installed.signatures?.toSet().orEmpty()
+        @Suppress("DEPRECATION")
+        val next = candidate.signingInfo?.apkContentsSigners?.toSet()?.takeIf { it.isNotEmpty() }
+            ?: candidate.signatures?.toSet().orEmpty()
         if (current.isEmpty() || current != next) {
             throw ApkUpdateException("Chữ ký APK không khớp với bản đang cài.")
         }
