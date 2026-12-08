@@ -20,6 +20,8 @@
         <intent><action android:name="android.intent.action.DIAL_EMERGENCY" /></intent>
     </queries>
     <application android:label="Remote Timer Lock"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:allowBackup="false" android:usesCleartextTraffic="true">
         <activity android:name=".ParentActivity" android:exported="true">

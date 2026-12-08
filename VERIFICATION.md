@@ -1,8 +1,15 @@
-# Build và kiểm thử ngày 06/12/2026
+# Build và kiểm thử ngày 08/12/2026 (RTL-ANDROID-UI-02)
 
 > Bản lưu cũ (1.0.0–2.0.1 và mockup): xem [docs/verification-archive.md](docs/verification-archive.md).
 
-## Phát hành chung
+## Android UI, UX & App Branding (`task/RTL-ANDROID-UI-02`)
+
+- **Build APK local**: `gradle -p android :app:assembleDebug` thành công (`BUILD SUCCESSFUL in 59s`, 35 tác vụ thực thi, 0 lỗi), tạo ra `android/app/build/outputs/apk/debug/app-debug.apk` dung lượng `2.5 MB`.
+- **Server regression tests**: `python3 -m unittest discover -s server -v` đạt `13/13` (`OK`).
+- **Tài nguyên logo & icon**: đã chuẩn hóa mẫu số 2 thành SVG (`docs/branding/logo-sample-2.svg`, `logo-sample-2-foreground.svg`), Android Vector Drawable (`ic_app_logo.xml`, `ic_launcher_background.xml`, `ic_launcher_foreground.xml`), Adaptive Icon (`mipmap-anydpi-v26/`) và legacy PNG (`mdpi` → `xxxhdpi`), gắn vào `AndroidManifest.xml`, `ParentActivity`, và `LockService`.
+- **Giới hạn môi trường kiểm thử**: VM không có `/dev/kvm` và chưa cài Android emulator system image, nên chưa chạy live UI/IME/animation/RAM/CPU trên thiết bị hoặc emulator Android thật. Ảnh đối chiếu và GIF animation trong `docs/ui-preview/` là bản render minh họa theo thông số bố cục thực tế trong mã nguồn.
+
+## Phát hành chung (06/12/2026)
 
 - Đã kiểm tra cú pháp hai workflow và chạy thử script đóng gói với tệp giả. OpenSSL xác minh cả hai manifest, PowerShell kiểm tra chữ ký Windows và từ chối SHA-256 khác manifest. 12 kiểm thử Python đạt. Chưa tạo khóa phát hành thật, build APK mới, kích hoạt workflow hoặc phát hành ba thành phần.
 
