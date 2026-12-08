@@ -664,7 +664,8 @@ class ParentActivity : Activity() {
                 runOnUiThread {
                     updating = false
                     if (isFinishing || isDestroyed || !authorized || !status.isAttachedToWindow) return@runOnUiThread
-                    status.text = if (result.isSuccess) "Xác nhận trên Android." else "Không tải hoặc xác minh được APK."
+                    status.text = if (result.isSuccess) "Xác nhận trên Android."
+                        else (result.exceptionOrNull() as? ApkUpdateException)?.message ?: "Không tải hoặc xác minh được APK."
                     if (result.isSuccess) {
                         runCatching { startActivity(apkInstallIntent()) }.onFailure {
                             status.text = "Không mở được trình cài APK."

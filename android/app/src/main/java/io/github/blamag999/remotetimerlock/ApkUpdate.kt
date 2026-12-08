@@ -22,6 +22,8 @@ private const val assetName = "remote-timer-lock.apk"
 private const val apkMime = "application/vnd.android.package-archive"
 private const val maxApkBytes = 50 * 1024 * 1024L
 
+internal class ApkUpdateException(message: String) : Exception(message)
+
 internal data class ApkRelease(val tag: String, val url: URL)
 
 private fun <T> readRelease(initial: URL, limit: Long, read: (InputStream, () -> Unit) -> T): T {
@@ -39,7 +41,7 @@ private fun <T> readRelease(initial: URL, limit: Long, read: (InputStream, () ->
         try {
             connection.instanceFollowRedirects = false
             connection.connectTimeout = 10000
-            connection.readTimeout = 10000
+            connection.readTimeout = if (limit == maxApkBytes) 30000 else 10000
             val status = connection.responseCode
             if (status in listOf(301, 302, 303, 307, 308)) {
                 url = URL(url, requireNotNull(connection.getHeaderField("Location")))
@@ -105,29 +107,40 @@ internal fun Context.downloadApk(release: ApkRelease) {
     val target = updateFile()
     val temporary = File.createTempFile("rtl-update-", ".apk", cacheDir)
     try {
-        readRelease(release.url, maxApkBytes) { input, checkTransfer ->
-            temporary.outputStream().use { output ->
-                val buffer = ByteArray(8192)
-                var total = 0L
-                while (true) {
-                    checkTransfer()
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    check(count > 0)
-                    total += count
-                    require(total <= maxApkBytes)
-                    output.write(buffer, 0, count)
+        try {
+            readRelease(release.url, maxApkBytes) { input, checkTransfer ->
+                temporary.outputStream().use { output ->
+                    val buffer = ByteArray(8192)
+                    var total = 0L
+                    while (true) {
+                        checkTransfer()
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        check(count > 0)
+                        total += count
+                        require(total <= maxApkBytes)
+                        output.write(buffer, 0, count)
+                    }
                 }
             }
+        } catch (_: Exception) {
+            throw ApkUpdateException("Lỗi kết nối khi tải APK. Kiểm tra mạng và thử lại.")
         }
         val flags = PackageManager.GET_SIGNING_CERTIFICATES
         val installed = packageManager.getPackageInfo(packageName, flags)
-        val candidate = requireNotNull(packageManager.getPackageArchiveInfo(temporary.path, flags))
-        require(candidate.packageName == packageName && candidate.longVersionCode > installed.longVersionCode)
-        val current = requireNotNull(installed.signingInfo).apkContentsSigners.toSet()
-        val next = requireNotNull(candidate.signingInfo).apkContentsSigners.toSet()
-        require(current.isNotEmpty() && current == next)
-        check(temporary.renameTo(target))
+        val candidate = packageManager.getPackageArchiveInfo(temporary.path, flags)
+            ?: throw ApkUpdateException("Tệp APK tải về không hợp lệ.")
+        if (candidate.packageName != packageName || candidate.longVersionCode <= installed.longVersionCode) {
+            throw ApkUpdateException("Phiên bản APK không hợp lệ hoặc không mới hơn.")
+        }
+        val current = installed.signingInfo?.apkContentsSigners?.toSet().orEmpty()
+        val next = candidate.signingInfo?.apkContentsSigners?.toSet().orEmpty()
+        if (current.isEmpty() || current != next) {
+            throw ApkUpdateException("Chữ ký APK không khớp với bản đang cài.")
+        }
+        if (!temporary.renameTo(target)) {
+            throw ApkUpdateException("Không lưu được tệp APK tạm.")
+        }
     } finally {
         temporary.delete()
     }
