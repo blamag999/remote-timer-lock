@@ -1,4 +1,10 @@
-# Build và kiểm thử ngày 08/12/2026 (RTL-ANDROID-UI-02)
+# Kiểm thử ngày 13/12/2026
+
+- Biên dịch toàn bộ mã Kotlin Android bằng SDK 34. Bộ kiểm tra độc lập đạt các tình huống giữ thời gian khi tắt màn hình, tiếp tục đếm, hết giờ đúng lúc tắt và khóa khi đang tạm dừng.
+- Chạy bộ kiểm thử máy chủ trên Windows. 13/14 đạt, gồm kiểm tra dashboard giữ nguyên thời gian khi nhận báo cáo tạm dừng và tương thích client cũ. Kiểm thử khôi phục bản OTA dừng vì Windows thiếu quyền tạo symlink (WinError 1314). `node --check server/web/app.js` đạt.
+- ADB chưa thấy thiết bị. Chưa kiểm thử lớp chặn, nút Home và Đa nhiệm ở chế độ ba nút hoặc cử chỉ trên Poco X3. Chưa đóng gói hoặc phát hành.
+
+## Build và kiểm thử ngày 08/12/2026 (RTL-ANDROID-UI-02)
 
 > Bản lưu cũ (1.0.0–2.0.1 và mockup): xem [docs/verification-archive.md](docs/verification-archive.md).
 

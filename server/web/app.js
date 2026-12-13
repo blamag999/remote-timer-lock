@@ -145,6 +145,7 @@ function showStatus(status) {
   else if (status.stage === "waiting") state = status.offered + " phút · Chờ bắt đầu";
   else if (status.stage === "running" && status.remaining > 0) {
     state = Math.floor(status.remaining / 60) + ":" + String(status.remaining % 60).padStart(2, "0") + " còn lại";
+    if (status.paused) state += " · Tạm dừng";
   }
   get("device-state").textContent = state;
   get("device-state").title = state;

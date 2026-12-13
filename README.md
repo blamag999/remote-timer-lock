@@ -40,13 +40,13 @@ sudo tailscale serve status
 3. Đặt mã xác nhận (8–128 ký tự; bỏ trống ở lần đầu nếu không cần khóa thao tác **Mở khóa**/**Cài đặt**) → **Hoàn tất cài đặt**.
 4. Tùy chọn bật **Bảo vệ chống gỡ trực tiếp** (dùng **Chuẩn bị gỡ** khi cần gỡ).
 
-Bộ đếm dùng `SystemClock.elapsedRealtime()` (tính cả lúc ngủ). Khởi động lại quay về trạng thái khóa. Có thể cấp giờ tại chỗ qua **Mở khóa** khi mất mạng.
+Bộ đếm Android chỉ trừ giờ khi màn hình bật, kể cả khi đang ở màn hình khóa. Tắt màn hình giữ nguyên thời gian còn lại. Khởi động lại quay về trạng thái khóa. Có thể cấp giờ tại chỗ qua **Mở khóa** khi mất mạng.
 
 ## 3. Thử nghiệm nhanh trên thiết bị
 
 1. Trên web: chọn **Tùy chỉnh** → nhập **1** → **Bắt đầu**, kiểm tra máy nhận ở trạng thái **Chờ bắt đầu** (chưa đếm).
 2. Bấm **Bắt đầu** trên máy, mở app khác để kiểm tra ô đếm góc trên cho phép chạm xuyên qua.
-3. Tắt Wi-Fi, cho máy ngủ quá hạn rồi đánh thức → máy phải khóa (**Hết thời gian**); bật mạng lại kiểm tra báo cáo.
+3. Tắt Wi-Fi và tắt màn hình lâu hơn thời lượng còn lại. Bật màn hình để kiểm tra bộ đếm tiếp tục với số giây còn lại lúc tắt, rồi để máy hết giờ khi màn hình đang bật. Bật mạng lại để kiểm tra báo cáo.
 4. Cấp lượt khi ngoại tuyến: vào mạng trước 30 phút phải nhận được; quá 30 phút thành **Không gửi được · Đã hủy**.
 5. Thử **Khóa ngay**, **Mở khóa** bằng mã, cấp giờ tại chỗ và khởi động lại khi còn giờ; kiểm tra từ chối token trùng khi ghép 2 thiết bị.
 

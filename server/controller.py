@@ -160,6 +160,7 @@ class Controller:
         version = body.get("client_version", body.get("apk_version"))
         platform = body.get("platform", "android")
         interval = body.get("poll_seconds")
+        paused = body.get("paused", False)
         samples = body.get("usage_samples", [])
         self.validate_samples(samples)
         if platform not in ("android", "windows") or (samples and interval is None):
@@ -172,6 +173,7 @@ class Controller:
                 or type(applied) is not int or not 0 <= applied < 2**63
                 or type(offered) is not int or not 0 <= offered <= 1440
                 or type(remaining) is not int or not 0 <= remaining <= 1440 * 60
+                or type(paused) is not bool or (paused and (stage != "running" or remaining == 0))
                 or stage not in ("locked", "waiting", "running")
                 or outcome not in ("none", "ended", "locked")
                 or type(source) is not int or not 0 <= source <= applied):
@@ -182,7 +184,8 @@ class Controller:
             changed = self.refresh(now)
             if samples:
                 changed = self.record_samples(samples, interval, now) or changed
-            report = dict(seen=now, stage=stage, remaining=remaining, offered=offered, apk_version=version, poll_seconds=interval, platform=platform)
+            report = dict(seen=now, stage=stage, remaining=remaining, paused=paused, offered=offered,
+                          apk_version=version, poll_seconds=interval, platform=platform)
             entry = self.history_entry(source)
             for previous in self.history:
                 if previous["minutes"] and previous["id"] != source and previous["state"] in ("waiting", "running"):
@@ -231,7 +234,8 @@ class Controller:
             online = report is not None and now - report["seen"] < online_window
             age = max(0, int(now - report["seen"])) if report else 0
             return dict(online=online, stage=report["stage"] if online else None,
-                        remaining=max(0, report["remaining"] - age) if online else None,
+                        remaining=max(0, report["remaining"] - (0 if report["paused"] else age)) if online else None,
+                        paused=online and report["paused"],
                         offered=report["offered"] if online else None, state=self.last_state,
                         apk_version=report.get("apk_version") if report else None,
                         platform=report.get("platform") if report else None,

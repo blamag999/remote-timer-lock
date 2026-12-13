@@ -51,6 +51,22 @@ class ControllerTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.controller.poll(dict(self.payload(), poll_seconds=invalid))
 
+    def test_paused_countdown_holds_last_reported_time(self):
+        report = self.payload(stage="running", remaining=90)
+        self.controller.poll(dict(report, paused=True))
+        self.now += 20
+        status = self.controller.status()
+        self.assertEqual((status["remaining"], status["paused"]), (90, True))
+        self.controller.poll(dict(report, paused=False))
+        self.now += 10
+        status = self.controller.status()
+        self.assertEqual((status["remaining"], status["paused"]), (80, False))
+        self.controller.poll(report)
+        self.now += 5
+        self.assertEqual(self.controller.status()["remaining"], 85)
+        with self.assertRaises(ValueError):
+            self.controller.poll(dict(self.payload(), paused=True))
+
     def test_usage_estimates_survive_retry_and_restart(self):
         run = "c" * 32
         def report(samples):

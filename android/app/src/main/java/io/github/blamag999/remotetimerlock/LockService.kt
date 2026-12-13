@@ -22,6 +22,7 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.view.Gravity
 import android.view.View
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.widget.LinearLayout
@@ -73,13 +74,19 @@ class LockService : AccessibilityService() {
 
     private val screen = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            screenOn = intent.action != Intent.ACTION_SCREEN_OFF
+            val wasScreenOn = screenOn
+            screenOn = when (intent.action) {
+                Intent.ACTION_SCREEN_OFF -> false
+                Intent.ACTION_SCREEN_ON -> true
+                else -> getSystemService(PowerManager::class.java).isInteractive
+            }
+            timer.setScreenOn(screenOn)
             if (!screenOn) usageRun?.let {
                 if (usageBoundary == null) usageBoundary = UsagePoint(it, SystemClock.elapsedRealtime(), null, usageSource)
             }
             if (screenOn) overlayRetryAt = 0L
             refresh()
-            if (screenOn) requestPoll()
+            if (screenOn || wasScreenOn != screenOn && timer.paused) requestPoll()
         }
     }
 
@@ -93,6 +100,7 @@ class LockService : AccessibilityService() {
         super.onServiceConnected()
         active = this
         screenOn = getSystemService(PowerManager::class.java).isInteractive
+        timer.setScreenOn(screenOn)
         essential = essentialPackages()
         home = packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
             .map { it.activityInfo.packageName }.toSet()
@@ -217,7 +225,8 @@ class LockService : AccessibilityService() {
         inFlight = true
         val requestSession = session
         pacing.attempted(SystemClock.elapsedRealtime())
-        val report = Report(applied, timer.remaining(), timer.offered, timer.source, timer.outcome, version, pollSeconds())
+        val report = Report(applied, timer.remaining(), timer.offered, timer.source, timer.outcome, version,
+            pollSeconds(), timer.paused)
         val point = usageRun?.let { run ->
             val running = report.remaining > 0
             val name = foreground?.takeIf { running && screenOn && !parentInForeground &&
@@ -307,7 +316,7 @@ class LockService : AccessibilityService() {
         if (!screenOn || !isConfigured() || parentInForeground || (!open && foreground in exceptions && foreground !in home) ||
             getSystemService(KeyguardManager::class.java).isKeyguardLocked || foreground in essential) {
             hideOverlay()
-            if (open) handler.postDelayed(displayTick, timer.millisLeft().coerceAtLeast(1L))
+            if (open && screenOn) handler.postDelayed(displayTick, timer.millisLeft().coerceAtLeast(1L))
             return
         }
         val mode = when {
@@ -378,6 +387,7 @@ class LockService : AccessibilityService() {
             gravity = Gravity.TOP or Gravity.END
             x = dp(12)
             y = dp(12)
+            fitSystemBars()
         }
         if (attach(label, params)) {
             counter = label
@@ -430,8 +440,17 @@ class LockService : AccessibilityService() {
         }
         val params = WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.OPAQUE)
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.OPAQUE).apply { fitSystemBars() }
         if (attach(scroll, params)) panel.fadeIn()
+    }
+
+    private fun WindowManager.LayoutParams.fitSystemBars() {
+        layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER
+        if (Build.VERSION.SDK_INT >= 30) {
+            setFitInsetsTypes(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            setFitInsetsSides(WindowInsets.Side.all())
+            setFitInsetsIgnoringVisibility(true)
+        }
     }
 
     private fun openParent(mode: String) {

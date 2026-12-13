@@ -13,7 +13,7 @@ internal data class PollResponse(val command: Command?, val usageAck: Long)
 
 internal data class Command(val id: Long, val minutes: Int, val validUntil: Long)
 internal data class Report(val applied: Long, val remaining: Int, val offered: Int,
-    val source: Long, val outcome: String, val version: String, val pollSeconds: Int) {
+    val source: Long, val outcome: String, val version: String, val pollSeconds: Int, val paused: Boolean) {
     val stage: String
         get() = when {
             offered > 0 -> "waiting"
@@ -44,6 +44,7 @@ internal fun poll(endpoint: Endpoint, client: String, session: String, report: R
         .put("applied", report.applied).put("remaining", report.remaining).put("offered", report.offered)
         .put("apk_version", report.version).put("poll_seconds", report.pollSeconds)
         .put("source", report.source).put("outcome", report.outcome).put("stage", report.stage)
+        .put("paused", report.paused)
     if (samples.length() > 0) body.put("usage_samples", samples)
     val started = SystemClock.elapsedRealtime()
     val response = request(endpoint, "/api/poll", body)

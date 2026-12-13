@@ -38,5 +38,27 @@ fun main() {
     check(TimerState { elapsed }.remaining() == 0)
     timer.apply(0)
     check(timer.remaining() == 0)
+
+    timer.prepare(1, 12)
+    check(timer.start())
+    elapsed += 12_345
+    timer.setScreenOn(false)
+    elapsed += 120_000
+    timer.setScreenOn(false)
+    check(timer.paused && timer.millisLeft() == 47_655L && !timer.expire())
+    timer.setScreenOn(true)
+    elapsed += 47_654
+    timer.setScreenOn(true)
+    check(!timer.paused && timer.millisLeft() == 1L)
+    elapsed += 1
+    timer.setScreenOn(false)
+    check(timer.expire() && timer.outcome == "ended")
+    timer.prepare(2, 13)
+    elapsed += 120_000
+    check(!timer.paused && timer.offered == 2 && timer.start())
+    check(timer.paused && timer.remaining() == 120)
+    timer.lock("locked")
+    timer.setScreenOn(true)
+    check(!timer.paused && timer.remaining() == 0 && timer.outcome == "locked")
     println("TimerState and endpoint checks passed")
 }

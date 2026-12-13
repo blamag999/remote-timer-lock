@@ -1,7 +1,10 @@
 package io.github.blamag999.remotetimerlock
 
 internal class TimerState(private val now: () -> Long) {
-    private var deadline = 0L
+    private var deadline: Long? = null
+    private var pausedMillis: Long? = null
+    private var screenOn = true
+    val paused: Boolean get() = (pausedMillis ?: 0L) > 0L
     var offered = 0
         private set
     var source = 0L
@@ -10,7 +13,21 @@ internal class TimerState(private val now: () -> Long) {
         private set
 
     fun apply(minutes: Int) {
-        deadline = if (minutes == 0) 0L else now() + minutes * 60_000L
+        val duration = minutes * 60_000L
+        deadline = if (minutes != 0 && screenOn) now() + duration else null
+        pausedMillis = if (minutes != 0 && !screenOn) duration else null
+    }
+
+    fun setScreenOn(on: Boolean) {
+        if (screenOn == on) return
+        screenOn = on
+        if (on) {
+            deadline = pausedMillis?.let { now() + it }
+            pausedMillis = null
+        } else {
+            pausedMillis = deadline?.let { millisLeft() }
+            deadline = null
+        }
     }
 
     fun prepare(minutes: Int, command: Long = 0L) {
@@ -34,12 +51,12 @@ internal class TimerState(private val now: () -> Long) {
     }
 
     fun expire(): Boolean {
-        if (deadline == 0L || remaining() > 0) return false
+        if ((deadline == null && pausedMillis == null) || millisLeft() > 0L) return false
         lock("ended")
         return true
     }
 
-    fun millisLeft(): Long = (deadline - now()).coerceAtLeast(0L)
+    fun millisLeft(): Long = pausedMillis ?: deadline?.let { (it - now()).coerceAtLeast(0L) } ?: 0L
 
     fun remaining(): Int = ((millisLeft() + 999L) / 1000L).toInt()
 }
