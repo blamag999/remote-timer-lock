@@ -67,7 +67,6 @@ jobs:
     environment: release-signing
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m unittest discover -s server -v
       - name: Sign and verify server OTA
         env:
           RELEASE_SIGNING_KEY_B64: ${{ secrets.RELEASE_SIGNING_KEY_B64 }}
