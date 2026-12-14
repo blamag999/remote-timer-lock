@@ -1,6 +1,6 @@
 # Timer Lock cho Windows
 
-Client WinForms .NET 8 dùng API thiết bị của server. Phiên bản nguồn là 1.0.0. Bản xem thử Windows x64 chạy từ ZIP, có runtime đi kèm, chưa ký Authenticode và chưa đưa lên GitHub Releases. [Mockup Windows](../docs/windows-mockup.html).
+Client WinForms .NET 8 dùng API thiết bị của server. Phiên bản nguồn là 1.1.0. Bản xem thử Windows x64 chạy từ ZIP, có runtime đi kèm, chưa ký Authenticode và chưa đưa lên GitHub Releases. [Mockup Windows](../docs/windows-mockup.html).
 
 ## Khi được phép triển khai
 
