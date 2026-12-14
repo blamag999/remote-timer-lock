@@ -117,6 +117,50 @@ class ControllerTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.controller.poll(dict(self.payload(), paused=True))
 
+    def test_usage_budget_across_restarts_and_duplicate_batches(self):
+        seq = 0
+        for minutes in (5, 10):
+            source = self.controller.issue(minutes)
+            for part in range(2):
+                run = secrets.token_hex(16)
+                samples = []
+                for i in range(16):
+                    seq += 1
+                    samples.append([seq, run, i * 60000, "A" if i < 3 else "B", source])
+                body = dict(self.payload(applied=source, source=source, stage="running", remaining=1),
+                            poll_seconds=60, usage_samples=samples)
+                self.controller.poll(body)
+                self.controller = Controller(self.state, lambda: self.now)
+                self.controller.poll(body)
+            entries = [item for item in self.controller.status()["usage"] if item["source"] == source]
+            self.assertEqual(sum(sum(e["apps"].values()) for e in entries), minutes * 60000)
+            self.assertEqual(sum(e["apps"].get("A", 0) for e in entries), 180000)
+
+    def test_usage_switch_pause_and_relay(self):
+        run = secrets.token_hex(16)
+        device = secrets.token_hex(12)
+        source = self.controller.issue(5)
+        # Switch after 7.5s, pause after 12s. Active time stays frozen during sleep.
+        points = [(0, "A"), (7500, "B"), (12000, None), (12000, "B"),
+                  (15500, None), (20000, "A"), (21000, None)]
+        samples = [[i, run, t, name, source] for i, (t, name) in enumerate(points, 1)]
+        body = dict(self.payload(applied=source, source=source), usage_samples=samples, poll_seconds=30)
+        self.controller.poll(body)
+        snapshot = self.controller.usage_snapshot(run)
+        self.assertEqual(dict(snapshot["apps"]), {"A": 8500, "B": 8000})
+        relay = ErrorRelay("https://script.google.com/macros/s/TEST_ONLY/exec", secrets.token_hex(32))
+        with patch.object(relay, "deliver", side_effect=[False, True]) as send:
+            relay.offer_usage(device, body, self.controller)
+            relay.jobs.join()
+            relay.retry_at = 0
+            relay.offer_usage(device, self.payload(), self.controller)
+            relay.jobs.join()
+            self.assertEqual(send.call_count, 2)
+            self.assertEqual(send.call_args.args[0], dict(snapshot, id=run, device=device,
+                code="usage", platform="android", version="unknown"))
+            self.assertEqual(snapshot["minutes"], 5)
+            self.assertNotIn(device, relay.confirmed)
+
     def test_usage_estimates_survive_retry_and_restart(self):
         run = "c" * 32
         def report(samples):

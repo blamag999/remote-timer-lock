@@ -15,6 +15,7 @@ internal sealed class TimerApplication : ApplicationContext
     private readonly CounterForm counter = new();
     private readonly string session = Guid.NewGuid().ToString("N");
     private string? run;
+    private string? lastApp;
     private string outcome = "none";
     private string feedback = "";
     private long source;
@@ -104,9 +105,23 @@ internal sealed class TimerApplication : ApplicationContext
         RequestPoll();
     }
 
+    // Reuse the visible counter tick. Queue only changes and normal poll boundaries.
+    private void SampleUsage(bool force = false, bool end = false)
+    {
+        if (run is null) return;
+        long now = Now;
+        end |= now >= deadline;
+        string? app = !end && !sessionLocked && screen.Interactive ? screen.ForegroundApp() : null;
+        if (!end && app == lastApp && (!force || app == null)) return;
+        lastApp = app;
+        client.QueuePoint(run, Math.Min(now, deadline), app, usageSource);
+        if (end) run = null;
+    }
+
     private void Expire()
     {
         if (deadline == 0 || MillisLeft > 0) return;
+        SampleUsage(end: true);
         deadline = 0;
         outcome = "ended";
         RequestPoll();
@@ -118,6 +133,7 @@ internal sealed class TimerApplication : ApplicationContext
             (command.Minutes > 0 && (command.ValidMs is < 1 or > 1_800_000 || Now - sent >= command.ValidMs)))
             return;
         client.SetApplied(command.Id);
+        SampleUsage(end: true);
         deadline = 0;
         offer = command.Minutes;
         if (offer > 0) source = command.Id;
@@ -135,12 +151,8 @@ internal sealed class TimerApplication : ApplicationContext
             if (!client.Registered) await client.Register(lifetime.Token);
             Expire();
             int seconds = SecondsLeft;
-            if (run is not null)
-            {
-                string? name = seconds > 0 && !sessionLocked ? screen.ForegroundApp() : null;
-                client.StorePoint(run, Now, name, usageSource);
-                if (seconds == 0) run = null;
-            }
+            SampleUsage(force: true);
+            client.FlushPoints();
             long sent = Now;
             using var result = await client.Poll(session, Guid.NewGuid().ToString("N"), seconds, offer,
                 source, outcome, lifetime.Token);
@@ -166,6 +178,7 @@ internal sealed class TimerApplication : ApplicationContext
             retryAt = Now + Math.Min(240_000L, settings.PollSeconds * 1000L * (1 << failures));
             if (error is PairingException)
             {
+                SampleUsage(end: true);
                 deadline = 0;
                 offer = 0;
                 outcome = "locked";
@@ -193,6 +206,7 @@ internal sealed class TimerApplication : ApplicationContext
         if (!active) return;
         Expire();
         int seconds = SecondsLeft;
+        SampleUsage();
         bool visible = screen.Interactive && !sessionLocked;
         if (seconds > 0)
         {

@@ -58,7 +58,8 @@ class LockService : AccessibilityService() {
     private val appLabels = LruCache<String, String>(24)
     private var usageRun: String? = null
     private var usageSource = 0L
-    private var usageBoundary: UsagePoint? = null
+    private val usagePoints = ArrayList<UsagePoint>()
+    private var lastUsageApp: String? = null
     private var initialMinutes = 0
     private var warningLevel = 0
     private var warningUntil = 0L
@@ -82,7 +83,7 @@ class LockService : AccessibilityService() {
         if (timer.paused) {
             prefs.edit().putLong("paused_ms", timer.millisLeft())
                 .putInt("paused_boot", Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT, -1))
-                .putInt("paused_minutes", initialMinutes).apply()
+                .putInt("paused_minutes", initialMinutes).putString("paused_run", usageRun).apply()
         } else if (prefs.contains("paused_ms")) {
             prefs.edit().remove("paused_ms").remove("paused_boot").remove("paused_minutes").apply()
         }
@@ -100,9 +101,6 @@ class LockService : AccessibilityService() {
             if (wasScreenOn != screenOn) savePause()
             handler.removeCallbacks(checkUnlock)
             wakeChecks = if (screenOn) 4 else 0
-            if (!screenOn) usageRun?.let {
-                if (usageBoundary == null) usageBoundary = UsagePoint(it, SystemClock.elapsedRealtime(), null, usageSource)
-            }
             if (screenOn) overlayRetryAt = 0L
             refresh()
             if (screenOn || wasScreenOn != screenOn && timer.paused) requestPoll()
@@ -170,6 +168,9 @@ class LockService : AccessibilityService() {
         session = nonce()
         val prefs = preferences()
         applied = prefs.getLong("applied", 0L)
+        usagePoints.clear()
+        usageRun = null
+        lastUsageApp = null
         timer.prepare(0, prefs.getLong("source", 0L).coerceAtMost(applied))
         val left = prefs.getLong("paused_ms", 0)
         if (restore && left > 0 && prefs.getInt("paused_boot", -1) ==
@@ -177,7 +178,7 @@ class LockService : AccessibilityService() {
             timer.restorePaused(left)
             recordError("timer_restore")
             initialMinutes = prefs.getInt("paused_minutes", 0)
-            usageRun = nonce()
+            usageRun = prefs.getString("paused_run", null) ?: nonce()
             usageSource = timer.source
             wakeChecks = if (screenOn) 4 else 0
         }
@@ -192,6 +193,7 @@ class LockService : AccessibilityService() {
     }
 
     internal fun prepareLocal(minutes: Int) {
+        sampleUsage(end = true)
         timer.prepare(minutes)
         preferences().edit().remove("source").remove("paused_ms").apply()
         refresh()
@@ -268,16 +270,9 @@ class LockService : AccessibilityService() {
         pacing.attempted(SystemClock.elapsedRealtime())
         val report = Report(applied, timer.remaining(), timer.offered, timer.source, timer.outcome, version,
             pollSeconds(), timer.paused)
-        val point = usageRun?.let { run ->
-            val running = report.remaining > 0
-            val name = foreground?.takeIf { running && screenOn && !parentInForeground &&
-                it !in essential && it !in home &&
-                !getSystemService(KeyguardManager::class.java).isKeyguardLocked }?.let(::applicationLabel)
-            if (!running) usageRun = null
-            UsagePoint(run, SystemClock.elapsedRealtime(), name, usageSource)
-        }
-        val points = listOfNotNull(usageBoundary, point)
-        usageBoundary = null
+        sampleUsage(force = true)
+        val points = usagePoints.toList()
+        usagePoints.clear()
         worker.execute {
             val samples = runCatching { outbox.pending(target, points) }.getOrElse { JSONArray() }
             val result = runCatching { poll(target, client, requestSession, report, samples, diagnostic) }
@@ -299,6 +294,7 @@ class LockService : AccessibilityService() {
                 if (issue is PairingError) {
                     pairingError = issue.message
                     if (timer.source != 0L) {
+                        sampleUsage(end = true)
                         timer.lock("locked")
                         savePause()
                         refresh()
@@ -327,6 +323,7 @@ class LockService : AccessibilityService() {
         if (command.id <= applied || SystemClock.elapsedRealtime() >= command.validUntil) return
         val source = if (command.minutes > 0) command.id else timer.source
         if (!preferences().edit().putLong("applied", command.id).putLong("source", source).remove("paused_ms").commit()) return
+        sampleUsage(end = true)
         applied = command.id
         if (command.minutes > 0) timer.prepare(command.minutes, command.id) else timer.lock("locked")
         refresh()
@@ -347,9 +344,30 @@ class LockService : AccessibilityService() {
         refresh()
     }
 
+    // Use the countdown's consumed time so sleep and delayed callbacks add no time.
+    private fun sampleUsage(force: Boolean = false, end: Boolean = false) {
+        val run = usageRun ?: return
+        val left = timer.millisLeft()
+        val finished = end || left == 0L
+        val app = foreground?.takeIf { !finished && screenOn && !parentInForeground &&
+            it !in essential && it !in home &&
+            !getSystemService(KeyguardManager::class.java).isKeyguardLocked }
+        if (!finished && app == lastUsageApp && (!force || app == null)) return
+        lastUsageApp = app
+        if (usagePoints.size >= 96) {
+            // Break the interval across any dropped transitions.
+            usagePoints.removeAt(0)
+            usagePoints[0] = usagePoints[0].copy(app = null)
+        }
+        usagePoints.add(UsagePoint(run, (initialMinutes * 60_000L - left).coerceAtLeast(0L),
+            app?.let(::applicationLabel), usageSource))
+        if (finished) usageRun = null
+    }
+
     private fun refresh() {
         handler.removeCallbacks(displayTick)
         if (active !== this) return
+        sampleUsage()
         if (timer.expire()) requestPoll()
         val remaining = timer.remaining()
         val open = remaining > 0
@@ -581,7 +599,8 @@ class LockService : AccessibilityService() {
         reportAgain = false
         foreground = null
         usageRun = null
-        usageBoundary = null
+        usagePoints.clear()
+        lastUsageApp = null
         appLabels.evictAll()
         wasOpen = false
         overlayRetryAt = 0L

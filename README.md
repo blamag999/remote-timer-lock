@@ -7,7 +7,7 @@ Web phụ huynh cấp thời gian cho máy tính bảng Android 9+ và PC Window
 ## Tính năng nguồn 2.1.0 & Windows
 - **Android:** Chu kỳ liên lạc mặc định 30s (chỉnh 10–120s trong **Thiết lập → Điều khiển từ xa**). **Khóa & Cập nhật** hỗ trợ chọn ứng dụng ngoại lệ, tạm dừng media (cần quyền truy cập thông báo) và OTA thủ công (`timer-lock-android-vX.Y.Z.apk` / `remote-timer-lock.apk`).
 - **Server:** Worker systemd chỉ chạy khi bấm **Kiểm tra cập nhật**, xác minh `rtl-server.json`, chữ ký OpenSSL SHA-256 (`rtl-server.json.sig`) và gói `timer-lock-dashboard-vX.Y.Z.tar.gz`; tự khôi phục bản trước nếu health check lỗi.
-- **Thống kê thời lượng ước tính:** Client gửi tên ứng dụng đang hiển thị theo nhịp liên lạc sẵn có (hàng đợi tối đa 128 mốc, gửi tối đa 16 mốc/lần). Server cộng khoảng giữa 2 mốc liên tiếp hợp lệ; không thu thập URL/nội dung màn hình.
+- **Thống kê thời lượng ước tính:** Android ghi mốc khi ứng dụng đổi và dùng thời gian đã tiêu thụ của đồng hồ. Windows kiểm tra ứng dụng theo nhịp hiện bộ đếm. Hai client gửi mốc theo nhịp liên lạc sẵn có (hàng đợi tối đa 128 mốc, gửi tối đa 16 mốc/lần). Server cộng khoảng giữa 2 mốc liên tiếp hợp lệ; không thu thập URL/nội dung màn hình.
 - **Windows:** Chi tiết ở [windows/README.md](windows/README.md). Dùng cùng URL API thiết bị, token riêng mỗi PC, cảnh báo trước 5 phút/1 phút và nút **Tắt máy** trên màn hình chặn.
 
 ## 1. Cài máy chủ trên Armbian TX3 Mini
@@ -84,3 +84,11 @@ Mỗi máy giữ tối đa 100 sự kiện chưa xác nhận, bỏ sự kiện c
 - `network`, `pairing` là lỗi đồng bộ và ghép nối. `ota_check`, `ota_download`, `ota_install` là lỗi kiểm tra, tải hoặc cài cập nhật.
 - Trên Android, `accessibility_disconnect` ghi nhận lúc hệ thống gọi onUnbind, kể cả khi chủ động tắt dịch vụ. `overlay_attach` và `overlay_resize` là lỗi lớp phủ. `timer_restore` đánh dấu lượt được khôi phục.
 - `process_exit` dùng mã ApplicationExitInfo trên Android 11 trở lên. Mã 3 là thiếu bộ nhớ, 4 và 5 là sự cố ứng dụng, 6 là không phản hồi. Nếu Android dừng tiến trình đột ngột, dữ liệu chỉ có thể gửi sau khi dịch vụ kết nối lại.
+
+### Thời gian dùng ứng dụng trên Personal Hub
+
+Cập nhật bộ nhận [Code.gs](google/Code.gs) trước, sau đó cập nhật server, client và Personal Hub. Khi đã cấu hình chuyển tiếp Google, cùng bảng tính có thêm trang `Usage` giữ 100 lượt gần nhất, độc lập với 100 báo cáo lỗi. Dữ liệu gồm mã thiết bị, nền tảng, phiên bản, mốc đồng bộ, mã lượt, số phút cấp từ xa, tên ứng dụng và thời gian dùng ước tính. Không chia sẻ bảng tính công khai.
+
+Server gửi tổng lũy kế theo mã lượt, thường mỗi hai phút nếu có dữ liệu mới và khi nhận mốc kết thúc. Gửi lại cùng lượt sẽ cập nhật dòng cũ. Không tạo tệp hàng đợi mới trên server. Nếu server khởi động lại trước khi chuyển tiếp thành công, lượt đã kết thúc có thể thiếu trên Google. Dashboard Timer Lock vẫn dùng lịch sử cục bộ sẵn có.
+
+Với lệnh cấp từ xa còn trong lịch sử, tổng thời gian mới ghi nhận của các ứng dụng trong cùng lệnh không vượt số phút cấp. Lượt cấp tại máy dùng đồng hồ của client. Thời gian ở màn hình chính, ứng dụng bị loại trừ, mất mốc hoặc đổi app quá nhanh có thể làm tổng thấp hơn thời gian cấp. Báo cáo cũ vượt giới hạn được đánh dấu để kiểm tra, không sửa ngược dữ liệu.

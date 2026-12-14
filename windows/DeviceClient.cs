@@ -70,11 +70,18 @@ internal sealed class DeviceClient : IDisposable
     internal long Applied => state.Applied;
     internal void SetApplied(long id) => Save(id, state.Sequence, state.Pending);
 
-    internal void StorePoint(string run, long time, string? app, long source)
+    private bool pointsChanged;
+
+    internal void QueuePoint(string run, long time, string? app, long source)
     {
-        var sequence = state.Sequence + 1;
-        var pending = state.Pending.TakeLast(127).Append(new UsageSample(sequence, run, time, app, source)).ToList();
-        Save(state.Applied, sequence, pending);
+        state.Pending.Add(new UsageSample(++state.Sequence, run, time, app, source));
+        if (state.Pending.Count > 128) state.Pending.RemoveAt(0);
+        pointsChanged = true;
+    }
+
+    internal void FlushPoints()
+    {
+        if (pointsChanged) Save(state.Applied, state.Sequence, state.Pending);
     }
 
     private void Save(long applied, long sequence, List<UsageSample> pending)
@@ -96,6 +103,7 @@ internal sealed class DeviceClient : IDisposable
             state.Applied = applied;
             state.Sequence = sequence;
             state.Pending = pending;
+            pointsChanged = false;
         }
         finally
         {

@@ -107,16 +107,26 @@ function showHistory() {
   get("more").hidden = entries.length <= historyLimit;
 }
 
-function showUsage(entries) {
-  const snapshot = JSON.stringify(entries);
+function showUsage(entries, commands = []) {
+  const limits = new Map(commands.map(c => [c.id, c.minutes]));
+  const snapshot = JSON.stringify(entries.map(e => [e, limits.get(e.source)]));
   if (snapshot === usageSnapshot) return;
   usageSnapshot = snapshot;
   const rows = get("usage-history");
   rows.replaceChildren();
   for (const entry of entries) {
+    const total = Object.values(entry.apps).reduce((sum, ms) => sum + ms, 0);
+    if (!total) continue;
+    const minutes = limits.get(entry.source);
+    const title = rows.insertRow().insertCell();
+    title.colSpan = 3;
+    title.textContent = (entry.source ? "#" + entry.source : "Cấp tại máy") + " · " +
+      format.format(entry.seen * 1000) + " · Tổng " + Math.floor(total / 60000) + " phút " +
+      Math.floor(total / 1000) % 60 + " giây" + (minutes ? " / " + minutes + " phút được cấp" : "") +
+      (minutes && total > minutes * 60000 ? " · Vượt thời gian cấp, cần kiểm tra" : "");
     for (const [name, duration] of Object.entries(entry.apps).sort((a, b) => b[1] - a[1])) {
       const row = rows.insertRow();
-      const seconds = Math.round(duration / 1000);
+      const seconds = Math.floor(duration / 1000);
       for (const value of [entry.source ? "#" + entry.source : format.format(entry.seen * 1000),
         name, Math.floor(seconds / 60) + " phút " + seconds % 60 + " giây"]) {
         const cell = row.insertCell();
@@ -136,7 +146,7 @@ function showUsage(entries) {
 function showStatus(status) {
   const platform = status.platform === "windows" ? "Windows" : "Android";
   get("apk-version").textContent = status.apk_version ? platform + " " + status.apk_version : "—";
-  showUsage(status.usage || []);
+  showUsage(status.usage || [], status.history);
   get("poll-period").textContent = status.poll_seconds ? status.poll_seconds + " giây" : "Chưa báo cáo";
   get("last-contact").textContent = status.last_seen != null ? format.format(status.last_seen * 1000) : "Chưa liên lạc";
   get("status").textContent = status.online ? "Trực tuyến" : "Ngoại tuyến";

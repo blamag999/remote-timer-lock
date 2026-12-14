@@ -130,7 +130,7 @@ class Controller:
             self.sample_sequence = seq
             changed = True
             entry = self.usage.get(run)
-            if entry and seq <= entry.get("last_seq", 0):
+            if entry and (entry["source"] != source or seq <= entry.get("last_seq", 0)):
                 self.last_sample = None
                 continue
             self.last_sample = sample if name else None
@@ -148,7 +148,15 @@ class Controller:
                 continue
             apps = entry["apps"]
             if prev_name in apps or len(apps) < 100:
-                apps[prev_name] = apps.get(prev_name, 0) + min(distance, interval * 1000)
+                duration = min(distance, interval * 1000)
+                grant = self.history_entry(source) if source else None
+                if grant:
+                    # One grant can span several runs after a service restart.
+                    used = sum(sum(item["apps"].values()) for item in self.usage.values()
+                               if item["source"] == source)
+                    duration = min(duration, grant["minutes"] * 60000 - used)
+                if duration > 0:
+                    apps[prev_name] = apps.get(prev_name, 0) + duration
         while len(self.usage) > 200:
             del self.usage[min(self.usage, key=lambda run: self.usage[run]["seen"])]
         return changed
@@ -221,6 +229,15 @@ class Controller:
                     result["command"]["valid_ms"] = max(1, int(
                         min(GRANT_SECONDS, GRANT_SECONDS - (now - cmd["created"])) * 1000))
             return result
+
+    def usage_snapshot(self, run):
+        with self.lock:
+            entry = self.usage.get(run)
+            if entry and entry["apps"]:
+                grant = self.history_entry(entry["source"])
+                return dict(at=int(entry["seen"] * 1000), seq=str(entry["last_seq"]),
+                            source=str(entry["source"]), minutes=grant["minutes"] if grant else 0,
+                            apps=list(entry["apps"].items()))
 
     def status(self):
         with self.lock:

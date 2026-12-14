@@ -154,6 +154,7 @@ class DeviceRegistry:
             result = self.controllers[key].poll(body)
             if self.relay:
                 self.relay.offer(key, body, result)
+                self.relay.offer_usage(key, body, self.controllers[key])
             return 200, result
 
     def history(self):
@@ -189,6 +190,8 @@ class ErrorRelay:
         self.jobs = queue.Queue(100)
         self.pending = set()
         self.confirmed = {}
+        self.dirty = {}
+        self.next_usage = {}
         self.retry_at = 0
         self.failures = 0
         threading.Thread(target=self.run, daemon=True).start()
@@ -210,6 +213,33 @@ class ErrorRelay:
                 self.jobs.put_nowait(dict(device=device, id=uid, code=code, at=at, detail=detail,
                                            platform=body.get("platform", "android"),
                                            version=body.get("client_version") or body.get("apk_version") or "unknown"))
+
+    def offer_usage(self, device, body, controller):
+        # Keep only run identifiers while offline. Re-read cumulative totals on retry.
+        with self.lock:
+            runs = self.dirty.setdefault(device, {})
+            for _, run, _, _, _ in body.get("usage_samples", []):
+                runs[run] = True
+            while len(runs) > 100:
+                del runs[next(iter(runs))]
+            now = time.monotonic()
+            if device in self.pending or self.jobs.full() or now < self.retry_at:
+                return
+            if (body["stage"] == "running" and not body.get("paused") and len(runs) == 1
+                    and now < self.next_usage.get(device, 0)):
+                return
+            while runs:
+                run = next(iter(runs))
+                snapshot = controller.usage_snapshot(run)
+                del runs[run]
+                if not snapshot:
+                    continue
+                self.pending.add(device)
+                self.next_usage[device] = now + 120
+                self.jobs.put_nowait(dict(snapshot, id=run, device=device, code="usage",
+                    platform=body.get("platform", "android"),
+                    version=body.get("client_version") or body.get("apk_version") or "unknown"))
+                break
 
     def deliver(self, event):
         payload = json.dumps(dict(event, sent=int(time.time())), separators=(",", ":"))
@@ -233,9 +263,12 @@ class ErrorRelay:
             with self.lock:
                 self.pending.discard(device)
                 if ok:
-                    self.confirmed[device] = event["id"]
+                    if event["code"] != "usage":
+                        self.confirmed[device] = event["id"]
                     self.failures = 0
                 else:
+                    if event["code"] == "usage":
+                        self.dirty[device][event["id"]] = True
                     self.failures = min(6, self.failures + 1)
                     self.retry_at = time.monotonic() + 5 * 2**self.failures
                     if self.failures == 1:

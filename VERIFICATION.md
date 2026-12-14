@@ -1,5 +1,7 @@
 # Kiểm thử ngày 14/12/2026
 
+- Thời lượng ứng dụng · 18/18 kiểm thử server đạt. Mô phỏng 30 phút mẫu cho lệnh 5 và 10 phút qua hai lượt, gửi trùng và khởi tạo lại server. Đổi ứng dụng, tạm dừng và kết nối lại cho kết quả 8,5 giây và 8 giây. Node kiểm tra giới hạn riêng 100 lượt và 100 lỗi, bản tin cũ và gửi trùng. Biên dịch Android SDK 34 và .NET 8 đạt, TimerStateCheck và PollPacingCheck đạt. Chưa đo sai số trên thiết bị thật hoặc Google Sheets thật.
+
 - Báo cáo lỗi Google Web App · 16/16 kiểm thử server đạt, gồm chữ ký, phản hồi sai, timeout và không lưu ID báo cáo vào tệp trạng thái. Node mô phỏng 105 báo cáo của hai máy, giữ 100 dòng mới nhất, không nhân đôi khi gửi lại, từ chối chữ ký sai và yêu cầu quá hạn. Kiểm tra cú pháp dashboard đạt. Kotlin SDK 34, TimerStateCheck, PollPacingCheck và biên dịch Windows .NET 8 đạt. Chưa triển khai Apps Script hoặc chạy xuyên suốt trên Google và thiết bị thật.
 - Sau khi tách trạng thái công tắc trợ năng và kết nối dịch vụ, chạy lại AAPT2, biên dịch Kotlin SDK 34, TimerStateCheck và PollPacingCheck đều đạt. Chưa kiểm tra trực tiếp trên MIUI. Khi tái hiện, đối chiếu giờ mất kết nối với mục Thiết lập → Xem lần dừng ứng dụng gần nhất (Android 11 trở lên). Android có thể ngắt dịch vụ mà tiến trình vẫn chạy.
 - AAPT2 xử lý tài nguyên và manifest, Kotlin biên dịch với SDK 34. TimerStateCheck và PollPacingCheck đạt. Mô phỏng khôi phục lượt tạm dừng trước và sau khi bật màn hình, giữ chính xác 12.345 ms rồi hết giờ.
