@@ -19,3 +19,5 @@ Trong GitHub Environment `release-signing`, đặt `ANDROID_SIGNING_P12_B64` và
 Thêm `WINDOWS_SIGNING_PFX_B64` và `WINDOWS_SIGNING_PASSWORD` vào cùng môi trường ký Windows.
 
 Chạy **Package Timer Lock components** trên `main` và chọn `android`, `server`, `windows` hoặc `all`. Các gói được build độc lập. Phát hành artifact đã xác minh thành Release bất biến theo tag `android-vX.Y.Z`, `server-vX.Y.Z` hoặc `windows-vX.Y.Z` tương ứng. Hai trình OTA chỉ tìm tag của chính mình. Khi chỉ sửa một thành phần, chỉ tăng phiên bản thành phần đó và chạy lại mục đó. Với Android, tăng cả `versionCode`.
+
+Để công bố gói server và Windows đã ký từ một lần đóng gói thành công trên main, chạy thủ công **Publish signed server or Windows OTA** cho từng thành phần với `run_id` của **Package Timer Lock components**. Quy trình kiểm tra nguồn gói, khóa công khai, chữ ký manifest và SHA-256 trước khi tạo release từ commit đóng gói. Khi thay khóa ký cần xem xét khả năng nâng cấp từ phiên bản cũ và cập nhật dấu vân tay đã xác minh trong workflow.
