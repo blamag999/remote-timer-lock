@@ -70,7 +70,7 @@ Android và Windows gửi mã lỗi theo nhịp liên lạc hiện có. Server c
 1. Tạo Google Sheet riêng tư mới. Sao chép ID nằm giữa `/d/` và `/edit` trên thanh địa chỉ. Mở **Tiện ích mở rộng → Apps Script** và dán nội dung [Code.gs](google/Code.gs).
 2. Trong **Project Settings → Script properties**, đặt `SHEET_ID` bằng ID vừa lấy. Để gửi không khóa, bỏ `ERROR_SECRET` nếu đã tạo. Không cần OAuth trên TX3.
 3. Chọn **Deploy → New deployment → Web app**. Chạy với tư cách **Me**, quyền **Anyone** để TX3 gửi POST. Cấp quyền Google Sheets khi được hỏi. Với deployment hiện có, chọn **Manage deployments → Edit → New version → Deploy** để giữ URL. Không công khai bảng tính. Personal Hub chạy trong project riêng với **Only myself** và `OWNER_EMAIL`.
-4. Bản server 2.2.0 đã phát hành yêu cầu khóa. Cần cập nhật server có hỗ trợ gửi không khóa trước khi bỏ khóa. Trong `/etc/remote-timer-lock/config.json`, giữ các trường cấu hình khác, bỏ `error_secret` và thêm trường sau với URL kết thúc bằng `/exec`.
+4. Cập nhật server lên 2.2.1 trở lên trước khi bỏ khóa. Trong `/etc/remote-timer-lock/config.json`, giữ các trường cấu hình khác, bỏ `error_secret` và thêm trường sau với URL kết thúc bằng `/exec`.
 
    ```json
    {
@@ -98,6 +98,6 @@ Server gửi tổng lũy kế theo mã lượt, thường mỗi hai phút nếu 
 
 Với lệnh cấp từ xa còn trong lịch sử, tổng thời gian mới ghi nhận của các ứng dụng trong cùng lệnh không vượt số phút cấp. Lượt cấp tại máy dùng đồng hồ của client. Thời gian ở màn hình chính, ứng dụng bị loại trừ, mất mốc hoặc đổi app quá nhanh có thể làm tổng thấp hơn thời gian cấp. Báo cáo cũ vượt giới hạn được đánh dấu để kiểm tra, không sửa ngược dữ liệu.
 
-Với server 2.2.0, cập nhật bản triển khai Apps Script của bộ nhận và các tệp `Config.gs`, `TimerLock.gs`, `Hub.html` trong Personal Hub. Giữ nguyên URL, khóa và bảng tính. Bộ nhận thêm cột K vào `Usage` để lưu phần tăng theo ngày (UTC+7). Lượt cũ còn trong bảng được tính theo ngày cập nhật cuối. Không khôi phục được lượt đã bị ghi đè. Giới hạn dung lượng Google Sheets vẫn áp dụng.
+Với server 2.2.1 trở lên, cập nhật bản triển khai Apps Script của bộ nhận và các tệp `Config.gs`, `TimerLock.gs`, `Hub.html` trong Personal Hub. Giữ nguyên URL, khóa và bảng tính. Bộ nhận thêm cột K vào `Usage` để lưu phần tăng theo ngày (UTC+7). Lượt cũ còn trong bảng được tính theo ngày cập nhật cuối. Không khôi phục được lượt đã bị ghi đè. Giới hạn dung lượng Google Sheets vẫn áp dụng.
 
 Các kỳ ngày, tháng, năm tính theo giờ Việt Nam tại mốc đồng bộ server. Khi mất mạng hoặc qua nửa đêm, phần phát sinh giữa hai mốc được tính vào ngày của mốc sau. Dữ liệu được tổng hợp riêng từng máy và ứng dụng.

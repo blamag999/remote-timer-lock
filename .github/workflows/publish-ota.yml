@@ -54,7 +54,7 @@ jobs:
           else
             cp release-public.pem ../key.pem
             title=Server
-            notes='Thống kê thời lượng theo lệnh cấp và hỗ trợ báo cáo Google Sheets. Cập nhật google/Code.gs trước khi bật chuyển tiếp. Personal Hub cần cập nhật riêng.'
+            notes='Hỗ trợ gửi báo cáo tới Google Apps Script chỉ với error_webapp, không bắt buộc error_secret. Giữ xác thực HMAC khi có khóa. Cập nhật google/Code.gs và Personal Hub riêng. Giữ kín URL nhận để hạn chế báo cáo giả.'
           fi
           echo '34625c8f41979caf68cdd1d3eb9a66b8ca8b57000ecc7bc5f9c30a41c061b6ef  ../key.pem' | sha256sum -c -
           openssl dgst -sha256 -verify ../key.pem -signature "$manifest.sig" "$manifest"
