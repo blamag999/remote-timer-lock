@@ -44,6 +44,12 @@ Bộ đếm Android chỉ trừ giờ khi màn hình bật, kể cả khi đang 
 
 Sau khi xác thực, chọn **Cấp thời gian mở khóa** trong Cài đặt hoặc tích **Cấp thời gian mở khóa sau khi lưu** khi thiết lập lần đầu. Chọn 30, 60 hoặc nhập 1–1440 phút. Xác nhận thay thế lượt hiện tại. Đồng hồ chạy khi bấm **Bắt đầu**.
 
+### Android dùng VPN và máy chủ LAN
+
+Nếu bật VPN khiến thiết bị mất liên lạc, hãy cho phép truy cập LAN trong cấu hình VPN khi chính sách mạng cho phép. Kiểm tra **Lần cuối** trên dashboard trước và sau khi bật VPN. Khi mất kết nối, máy vẫn tự khóa khi hết giờ của lượt đang chạy. Lệnh từ xa phải đợi máy liên lạc lại.
+
+Trong bản nguồn sau 2.2.4, có thể bật **Thiết lập → Điều khiển từ xa → Dùng Wi-Fi trực tiếp cho máy chủ LAN khi bật VPN** rồi chọn **Hoàn tất cài đặt**. Tùy chọn mặc định tắt. Chỉ dùng với Wi-Fi tin cậy vì HTTP truyền token không mã hóa, mạng khác có thể trùng địa chỉ. Khi VPN hoạt động và có đúng một kết nối Wi-Fi phù hợp, app yêu cầu Android gửi riêng thao tác ghép nối và đồng bộ đến IPv4 riêng cùng mạng qua Wi-Fi. Các URL HTTPS và cập nhật OTA vẫn dùng mạng mặc định. VPN chặn LAN hoặc chính sách bắt buộc VPN có thể khiến thao tác này thất bại. Khi ở ngoài mạng nhà, cần đường kết nối hợp lệ đến API thiết bị.
+
 ## 3. Thử nghiệm nhanh trên thiết bị
 
 1. Trên web: chọn **Tùy chỉnh** → nhập **1** → **Bắt đầu**, kiểm tra máy nhận ở trạng thái **Chờ bắt đầu** (chưa đếm).

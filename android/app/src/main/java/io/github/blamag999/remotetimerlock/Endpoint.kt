@@ -3,6 +3,17 @@ package io.github.blamag999.remotetimerlock
 import java.net.URI
 
 internal class Endpoint private constructor(val url: String, val token: String, val cleartext: Boolean) {
+    // Only a literal private HTTP address on the directly attached IPv4 subnet.
+    fun matchesWifi(local: ByteArray, prefix: Int): Boolean {
+        if (!cleartext || local.size != 4 || prefix !in 1..31) return false
+        val host = URI(url).host.split('.').map { it.toInt().toByte() }.toByteArray()
+        if (local.contentEquals(host)) return false
+        return local.indices.all { i ->
+            val bits = (prefix - 8 * i).coerceIn(0, 8)
+            ((local[i].toInt() xor host[i].toInt()) and 255) ushr (8 - bits) == 0
+        }
+    }
+
     companion object {
         private val tokenPattern = Regex("[A-Za-z0-9._-]{1,128}")
         private val ipv4Part = Regex("0|[1-9][0-9]{0,2}")

@@ -1,6 +1,15 @@
 package io.github.blamag999.remotetimerlock
 
 fun main() {
+    val wifiIp = byteArrayOf(10, 0, 0, 3)
+    val lan = Endpoint.parse("http://10.0.0.2", "test")
+    check(lan.matchesWifi(wifiIp, 24))
+    check(lan.matchesWifi(wifiIp, 30))
+    check(!lan.matchesWifi(byteArrayOf(10, 0, 0, 5), 30))
+    check(!lan.matchesWifi(byteArrayOf(10, 0, 1, 3), 24))
+    check(!lan.matchesWifi(wifiIp, 0))
+    check(!lan.matchesWifi(ByteArray(16), 64))
+    check(!Endpoint.parse("https://example.invalid", "test").matchesWifi(wifiIp, 24))
     for (awake in listOf(false, true)) {
         var clock = 100L
         val restored = TimerState { clock }

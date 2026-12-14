@@ -14,6 +14,9 @@ import android.util.LruCache
 import org.json.JSONArray
 import android.net.ConnectivityManager
 import android.net.Network
+import android.net.LinkProperties
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -67,10 +70,47 @@ class LockService : AccessibilityService() {
     internal var pairingError: String? = null
         private set
 
-    private val connectivity = object : ConnectivityManager.NetworkCallback() {
-        override fun onAvailable(network: Network) {
+    private inner class RouteCallback : ConnectivityManager.NetworkCallback() {
+        private var current: Network? = null
+        private var links: LinkProperties? = null
+
+        override fun onLinkPropertiesChanged(network: Network, properties: LinkProperties) {
+            if (active !== this@LockService) return
+            if (current == network && links?.routes == properties.routes &&
+                links?.linkAddresses == properties.linkAddresses && links?.dnsServers == properties.dnsServers) return
+            current = network
+            links = properties
+            pacing.networkChanged()
             requestPoll()
         }
+
+        override fun onLost(network: Network) {
+            if (network == current) {
+                current = null
+                links = null
+            }
+        }
+    }
+
+    private val connectivity = RouteCallback()
+    private var wifiCallback: RouteCallback? = null
+
+    private fun watchWifi() {
+        val target = endpoint
+        val enabled = target != null && target.cleartext &&
+            preferences().getString("direct_wifi_url", null) == target.url
+        if (enabled && wifiCallback == null) {
+            val callback = RouteCallback()
+            val request = NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build()
+            runCatching { network.registerNetworkCallback(request, callback, handler) }
+                .onSuccess { wifiCallback = callback }
+        } else if (!enabled) stopWatchingWifi()
+    }
+
+    private fun stopWatchingWifi() {
+        wifiCallback?.let { runCatching { network.unregisterNetworkCallback(it) } }
+        wifiCallback = null
     }
 
     private var wakeChecks = 0
@@ -188,6 +228,7 @@ class LockService : AccessibilityService() {
         endpoint = runCatching {
             Endpoint.parse(prefs.getString("url", "").orEmpty(), prefs.getString("token", "").orEmpty())
         }.getOrNull()
+        watchWifi()
         refresh()
         requestPoll()
     }
@@ -203,6 +244,8 @@ class LockService : AccessibilityService() {
     internal fun configurationFinished(connectionChanged: Boolean) {
         pairingError = null
         if (connectionChanged) reloadConnection() else {
+            watchWifi()
+            pacing.networkChanged()
             refresh()
             requestPoll()
         }
@@ -258,6 +301,7 @@ class LockService : AccessibilityService() {
     private fun sync() {
         if (active !== this || !isConfigured() || inFlight) return
         val target = endpoint ?: return
+        pacing.attempted(SystemClock.elapsedRealtime())
         val client = runCatching { clientId() }.getOrNull()
         if (client == null) {
             pacing.failed(SystemClock.elapsedRealtime())
@@ -267,7 +311,6 @@ class LockService : AccessibilityService() {
         inFlight = true
         val requestSession = session
         val diagnostic = nextError()
-        pacing.attempted(SystemClock.elapsedRealtime())
         val report = Report(applied, timer.remaining(), timer.offered, timer.source, timer.outcome, version,
             pollSeconds(), timer.paused)
         sampleUsage(force = true)
@@ -299,13 +342,16 @@ class LockService : AccessibilityService() {
                         savePause()
                         refresh()
                     }
-                } else if (result.isSuccess) {
+                } else if (issue != null) {
+                    pairingError = if (target.cleartext && vpnActive())
+                        "Mất kết nối. Kiểm tra Wi-Fi và quyền LAN của VPN." else "Không liên lạc được với máy chủ."
+                } else {
                     pairingError = null
                     result.getOrNull()?.command?.let { apply(it) }
                 }
                 val sendAgain = reportAgain
                 reportAgain = false
-                if (sendAgain && result.isSuccess) requestPoll()
+                if (sendAgain) requestPoll()
                 else schedulePoll(pacing.delay(pollSeconds()))
             }
         }
@@ -610,6 +656,7 @@ class LockService : AccessibilityService() {
             runCatching { unregisterReceiver(screen) }
             receiverRegistered = false
         }
+        stopWatchingWifi()
         if (networkRegistered) {
             runCatching { network.unregisterNetworkCallback(connectivity) }
             networkRegistered = false

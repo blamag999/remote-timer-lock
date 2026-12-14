@@ -1,6 +1,9 @@
 package io.github.blamag999.remotetimerlock
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.os.SystemClock
 import org.json.JSONObject
 import org.json.JSONArray
@@ -33,11 +36,11 @@ internal fun Context.clientId(): String {
 
 internal class PairingError(message: String) : Exception(message)
 
-internal fun register(endpoint: Endpoint, client: String) {
-    request(endpoint, "/api/register", JSONObject().put("client", client))
+internal fun Context.register(endpoint: Endpoint, client: String, directWifi: Boolean) {
+    request(endpoint, "/api/register", JSONObject().put("client", client), directWifi)
 }
 
-internal fun poll(endpoint: Endpoint, client: String, session: String, report: Report,
+internal fun Context.poll(endpoint: Endpoint, client: String, session: String, report: Report,
     samples: JSONArray, diagnostic: JSONObject?): PollResponse {
     val nonce = nonce()
     val body = JSONObject().put("nonce", nonce).put("session", session).put("client", client)
@@ -48,7 +51,8 @@ internal fun poll(endpoint: Endpoint, client: String, session: String, report: R
     if (diagnostic != null) body.put("diagnostic", diagnostic)
     if (samples.length() > 0) body.put("usage_samples", samples)
     val started = SystemClock.elapsedRealtime()
-    val response = request(endpoint, "/api/poll", body)
+    val response = request(endpoint, "/api/poll", body,
+        preferences().getString("direct_wifi_url", null) == endpoint.url)
     require(response.getString("nonce") == nonce)
     val errorAck = response.optString("diagnostic_ack")
     val usageAck = response.optLong("usage_ack", 0)
@@ -62,11 +66,36 @@ internal fun poll(endpoint: Endpoint, client: String, session: String, report: R
     return PollResponse(Command(id, minutes, started + lifetime), usageAck, errorAck)
 }
 
-private fun request(endpoint: Endpoint, path: String, body: JSONObject): JSONObject {
+internal fun Context.vpnActive(): Boolean = runCatching {
+    val manager = getSystemService(ConnectivityManager::class.java)
+    manager.getNetworkCapabilities(manager.activeNetwork)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+}.getOrDefault(false)
+
+@Suppress("DEPRECATION")
+private fun Context.directWifiNetwork(endpoint: Endpoint): Network? {
+    val manager = getSystemService(ConnectivityManager::class.java)
+    return manager.allNetworks.singleOrNull { candidate ->
+        val caps = manager.getNetworkCapabilities(candidate) ?: return@singleOrNull false
+        caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN) &&
+            !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) &&
+            manager.getLinkProperties(candidate)?.linkAddresses?.any {
+                endpoint.matchesWifi(it.address.address, it.prefixLength)
+            } == true
+    }
+}
+
+private fun Context.request(endpoint: Endpoint, path: String, body: JSONObject, directWifi: Boolean): JSONObject {
     val deadline = SystemClock.elapsedRealtime() + 12_000L
     val url = URI(endpoint.url + path).toURL()
-    val connection = (if (endpoint.cleartext) url.openConnection(Proxy.NO_PROXY) else url.openConnection())
-        as HttpURLConnection
+    val wifi = if (directWifi && endpoint.cleartext && vpnActive())
+        runCatching { directWifiNetwork(endpoint) }.getOrNull() else null
+    // Bind only this request. Never replay an already submitted POST on a second network.
+    val connection = when {
+        wifi != null -> wifi.openConnection(url, Proxy.NO_PROXY)
+        endpoint.cleartext -> url.openConnection(Proxy.NO_PROXY)
+        else -> url.openConnection()
+    } as HttpURLConnection
     try {
         connection.requestMethod = "POST"
         connection.instanceFollowRedirects = false

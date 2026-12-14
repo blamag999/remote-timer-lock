@@ -568,6 +568,13 @@ class ParentActivity : Activity() {
         val token = field("Token thiết bị", PASSWORD, draft?.token.orEmpty(), 260)
         token.filters = arrayOf(InputFilter.LengthFilter(128))
         label("Nhập token. Bỏ trống để giữ token hiện tại.", 14f)
+        val wifi = android.widget.CheckBox(this).apply {
+            text = "Dùng Wi-Fi trực tiếp cho máy chủ LAN khi bật VPN"
+            isChecked = draft?.wifi ?: (previousUrl.isNotEmpty() &&
+                prefs.getString("direct_wifi_url", null) == previousUrl)
+        }
+        layout.addView(wifi)
+        label("Chỉ bật trên Wi-Fi tin cậy. Yêu cầu HTTP tới IP cùng mạng có thể đi ngoài VPN và không mã hóa token.", 14f)
         val pollLabel = label("Chu kỳ liên lạc với máy chủ (giây): ${pollSeconds()}")
         label("Chu kỳ mới")
         val intervalRow = LinearLayout(this)
@@ -601,7 +608,7 @@ class ParentActivity : Activity() {
         val code = field(if (hasCredential) "Đổi mã xác nhận" else "Đặt mã xác nhận", PASSWORD, draft?.code.orEmpty(), 260)
         code.filters = arrayOf(InputFilter.LengthFilter(32))
         captureSettingsDraft = {
-            SettingsDraft(url.text.toString(), token.text.toString(), interval.text.toString(), code.text.toString())
+            SettingsDraft(url.text.toString(), token.text.toString(), interval.text.toString(), code.text.toString(), wifi.isChecked)
         }
         label(if (hasCredential) "8–32 ký tự. Bỏ trống để giữ mã hiện tại."
             else "8–32 ký tự. Có thể bỏ trống.", 14f)
@@ -644,8 +651,11 @@ class ParentActivity : Activity() {
                 return@button
             }
             if (interval.text.isNotEmpty() && !saveInterval()) return@button
+            val directWifi = wifi.isChecked && endpoint?.cleartext == true
             val changed = endpoint?.url.orEmpty() != previousUrl || endpoint?.token.orEmpty() != previousToken
             val edit = prefs.edit().putBoolean("configured", true)
+            if (directWifi) edit.putString("direct_wifi_url", endpoint?.url)
+            else edit.remove("direct_wifi_url")
             if (changed) edit.remove("diagnostics").putLong("last_exit", System.currentTimeMillis())
             if (endpoint == null) edit.remove("url").remove("token")
             else edit.putString("url", endpoint.url).putString("token", endpoint.token)
@@ -674,14 +684,15 @@ class ParentActivity : Activity() {
             saving = true
             status.text = "Đang kiểm tra token…"
             worker.execute {
-                val result = runCatching { register(endpoint, client) }
+                val result = runCatching { register(endpoint, client, directWifi) }
                 runOnUiThread {
                     saving = false
                     if (isFinishing || isDestroyed || !authorized || !status.isAttachedToWindow) return@runOnUiThread
                     val issue = result.exceptionOrNull()
                     if (issue == null) finishSettings()
                     else status.text = (issue as? PairingError)?.message
-                        ?: "Không kết nối được máy chủ. Kiểm tra URL và mạng."
+                        ?: if (endpoint.cleartext && vpnActive()) "Kiểm tra Wi-Fi và quyền truy cập LAN của VPN."
+                        else "Không kết nối được máy chủ. Kiểm tra URL và mạng."
                 }
             }
         }
@@ -800,7 +811,7 @@ class ParentActivity : Activity() {
         showSettings()
     }
 
-    private data class SettingsDraft(val url: String, val token: String, val interval: String, val code: String)
+    private data class SettingsDraft(val url: String, val token: String, val interval: String, val code: String, val wifi: Boolean)
 
     private fun openSystem(intent: Intent) {
         leavingForSettings = true
