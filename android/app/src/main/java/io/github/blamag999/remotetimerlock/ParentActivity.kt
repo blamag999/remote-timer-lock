@@ -664,11 +664,19 @@ class ParentActivity : Activity() {
             status.text = "Đang tải và xác minh APK…"
             worker.execute {
                 val result = runCatching { downloadApk(release) }
+                val session = if (result.isSuccess) runCatching { stageUpdate() }.getOrNull() else null
                 runOnUiThread {
                     updating = false
-                    if (isFinishing || isDestroyed || !authorized || !status.isAttachedToWindow) return@runOnUiThread
+                    if (isFinishing || isDestroyed || !authorized || !status.isAttachedToWindow) {
+                        session?.use { runCatching { it.abandon() } }
+                        return@runOnUiThread
+                    }
                     status.text = if (result.isSuccess) "Xác nhận trên Android."
                         else (result.exceptionOrNull() as? ApkUpdateException)?.message ?: "Không tải hoặc xác minh được APK."
+                    session?.use {
+                        if (runCatching { confirmUpdate(it) }.isSuccess) return@runOnUiThread
+                        runCatching { it.abandon() }
+                    }
                     if (result.isSuccess) {
                         runCatching { startActivity(apkInstallIntent()) }.onFailure {
                             status.text = "Không mở được trình cài APK."

@@ -1,5 +1,10 @@
 package io.github.blamag999.remotetimerlock
 
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.pm.PackageInstaller
+import android.os.Build
+import android.widget.Toast
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
@@ -201,4 +206,51 @@ class ApkUpdateProvider : ContentProvider() {
         selectionArgs: Array<out String>?): Int = throw UnsupportedOperationException()
     override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int =
         throw UnsupportedOperationException()
+}
+
+// Stage the verified APK while still on the download worker. The system owns
+// the bytes during confirmation, even if the provider process is reclaimed.
+internal fun Context.stageUpdate(): PackageInstaller.Session {
+    val installer = packageManager.packageInstaller
+    val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+    params.setAppPackageName(packageName)
+    if (Build.VERSION.SDK_INT >= 31) {
+        params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED)
+    }
+    val id = installer.createSession(params)
+    try {
+        installer.openSession(id).use { session ->
+            updateFile().inputStream().use { input ->
+                session.openWrite("base.apk", 0, input.channel.size()).use { output ->
+                    input.copyTo(output)
+                    session.fsync(output)
+                }
+            }
+        }
+        return installer.openSession(id)
+    } catch (error: Exception) {
+        runCatching { installer.abandonSession(id) }
+        throw error
+    }
+}
+
+internal fun Context.confirmUpdate(session: PackageInstaller.Session) {
+    val flags = if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
+    val callback = PendingIntent.getBroadcast(this, 0, Intent(this, InstallResult::class.java), flags)
+    session.commit(callback.intentSender)
+}
+
+class InstallResult : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+        if (status == PackageInstaller.STATUS_SUCCESS || status == PackageInstaller.STATUS_FAILURE_ABORTED) return
+        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            @Suppress("DEPRECATION")
+            val prompt = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
+            if (prompt != null && runCatching {
+                context.startActivity(prompt.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }.isSuccess) return
+        }
+        Toast.makeText(context, "Không cài được bản cập nhật (mã Android $status).", Toast.LENGTH_LONG).show()
+    }
 }

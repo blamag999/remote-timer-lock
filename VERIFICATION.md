@@ -1,3 +1,8 @@
+# Kiểm thử ngày 14/12/2026
+
+- AAPT2 xử lý tài nguyên và manifest, Kotlin biên dịch với SDK 34. TimerStateCheck và PollPacingCheck đạt. Mô phỏng khôi phục lượt tạm dừng trước và sau khi bật màn hình, giữ chính xác 12.345 ms rồi hết giờ.
+- ADB không thấy thiết bị. Chưa thử ROM thật, mất mạng, dịch vụ bị dừng khi ngủ, xác nhận OTA hoặc thao tác ba nút và cử chỉ. Chưa đóng gói APK hay phát hành.
+
 # Kiểm thử ngày 13/12/2026
 
 - Biên dịch toàn bộ mã Kotlin Android bằng SDK 34. Bộ kiểm tra độc lập đạt các tình huống giữ thời gian khi tắt màn hình, tiếp tục đếm, hết giờ đúng lúc tắt và khóa khi đang tạm dừng.

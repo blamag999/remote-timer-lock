@@ -30,6 +30,12 @@ internal class TimerState(private val now: () -> Long) {
         }
     }
 
+    fun restorePaused(left: Long) {
+        require(left > 0)
+        deadline = if (screenOn) now() + left else null
+        pausedMillis = if (screenOn) null else left
+    }
+
     fun prepare(minutes: Int, command: Long = 0L) {
         apply(0)
         offered = minutes

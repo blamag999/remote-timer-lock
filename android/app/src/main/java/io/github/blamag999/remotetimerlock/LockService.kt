@@ -72,6 +72,22 @@ class LockService : AccessibilityService() {
         }
     }
 
+    private var wakeChecks = 0
+    private val checkUnlock = Runnable {
+        if (screenOn && overlay == null) refresh()
+    }
+
+    private fun savePause() {
+        val prefs = preferences()
+        if (timer.paused) {
+            prefs.edit().putLong("paused_ms", timer.millisLeft())
+                .putInt("paused_boot", Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT, -1))
+                .putInt("paused_minutes", initialMinutes).apply()
+        } else if (prefs.contains("paused_ms")) {
+            prefs.edit().remove("paused_ms").remove("paused_boot").remove("paused_minutes").apply()
+        }
+    }
+
     private val screen = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             val wasScreenOn = screenOn
@@ -81,6 +97,9 @@ class LockService : AccessibilityService() {
                 else -> getSystemService(PowerManager::class.java).isInteractive
             }
             timer.setScreenOn(screenOn)
+            if (wasScreenOn != screenOn) savePause()
+            handler.removeCallbacks(checkUnlock)
+            wakeChecks = if (screenOn) 4 else 0
             if (!screenOn) usageRun?.let {
                 if (usageBoundary == null) usageBoundary = UsagePoint(it, SystemClock.elapsedRealtime(), null, usageSource)
             }
@@ -122,7 +141,7 @@ class LockService : AccessibilityService() {
                 network.registerDefaultNetworkCallback(connectivity, handler)
             }.isSuccess
         }
-        reloadConnection()
+        reloadConnection(restore = true)
     }
 
     private fun essentialPackages(): Set<String> = buildSet {
@@ -136,12 +155,22 @@ class LockService : AccessibilityService() {
         }
     }
 
-    internal fun reloadConnection() {
+    private fun reloadConnection(restore: Boolean = false) {
         pairingError = null
         session = nonce()
         val prefs = preferences()
         applied = prefs.getLong("applied", 0L)
         timer.prepare(0, prefs.getLong("source", 0L).coerceAtMost(applied))
+        val left = prefs.getLong("paused_ms", 0)
+        if (restore && left > 0 && prefs.getInt("paused_boot", -1) ==
+            Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT, -2)) {
+            timer.restorePaused(left)
+            initialMinutes = prefs.getInt("paused_minutes", 0)
+            usageRun = nonce()
+            usageSource = timer.source
+            wakeChecks = if (screenOn) 4 else 0
+        }
+        savePause()
         pacing.reset()
         cancelScheduledPoll()
         endpoint = runCatching {
@@ -153,7 +182,7 @@ class LockService : AccessibilityService() {
 
     internal fun prepareLocal(minutes: Int) {
         timer.prepare(minutes)
-        preferences().edit().remove("source").apply()
+        preferences().edit().remove("source").remove("paused_ms").apply()
         refresh()
         requestPoll()
     }
@@ -257,6 +286,7 @@ class LockService : AccessibilityService() {
                     pairingError = issue.message
                     if (timer.source != 0L) {
                         timer.lock("locked")
+                        savePause()
                         refresh()
                     }
                 } else if (result.isSuccess) {
@@ -282,7 +312,7 @@ class LockService : AccessibilityService() {
     private fun apply(command: Command) {
         if (command.id <= applied || SystemClock.elapsedRealtime() >= command.validUntil) return
         val source = if (command.minutes > 0) command.id else timer.source
-        if (!preferences().edit().putLong("applied", command.id).putLong("source", source).commit()) return
+        if (!preferences().edit().putLong("applied", command.id).putLong("source", source).remove("paused_ms").commit()) return
         applied = command.id
         if (command.minutes > 0) timer.prepare(command.minutes, command.id) else timer.lock("locked")
         refresh()
@@ -292,6 +322,7 @@ class LockService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
+        if (screenOn && pkg == foreground && overlay == null && wakeChecks > 0) refresh()
         if (!screenOn || pkg == foreground || pkg == packageName || pkg == "android" ||
             pkg == "com.android.systemui") return
         val ime = ComponentName.unflattenFromString(
@@ -313,8 +344,14 @@ class LockService : AccessibilityService() {
         }
         wasOpen = open
         val exceptions = preferences().getStringSet("lock_exceptions", emptySet()).orEmpty()
+        handler.removeCallbacks(checkUnlock)
+        val locked = getSystemService(KeyguardManager::class.java).isKeyguardLocked
+        if (screenOn && locked && wakeChecks > 0) {
+            handler.postDelayed(checkUnlock, 250L shl (4 - wakeChecks))
+            wakeChecks--
+        }
         if (!screenOn || !isConfigured() || parentInForeground || (!open && foreground in exceptions && foreground !in home) ||
-            getSystemService(KeyguardManager::class.java).isKeyguardLocked || foreground in essential) {
+            locked || foreground in essential) {
             hideOverlay()
             if (open && screenOn) handler.postDelayed(displayTick, timer.millisLeft().coerceAtLeast(1L))
             return
@@ -441,6 +478,34 @@ class LockService : AccessibilityService() {
         val params = WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.OPAQUE).apply { fitSystemBars() }
+        // Some ROMs lay accessibility windows over the navigation buttons despite fitInsets.
+        params.gravity = Gravity.TOP or Gravity.START
+        scroll.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+            if (overlay !== view || params.height != WindowManager.LayoutParams.MATCH_PARENT) return@addOnLayoutChangeListener
+            @Suppress("DEPRECATION")
+            val display = windows.defaultDisplay
+            val size = android.graphics.Point()
+            @Suppress("DEPRECATION")
+            display.getRealSize(size)
+            val position = IntArray(2)
+            view.getLocationOnScreen(position)
+            val bottom = if (Build.VERSION.SDK_INT >= 30) {
+                windows.currentWindowMetrics.windowInsets.getInsetsIgnoringVisibility(
+                    WindowInsets.Type.navigationBars() or WindowInsets.Type.systemGestures()).bottom
+            } else {
+                @Suppress("DEPRECATION")
+                (view.rootWindowInsets?.stableInsetBottom ?: 0)
+            }
+            val usable = android.graphics.Point()
+            @Suppress("DEPRECATION")
+            display.getSize(usable)
+            val reserved = maxOf(bottom, size.y - usable.y - position[1])
+            val available = size.y - position[1] - reserved
+            if (reserved > 0 && available in 1 until view.height) {
+                params.height = available
+                windows.updateViewLayout(view, params)
+            }
+        }
         if (attach(scroll, params)) panel.fadeIn()
     }
 

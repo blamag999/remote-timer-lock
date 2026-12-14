@@ -1,6 +1,17 @@
 package io.github.blamag999.remotetimerlock
 
 fun main() {
+    for (awake in listOf(false, true)) {
+        var clock = 100L
+        val restored = TimerState { clock }
+        restored.setScreenOn(awake)
+        restored.restorePaused(12345L)
+        if (!awake) clock += 60000L
+        restored.setScreenOn(true)
+        check(restored.millisLeft() == 12345L)
+        clock += 12345L
+        check(restored.expire())
+    }
     check(Endpoint.parse("http://192.168.0.2:8766", "fire-home").cleartext)
     check(Endpoint.parse("http://10.0.0.2", "fire-home").cleartext)
     check(Endpoint.parse("http://172.16.0.2", "fire-home").cleartext)
