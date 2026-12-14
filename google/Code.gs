@@ -58,18 +58,41 @@ function storeUsage_(book, r) {
     throw Error("Invalid usage");
   const sheet = book.getSheetByName("Usage") || book.insertSheet("Usage");
   if (!sheet.getLastRow()) sheet.appendRow(["Cập nhật", "Thiết bị", "Nền tảng", "Phiên bản",
-    "Lượt", "Thứ tự", "Tổng (ms)", "Ứng dụng (ms)", "Lệnh", "Phút cấp"]);
-  const n = Math.min(100, sheet.getLastRow() - 1);
-  const rows = n ? sheet.getRange(2, 1, n, 6).getValues() : [];
-  const index = rows.findIndex(row => row[1] === r.device && row[4] === r.id);
-  if (index >= 0) {
-    const prev = String(rows[index][5]);
+    "Lượt", "Thứ tự", "Tổng (ms)", "Ứng dụng (ms)", "Lệnh", "Phút cấp", "Theo ngày (UTC+7)"]);
+  if (sheet.getLastColumn() < 11) sheet.getRange(1, 11).setValue("Theo ngày (UTC+7)");
+  const last = sheet.getLastRow();
+  // Locate the run without transferring or sorting years of data on every update.
+  const hits = last > 1 ? sheet.getRange(2, 5, last - 1, 1)
+    .createTextFinder(r.id).matchEntireCell(true).findAll() : [];
+  let target = last + 1, previous = new Map(), days = {};
+  for (const cell of hits) {
+    const row = sheet.getRange(cell.getRow(), 1, 1, 11).getValues()[0];
+    if (row[1] !== r.device) continue;
+    const prev = String(row[5]);
     if (prev.length > r.seq.length || (prev.length === r.seq.length && prev >= r.seq)) return;
-  } else if (n === 100 && rows[99][0].getTime() > r.at) return;
-  const target = index >= 0 ? index + 2 : Math.min(101, n + 2);
+    target = cell.getRow();
+    previous = new Map(JSON.parse(row[7]));
+    days = row[10] ? JSON.parse(row[10]) : {[usageDay_(row[0].getTime())]: [...previous]};
+    break;
+  }
+  const day = usageDay_(r.at);
+  const totals = new Map(days[day] || []);
+  for (const [name, ms] of r.apps) {
+    const delta = ms - (previous.get(name) || 0);
+    if (delta < 0) throw Error("Decreasing usage");
+    if (delta) totals.set(name, (totals.get(name) || 0) + delta);
+    previous.delete(name);
+  }
+  if (previous.size) throw Error("Incomplete usage");
+  if (totals.size) days[day] = [...totals];
   const total = r.apps.reduce((sum, pair) => sum + pair[1], 0);
-  sheet.getRange(target, 1, 1, 10).setNumberFormats([["yyyy-mm-dd hh:mm:ss","@","@","@","@","@","0","@","@","0"]])
-    .setValues([[new Date(r.at), r.device, r.platform, r.version, r.id, r.seq, total, JSON.stringify(r.apps), r.source, r.minutes]]);
-  sheet.getRange(2, 1, Math.min(100, n + (index < 0 ? 1 : 0)), 10).sort({column: 1, ascending: false});
+  if (target > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), 500);
+  sheet.getRange(target, 1, 1, 11).setNumberFormats([["yyyy-mm-dd hh:mm:ss","@","@","@","@","@","0","@","@","0","@"]])
+    .setValues([[new Date(r.at), r.device, r.platform, r.version, r.id, r.seq, total,
+      JSON.stringify(r.apps), r.source, r.minutes, JSON.stringify(days)]]);
   SpreadsheetApp.flush();
+}
+
+function usageDay_(ms) {
+  return new Date(ms + 7 * 3600000).toISOString().slice(0,10);
 }

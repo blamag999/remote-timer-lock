@@ -11,16 +11,21 @@ class Clock extends Date {
   constructor(t) { super(t ?? ++clock); }
 }
 const createSheet = rows => ({
+  getLastColumn: () => rows[0].length,
+  getMaxRows: () => 1000,
+  insertRowsAfter() {},
   getLastRow: () => rows.length,
   appendRow: r => rows.push(r),
-  getRange: (start, _, n) => ({
+  getRange: (start, col, n) => ({
+    createTextFinder: id => ({matchEntireCell() { return this; },findAll: () =>
+      rows.flatMap((row,i)=>row[col-1]===id?[{getRow:()=>i+1}]:[])}),
     getValues: () => rows.slice(start - 1, start - 1 + n),
     setNumberFormats() { return this; },
-    setValues: ([row]) => { rows[start - 1] = row; assert.ok(rows.length <= 101); },
+    setValues: ([row]) => { rows[start - 1] = row; if (rows === sheetRows) assert.ok(rows.length <= 101); },
     sort: () => rows.splice(1, n, ...rows.slice(1).sort((a,b) => b[0] - a[0]))
   })
 });
-const usage = [];
+const sheetRows = rows, usage = [];
 const sheet = createSheet(rows), usageSheet = createSheet(usage);
 const context = {
   Date: Clock,
@@ -44,8 +49,8 @@ for(let i=1;i<=105;i++) assert.ok(send(i).ack);
 assert.ok(send(63).ack);
 assert.deepEqual(rows.slice(1).map(row => row[6]),Array.from({length:100},(_,i)=>105-i));
 console.log("Web App simulation passed");
-function usagePost(i, seq, ms) {
-  const payload = JSON.stringify({sent:Math.floor(Date.now()/1000), at:1000+i,
+function usagePost(i, seq, ms, at = 1000+i) {
+  const payload = JSON.stringify({sent:Math.floor(Date.now()/1000), at,
     code:"usage", platform:"android", version:"1.0", id:i.toString(16).padStart(32,"0"),
     device:"a".repeat(24), minutes:5, source:"3", seq, apps:[["=example",ms],["B",1000]]});
   const signature = mac(payload,secret).toString("hex");
@@ -55,8 +60,18 @@ for (let i=1;i<=105;i++) assert.ok(usagePost(i,"9",1000).ack);
 assert.ok(usagePost(105,"10",7000).ack);
 assert.ok(usagePost(105,"10",7000).ack);
 assert.ok(usagePost(105,"9",1000).ack);
-assert.equal(usage.length,101);
-assert.equal(usage[1][6],8000);
-assert.equal(usage[100][0].getTime(),1006);
+assert.equal(usage.length,106);
+assert.equal(usage[105][6],8000);
+assert.equal(usage[1][0].getTime(),1001);
 assert.equal(rows[1][6],105);
 console.log("Usage retries, ordering and separate retention passed");
+const midnight = Date.parse("2026-12-31T17:00:00Z");
+assert.ok(usagePost(106,"1",9000,midnight-1).ack);
+usage[106].pop(); // legacy ten-column run
+assert.ok(usagePost(106,"2",14000,midnight).ack);
+assert.ok(usagePost(106,"2",14000,midnight).ack);
+assert.deepEqual(JSON.parse(usage[106][10]),{
+  "2026-12-31":[["=example",9000],["B",1000]],"2027-01-01":[["=example",5000]]
+});
+assert.equal(usage.length,107);
+console.log("Legacy and midnight usage checks passed");

@@ -89,8 +89,12 @@ Mỗi máy giữ tối đa 100 sự kiện chưa xác nhận, bỏ sự kiện c
 
 ### Thời gian dùng ứng dụng trên Personal Hub
 
-Cập nhật bộ nhận [Code.gs](google/Code.gs) trước, sau đó cập nhật server, client và Personal Hub. Khi đã cấu hình chuyển tiếp Google, cùng bảng tính có thêm trang `Usage` giữ 100 lượt gần nhất, độc lập với 100 báo cáo lỗi. Dữ liệu gồm mã thiết bị, nền tảng, phiên bản, mốc đồng bộ, mã lượt, số phút cấp từ xa, tên ứng dụng và thời gian dùng ước tính. Không chia sẻ bảng tính công khai.
+Cập nhật bộ nhận [Code.gs](google/Code.gs) trước, sau đó cập nhật server, client và Personal Hub. Khi đã cấu hình chuyển tiếp Google, cùng bảng tính có thêm trang `Usage` lưu các lượt lâu dài, không tự xóa lượt cũ. Chỉ trang `Errors` giới hạn 100 báo cáo lỗi. Dữ liệu gồm mã thiết bị, nền tảng, phiên bản, mốc đồng bộ, mã lượt, số phút cấp từ xa, tên ứng dụng và thời gian dùng ước tính. Không chia sẻ bảng tính công khai.
 
 Server gửi tổng lũy kế theo mã lượt, thường mỗi hai phút nếu có dữ liệu mới và khi nhận mốc kết thúc. Gửi lại cùng lượt sẽ cập nhật dòng cũ. Không tạo tệp hàng đợi mới trên server. Nếu server khởi động lại trước khi chuyển tiếp thành công, lượt đã kết thúc có thể thiếu trên Google. Dashboard Timer Lock vẫn dùng lịch sử cục bộ sẵn có.
 
 Với lệnh cấp từ xa còn trong lịch sử, tổng thời gian mới ghi nhận của các ứng dụng trong cùng lệnh không vượt số phút cấp. Lượt cấp tại máy dùng đồng hồ của client. Thời gian ở màn hình chính, ứng dụng bị loại trừ, mất mốc hoặc đổi app quá nhanh có thể làm tổng thấp hơn thời gian cấp. Báo cáo cũ vượt giới hạn được đánh dấu để kiểm tra, không sửa ngược dữ liệu.
+
+Với server 2.2.0, cập nhật bản triển khai Apps Script của bộ nhận và các tệp `Config.gs`, `TimerLock.gs`, `Hub.html` trong Personal Hub. Giữ nguyên URL, khóa và bảng tính. Bộ nhận thêm cột K vào `Usage` để lưu phần tăng theo ngày (UTC+7). Lượt cũ còn trong bảng được tính theo ngày cập nhật cuối. Không khôi phục được lượt đã bị ghi đè. Giới hạn dung lượng Google Sheets vẫn áp dụng.
+
+Các kỳ ngày, tháng, năm tính theo giờ Việt Nam tại mốc đồng bộ server. Khi mất mạng hoặc qua nửa đêm, phần phát sinh giữa hai mốc được tính vào ngày của mốc sau. Dữ liệu được tổng hợp riêng từng máy và ứng dụng.
