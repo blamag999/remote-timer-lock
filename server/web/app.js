@@ -168,6 +168,79 @@ function showStatus(status) {
   if (get("ack").textContent !== text) get("ack").textContent = text;
 }
 
+const webappForm = get("webapp-form");
+const webappUrl = get("webapp-url");
+const webappFeedback = get("webapp-feedback");
+let webappBusy = false;
+let webappEnabled = false;
+
+function webappError(code) {
+  if (code === "busy") return "Một lần gửi thử đang chạy. Vui lòng đợi.";
+  if (code === "storage_unavailable") return "Không lưu được cấu hình trên TX3.";
+  if (code === "invalid_request") return "Cần URL triển khai Google Apps Script kết thúc bằng /exec.";
+  if (code === "network") return "TX3 không kết nối được Google. Kiểm tra Internet và DNS.";
+  if (code === "rejected") return "Google không xác nhận ghi. Kiểm tra SHEET_ID, ERROR_SECRET, giờ TX3 và phiên bản triển khai.";
+  if (code === "http_404") return "Không tìm thấy Web App. Kiểm tra lại URL triển khai.";
+  if (code.startsWith("http_")) return "Google trả về HTTP " + code.slice(5) + ".";
+  return "Kiểm tra URL của Timer Lock Receiver và quyền truy cập Anyone.";
+}
+
+function webappButtons() {
+  webappForm.querySelectorAll("button,input").forEach(el => { el.disabled = webappBusy; });
+  get("webapp-test").disabled = get("webapp-disable").disabled = webappBusy || !webappEnabled;
+}
+
+function showWebapp(info) {
+  if (!info) return;
+  webappEnabled = info.enabled;
+  webappButtons();
+  get("webapp-state").textContent = info.enabled
+    ? "Đang bật · …" + info.suffix + "/exec" + (info.signed ? " · HMAC" : "")
+    : info.invalid ? "Cấu hình cũ không hợp lệ" : "Chưa bật";
+  const lines = [];
+  if (info.tested) lines.push("Gửi thử thành công lúc " + format.format(info.tested * 1000));
+  if (info.last) {
+    const type = info.last.kind === "usage" ? "Thời lượng" : "Báo cáo lỗi";
+    lines.push(type + " · " + format.format(info.last.at * 1000) + " · " +
+      (info.last.error ? webappError(info.last.error) : "Google đã xác nhận"));
+  } else if (info.enabled) lines.push("Chưa gửi báo cáo thật từ khi bật hoặc khởi động lại.");
+  if (info.pending) lines.push("Đang gửi hoặc chờ thử lại.");
+  get("webapp-last").textContent = lines.join(" ");
+}
+
+async function configureWebapp(action) {
+  if (webappBusy) return;
+  if (action === "disable" && !confirm("Ngừng chuyển tiếp và xóa URL đã lưu trên dashboard?")) return;
+  const url = action === "save" ? webappUrl.value.trim() : "";
+  webappBusy = true;
+  webappButtons();
+  webappFeedback.textContent = action === "disable" ? "Đang tắt…" : "Đang gửi thử đến Google…";
+  try {
+    const response = await fetch("/api/webapp", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({action, url}), signal:AbortSignal.timeout(30000)
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      webappFeedback.textContent = webappError(result.error || "response");
+      return;
+    }
+    showWebapp(result);
+    if (action !== "test") webappUrl.value = "";
+    webappFeedback.textContent = action === "disable" ? "Đã tắt chuyển tiếp." :
+      action === "save" ? "Đã ghi dòng TEST và lưu URL. Không cần khởi động lại." :
+      "Google đã xác nhận. Xem dòng TEST trong trang Errors.";
+  } catch {
+    webappFeedback.textContent = "Chưa nhận được phản hồi từ TX3. Kiểm tra lại trạng thái.";
+  } finally {
+    webappBusy = false;
+    webappButtons();
+  }
+}
+webappForm.onsubmit = event => { event.preventDefault(); configureWebapp("save"); };
+get("webapp-test").onclick = () => configureWebapp("test");
+get("webapp-disable").onclick = () => configureWebapp("disable");
+
 async function refresh() {
   if (busy || refreshInProgress) return;
   refreshInProgress = true;
@@ -179,6 +252,7 @@ async function refresh() {
     const result = await list.json();
     if (version !== revision) return;
     showDevices(result.devices);
+    if (!webappBusy) showWebapp(result.webapp);
     const wasConnected = connected;
     connected = true;
     if (!wasConnected) get("error").textContent = "";

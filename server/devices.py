@@ -4,6 +4,7 @@ import http.client
 import queue
 import time
 import urllib.request
+import urllib.error
 import logging
 import json
 import re
@@ -23,6 +24,9 @@ def digest(token):
 class DeviceRegistry:
     def __init__(self, previous_state, previous_token=None, clock=None):
         self.relay = None
+        self.webapp_path = previous_state.with_name("webapp.json")
+        self.webapp_lock = threading.Lock()
+        self.webapp_invalid = False
         self.previous_state = previous_state
         self.path = previous_state.with_name("devices.json")
         self.clock = clock
@@ -104,6 +108,67 @@ class DeviceRegistry:
             self.storage_failed = True
             raise
 
+    def load_webapp(self, config):
+        try:
+            if self.webapp_path.exists():
+                url = json.loads(self.webapp_path.read_text(encoding="utf-8"))["url"]
+                secret = ""
+            else:
+                url = config.get("error_webapp")
+                secret = config.get("error_secret", "")
+            if url:
+                self.relay = ErrorRelay(url, secret)
+        except (ValueError, KeyError, OSError, TypeError):
+            self.webapp_invalid = True
+
+    def webapp_status(self):
+        with self.lock:
+            relay = self.relay
+            if not relay:
+                return {"enabled": False, "invalid": self.webapp_invalid}
+            with relay.lock:
+                return dict(enabled=True, suffix=relay.url.split("/")[-2][-6:],
+                            signed=bool(relay.secret), last=relay.last_result,
+                            pending=len(relay.pending), tested=relay.tested)
+
+    def configure_webapp(self, action, url):
+        if action not in ("save", "test", "disable") or not isinstance(url, str):
+            raise ValueError("Bad action")
+        if not self.webapp_lock.acquire(blocking=False):
+            return 409, {"error": "busy"}
+        try:
+            current = self.relay
+            if action == "test":
+                if not current:
+                    raise ValueError("Not configured")
+                candidate = current
+            elif action == "save":
+                candidate = ErrorRelay(url.strip(), start=False)
+            else:
+                candidate = None
+            if candidate:
+                # Compatible with the deployed receiver. One unique sample per manual test.
+                event = dict(device="0"*24, id=secrets.token_hex(16), platform="android",
+                             version="TEST", code="network", detail=0, at=int(time.time()*1000))
+                issue = candidate.send(event)
+                if issue:
+                    return 502, {"error": issue}
+                candidate.tested = time.time()
+            if action != "test":
+                # Service credentials under /etc are read-only. Persist just the override
+                # in the private systemd state directory, including an explicit off switch.
+                write_atomic(self.webapp_path, {"url": candidate.url if candidate else ""})
+                with self.lock:
+                    if current:
+                        current.stop()
+                    self.relay = candidate
+                    self.webapp_invalid = False
+                    if candidate:
+                        candidate.start()
+            return 200, self.webapp_status()
+        finally:
+            self.webapp_lock.release()
+
     def list(self):
         with self.lock:
             return [self.public(entry) for entry in self.entries.values()]
@@ -182,7 +247,7 @@ class ErrorRelay:
     codes = {"network", "pairing", "accessibility_disconnect", "overlay_attach", "overlay_resize",
              "ota_check", "ota_download", "ota_install", "process_exit", "timer_restore"}
 
-    def __init__(self, url, secret=""):
+    def __init__(self, url, secret="", *, start=True):
         if not re.fullmatch(r"https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec", url) or not isinstance(secret, str) or 0 < len(secret) < 32:
             raise ValueError("Invalid Web App configuration")
         self.url, self.secret = url, secret.encode()
@@ -194,7 +259,21 @@ class ErrorRelay:
         self.next_usage = {}
         self.retry_at = 0
         self.failures = 0
+        self.closed = threading.Event()
+        self.last_result = None
+        self.tested = None
+        if start:
+            self.start()
+
+    def start(self):
         threading.Thread(target=self.run, daemon=True).start()
+
+    def stop(self):
+        self.closed.set()
+        try:
+            self.jobs.put_nowait(None)
+        except queue.Full:
+            pass
 
     def offer(self, device, body, result):
         event = body.get("diagnostic")
@@ -251,18 +330,27 @@ class ErrorRelay:
         with urllib.request.build_opener(GoogleRedirect()).open(request, timeout=10) as response:
             return json.loads(response.read(512)) == {"ack": event["id"]}
 
+    def send(self, event):
+        try:
+            return None if self.deliver(event) else "rejected"
+        except urllib.error.HTTPError as exc:
+            return "access" if exc.code in (401, 403) else "http_" + str(exc.code)
+        except (OSError, http.client.HTTPException):
+            return "network"
+        except ValueError:
+            return "response"
+
     def run(self):
-        while True:
+        while not self.closed.is_set():
             event = self.jobs.get()
+            if event is None or self.closed.wait(max(0, self.retry_at - time.monotonic())):
+                self.jobs.task_done()
+                return
             device = event["device"]
-            try:
-                delay = self.retry_at - time.monotonic()
-                if delay > 0:
-                    time.sleep(delay)
-                ok = self.deliver(event)
-            except (OSError, ValueError, http.client.HTTPException):
-                ok = False
+            issue = self.send(event)
+            ok = issue is None
             with self.lock:
+                self.last_result = dict(at=time.time(), kind=event["code"], error=issue)
                 self.pending.discard(device)
                 if ok:
                     if event["code"] != "usage":

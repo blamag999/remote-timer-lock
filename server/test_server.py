@@ -252,6 +252,38 @@ class ControllerTest(unittest.TestCase):
         self.poll(applied=grant, source=grant, stage="waiting", offered=15)
         self.assertEqual(self.controller.status()["state"], "applied")
 
+    def test_webapp_override_is_verified_persistent_and_private(self):
+        url = "https://script.google.com/macros/s/TEST_ONLY/exec"
+        config = {"error_webapp": url, "error_secret": secrets.token_hex(32)}
+        registry = DeviceRegistry(self.state)
+        registry.load_webapp(config)
+        original = registry.relay
+        self.addCleanup(original.stop)
+        for invalid in ("http://script.google.com/macros/s/test/exec", url + "?x", url + "/test",
+                        "https://example.invalid/macros/s/test/exec", url.replace("/exec", "/dev")):
+            with self.assertRaises(ValueError):
+                registry.configure_webapp("save", invalid)
+        with patch.object(ErrorRelay, "deliver", side_effect=[False, TimeoutError(), True, True]) as deliver:
+            self.assertEqual(registry.configure_webapp("save", url)[0], 502)
+            self.assertEqual(registry.configure_webapp("test", "")[1]["error"], "network")
+            self.assertIs(registry.relay, original)
+            self.assertFalse(registry.webapp_path.exists())
+            status, info = registry.configure_webapp("save", "  " + url + " ")
+            self.addCleanup(registry.relay.stop)
+            self.assertEqual(status, 200)
+            self.assertNotIn(url, json.dumps(info))
+            self.assertFalse(info["signed"])
+            self.assertEqual(deliver.call_args.args[0]["version"], "TEST")
+            self.assertTrue(original.closed.is_set())
+            self.assertEqual(registry.configure_webapp("test", "")[0], 200)
+        restored = DeviceRegistry(self.state)
+        restored.load_webapp(config)
+        self.assertEqual(restored.relay.url, url)
+        self.assertFalse(restored.relay.secret)
+        self.assertEqual(restored.configure_webapp("disable", "")[0], 200)
+        restored.load_webapp(config)
+        self.assertIsNone(restored.relay)
+
     def test_http_routes(self):
         registry = DeviceRegistry(self.state, clock=lambda: self.now)
         first = registry.create("Fire phòng khách", "fire-home")
@@ -292,6 +324,16 @@ class ControllerTest(unittest.TestCase):
         self.assertEqual(call("/", listener=device)[0], 404)
         self.assertEqual(call("/api/command", {"minutes": 30}, listener=device)[0], 404)
         origin = f"https://{host}"
+        body = dict(action="save", url="https://script.google.com/macros/s/TEST_ONLY/exec")
+        self.assertEqual(call("/api/webapp", body)[0], 403)
+        self.assertEqual(call("/api/webapp", body, listener=device)[0], 404)
+        self.assertEqual(call("/api/webapp", dict(action="test"), origin=origin)[0], 400)
+        with patch.object(ErrorRelay, "deliver", return_value=True):
+            self.assertEqual(call("/api/webapp", body, origin=origin)[0], 200)
+            listing = json.loads(call("/api/devices")[1])
+            self.assertTrue(listing["webapp"]["enabled"])
+            self.assertNotIn(body["url"], json.dumps(listing))
+            self.assertEqual(call("/api/webapp", dict(action="disable"), origin=origin)[0], 200)
         self.assertEqual(call("/api/command", dict(command, minutes=True), origin=origin)[0], 400)
         self.assertEqual(call("/api/command", command, origin=origin)[0], 200)
         client = "e" * 32

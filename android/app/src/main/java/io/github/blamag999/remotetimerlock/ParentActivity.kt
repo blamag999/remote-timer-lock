@@ -63,6 +63,46 @@ class ParentActivity : Activity() {
     private val worker = Executors.newSingleThreadExecutor()
     private val prefs get() = preferences()
 
+    private var clockLabel: TextView? = null
+    private val clockTick = Runnable { updateClock() }
+
+    private fun showClock() {
+        authorized = false
+        settingsDraft = null
+        captureSettingsDraft = null
+        authDialog?.dismiss()
+        authDialog = null
+        leavingForSettings = false
+        destination = SETTINGS
+        render("Remote Timer Lock", 420)
+        label("Thời gian còn lại", 20f).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(42), 0, 0)
+        }
+        clockLabel = label("", 64f, true).apply {
+            gravity = Gravity.CENTER
+            setTextColor(accent)
+            setSingleLine()
+            setAutoSizeTextTypeUniformWithConfiguration(24, 64, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+            height = dp(112)
+        }
+        button("Cài đặt") { authenticate() }
+        button("Quay lại") { finish() }
+    }
+
+    private fun updateClock() {
+        val label = clockLabel ?: return
+        label.removeCallbacks(clockTick)
+        val left = LockService.active?.countdownMillis() ?: 0L
+        if (left <= 0L) {
+            finish()
+            return
+        }
+        val seconds = (left + 999L) / 1000L
+        label.text = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+        label.postDelayed(clockTick, (left - 1L) % 1000L + 1L)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val metrics = resources.displayMetrics
@@ -76,12 +116,15 @@ class ParentActivity : Activity() {
         window.statusBarColor = accent
         window.navigationBarColor = ink
         destination = intent.getStringExtra(DESTINATION).takeIf { it == GRANT } ?: SETTINGS
-        authenticate()
+        if (!intent.hasExtra(DESTINATION) && (LockService.active?.countdownMillis() ?: 0L) > 0L)
+            showClock()
+        else authenticate()
     }
 
     override fun onResume() {
         super.onResume()
         if (Build.VERSION.SDK_INT < 29) LockService.setParentInForeground(true)
+        updateClock()
         if (leavingForSettings) {
             leavingForSettings = false
             authenticate()
@@ -94,13 +137,16 @@ class ParentActivity : Activity() {
     }
 
     override fun onPause() {
+        clockLabel?.removeCallbacks(clockTick)
         LockService.setParentInForeground(false)
         super.onPause()
     }
 
     override fun onStop() {
         super.onStop()
-        if (authorized && !isFinishing) {
+        if (!isFinishing && (LockService.active?.countdownMillis() ?: 0L) > 0L) {
+            if (clockLabel == null || authDialog != null) showClock()
+        } else if (authorized && !isFinishing) {
             authorized = false
             settingsDraft = null
             captureSettingsDraft = null
@@ -220,7 +266,7 @@ class ParentActivity : Activity() {
                 if (event.action == KeyEvent.ACTION_UP) {
                     authDialog = null
                     dialog.dismiss()
-                    finish()
+                    if (clockLabel == null) finish()
                 }
                 true
             } else false
@@ -317,10 +363,12 @@ class ParentActivity : Activity() {
                     if (matched) {
                         retryAt = 0L
                         hideKeyboard(credential)
-                        authDialog = null
                         card.animateModalExit {
-                            if (!isFinishing && !isDestroyed) dialog.dismiss()
-                            enter()
+                            if (!isFinishing && !isDestroyed && authDialog === dialog) {
+                                authDialog = null
+                                dialog.dismiss()
+                                enter()
+                            }
                         }
                     } else {
                         retryAt = SystemClock.elapsedRealtime() + 30_000L
@@ -341,7 +389,7 @@ class ParentActivity : Activity() {
             hideKeyboard(credential)
             authDialog = null
             dialog.dismiss()
-            finish()
+            if (clockLabel == null) finish()
         }.apply {
             minHeight = dp(56)
             textSize = 17f
@@ -384,6 +432,8 @@ class ParentActivity : Activity() {
     }
 
     private fun enter() {
+        clockLabel?.removeCallbacks(clockTick)
+        clockLabel = null
         authorized = true
         if (destination == GRANT) showGrant() else showSettings()
     }

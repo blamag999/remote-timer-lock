@@ -42,13 +42,15 @@ sudo tailscale serve status
 
 Bộ đếm Android chỉ trừ giờ khi màn hình bật, kể cả khi đang ở màn hình khóa. Tắt màn hình giữ nguyên thời gian còn lại. Khởi động lại quay về trạng thái khóa. Có thể cấp giờ tại chỗ qua **Mở khóa** khi mất mạng.
 
+Trong lượt đang chạy, mở biểu tượng ứng dụng để xem đồng hồ. Chọn **Cài đặt** để nhập mã nếu đã đặt.
+
 Sau khi xác thực, chọn **Cấp thời gian mở khóa** trong Cài đặt hoặc tích **Cấp thời gian mở khóa sau khi lưu** khi thiết lập lần đầu. Chọn 30, 60 hoặc nhập 1–1440 phút. Xác nhận thay thế lượt hiện tại. Đồng hồ chạy khi bấm **Bắt đầu**.
 
 ### Android dùng VPN và máy chủ LAN
 
 Nếu bật VPN khiến thiết bị mất liên lạc, hãy cho phép truy cập LAN trong cấu hình VPN khi chính sách mạng cho phép. Kiểm tra **Lần cuối** trên dashboard trước và sau khi bật VPN. Khi mất kết nối, máy vẫn tự khóa khi hết giờ của lượt đang chạy. Lệnh từ xa phải đợi máy liên lạc lại.
 
-Trong bản nguồn sau 2.2.4, có thể bật **Thiết lập → Điều khiển từ xa → Dùng Wi-Fi trực tiếp cho máy chủ LAN khi bật VPN** rồi chọn **Hoàn tất cài đặt**. Tùy chọn mặc định tắt. Chỉ dùng với Wi-Fi tin cậy vì HTTP truyền token không mã hóa, mạng khác có thể trùng địa chỉ. Khi VPN hoạt động và có đúng một kết nối Wi-Fi phù hợp, app yêu cầu Android gửi riêng thao tác ghép nối và đồng bộ đến IPv4 riêng cùng mạng qua Wi-Fi. Các URL HTTPS và cập nhật OTA vẫn dùng mạng mặc định. VPN chặn LAN hoặc chính sách bắt buộc VPN có thể khiến thao tác này thất bại. Khi ở ngoài mạng nhà, cần đường kết nối hợp lệ đến API thiết bị.
+Từ Android 2.2.5, có thể bật **Thiết lập → Điều khiển từ xa → Dùng Wi-Fi trực tiếp cho máy chủ LAN khi bật VPN** rồi chọn **Hoàn tất cài đặt**. Tùy chọn mặc định tắt. Chỉ dùng với Wi-Fi tin cậy vì HTTP truyền token không mã hóa, mạng khác có thể trùng địa chỉ. Khi VPN hoạt động và có đúng một kết nối Wi-Fi phù hợp, app yêu cầu Android gửi riêng thao tác ghép nối và đồng bộ đến IPv4 riêng cùng mạng qua Wi-Fi. Các URL HTTPS và cập nhật OTA vẫn dùng mạng mặc định. VPN chặn LAN hoặc chính sách bắt buộc VPN có thể khiến thao tác này thất bại. Khi ở ngoài mạng nhà, cần đường kết nối hợp lệ đến API thiết bị.
 
 ## 3. Thử nghiệm nhanh trên thiết bị
 
@@ -76,15 +78,9 @@ Android và Windows gửi mã lỗi theo nhịp liên lạc hiện có. Server c
 1. Tạo Google Sheet riêng tư mới. Sao chép ID nằm giữa `/d/` và `/edit` trên thanh địa chỉ. Mở **Tiện ích mở rộng → Apps Script** và dán nội dung [Code.gs](google/Code.gs).
 2. Trong **Project Settings → Script properties**, đặt `SHEET_ID` bằng ID vừa lấy. Để gửi không khóa, bỏ `ERROR_SECRET` nếu đã tạo. Không cần OAuth trên TX3.
 3. Chọn **Deploy → New deployment → Web app**. Chạy với tư cách **Me**, quyền **Anyone** để TX3 gửi POST. Cấp quyền Google Sheets khi được hỏi. Với deployment hiện có, chọn **Manage deployments → Edit → New version → Deploy** để giữ URL. Không công khai bảng tính. Personal Hub chạy trong project riêng với **Only myself** và `OWNER_EMAIL`.
-4. Cập nhật server lên 2.2.1 trở lên trước khi bỏ khóa. Trong `/etc/remote-timer-lock/config.json`, giữ các trường cấu hình khác, bỏ `error_secret` và thêm trường sau với URL kết thúc bằng `/exec`.
-
-   ```json
-   {
-     "error_webapp": "URL_WEB_APP_CUA_BAN"
-   }
-   ```
-
-5. Đồng bộ giờ hệ thống và chạy `sudo systemctl restart remote-timer-lock`. Thử cấp thời gian, mở một ứng dụng và đợi vài lần đồng bộ. Xem trang `Usage` trong Google Sheets hoặc Personal Hub. Để ngừng chuyển tiếp, bỏ `error_webapp` và khởi động lại dịch vụ.
+4. Cập nhật server lên 2.2.2. Trong dashboard TX3, mở **Báo cáo Google Sheets**, dán URL triển khai của **Timer Lock Receiver** kết thúc bằng `/exec` và chọn **Gửi thử và lưu**. Mỗi lần thử tạo một dòng chẩn đoán có phiên bản `TEST`, loại `network` và mã máy toàn số 0 trong trang `Errors`. Đây là dòng thử kết nối của server, không phải lỗi Android. Nút **Thử URL đã lưu** dùng lại địa chỉ hiện tại.
+5. Khi Google xác nhận, URL mới có hiệu lực ngay. Cấu hình từ dashboard nằm trong `webapp.json` ở thư mục trạng thái riêng của dịch vụ, được ưu tiên hơn cấu hình SSH. **Tắt gửi** xóa URL trên dashboard và tiếp tục vô hiệu hóa chuyển tiếp sau khi khởi động lại, dù cấu hình cũ còn trong `config.json`. Lưu URL mới qua dashboard luôn dùng chế độ không khóa.
+6. Kiểm tra **Lần cuối** trên thiết bị, cấp một lượt và dùng ứng dụng vài phút. Dòng trạng thái gửi thật hiển thị thời gian, loại dữ liệu và kết quả gần nhất kể từ khi bật hoặc khởi động lại. Gửi thử thành công chỉ xác nhận đường TX3 đến Google. Khi máy không liên lạc với TX3, kiểm tra Wi-Fi, VPN và dịch vụ trợ năng. Khi Google từ chối, kiểm tra `SHEET_ID`, quyền **Anyone**, phiên bản đã triển khai, đồng hồ hệ thống và cấu hình khóa.
 
 **Giữ kín URL nhận.** Bất kỳ ai biết URL đều có thể gửi dữ liệu giả hoặc làm cạn hạn mức Apps Script khi dùng chế độ không khóa. Bộ nhận chỉ phản hồi mã xác nhận, không cung cấp lịch sử. Trong Personal Hub, đặt `TIMERLOCK_SHEET_ID` bằng ID trên. Không dùng URL nhận làm `TIMERLOCK_URL`. Trường này chỉ dành cho trang quản trị Tailscale.
 

@@ -96,6 +96,25 @@
           <tbody id="usage-history"></tbody></table>
       </div>
     </section>
+    <section class="history" aria-labelledby="webapp-title">
+      <div class="heading">
+        <h2 id="webapp-title">Báo cáo Google Sheets</h2>
+        <p id="webapp-state">Đang kiểm tra…</p>
+      </div>
+      <p id="webapp-last"></p>
+      <form id="webapp-form" autocomplete="off">
+        <label for="webapp-url">URL Web App của Timer Lock Receiver</label>
+        <input id="webapp-url" type="url" autocomplete="off" autocapitalize="none" spellcheck="false"
+          required maxlength="512" placeholder="https://script.google.com/macros/s/…/exec">
+        <p>Dán URL nhận của bạn. Mỗi lần thử tạo một dòng TEST trong Errors. Chỉ lưu sau khi Google xác nhận. URL mới dùng chế độ không khóa.</p>
+        <div class="device-actions">
+          <button class="primary" type="submit">Gửi thử và lưu</button>
+          <button type="button" id="webapp-test" disabled>Thử URL đã lưu</button>
+          <button type="button" id="webapp-disable" class="danger" disabled>Tắt gửi</button>
+        </div>
+        <p id="webapp-feedback" role="status"></p>
+      </form>
+    </section>
     <section class="server-update" aria-labelledby="server-update-title">
       <div class="heading">
         <h2 id="server-update-title">Cập nhật máy chủ</h2>

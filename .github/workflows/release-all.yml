@@ -58,7 +58,7 @@ jobs:
             delivery/android-signing-public.pem \
             --target "${{ github.sha }}" \
             --title "Timer Lock Android $version" \
-            --notes "APK ký bằng cùng chứng chỉ với Remote Timer Lock 2.0.1 để nâng cấp OTA tại chỗ."
+            --notes "Mở ứng dụng trong lượt để xem đồng hồ mà không cần nhập mã. Cài đặt vẫn được bảo vệ. Thử lại khi đổi mạng và hỗ trợ tùy chọn Wi-Fi trực tiếp cho máy chủ cùng mạng LAN khi bật VPN. Chỉ bật trên Wi-Fi tin cậy."
 
   server:
     if: github.ref == 'refs/heads/main' && (inputs.component == 'all' || inputs.component == 'server')

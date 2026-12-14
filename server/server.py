@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from controller import Controller
-from devices import DeviceRegistry, ErrorRelay
+from devices import DeviceRegistry
 from updates import Updates
 
 PRIVATE_LAN = tuple(IPv4Network(cidr) for cidr in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"))
@@ -53,7 +53,8 @@ class Handler(BaseHTTPRequestHandler):
             updates = getattr(self.server, "updates", None)
             return self.reply(200, updates.status()) if updates else self.reply(404, {"error": "not_found"})
         if self.path == "/api/devices":
-            return self.reply(200, {"devices": self.server.registry.list()})
+            return self.reply(200, {"devices": self.server.registry.list(),
+                                    "webapp": self.server.registry.webapp_status()})
         if self.path == "/api/history":
             try:
                 return self.reply(200, {"history": self.server.registry.history()})
@@ -73,7 +74,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         paths = {"admin": ("/api/command", "/api/devices", "/api/device-name", "/api/device-token", "/api/device-unpair",
-                           "/api/update-check", "/api/update-install"),
+                           "/api/update-check", "/api/update-install", "/api/webapp"),
                  "device": ("/api/poll", "/api/register")}
         if self.path not in paths[self.server.role]:
             return self.reply(404, {"error": "not_found"})
@@ -99,6 +100,9 @@ class Handler(BaseHTTPRequestHandler):
                 if status == 412:
                     return self.reply(status, {"error": "pairing_required"})
                 return self.reply(200, result)
+            if self.path == "/api/webapp":
+                status, result = self.server.registry.configure_webapp(body["action"], body.get("url", ""))
+                return self.reply(status, result)
             if self.path in ("/api/update-check", "/api/update-install"):
                 updates = getattr(self.server, "updates", None)
                 if not updates:
@@ -143,11 +147,7 @@ def main():
     device_port = config.get("device_port", admin_port + 1)
     device_bind = validate_device_bind(config.get("device_bind", "127.0.0.1"))
     registry = DeviceRegistry(args.state, config.get("device_token"))
-    if config.get("error_webapp"):
-        try:
-            registry.relay = ErrorRelay(config["error_webapp"], config.get("error_secret", ""))
-        except (ValueError, TypeError):
-            print("Invalid Google Web App configuration. Error forwarding disabled.", flush=True)
+    registry.load_webapp(config)
     stop = threading.Event()
     with ThreadingHTTPServer(("127.0.0.1", admin_port), Handler) as server, \
             ThreadingHTTPServer((device_bind, device_port), Handler) as device_server:

@@ -233,6 +233,8 @@ class LockService : AccessibilityService() {
         requestPoll()
     }
 
+    internal fun countdownMillis(): Long = timer.millisLeft()
+
     internal fun prepareLocal(minutes: Int) {
         sampleUsage(end = true)
         timer.prepare(minutes)
