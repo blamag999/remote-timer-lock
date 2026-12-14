@@ -490,8 +490,9 @@ class LockService : AccessibilityService() {
             val position = IntArray(2)
             view.getLocationOnScreen(position)
             val bottom = if (Build.VERSION.SDK_INT >= 30) {
-                windows.currentWindowMetrics.windowInsets.getInsetsIgnoringVisibility(
-                    WindowInsets.Type.navigationBars() or WindowInsets.Type.systemGestures()).bottom
+                val types = WindowInsets.Type.navigationBars() or WindowInsets.Type.systemGestures()
+                runCatching { windows.currentWindowMetrics.windowInsets.getInsetsIgnoringVisibility(types).bottom }
+                    .getOrElse { view.rootWindowInsets?.getInsetsIgnoringVisibility(types)?.bottom ?: 0 }
             } else {
                 @Suppress("DEPRECATION")
                 (view.rootWindowInsets?.stableInsetBottom ?: 0)
@@ -503,7 +504,11 @@ class LockService : AccessibilityService() {
             val available = size.y - position[1] - reserved
             if (reserved > 0 && available in 1 until view.height) {
                 params.height = available
-                windows.updateViewLayout(view, params)
+                try {
+                    windows.updateViewLayout(view, params)
+                } catch (error: RuntimeException) {
+                    android.util.Log.w("LockService", "Cannot resize overlay", error)
+                }
             }
         }
         if (attach(scroll, params)) panel.fadeIn()
@@ -528,7 +533,8 @@ class LockService : AccessibilityService() {
             windows.addView(view, params)
             overlay = view
             true
-        } catch (_: RuntimeException) {
+        } catch (error: RuntimeException) {
+            android.util.Log.w("LockService", "Cannot attach overlay", error)
             false
         }
     }
@@ -582,7 +588,11 @@ class LockService : AccessibilityService() {
 
     companion object {
         internal var active: LockService? = null
-            private set
+            private set(value) {
+                field = value
+                connectionListeners.toList().forEach { it() }
+            }
+        internal val connectionListeners = mutableSetOf<() -> Unit>()
         private var parentInForeground = false
 
         internal fun setParentInForeground(visible: Boolean) {

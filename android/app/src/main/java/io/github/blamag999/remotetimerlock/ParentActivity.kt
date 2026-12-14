@@ -24,6 +24,8 @@ import android.text.InputFilter
 import android.text.TextWatcher
 import android.text.Editable
 import android.text.method.PasswordTransformationMethod
+import android.app.ActivityManager
+import android.app.ApplicationExitInfo
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -433,7 +435,7 @@ class ParentActivity : Activity() {
             if (minutes == null || minutes !in 1..1440) {
                 status.text = if (number.text.isEmpty()) "Nhập số phút tùy chỉnh." else "Nhập từ 1 đến 1440 phút."
             } else if (service == null) {
-                status.text = "Hãy bật dịch vụ trợ năng trong Cài đặt."
+                status.text = serviceState()
             } else {
                 service.prepareLocal(minutes)
                 finish()
@@ -456,6 +458,67 @@ class ParentActivity : Activity() {
         }
     }
 
+    private fun serviceState(): String {
+        if (LockService.active != null) return "Đã kết nối"
+        val enabled = try {
+            Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+        } catch (_: SecurityException) {
+            return "Chưa kết nối. Hãy kiểm tra cài đặt trợ năng."
+        }
+        val component = ComponentName(this, LockService::class.java)
+        return if (enabled.orEmpty().split(':').any { ComponentName.unflattenFromString(it) == component }) {
+            "Đã bật nhưng chưa kết nối. Nếu vẫn vậy sau vài giây, hãy tắt rồi bật lại dịch vụ trợ năng."
+        } else "Chưa bật dịch vụ trợ năng trong Cài đặt."
+    }
+
+    private fun showServiceStatus() {
+        val state = label("", bold = true)
+        val update = { state.text = "Dịch vụ trợ năng · ${serviceState()}" }
+        state.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(view: View) {
+                LockService.connectionListeners.add(update)
+                update()
+            }
+            override fun onViewDetachedFromWindow(view: View) {
+                LockService.connectionListeners.remove(update)
+            }
+        })
+        if (state.isAttachedToWindow) {
+            LockService.connectionListeners.add(update)
+            update()
+        }
+        if (Build.VERSION.SDK_INT < 30) return
+        val history = label("", 14f).apply { visibility = View.GONE }
+        button("Xem lần dừng ứng dụng gần nhất") {
+            worker.execute {
+                val exit = runCatching {
+                    getSystemService(ActivityManager::class.java)
+                        .getHistoricalProcessExitReasons(packageName, 0, 1).firstOrNull()
+                }.getOrNull()
+                val message = if (exit == null) "Không có dữ liệu từ Android." else {
+                    val reason = when (exit.reason) {
+                        ApplicationExitInfo.REASON_CRASH, ApplicationExitInfo.REASON_CRASH_NATIVE -> "ứng dụng gặp lỗi"
+                        ApplicationExitInfo.REASON_ANR -> "ứng dụng không phản hồi"
+                        ApplicationExitInfo.REASON_LOW_MEMORY -> "thiếu bộ nhớ"
+                        ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "dùng quá nhiều tài nguyên"
+                        ApplicationExitInfo.REASON_USER_REQUESTED -> "dừng theo yêu cầu người dùng hoặc hệ thống"
+                        ApplicationExitInfo.REASON_PACKAGE_UPDATED -> "cập nhật ứng dụng"
+                        else -> "mã Android ${exit.reason}"
+                    }
+                    val time = java.text.DateFormat.getDateTimeInstance().format(java.util.Date(exit.timestamp))
+                    "Ứng dụng dừng lúc $time do $reason. Thời điểm này có thể khác lúc mất trợ năng."
+                }
+                runOnUiThread {
+                    if (authorized && history.isAttachedToWindow) {
+                        history.text = message
+                        history.visibility = View.VISIBLE
+                        update()
+                    }
+                }
+            }
+        }
+    }
+
     private fun showSettings() {
         render("Thiết lập nguyên tắc")
         val tabs = LinearLayout(this)
@@ -474,8 +537,7 @@ class ParentActivity : Activity() {
             showLockAndUpdate()
             return
         }
-        val serviceStatus = if (LockService.active != null) "Đang bật" else "Đang tắt"
-        label("Dịch vụ trợ năng · $serviceStatus", bold = true)
+        showServiceStatus()
         button("Mở cài đặt trợ năng") {
             openSystem(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
@@ -545,7 +607,7 @@ class ParentActivity : Activity() {
             if (!authorized || saving) return@button
             val service = LockService.active
             if (service == null) {
-                status.text = "Bật dịch vụ trợ năng trước khi hoàn tất."
+                status.text = serviceState()
                 return@button
             }
             val enteredUrl = url.text.toString().trim()

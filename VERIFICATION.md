@@ -1,5 +1,6 @@
 # Kiểm thử ngày 14/12/2026
 
+- Sau khi tách trạng thái công tắc trợ năng và kết nối dịch vụ, chạy lại AAPT2, biên dịch Kotlin SDK 34, TimerStateCheck và PollPacingCheck đều đạt. Chưa kiểm tra trực tiếp trên MIUI. Khi tái hiện, đối chiếu giờ mất kết nối với mục Thiết lập → Xem lần dừng ứng dụng gần nhất (Android 11 trở lên). Android có thể ngắt dịch vụ mà tiến trình vẫn chạy.
 - AAPT2 xử lý tài nguyên và manifest, Kotlin biên dịch với SDK 34. TimerStateCheck và PollPacingCheck đạt. Mô phỏng khôi phục lượt tạm dừng trước và sau khi bật màn hình, giữ chính xác 12.345 ms rồi hết giờ.
 - ADB không thấy thiết bị. Chưa thử ROM thật, mất mạng, dịch vụ bị dừng khi ngủ, xác nhận OTA hoặc thao tác ba nút và cử chỉ. Chưa đóng gói APK hay phát hành.
 
