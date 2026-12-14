@@ -68,18 +68,21 @@ Trên Windows có thể dùng `android/build-offline.ps1`. Chi tiết kết qu�
 Android và Windows gửi mã lỗi theo nhịp liên lạc hiện có. Server chuyển tiếp trong RAM, không ghi báo cáo vào tệp trạng thái. Google Sheets giữ tối đa **100 báo cáo nhận gần nhất của tất cả thiết bị** trong trang tính `Errors`. Giới hạn áp dụng cho các dòng dữ liệu đang hiển thị trong bảng, không kiểm soát lịch sử phiên bản của Google. Không cần mở dashboard.
 
 1. Tạo Google Sheet riêng tư mới. Sao chép ID nằm giữa `/d/` và `/edit` trên thanh địa chỉ. Mở **Tiện ích mở rộng → Apps Script** và dán nội dung [Code.gs](google/Code.gs).
-2. Tạo khóa ngẫu nhiên bằng `openssl rand -hex 32`. Mở **Project Settings → Script properties** và đặt `SHEET_ID` bằng ID vừa lấy, `ERROR_SECRET` bằng khóa. Không gửi khóa qua chat, không đưa vào mã nguồn.
-3. Chọn **Deploy → New deployment → Web app**. Chạy với tư cách chủ sở hữu và cho phép **Anyone** truy cập URL để server gọi được. Cấp quyền Google Sheets khi được hỏi. Web App chỉ nhận POST có chữ ký HMAC hợp lệ trong 5 phút. Giữ bảng tính ở chế độ riêng tư. Nếu tổ chức chặn truy cập ẩn danh, không dùng cấu hình này.
-4. Sao chép URL triển khai kết thúc bằng `/exec`. Thêm hai trường sau vào đối tượng JSON hiện có trong `/etc/remote-timer-lock/config.json`, giữ nguyên các trường khác và thay giá trị mẫu tại máy chủ.
+2. Trong **Project Settings → Script properties**, đặt `SHEET_ID` bằng ID vừa lấy. Để gửi không khóa, bỏ `ERROR_SECRET` nếu đã tạo. Không cần OAuth trên TX3.
+3. Chọn **Deploy → New deployment → Web app**. Chạy với tư cách **Me**, quyền **Anyone** để TX3 gửi POST. Cấp quyền Google Sheets khi được hỏi. Với deployment hiện có, chọn **Manage deployments → Edit → New version → Deploy** để giữ URL. Không công khai bảng tính. Personal Hub chạy trong project riêng với **Only myself** và `OWNER_EMAIL`.
+4. Bản server 2.2.0 đã phát hành yêu cầu khóa. Cần cập nhật server có hỗ trợ gửi không khóa trước khi bỏ khóa. Trong `/etc/remote-timer-lock/config.json`, giữ các trường cấu hình khác, bỏ `error_secret` và thêm trường sau với URL kết thúc bằng `/exec`.
 
    ```json
    {
-     "error_webapp": "URL_WEB_APP_CUA_BAN",
-     "error_secret": "KHOA_NGAU_NHIEN_CUA_BAN"
+     "error_webapp": "URL_WEB_APP_CUA_BAN"
    }
    ```
 
-5. Đồng bộ giờ hệ thống và chạy `sudo systemctl restart remote-timer-lock`. Sau khi cài client và server hỗ trợ tính năng này, thử ngắt mạng thiết bị qua một lần đồng bộ rồi nối lại. Kiểm tra dòng `network` trên trang `Errors` và đối chiếu **Mã thiết bị** trên dashboard. Để tắt chuyển tiếp, bỏ hai trường trên rồi khởi động lại dịch vụ.
+5. Đồng bộ giờ hệ thống và chạy `sudo systemctl restart remote-timer-lock`. Thử cấp thời gian, mở một ứng dụng và đợi vài lần đồng bộ. Xem trang `Usage` trong Google Sheets hoặc Personal Hub. Để ngừng chuyển tiếp, bỏ `error_webapp` và khởi động lại dịch vụ.
+
+**Giữ kín URL nhận.** Bất kỳ ai biết URL đều có thể gửi dữ liệu giả hoặc làm cạn hạn mức Apps Script khi dùng chế độ không khóa. Bộ nhận chỉ phản hồi mã xác nhận, không cung cấp lịch sử. Trong Personal Hub, đặt `TIMERLOCK_SHEET_ID` bằng ID trên. Không dùng URL nhận làm `TIMERLOCK_URL`. Trường này chỉ dành cho trang quản trị Tailscale.
+
+Hệ thống cũ có thể tiếp tục dùng HMAC bằng cách giữ cùng khóa ít nhất 32 ký tự ở cả `ERROR_SECRET` và `error_secret`. Bộ nhận có khóa sẽ từ chối yêu cầu thiếu chữ ký.
 
 Mỗi máy giữ tối đa 100 sự kiện chưa xác nhận, bỏ sự kiện cũ nhất khi đầy. Khi không có cấu hình Google hoặc Google không phản hồi, máy vẫn giữ hàng đợi. Khi đổi máy chủ hoặc token, hàng đợi cũ bị xóa. Các lỗi giống nhau liên tiếp được gộp trong 5 phút. Báo cáo gồm ID ngẫu nhiên, mã thiết bị, nền tảng, phiên bản client lúc gửi, thời điểm, loại sự kiện và mã số. Không gửi tên máy, URL, token, PIN hay nội dung ngoại lệ.
 

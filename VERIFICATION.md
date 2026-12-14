@@ -1,5 +1,7 @@
 # Kiểm thử ngày 14/12/2026
 
+- Sau OTA, chế độ không khóa đạt 19/19 kiểm thử server. Node mô phỏng ghi lỗi và lượt sử dụng không khóa, kiểm tra tương thích HMAC và chạy lại kiểm thử Personal Hub. Chưa triển khai Google thật, chưa phát hành thay đổi này qua OTA.
+
 - Sau OTA, kiểm thử Node xác nhận bộ nhận lưu hơn 100 lượt và vẫn giới hạn 100 lỗi. Mô phỏng lượt cũ qua giao thừa, gửi trùng và dữ liệu Hub 522 lượt trên hai máy. Kiểm thử Chromium 375 và 1280 px với dữ liệu mô phỏng. Chưa triển khai vào tài khoản Google thật.
 
 - Đã phát hành server 2.2.0 và Windows 1.1.0 từ bd00b19, Android 2.2.4 (11) từ c0ab3f0 sau khi thêm cấp thời gian trong Cài đặt. Cả ba release đều immutable và có đủ tệp. APK tải lại khớp SHA-256 trên GitHub, cùng chứng chỉ với 2.2.3 và có hai nhãn cấp thời gian trong DEX. Đã so khớp nội dung gói server với mã nguồn. Quy trình phát hành kiểm tra khóa OTA và chứng chỉ Windows so với bản trước. Chưa cài lên thiết bị thật hay triển khai Apps Script.

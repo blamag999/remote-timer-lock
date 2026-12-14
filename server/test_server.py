@@ -35,6 +35,23 @@ class ControllerTest(unittest.TestCase):
     def poll(self, **options):
         return self.controller.poll(self.payload(**options))
 
+    def test_webapp_without_secret(self):
+        import io
+        url = "https://script.google.com/macros/s/TEST_ONLY/exec"
+        with patch("devices.threading.Thread.start"):
+            relay = ErrorRelay(url)
+            with self.assertRaises(ValueError):
+                ErrorRelay(url, "short")
+        with patch("devices.urllib.request.build_opener") as opener:
+            for code in ("network", "usage"):
+                event = dict(id=secrets.token_hex(16), code=code)
+                request = opener.return_value.open
+                request.return_value = io.BytesIO(json.dumps({"ack": event["id"]}).encode())
+                self.assertTrue(relay.deliver(event))
+                data = json.loads(request.call_args.args[0].data)
+                self.assertEqual(set(data), {"payload"})
+                self.assertEqual(json.loads(data["payload"])["code"], code)
+
     def test_error_signature_and_receipt(self):
         import hmac
         import io

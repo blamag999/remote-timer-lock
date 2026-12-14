@@ -7,16 +7,25 @@ function doPost(e) {
     const props = PropertiesService.getScriptProperties();
     const secret = props.getProperty("ERROR_SECRET");
     const {payload, signature} = JSON.parse(e.postData.contents);
-    if (!secret || secret.length < 32 || typeof payload !== "string") return reply({});
-    const mac = Utilities.computeHmacSha256Signature(payload, secret, Utilities.Charset.UTF_8)
-      .map(b => (b & 255).toString(16).padStart(2, "0")).join("");
-    if (mac !== signature) return reply({});
+    if (!props.getProperty("SHEET_ID") || typeof payload !== "string") return reply({});
+    // Existing signed installations continue to require their configured key.
+    if (secret) {
+      if (secret.length < 32) return reply({});
+      const mac = Utilities.computeHmacSha256Signature(payload, secret, Utilities.Charset.UTF_8)
+        .map(b => (b & 255).toString(16).padStart(2, "0")).join("");
+      if (mac !== signature) return reply({});
+    } else if (signature !== undefined) return reply({});
     const r = JSON.parse(payload);
+    const codes = ["network","pairing","accessibility_disconnect","overlay_attach","overlay_resize",
+      "ota_check","ota_download","ota_install","process_exit","timer_restore","usage"];
     if (!Number.isInteger(r.sent) || Math.abs(Date.now() / 1000 - r.sent) > 300 ||
-        !/^[a-f0-9]{32}$/.test(r.id) || !/^[a-f0-9]{24}$/.test(r.device) ||
-        !/^[a-z_]{1,40}$/.test(r.code) || !["windows", "android"].includes(r.platform) ||
-        !/^[a-zA-Z0-9.+_-]{1,32}$/.test(r.version) ||
-        !Number.isInteger(r.at) || (r.code !== "usage" && !Number.isInteger(r.detail))) return reply({});
+        typeof r.id !== "string" || !/^[a-f0-9]{32}$/.test(r.id) ||
+        typeof r.device !== "string" || !/^[a-f0-9]{24}$/.test(r.device) ||
+        !codes.includes(r.code) || !["windows", "android"].includes(r.platform) ||
+        typeof r.version !== "string" || !/^[a-zA-Z0-9.+_-]{1,32}$/.test(r.version) ||
+        !Number.isInteger(r.at) || r.at <= 0 || r.at >= 1e13 ||
+        (r.code !== "usage" && (!Number.isInteger(r.detail) || r.detail < -100 || r.detail > 65535)))
+      return reply({});
     const lock = LockService.getScriptLock();
     if (!lock.tryLock(5000)) return reply({});
     try {
@@ -49,7 +58,7 @@ function doPost(e) {
 
 // One cumulative snapshot per device and unlock run. Never add retries to totals.
 function storeUsage_(book, r) {
-  if (typeof r.seq !== "string" || !/^[0-9]{1,19}$/.test(r.source) ||
+  if (typeof r.seq !== "string" || typeof r.source !== "string" || !/^[0-9]{1,19}$/.test(r.source) ||
       !Number.isInteger(r.minutes) || r.minutes < 0 || r.minutes > 1440 ||
       !/^[1-9][0-9]{0,18}$/.test(r.seq) || !Array.isArray(r.apps) ||
       !r.apps.length || r.apps.length > 100 || !r.apps.every(pair =>

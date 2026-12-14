@@ -27,10 +27,11 @@ const createSheet = rows => ({
 });
 const sheetRows = rows, usage = [];
 const sheet = createSheet(rows), usageSheet = createSheet(usage);
+let configuredSecret = secret;
 const context = {
   Date: Clock,
   Utilities: {computeHmacSha256Signature: (s,k) => [...mac(s,k)], Charset: {}},
-  PropertiesService: {getScriptProperties: () => ({getProperty: () => secret})},
+  PropertiesService: {getScriptProperties: () => ({getProperty: key => key==="ERROR_SECRET" ? configuredSecret : "test"})},
   LockService: {getScriptLock: () => ({tryLock: () => true, releaseLock() {}})},
   SpreadsheetApp: {openById: () => ({getSheetByName: name => name === "Usage" ? usageSheet : sheet}), flush() {}},
   ContentService: {createTextOutput: s => ({setMimeType: () => JSON.parse(s)}), MimeType: {}}
@@ -53,7 +54,7 @@ function usagePost(i, seq, ms, at = 1000+i) {
   const payload = JSON.stringify({sent:Math.floor(Date.now()/1000), at,
     code:"usage", platform:"android", version:"1.0", id:i.toString(16).padStart(32,"0"),
     device:"a".repeat(24), minutes:5, source:"3", seq, apps:[["=example",ms],["B",1000]]});
-  const signature = mac(payload,secret).toString("hex");
+  const signature = configuredSecret ? mac(payload,secret).toString("hex") : undefined;
   return context.doPost({postData:{contents:JSON.stringify({payload,signature})}});
 }
 for (let i=1;i<=105;i++) assert.ok(usagePost(i,"9",1000).ack);
@@ -75,3 +76,19 @@ assert.deepEqual(JSON.parse(usage[106][10]),{
 });
 assert.equal(usage.length,107);
 console.log("Legacy and midnight usage checks passed");
+
+function unsigned(code) {
+  const payload = JSON.stringify({sent:Math.floor(Date.now()/1000), id:"b".repeat(32),
+    device:"a".repeat(24), code, at:Date.now(), platform:"android", version:"2.2.4",detail:0});
+  return context.doPost({postData:{contents:JSON.stringify({payload})}});
+}
+assert.deepEqual(unsigned("network"),{});
+configuredSecret = null;
+assert.deepEqual(unsigned("unknown"),{});
+assert.deepEqual(unsigned("network"),{ack:"b".repeat(32)});
+assert.ok(usagePost(107,"1",9000).ack);
+assert.equal(rows.length,101);
+assert.equal(usage.length,108);
+configuredSecret = "short";
+assert.deepEqual(unsigned("network"),{});
+console.log("Unsigned errors and usage, signed compatibility and validation passed");

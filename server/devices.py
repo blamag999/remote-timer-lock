@@ -182,8 +182,8 @@ class ErrorRelay:
     codes = {"network", "pairing", "accessibility_disconnect", "overlay_attach", "overlay_resize",
              "ota_check", "ota_download", "ota_install", "process_exit", "timer_restore"}
 
-    def __init__(self, url, secret):
-        if not re.fullmatch(r"https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec", url) or not isinstance(secret, str) or len(secret) < 32:
+    def __init__(self, url, secret=""):
+        if not re.fullmatch(r"https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec", url) or not isinstance(secret, str) or 0 < len(secret) < 32:
             raise ValueError("Invalid Web App configuration")
         self.url, self.secret = url, secret.encode()
         self.lock = threading.Lock()
@@ -243,8 +243,10 @@ class ErrorRelay:
 
     def deliver(self, event):
         payload = json.dumps(dict(event, sent=int(time.time())), separators=(",", ":"))
-        signature = hmac.new(self.secret, payload.encode(), "sha256").hexdigest()
-        data = json.dumps(dict(payload=payload, signature=signature)).encode()
+        envelope = {"payload": payload}
+        if self.secret:
+            envelope["signature"] = hmac.new(self.secret, payload.encode(), "sha256").hexdigest()
+        data = json.dumps(envelope).encode()
         request = urllib.request.Request(self.url, data, {"Content-Type": "application/json"})
         with urllib.request.build_opener(GoogleRedirect()).open(request, timeout=10) as response:
             return json.loads(response.read(512)) == {"ack": event["id"]}
