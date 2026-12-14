@@ -627,6 +627,7 @@ class ParentActivity : Activity() {
             if (interval.text.isNotEmpty() && !saveInterval()) return@button
             val changed = endpoint?.url.orEmpty() != previousUrl || endpoint?.token.orEmpty() != previousToken
             val edit = prefs.edit().putBoolean("configured", true)
+            if (changed) edit.remove("diagnostics").putLong("last_exit", System.currentTimeMillis())
             if (endpoint == null) edit.remove("url").remove("token")
             else edit.putString("url", endpoint.url).putString("token", endpoint.token)
             if (endpoint?.token.orEmpty() != previousToken) edit.remove("applied").remove("source")
@@ -733,6 +734,7 @@ class ParentActivity : Activity() {
                         session?.use { runCatching { it.abandon() } }
                         return@runOnUiThread
                     }
+                    if (result.isFailure) recordError("ota_download")
                     status.text = if (result.isSuccess) "Xác nhận trên Android."
                         else (result.exceptionOrNull() as? ApkUpdateException)?.message ?: "Không tải hoặc xác minh được APK."
                     session?.use {
@@ -741,6 +743,7 @@ class ParentActivity : Activity() {
                     }
                     if (result.isSuccess) {
                         runCatching { startActivity(apkInstallIntent()) }.onFailure {
+                            recordError("ota_install")
                             status.text = "Không mở được trình cài APK."
                         }
                     }
@@ -757,6 +760,7 @@ class ParentActivity : Activity() {
                 runOnUiThread {
                     updating = false
                     if (isFinishing || isDestroyed || !authorized || !status.isAttachedToWindow) return@runOnUiThread
+                    if (result.isFailure) recordError("ota_check")
                     availableApk = result.getOrNull()
                     update.visibility = if (availableApk == null) android.view.View.INVISIBLE else android.view.View.VISIBLE
                     status.text = when {

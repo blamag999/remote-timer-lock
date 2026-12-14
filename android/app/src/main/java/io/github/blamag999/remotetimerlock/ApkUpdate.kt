@@ -251,6 +251,7 @@ class InstallResult : BroadcastReceiver() {
                 context.startActivity(prompt.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }.isSuccess) return
         }
+        context.recordError("ota_install", status)
         Toast.makeText(context, "Không cài được bản cập nhật (mã Android $status).", Toast.LENGTH_LONG).show()
     }
 }

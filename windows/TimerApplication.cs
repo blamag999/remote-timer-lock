@@ -161,6 +161,7 @@ internal sealed class TimerApplication : ApplicationContext
             InvalidOperationException or System.Text.Json.JsonException or OperationCanceledException or KeyNotFoundException)
         {
             if (!active) return;
+            if (failures == 0) client.RecordError(error is PairingException ? "pairing" : "network");
             failures = Math.Min(4, failures + 1);
             retryAt = Now + Math.Min(240_000L, settings.PollSeconds * 1000L * (1 << failures));
             if (error is PairingException)
@@ -241,7 +242,7 @@ internal sealed class TimerApplication : ApplicationContext
         settingsOpen = true;
         try
         {
-            using var form = new UpdateForm(settings);
+            using var form = new UpdateForm(settings, client.RecordError);
             form.ShowDialog(owner);
         }
         finally { settingsOpen = false; }

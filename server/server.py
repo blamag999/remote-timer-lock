@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from controller import Controller
-from devices import DeviceRegistry
+from devices import DeviceRegistry, ErrorRelay
 from updates import Updates
 
 PRIVATE_LAN = tuple(IPv4Network(cidr) for cidr in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"))
@@ -143,6 +143,11 @@ def main():
     device_port = config.get("device_port", admin_port + 1)
     device_bind = validate_device_bind(config.get("device_bind", "127.0.0.1"))
     registry = DeviceRegistry(args.state, config.get("device_token"))
+    if config.get("error_webapp"):
+        try:
+            registry.relay = ErrorRelay(config["error_webapp"], config.get("error_secret", ""))
+        except (ValueError, TypeError):
+            print("Invalid Google Web App configuration. Error forwarding disabled.", flush=True)
     stop = threading.Event()
     with ThreadingHTTPServer(("127.0.0.1", admin_port), Handler) as server, \
             ThreadingHTTPServer((device_bind, device_port), Handler) as device_server:

@@ -13,7 +13,7 @@ internal sealed class UpdateForm : Form
     private bool busy;
     private bool applying;
 
-    internal UpdateForm(ClientSettings settings)
+    internal UpdateForm(ClientSettings settings, Action<string> report)
     {
         Text = "Cài đặt · Remote Timer Lock";
         StartPosition = FormStartPosition.CenterParent;
@@ -81,6 +81,7 @@ internal sealed class UpdateForm : Form
             catch (Exception error) when (error is HttpRequestException or IOException or InvalidDataException or OperationCanceledException or
                 System.Text.Json.JsonException or FormatException or InvalidOperationException or KeyNotFoundException)
             {
+                if (!IsDisposed) report("ota_check");
                 available = null;
                 if (!IsDisposed) status.Text = "Không kiểm tra được bản cập nhật.";
             }
@@ -111,6 +112,7 @@ internal sealed class UpdateForm : Form
             catch (Exception error) when (error is HttpRequestException or IOException or InvalidDataException or OperationCanceledException or
                 UnauthorizedAccessException or System.ComponentModel.Win32Exception)
             {
+                if (!IsDisposed) report(error is HttpRequestException ? "ota_download" : "ota_install");
                 if (!IsDisposed)
                     status.Text = error is HttpRequestException ? "Không tải được bản cập nhật." : error.Message;
             }

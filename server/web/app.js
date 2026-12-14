@@ -47,6 +47,7 @@ function updateControls() {
 function chooseDevice(id) {
   if (deviceId === id) return;
   deviceId = id;
+  get("diagnostic-device").textContent = id || "—";
   historyLimit = 10;
   showHistory();
   hideToken();

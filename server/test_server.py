@@ -8,7 +8,9 @@ import urllib.request
 from pathlib import Path
 
 from server import Controller, Handler, ThreadingHTTPServer, validate_device_bind
-from devices import DeviceRegistry
+from devices import DeviceRegistry, ErrorRelay
+from unittest.mock import patch
+import secrets
 
 
 class ControllerTest(unittest.TestCase):
@@ -32,6 +34,54 @@ class ControllerTest(unittest.TestCase):
 
     def poll(self, **options):
         return self.controller.poll(self.payload(**options))
+
+    def test_error_signature_and_receipt(self):
+        import hmac
+        import io
+        secret = secrets.token_hex(32)
+        with patch("devices.threading.Thread.start"):
+            relay = ErrorRelay("https://script.google.com/macros/s/TEST_ONLY/exec", secret)
+        event = dict(id=secrets.token_hex(16), code="network")
+        with patch("devices.urllib.request.build_opener") as opener:
+            request = opener.return_value.open
+            request.side_effect = [io.BytesIO(json.dumps({"ack": event["id"]}).encode()),
+                                   io.BytesIO(b'{"ack":"wrong"}')]
+            self.assertTrue(relay.deliver(event))
+            envelope = json.loads(request.call_args.args[0].data)
+            self.assertEqual(envelope["signature"], hmac.new(
+                secret.encode(), envelope["payload"].encode(), "sha256").hexdigest())
+            self.assertFalse(relay.deliver(event))
+
+    def test_error_relay_requires_receipt_and_never_persists_payload(self):
+        token = secrets.token_hex(16)
+        registry = DeviceRegistry(self.state, token)
+        client = secrets.token_hex(16)
+        auth = "Bearer " + token
+        registry.device_request(auth, client, True, {})
+        event = dict(id=secrets.token_hex(16), code="overlay_attach", detail=0, at=123456789,
+                     ignored="do not forward")
+        body = dict(self.payload(), diagnostic=event)
+        def poll():
+            return registry.device_request(auth, client, False, body)[1]
+        self.assertNotIn("diagnostic_ack", poll())
+        relay = ErrorRelay("https://script.google.com/macros/s/TEST_ONLY/exec", secrets.token_hex(32))
+        registry.relay = relay
+        with patch.object(relay, "deliver", side_effect=[TimeoutError(), True]) as send:
+            self.assertNotIn("diagnostic_ack", poll())
+            relay.jobs.join()
+            self.assertNotIn("diagnostic_ack", poll())
+            self.assertEqual(send.call_count, 1)
+            relay.retry_at = 0
+            self.assertNotIn("diagnostic_ack", poll())
+            relay.jobs.join()
+            self.assertEqual(poll()["diagnostic_ack"], event["id"])
+            self.assertEqual(send.call_count, 2)
+            self.assertNotIn("ignored", send.call_args.args[0])
+            event["code"] = "arbitrary"
+            self.assertNotIn("diagnostic_ack", poll())
+        registry.get(next(iter(registry.entries))).issue(1)
+        for path in self.state.parent.glob("*.json"):
+            self.assertNotIn(event["id"], path.read_text())
 
     def test_device_metadata_and_online_window(self):
         self.poll()

@@ -142,6 +142,16 @@ class LockService : AccessibilityService() {
             }.isSuccess
         }
         reloadConnection(restore = true)
+        val binding = session
+        worker.execute {
+            val exit = lastProcessExit() ?: return@execute
+            handler.post {
+                if (active === this && binding == session && exit.second > preferences().getLong("last_exit", 0)) {
+                    preferences().edit().putLong("last_exit", exit.second).apply()
+                    if (exit.first in 3..9) recordError("process_exit", exit.first, exit.second)
+                }
+            }
+        }
     }
 
     private fun essentialPackages(): Set<String> = buildSet {
@@ -165,6 +175,7 @@ class LockService : AccessibilityService() {
         if (restore && left > 0 && prefs.getInt("paused_boot", -1) ==
             Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT, -2)) {
             timer.restorePaused(left)
+            recordError("timer_restore")
             initialMinutes = prefs.getInt("paused_minutes", 0)
             usageRun = nonce()
             usageSource = timer.source
@@ -253,6 +264,7 @@ class LockService : AccessibilityService() {
         }
         inFlight = true
         val requestSession = session
+        val diagnostic = nextError()
         pacing.attempted(SystemClock.elapsedRealtime())
         val report = Report(applied, timer.remaining(), timer.offered, timer.source, timer.outcome, version,
             pollSeconds(), timer.paused)
@@ -268,7 +280,7 @@ class LockService : AccessibilityService() {
         usageBoundary = null
         worker.execute {
             val samples = runCatching { outbox.pending(target, points) }.getOrElse { JSONArray() }
-            val result = runCatching { poll(target, client, requestSession, report, samples) }
+            val result = runCatching { poll(target, client, requestSession, report, samples, diagnostic) }
             result.getOrNull()?.let { response ->
                 if (response.usageAck > 0) runCatching { outbox.acknowledge(response.usageAck) }
             }
@@ -280,7 +292,9 @@ class LockService : AccessibilityService() {
                     requestPoll()
                     return@post
                 }
+                result.getOrNull()?.errorAck?.takeIf { it.isNotEmpty() }?.let { nextError(it) }
                 val issue = result.exceptionOrNull()
+                if (issue != null) recordError(if (issue is PairingError) "pairing" else "network")
                 if (issue != null) pacing.failed(SystemClock.elapsedRealtime()) else pacing.succeeded()
                 if (issue is PairingError) {
                     pairingError = issue.message
@@ -507,6 +521,7 @@ class LockService : AccessibilityService() {
                 try {
                     windows.updateViewLayout(view, params)
                 } catch (error: RuntimeException) {
+                    recordError("overlay_resize")
                     android.util.Log.w("LockService", "Cannot resize overlay", error)
                 }
             }
@@ -534,6 +549,7 @@ class LockService : AccessibilityService() {
             overlay = view
             true
         } catch (error: RuntimeException) {
+            recordError("overlay_attach")
             android.util.Log.w("LockService", "Cannot attach overlay", error)
             false
         }
@@ -553,6 +569,7 @@ class LockService : AccessibilityService() {
     override fun onInterrupt() = Unit
 
     override fun onUnbind(intent: Intent?): Boolean {
+        recordError("accessibility_disconnect")
         stop()
         return super.onUnbind(intent)
     }

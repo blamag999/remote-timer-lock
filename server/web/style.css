@@ -106,6 +106,8 @@ body {margin:0;padding:clamp(10px,3vw,28px);background:var(--canvas)}
   gap: 10px; font-size: 14px; color: var(--subtle);
 }
 .shell .device-meta div { min-width: 0; }
+.shell .device-meta div:last-child { grid-column: 1 / -1; display: flex; gap: 8px; }
+.shell #diagnostic-device { block-size: auto; user-select: all; }
 .shell .device-meta dt { block-size: 1lh; }
 .shell .device-meta dd {
   block-size: 2lh; margin: 0; font-weight: 600; color: var(--ink);

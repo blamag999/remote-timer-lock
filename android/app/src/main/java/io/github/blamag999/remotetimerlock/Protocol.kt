@@ -9,7 +9,7 @@ import java.net.Proxy
 import java.net.URI
 import java.util.UUID
 
-internal data class PollResponse(val command: Command?, val usageAck: Long)
+internal data class PollResponse(val command: Command?, val usageAck: Long, val errorAck: String)
 
 internal data class Command(val id: Long, val minutes: Int, val validUntil: Long)
 internal data class Report(val applied: Long, val remaining: Int, val offered: Int,
@@ -38,26 +38,28 @@ internal fun register(endpoint: Endpoint, client: String) {
 }
 
 internal fun poll(endpoint: Endpoint, client: String, session: String, report: Report,
-    samples: JSONArray): PollResponse {
+    samples: JSONArray, diagnostic: JSONObject?): PollResponse {
     val nonce = nonce()
     val body = JSONObject().put("nonce", nonce).put("session", session).put("client", client)
         .put("applied", report.applied).put("remaining", report.remaining).put("offered", report.offered)
         .put("apk_version", report.version).put("poll_seconds", report.pollSeconds)
         .put("source", report.source).put("outcome", report.outcome).put("stage", report.stage)
         .put("paused", report.paused)
+    if (diagnostic != null) body.put("diagnostic", diagnostic)
     if (samples.length() > 0) body.put("usage_samples", samples)
     val started = SystemClock.elapsedRealtime()
     val response = request(endpoint, "/api/poll", body)
     require(response.getString("nonce") == nonce)
+    val errorAck = response.optString("diagnostic_ack")
     val usageAck = response.optLong("usage_ack", 0)
-    val command = response.optJSONObject("command") ?: return PollResponse(null, usageAck)
+    val command = response.optJSONObject("command") ?: return PollResponse(null, usageAck, errorAck)
     val id = command.getLong("id")
     val minutes = command.getInt("minutes")
     require(id > report.applied && minutes in 0..1440)
-    if (minutes == 0) return PollResponse(Command(id, 0, Long.MAX_VALUE), usageAck)
+    if (minutes == 0) return PollResponse(Command(id, 0, Long.MAX_VALUE), usageAck, errorAck)
     val lifetime = command.getLong("valid_ms")
     require(lifetime in 1..1_800_000)
-    return PollResponse(Command(id, minutes, started + lifetime), usageAck)
+    return PollResponse(Command(id, minutes, started + lifetime), usageAck, errorAck)
 }
 
 private fun request(endpoint: Endpoint, path: String, body: JSONObject): JSONObject {
