@@ -38,6 +38,7 @@ function updateControls() {
   send.disabled = busy || !connected || !deviceId || !Number.isInteger(value) || value < 1 || value > 1440;
   lock.disabled = busy || !connected || !deviceId;
   picker.disabled = busy || !devices.length;
+  get("usage-device").disabled = picker.disabled;
   get("rename-device").hidden = !deviceId;
   get("device-token-controls").hidden = !deviceId;
   get("unpair").disabled = busy || !devices.find(device => device.id === deviceId)?.paired;
@@ -72,8 +73,10 @@ function showDevices(next) {
     for (const device of devices) picker.add(new Option(device.name, device.id));
     if (!devices.length) picker.add(new Option("Chưa có máy", ""));
     picker.value = deviceId;
+    get("usage-device").replaceChildren(...Array.from(picker.options, option => option.cloneNode(true)));
     get("rename-name").value = chosen?.name || "";
   }
+  get("usage-device").value = deviceId;
   const device = devices.find(row => row.id === deviceId);
   get("device-name").textContent = device?.name || "";
   get("device-name").title = device?.name || "";
@@ -109,7 +112,8 @@ function showHistory() {
 
 function showUsage(entries, commands = []) {
   const limits = new Map(commands.map(c => [c.id, c.minutes]));
-  const snapshot = JSON.stringify(entries.map(e => [e, limits.get(e.source)]));
+  const deviceName = devices.find(d => d.id === deviceId)?.name || "";
+  const snapshot = JSON.stringify([deviceId, deviceName, entries.map(e => [e, limits.get(e.source)])]);
   if (snapshot === usageSnapshot) return;
   usageSnapshot = snapshot;
   const rows = get("usage-history");
@@ -120,14 +124,16 @@ function showUsage(entries, commands = []) {
     const minutes = limits.get(entry.source);
     const title = rows.insertRow().insertCell();
     title.colSpan = 3;
-    title.textContent = (entry.source ? "#" + entry.source : "Cấp tại máy") + " · " +
+    const runLabel = deviceName + " · " + (entry.source ? "Lượt #" + entry.source : "Cấp tại máy");
+    title.className = "usage-group";
+    title.textContent = runLabel + " · " +
       format.format(entry.seen * 1000) + " · Tổng " + Math.floor(total / 60000) + " phút " +
       Math.floor(total / 1000) % 60 + " giây" + (minutes ? " / " + minutes + " phút được cấp" : "") +
       (minutes && total > minutes * 60000 ? " · Vượt thời gian cấp, cần kiểm tra" : "");
     for (const [name, duration] of Object.entries(entry.apps).sort((a, b) => b[1] - a[1])) {
       const row = rows.insertRow();
       const seconds = Math.floor(duration / 1000);
-      for (const value of [entry.source ? "#" + entry.source : format.format(entry.seen * 1000),
+      for (const value of [runLabel,
         name, Math.floor(seconds / 60) + " phút " + seconds % 60 + " giây"]) {
         const cell = row.insertCell();
         const text = document.createElement("span");
@@ -330,6 +336,7 @@ async function manage(path, body, creating) {
       showDevices([...devices, device]);
       chooseDevice(device.id);
       picker.value = deviceId;
+      get("usage-device").value = deviceId;
       get("add-device").reset();
       setInputVisible(false);
       feedback.textContent = "Đã tạo máy. Nhập token vào APK.";
@@ -405,6 +412,10 @@ get("unpair-accept").addEventListener("click", async () => {
   }
 });
 
+get("usage-device").addEventListener("change", event => {
+  picker.value = event.target.value;
+  picker.dispatchEvent(new Event("change"));
+});
 picker.addEventListener("change", () => {
   revision++;
   chooseDevice(picker.value);

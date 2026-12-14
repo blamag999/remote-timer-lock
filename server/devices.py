@@ -218,8 +218,8 @@ class DeviceRegistry:
                 return 200, {"paired": True}
             result = self.controllers[key].poll(body)
             if self.relay:
-                self.relay.offer(key, body, result)
-                self.relay.offer_usage(key, body, self.controllers[key])
+                self.relay.offer(key, body, result, name=entry["name"])
+                self.relay.offer_usage(key, body, self.controllers[key], name=entry["name"])
             return 200, result
 
     def history(self):
@@ -275,7 +275,7 @@ class ErrorRelay:
         except queue.Full:
             pass
 
-    def offer(self, device, body, result):
+    def offer(self, device, body, result, *, name=None):
         event = body.get("diagnostic")
         if not isinstance(event, dict):
             return
@@ -290,10 +290,10 @@ class ErrorRelay:
             elif device not in self.pending and not self.jobs.full() and time.monotonic() >= self.retry_at:
                 self.pending.add(device)
                 self.jobs.put_nowait(dict(device=device, id=uid, code=code, at=at, detail=detail,
-                                           platform=body.get("platform", "android"),
+                                           platform=body.get("platform", "android"), **({"name": name} if name else {}),
                                            version=body.get("client_version") or body.get("apk_version") or "unknown"))
 
-    def offer_usage(self, device, body, controller):
+    def offer_usage(self, device, body, controller, *, name=None):
         # Keep only run identifiers while offline. Re-read cumulative totals on retry.
         with self.lock:
             runs = self.dirty.setdefault(device, {})
@@ -316,7 +316,7 @@ class ErrorRelay:
                 self.pending.add(device)
                 self.next_usage[device] = now + 120
                 self.jobs.put_nowait(dict(snapshot, id=run, device=device, code="usage",
-                    platform=body.get("platform", "android"),
+                    platform=body.get("platform", "android"), **({"name": name} if name else {}),
                     version=body.get("client_version") or body.get("apk_version") or "unknown"))
                 break
 

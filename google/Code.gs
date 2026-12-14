@@ -26,6 +26,7 @@ function doPost(e) {
         !Number.isInteger(r.at) || r.at <= 0 || r.at >= 1e13 ||
         (r.code !== "usage" && (!Number.isInteger(r.detail) || r.detail < -100 || r.detail > 65535)))
       return reply({});
+    r.name = typeof r.name === "string" ? r.name.trim().slice(0,64).replace(/^[=+@-]/, "'$&") : "";
     const lock = LockService.getScriptLock();
     if (!lock.tryLock(5000)) return reply({});
     try {
@@ -36,15 +37,16 @@ function doPost(e) {
       }
       const sheet = book.getSheetByName("Errors") || book.insertSheet("Errors");
       if (!sheet.getLastRow()) sheet.appendRow(["Nhận lúc", "Thiết bị", "Nền tảng", "Phiên bản",
-        "Xảy ra lúc", "Lỗi", "Mã", "ID"]);
+        "Xảy ra lúc", "Lỗi", "Mã", "ID", "Tên máy"]);
+      if (sheet.getLastColumn() < 9) sheet.getRange(1, 9).setValue("Tên máy");
       const n = sheet.getLastRow() - 1;
-      const rows = n ? sheet.getRange(2, 1, n, 8).getValues() : [];
+      const rows = n ? sheet.getRange(2, 1, n, 9).getValues() : [];
       if (!rows.some(row => row[7] === r.id && row[1] === r.device)) {
-        const values = [new Date(), r.device, r.platform, r.version, new Date(r.at), r.code, r.detail, r.id];
+        const values = [new Date(), r.device, r.platform, r.version, new Date(r.at), r.code, r.detail, r.id, r.name];
         const target = n < 100 ? n + 2 : 101;
-        sheet.getRange(target, 1, 1, 8).setNumberFormats([["yyyy-mm-dd hh:mm:ss","@","@","@",
-          "yyyy-mm-dd hh:mm:ss","@","0","@"]]).setValues([values]);
-        sheet.getRange(2, 1, Math.min(n + 1, 100), 8).sort({column: 1, ascending: false});
+        sheet.getRange(target, 1, 1, 9).setNumberFormats([["yyyy-mm-dd hh:mm:ss","@","@","@",
+          "yyyy-mm-dd hh:mm:ss","@","0","@","@"]]).setValues([values]);
+        sheet.getRange(2, 1, Math.min(n + 1, 100), 9).sort({column: 1, ascending: false});
         SpreadsheetApp.flush();
       }
       return reply({ack: r.id});
@@ -67,10 +69,11 @@ function storeUsage_(book, r) {
     throw Error("Invalid usage");
   const sheet = book.getSheetByName("Usage") || book.insertSheet("Usage");
   if (!sheet.getLastRow()) sheet.appendRow(["Cập nhật", "Thiết bị", "Nền tảng", "Phiên bản",
-    "Lượt", "Thứ tự", "Tổng (ms)", "Ứng dụng (ms)", "Lệnh", "Phút cấp", "Theo ngày (UTC+7)"]);
+    "Lượt", "Thứ tự", "Tổng (ms)", "Ứng dụng (ms)", "Lệnh", "Phút cấp", "Theo ngày (UTC+7)", "Tên máy"]);
   if (sheet.getLastColumn() < 11) sheet.getRange(1, 11).setValue("Theo ngày (UTC+7)");
   const last = sheet.getLastRow();
   // Locate the run without transferring or sorting years of data on every update.
+  if (sheet.getLastColumn() < 12) sheet.getRange(1, 12).setValue("Tên máy");
   const hits = last > 1 ? sheet.getRange(2, 5, last - 1, 1)
     .createTextFinder(r.id).matchEntireCell(true).findAll() : [];
   let target = last + 1, previous = new Map(), days = {};
@@ -96,9 +99,9 @@ function storeUsage_(book, r) {
   if (totals.size) days[day] = [...totals];
   const total = r.apps.reduce((sum, pair) => sum + pair[1], 0);
   if (target > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), 500);
-  sheet.getRange(target, 1, 1, 11).setNumberFormats([["yyyy-mm-dd hh:mm:ss","@","@","@","@","@","0","@","@","0","@"]])
+  sheet.getRange(target, 1, 1, 12).setNumberFormats([["yyyy-mm-dd hh:mm:ss","@","@","@","@","@","0","@","@","0","@","@"]])
     .setValues([[new Date(r.at), r.device, r.platform, r.version, r.id, r.seq, total,
-      JSON.stringify(r.apps), r.source, r.minutes, JSON.stringify(days)]]);
+      JSON.stringify(r.apps), r.source, r.minutes, JSON.stringify(days), r.name]]);
   SpreadsheetApp.flush();
 }
 

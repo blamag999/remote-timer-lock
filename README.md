@@ -103,3 +103,7 @@ Với lệnh cấp từ xa còn trong lịch sử, tổng thời gian mới ghi 
 Với server 2.2.1 trở lên, cập nhật bản triển khai Apps Script của bộ nhận và các tệp `Config.gs`, `TimerLock.gs`, `Hub.html` trong Personal Hub. Giữ nguyên URL, khóa và bảng tính. Bộ nhận thêm cột K vào `Usage` để lưu phần tăng theo ngày (UTC+7). Lượt cũ còn trong bảng được tính theo ngày cập nhật cuối. Không khôi phục được lượt đã bị ghi đè. Giới hạn dung lượng Google Sheets vẫn áp dụng.
 
 Các kỳ ngày, tháng, năm tính theo giờ Việt Nam tại mốc đồng bộ server. Khi mất mạng hoặc qua nửa đêm, phần phát sinh giữa hai mốc được tính vào ngày của mốc sau. Dữ liệu được tổng hợp riêng từng máy và ứng dụng.
+
+### Tên máy trong báo cáo từ server 2.2.3
+
+Khi bật chuyển tiếp, tên đã đặt trên TX3 đi cùng mã thiết bị trong báo cáo mới. Cập nhật triển khai Receiver bằng google/Code.gs để thêm cột Tên máy ở Errors (I) và Usage (L). Trong Personal Hub cập nhật TimerLock.gs và Hub.html. Hub dùng tên mới nhất đã nhận theo mã máy cho cả lịch sử. Bộ chọn máy trong bảng sử dụng TX3 cũng đổi máy đang điều khiển.

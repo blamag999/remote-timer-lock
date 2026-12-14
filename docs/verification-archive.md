@@ -122,3 +122,10 @@
 - 19/19 kiểm thử server đạt, gồm chuyển tiếp không khóa, chữ ký HMAC khi đã cấu hình, gửi lại sau timeout và xác nhận phản hồi. Kiểm tra cú pháp dashboard đạt.
 - Mô phỏng Node của Google Apps Script và Personal Hub đạt, gồm giới hạn 100 lỗi, lưu hơn 100 lượt, kiểm tra 522 lượt trên hai máy và thống kê qua giao thừa theo giờ Việt Nam.
 - Chưa kiểm tra thực tế trên TX3 và tài khoản Google. Android và Windows không thay đổi.
+# Server 2.2.2 và Android 2.2.5 · 14/12/2026
+
+- OTA server 2.2.2 và Android 2.2.5 (12) từ 996e9bf đã công bố dưới dạng immutable. Đã tải lại, đối chiếu mã băm và chữ ký với khóa cũ, so sánh đủ 8 tệp server và kiểm tra hai nhãn đồng hồ, Wi-Fi trong APK.
+- Server đạt 20/20 kiểm thử. Mô phỏng xác nhận Google, timeout, gửi sai URL, giữ cấu hình cũ, lưu qua khởi động lại, tắt chuyển tiếp và giới hạn API theo cổng, Origin.
+- Chromium ở 375 và 1280 px với API mô phỏng kiểm tra lỗi, lưu, gửi thử, tắt và chiều rộng trang. Kiểm tra cú pháp JavaScript đạt.
+- Biên dịch Kotlin SDK 34, TimerStateCheck và PollPacingCheck đạt, gồm tắt màn hình, kết nối lại, đổi tuyến khi yêu cầu đang chạy và chọn mạng con IPv4.
+- Chưa kiểm tra trực tiếp với Google Sheets, TX3, WARP, màn hình đồng hồ và hộp thoại nhập mã trên thiết bị thật.

@@ -52,7 +52,7 @@ assert.deepEqual(rows.slice(1).map(row => row[6]),Array.from({length:100},(_,i)=
 console.log("Web App simulation passed");
 function usagePost(i, seq, ms, at = 1000+i) {
   const payload = JSON.stringify({sent:Math.floor(Date.now()/1000), at,
-    code:"usage", platform:"android", version:"1.0", id:i.toString(16).padStart(32,"0"),
+    name:i===1?"=unsafe":"Poco X3", code:"usage", platform:"android", version:"1.0", id:i.toString(16).padStart(32,"0"),
     device:"a".repeat(24), minutes:5, source:"3", seq, apps:[["=example",ms],["B",1000]]});
   const signature = configuredSecret ? mac(payload,secret).toString("hex") : undefined;
   return context.doPost({postData:{contents:JSON.stringify({payload,signature})}});
@@ -61,6 +61,8 @@ for (let i=1;i<=105;i++) assert.ok(usagePost(i,"9",1000).ack);
 assert.ok(usagePost(105,"10",7000).ack);
 assert.ok(usagePost(105,"10",7000).ack);
 assert.ok(usagePost(105,"9",1000).ack);
+assert.equal(usage[1][11],"'=unsafe");
+assert.equal(usage[105][11],"Poco X3");
 assert.equal(usage.length,106);
 assert.equal(usage[105][6],8000);
 assert.equal(usage[1][0].getTime(),1001);
@@ -68,7 +70,7 @@ assert.equal(rows[1][6],105);
 console.log("Usage retries, ordering and separate retention passed");
 const midnight = Date.parse("2026-12-31T17:00:00Z");
 assert.ok(usagePost(106,"1",9000,midnight-1).ack);
-usage[106].pop(); // legacy ten-column run
+usage[106].length=10; // legacy ten-column run
 assert.ok(usagePost(106,"2",14000,midnight).ack);
 assert.ok(usagePost(106,"2",14000,midnight).ack);
 assert.deepEqual(JSON.parse(usage[106][10]),{

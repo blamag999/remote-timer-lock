@@ -128,3 +128,6 @@ body {margin:0;padding:clamp(10px,3vw,28px);background:var(--canvas)}
 @media (max-width: 590px) {
   .shell .device { grid-template-columns: minmax(0, 1fr); }
 }
+.shell #usage-device {display:block;margin-top:5px;max-width:320px}
+.shell .usage-group {font-weight:650;background:var(--tint);padding:9px}
+.shell #usage-history td > span {block-size:auto}

@@ -91,8 +91,11 @@
     </section>
     <section class="history" aria-labelledby="usage-title">
       <div class="heading"><h2 id="usage-title">Ứng dụng đã dùng</h2><p>Thời lượng ước tính</p></div>
+      <label for="usage-device">Thiết bị đang điều khiển và xem thống kê
+        <select id="usage-device" disabled><option>Chưa có máy</option></select>
+      </label>
       <div class="history-scroll" tabindex="0" aria-label="Thống kê ứng dụng">
-        <table><thead><tr><th scope="col">Lượt</th><th scope="col">Ứng dụng</th><th scope="col">Thời lượng</th></tr></thead>
+        <table><thead><tr><th scope="col">Thiết bị · Lượt</th><th scope="col">Ứng dụng</th><th scope="col">Thời lượng</th></tr></thead>
           <tbody id="usage-history"></tbody></table>
       </div>
     </section>
