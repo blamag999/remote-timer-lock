@@ -397,7 +397,7 @@ class ParentActivity : Activity() {
         }
     }
 
-    private fun showGrant() {
+    private fun showGrant(fromSettings: Boolean = false) {
         render("Cài đặt thời gian sử dụng", 420)
         val row = LinearLayout(this)
         layout.addView(row)
@@ -427,6 +427,7 @@ class ParentActivity : Activity() {
             }
         }
         label("Tùy chỉnh: 1–1440 phút.", 14f)
+        if (fromSettings) label("Xác nhận sẽ thay lượt hiện tại. Thời gian đếm từ khi bấm Bắt đầu.", 14f)
         val status = compactStatus()
         button("Xác nhận", true) {
             if (!authorized) return@button
@@ -441,7 +442,12 @@ class ParentActivity : Activity() {
                 finish()
             }
         }
-        button("Quay lại") { finish() }
+        button("Quay lại") {
+            if (fromSettings && authorized) {
+                hideKeyboard(number)
+                showSettings()
+            } else finish()
+        }
         layout.isFocusableInTouchMode = true
         layout.requestFocus()
     }
@@ -533,6 +539,14 @@ class ParentActivity : Activity() {
                 }
             }, LinearLayout.LayoutParams(0, -2, 1f))
         }
+        if (isConfigured()) {
+            button("Cấp thời gian mở khóa") {
+                if (!authorized || updating) return@button
+                if (!lockSettings) settingsDraft = captureSettingsDraft?.invoke()
+                captureSettingsDraft = null
+                showGrant(fromSettings = true)
+            }
+        }
         if (lockSettings) {
             showLockAndUpdate()
             return
@@ -603,6 +617,11 @@ class ParentActivity : Activity() {
         })
         status.text = LockService.active?.pairingError.orEmpty()
         var saving = false
+        val grantAfterSave = android.widget.CheckBox(this).apply {
+            text = "Cấp thời gian mở khóa sau khi lưu"
+            setTextColor(ink)
+        }
+        layout.addView(grantAfterSave)
         button("Hoàn tất cài đặt", true) {
             if (!authorized || saving) return@button
             val service = LockService.active
@@ -641,7 +660,7 @@ class ParentActivity : Activity() {
                     return
                 }
                 service.configurationFinished(changed)
-                finish()
+                if (grantAfterSave.isChecked) showGrant(fromSettings = true) else finish()
             }
             if (endpoint == null) {
                 finishSettings()
