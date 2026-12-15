@@ -99,44 +99,47 @@
           <tbody id="usage-history"></tbody></table>
       </div>
     </section>
-    <section class="history" aria-labelledby="webapp-title">
-      <div class="heading">
-        <h2 id="webapp-title">Báo cáo Google Sheets</h2>
-        <p id="webapp-state">Đang kiểm tra…</p>
-      </div>
-      <p id="webapp-last"></p>
-      <p id="sync-progress" role="status"></p>
-      <form id="webapp-form" autocomplete="off">
-        <label for="webapp-url">URL Timer Lock Receiver · Khi lưu, TX3 tự gửi tên máy và lịch sử sử dụng còn lưu</label>
-        <input id="webapp-url" type="url" autocomplete="off" autocapitalize="none" spellcheck="false"
-          required maxlength="512" placeholder="https://script.google.com/macros/s/…/exec">
-        <p>Dán URL nhận của bạn. Mỗi lần thử tạo một dòng TEST trong Errors. Chỉ lưu sau khi Google xác nhận. URL mới dùng chế độ không khóa.</p>
-        <div class="device-actions">
-          <button class="primary" type="submit">Gửi thử và lưu</button>
-          <button type="button" id="webapp-sync" disabled>Đồng bộ thiết bị ngay</button>
-          <button type="button" id="webapp-history" disabled>Đồng bộ lại lịch sử</button>
-          <button type="button" id="webapp-test" disabled>Thử URL đã lưu</button>
-          <button type="button" id="webapp-disable" class="danger" disabled>Tắt gửi</button>
+    <details class="advanced">
+      <summary>Nâng cao <span>Google Sheets và cập nhật máy chủ</span></summary>
+      <section class="history" aria-labelledby="webapp-title">
+        <div class="heading">
+          <h2 id="webapp-title">Báo cáo Google Sheets</h2>
+          <p id="webapp-state">Đang kiểm tra…</p>
         </div>
-        <p id="webapp-feedback" role="status"></p>
-      </form>
-    </section>
-    <section class="server-update" aria-labelledby="server-update-title">
-      <div class="heading">
-        <h2 id="server-update-title">Cập nhật máy chủ</h2>
-        <p>Đang dùng: <strong id="server-version">2.0.1</strong></p>
-      </div>
-      <button type="button" id="check-server-update">Kiểm tra cập nhật</button>
-      <div class="status-slot"><p id="server-update-status" role="status"></p></div>
-      <button class="primary keep-space" type="button" id="prepare-server-update" hidden>Tải và cài đặt</button>
-      <dialog class="confirm" id="confirm-server-update" aria-label="Cập nhật máy chủ">
-        <p>Máy chủ sẽ khởi động lại. Cài đặt và lịch sử được giữ.</p>
-        <div class="update-actions">
-          <button type="button" id="cancel-server-update">Quay lại</button>
-          <button class="primary" type="button" id="install-server-update">Xác nhận cập nhật</button>
+        <p id="webapp-last"></p>
+        <p id="sync-progress" role="status"></p>
+        <form id="webapp-form" autocomplete="off">
+          <label for="webapp-url">URL Timer Lock Receiver · Khi lưu, TX3 tự gửi tên máy và lịch sử sử dụng còn lưu</label>
+          <input id="webapp-url" type="url" autocomplete="off" autocapitalize="none" spellcheck="false"
+            required maxlength="512" placeholder="https://script.google.com/macros/s/…/exec">
+          <p>Dán URL nhận của bạn. Mỗi lần thử tạo một dòng TEST trong Errors. Chỉ lưu sau khi Google xác nhận. URL mới dùng chế độ không khóa.</p>
+          <div class="device-actions">
+            <button class="primary" type="submit">Gửi thử và lưu</button>
+            <button type="button" id="webapp-sync" disabled>Đồng bộ thiết bị ngay</button>
+            <button type="button" id="webapp-history" disabled>Đồng bộ lại lịch sử</button>
+            <button type="button" id="webapp-test" disabled>Thử URL đã lưu</button>
+            <button type="button" id="webapp-disable" class="danger" disabled>Tắt gửi</button>
+          </div>
+          <p id="webapp-feedback" role="status"></p>
+        </form>
+      </section>
+      <section class="server-update" aria-labelledby="server-update-title">
+        <div class="heading">
+          <h2 id="server-update-title">Cập nhật máy chủ</h2>
+          <p>Phiên bản: <strong id="server-version">Đang kiểm tra…</strong></p>
         </div>
-      </dialog>
-    </section>
+        <button type="button" id="check-server-update">Kiểm tra cập nhật</button>
+        <div class="status-slot"><p id="server-update-status" role="status"></p></div>
+        <button class="primary keep-space" type="button" id="prepare-server-update" hidden>Tải và cài đặt</button>
+        <dialog class="confirm" id="confirm-server-update" aria-label="Cập nhật máy chủ">
+          <p>Máy chủ sẽ khởi động lại. Cài đặt và lịch sử được giữ.</p>
+          <div class="update-actions">
+            <button type="button" id="cancel-server-update">Quay lại</button>
+            <button class="primary" type="button" id="install-server-update">Xác nhận cập nhật</button>
+          </div>
+        </dialog>
+      </section>
+    </details>
   </div>
 </main>
 <script src="/app.js" defer></script>

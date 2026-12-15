@@ -6,3 +6,5 @@
 - Windows .NET 8 Debug biên dịch không lỗi hoặc cảnh báo. Kiểm tra mã sinh, kiểm thử lõi C# và kiểm tra tên 5 tài nguyên nhúng đạt.
 - PowerShell phân tích cú pháp và mô phỏng 5 trường hợp runtime, lưu và hoàn tác cấu hình, tác vụ thiếu, có sẵn và sai đường dẫn.
 - Chưa chạy trên TX3, MIUI, Lenovo hay Windows thật. Chưa đo pin hoặc kiểm tra multicast, WARP, DPI, DPAPI, UAC, WinGet, Task Scheduler, nâng cấp và rollback thật. Chưa đóng gói hoặc ký.
+
+- Dashboard trên Chromium 375 và 1280 px với API giả lập đạt kiểm tra mở và thu gọn Nâng cao, giữ URL, hủy hộp thoại cập nhật và khôi phục phiên bản sau lỗi HTTP 503.

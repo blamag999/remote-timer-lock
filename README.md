@@ -85,7 +85,7 @@ Tùy chọn này lưu thống kê theo từng thiết bị và ứng dụng trê
 1. Tạo Google Sheet riêng tư. Sao chép ID giữa `/d/` và `/edit`. Mở **Tiện ích mở rộng → Apps Script** và dán [Code.gs](google/Code.gs).
 2. Trong **Project Settings → Script properties**, đặt `SHEET_ID` bằng ID vừa sao chép. Bỏ `ERROR_SECRET` khi dùng chế độ không khóa.
 3. Chọn **Deploy → New deployment → Web app**, chạy với quyền **Me**, cho phép **Anyone**. Nếu cập nhật bản cũ, chọn **Manage deployments → Edit → New version → Deploy** để giữ URL.
-4. Trên TX3, mở **Báo cáo Google Sheets**, dán URL Receiver kết thúc bằng `/exec`, chọn **Gửi thử và lưu**. Dòng `TEST` trong `Errors` xác nhận TX3 liên lạc được với Google.
+4. Trên TX3, mở **Nâng cao → Báo cáo Google Sheets**, dán URL Receiver kết thúc bằng `/exec`, chọn **Gửi thử và lưu**. Dòng `TEST` trong `Errors` xác nhận TX3 liên lạc được với Google.
 5. Trong dự án Personal Hub riêng, đặt `TIMERLOCK_SHEET_ID` bằng cùng ID, cấu hình `OWNER_EMAIL` và giới hạn quyền xem **Only myself**. `TIMERLOCK_URL` dành cho trang quản trị Tailscale.
 
 **Giữ kín URL Receiver và bảng tính.** Khi không dùng khóa, ai biết URL cũng có thể gửi dữ liệu giả. Lưu URL từ dashboard sẽ bật chế độ không khóa. Hệ thống HMAC cũ cần giữ cùng khóa ít nhất 32 ký tự trong `ERROR_SECRET` và `error_secret`.

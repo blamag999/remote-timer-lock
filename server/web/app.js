@@ -502,6 +502,7 @@ async function refreshUpdate() {
     if (!response.ok) throw new Error();
     showUpdate(await response.json());
   } catch {
+    get("server-version").textContent = "Chưa xác định";
     updateStatus.textContent = updateBusy ? "Đang chờ máy chủ khởi động lại…" : "Chưa đọc được trạng thái cập nhật.";
   } finally {
     updateRequest = false;

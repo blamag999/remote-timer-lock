@@ -46,8 +46,10 @@ body {margin:0;padding:clamp(10px,3vw,28px);background:var(--canvas)}
 .shell select {font:inherit;width:100%;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);padding:7px 12px}
 .shell .device-picker {display:grid;gap:6px}
 .shell .device-picker span,.shell #device-feedback {font-size:14px;color:var(--subtle)}
-.shell summary {cursor:pointer;padding-block:6px}
-.shell details form {margin:8px 0 10px;max-width:420px}
+.shell .advanced {min-width:0;border-top:1px solid var(--line)}
+.shell .advanced summary {cursor:pointer;padding-block:14px;font-size:18px;font-weight:700}
+.shell .advanced summary span {display:block;margin:3px 0 0 1.4rem;color:var(--subtle);font-size:14px;font-weight:400}
+.shell .advanced .history {border:0;padding:0 0 16px}
 .shell .compact {max-width:420px}
 .shell .compact > button {justify-self:start}
 .shell .form-row {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
