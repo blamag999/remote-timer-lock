@@ -54,7 +54,7 @@ jobs:
           else
             cp release-public.pem ../key.pem
             title=Server
-            notes='Hiện tên máy trên từng lượt và gửi tên máy tới Google Sheets. Cập nhật Code.gs của Receiver, TimerLock.gs và Hub.html của Personal Hub để xem thống kê theo máy.'
+            notes='Cập nhật Code.gs của Timer Lock Receiver và TimerLock.gs của Personal Hub trước. TX3 tự đồng bộ tên máy và đối chiếu tối đa 200 lượt sử dụng còn lưu mỗi máy khi khởi động hoặc lưu URL. Có nút gửi lại lịch sử và theo dõi tiến độ. Bỏ lỗi đồng bộ mạng thông thường.'
           fi
           echo '34625c8f41979caf68cdd1d3eb9a66b8ca8b57000ecc7bc5f9c30a41c061b6ef  ../key.pem' | sha256sum -c -
           openssl dgst -sha256 -verify ../key.pem -signature "$manifest.sig" "$manifest"

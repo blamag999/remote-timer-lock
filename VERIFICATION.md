@@ -1,4 +1,4 @@
-# Đồng bộ thiết bị và lịch sử · Chưa phát hành
+# Server 2.2.4 · Đồng bộ thiết bị và lịch sử
 
 - 23 kiểm thử Python đạt. Dùng bộ nhận giả lập để thử tự gửi tên máy khi khởi động, đổi tên ngoại tuyến, đọc lại 12 lượt từ ổ đĩa sau khởi động, lỗi mạng rồi gửi lại theo đợt 5, 5, 2 và kiểm tra không có token trong dữ liệu.
 - Node kiểm thử Receiver với cùng mã lượt trên hai máy, nhận trùng, thứ tự cũ, đổi tên, số phút cấp và thời điểm gốc. Kiểm thử Hub xác nhận tên Devices ưu tiên cho lịch sử và máy ngoại tuyến.

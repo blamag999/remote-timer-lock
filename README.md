@@ -111,7 +111,7 @@ Các kỳ ngày, tháng, năm tính theo giờ Việt Nam tại mốc đồng b�
 Khi bật chuyển tiếp, tên đã đặt trên TX3 đi cùng mã thiết bị trong báo cáo mới. Cập nhật triển khai Receiver bằng google/Code.gs để thêm cột Tên máy ở Errors (I) và Usage (L). Trong Personal Hub cập nhật TimerLock.gs và Hub.html. Hub dùng tên mới nhất đã nhận theo mã máy cho cả lịch sử. Bộ chọn máy trong bảng sử dụng TX3 cũng đổi máy đang điều khiển.
 
 
-### Đồng bộ thiết bị và lịch sử từ TX3 (mã nguồn chưa phát hành)
+### Đồng bộ thiết bị và lịch sử từ TX3 (server 2.2.4)
 
 Triển khai lại Receiver với `google/Code.gs`, cập nhật `TimerLock.gs` của Personal Hub rồi cập nhật server. Khi đã bật chuyển tiếp, khởi động TX3 hoặc lưu URL sẽ tự gửi danh sách máy vào `Devices`, sau đó đối chiếu tối đa 200 lượt sử dụng còn lưu mỗi máy với `Usage`. Có thể chạy lại bằng **Đồng bộ lại lịch sử**. Kiểm tra đúng URL trước khi lưu vì URL này sẽ nhận cả tên máy và lịch sử ứng dụng. Không gửi token, mã khách hoặc PIN.
 
