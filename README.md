@@ -4,6 +4,15 @@ Quy tắc làm việc: [AGENTS.md](AGENTS.md) · Kiểm thử mới nhất: [VER
 
 Web phụ huynh cấp thời gian cho máy tính bảng Android 9+ và PC Windows đã đăng ký. Khi nhận lượt, máy hiện **Bạn được dùng trong … phút** và chỉ đếm ngược sau khi bấm **Bắt đầu**. Khi hết giờ hoặc nhận **Khóa ngay**, máy hiện **Hết thời gian** và khóa.
 
+## Mục lục
+
+| Chủ đề | Xem nhanh |
+| --- | --- |
+| Bắt đầu | [Tính năng](#tính-năng-chính) · [Máy chủ TX3](#1-cài-máy-chủ-trên-armbian-tx3-mini) · [Ghép máy qua LAN](#ghép-máy-tự-động-trong-lan) |
+| Thiết bị | [Android](#2-cài-apk-trên-android) · [Windows Lite](windows/README.md) · [VPN và WARP](#android-dùng-vpn-và-máy-chủ-lan) · [Thử trên thiết bị](#3-thử-nghiệm-nhanh-trên-thiết-bị) |
+| Báo cáo | [Google Apps Script](#báo-cáo-lỗi-qua-google-apps-script-tùy-chọn) · [Thời gian dùng app](#thời-gian-dùng-ứng-dụng-trên-personal-hub) · [Tên thiết bị](#tên-máy-trong-báo-cáo-từ-server-223) · [Đồng bộ lịch sử](#đồng-bộ-thiết-bị-và-lịch-sử-từ-tx3-server-224) |
+| Phát triển | [Build và kiểm thử](#build--kiểm-thử) · [Lõi dùng chung](#lõi-dùng-chung-android-và-windows) · [Phát hành](docs/release.md) |
+
 ## Tính năng chính
 - **Android:** Chu kỳ liên lạc mặc định 30s (chỉnh 10–120s trong **Cài đặt → Điều khiển từ xa**). **Khi máy khóa** và **Cập nhật ứng dụng** hỗ trợ chọn ứng dụng ngoại lệ, tạm dừng media (cần quyền truy cập thông báo) và OTA thủ công (`timer-lock-android-vX.Y.Z.apk` / `remote-timer-lock.apk`).
 - **Server:** Worker systemd chỉ chạy khi bấm **Kiểm tra cập nhật**, xác minh `rtl-server.json`, chữ ký OpenSSL SHA-256 (`rtl-server.json.sig`) và gói `timer-lock-dashboard-vX.Y.Z.tar.gz`; tự khôi phục bản trước nếu health check lỗi.
