@@ -4,7 +4,7 @@ Client WinForms x64 dùng .NET Desktop Runtime 8 cài riêng và lõi đồng h�
 
 ### Chuẩn bị một lần cho mỗi PC
 
-Chạy `powershell -NoProfile -File .\check-runtime.ps1` trong thư mục đã giải nén. Nếu thiếu, cài [**.NET Desktop Runtime 8 x64**](https://dotnet.microsoft.com/download/dotnet/8.0) cho toàn máy hoặc chạy lệnh sau rồi kiểm tra lại.
+Nếu máy chưa có runtime, cài [**.NET Desktop Runtime 8 x64**](https://dotnet.microsoft.com/download/dotnet/8.0) cho toàn máy hoặc chạy lệnh sau rồi kiểm tra lại.
 
 ```powershell
 winget install --id Microsoft.DotNet.DesktopRuntime.8 -e --architecture x64
@@ -17,8 +17,11 @@ Trong lượt đang chạy, bấm biểu tượng Timer Lock ở khay hệ thố
 ## Cài đặt
 
 1. Giữ một tài khoản admin riêng có mật khẩu và dùng tài khoản thường cho người cần quản lý. Giải nén đầy đủ gói vào một thư mục dưới `Program Files` mà chỉ admin có quyền sửa.
-2. Tạo thiết bị PC và token riêng trên dashboard. Sao chép `client.example.json` thành `client.json` cạnh chương trình, thay `URL_API_CUA_BAN` bằng URL API thiết bị, nhập token riêng và đặt chu kỳ 10–120 giây. Giới hạn quyền đọc tệp cấu hình cho tài khoản dùng app và admin. Dùng HTTPS hoặc địa chỉ IPv4 LAN riêng dạng số cho HTTP.
-3. Dùng `register-logon-task.ps1` dưới quyền admin với `-User <tài-khoản-thường> -Executable <đường-dẫn-tới-timer-lock-windows.exe>`. Tác vụ đăng nhập và kiểm tra khởi chạy lại mỗi phút chạy trong phiên của tài khoản được chọn, ở mức quyền thường. Task Scheduler bỏ qua lượt mới nếu client đang chạy. Trên máy thật, kiểm tra tác vụ và thời điểm lớp chặn hiện sau khi đăng nhập trước khi dùng thường xuyên.
+2. Tạo thiết bị và token trên TX3. Chạy `timer-lock-windows.exe` bằng tài khoản sẽ dùng máy. Nhập token, để trống URL để tự tìm TX3 trong LAN. Có thể kiểm tra kết nối trước khi ghép.
+3. Chọn chu kỳ 10–120 giây, tự chạy khi đăng nhập và mã quản lý tùy chọn. Bấm **Lưu và hoàn tất** và chấp thuận UAC khi được hỏi. Nếu hủy sau khi server đã ghép, thử lưu lại trên cùng máy.
+4. Khi máy khóa, vào **Cài đặt → Sửa kết nối** để thay đổi. Dùng URL thủ công nếu mạng chặn mDNS. Xem [hướng dẫn LAN](../README.md#ghép-máy-tự-động-trong-lan).
+
+App tự ghi `client.json` cạnh EXE. DPAPI bảo vệ cấu hình theo tài khoản Windows đang chạy app. Không sao chép cấu hình sang tài khoản khác. Cấu hình JSON cũ vẫn đọc được, được mã hóa khi lưu lại. Khi nâng cấp từ bản cũ, giải nén bộ script mới cùng EXE trước khi lưu. Cập nhật OTA hiện cần tác vụ tự chạy đã đăng ký.
 
 ## Cập nhật OTA
 

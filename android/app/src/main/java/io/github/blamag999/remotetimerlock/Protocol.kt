@@ -31,9 +31,10 @@ internal fun Context.clientId(): String {
 }
 
 internal class PairingError(message: String) : Exception(message)
+internal class DiscoveryError(message: String) : java.io.IOException(message)
 
-internal fun Context.register(endpoint: Endpoint, client: String, directWifi: Boolean) {
-    request(endpoint, "/api/register", JSONObject().put("client", client), directWifi)
+internal fun Context.register(endpoint: Endpoint, client: String, directWifi: Boolean): String {
+    return request(endpoint, "/api/register", JSONObject().put("client", client), directWifi).optString("name")
 }
 
 internal fun Context.poll(endpoint: Endpoint, client: String, session: String, report: Report,
@@ -81,6 +82,34 @@ private fun Context.directWifiNetwork(endpoint: Endpoint): Network? {
 }
 
 private fun Context.request(endpoint: Endpoint, path: String, body: JSONObject, directWifi: Boolean): JSONObject {
+    if (endpoint.url != "auto") return post(endpoint, path, body, directWifi)
+    val (target, ticket) = findServer(endpoint, directWifi)
+    return post(target, path, body, directWifi, ticket)
+}
+
+internal fun Context.findServer(endpoint: Endpoint, directWifi: Boolean): Pair<Endpoint, String> {
+    val prefs = preferences()
+    fun verify(candidate: Endpoint): String {
+        val challenge = nonce()
+        val ask = JSONObject().put("nonce", challenge).put("hint", sign(endpoint.token, "find:$challenge"))
+        val result = post(candidate, "/api/identify", ask, directWifi, "")
+        val ticket = result.getString("ticket")
+        require(ticket.matches(Regex("[a-f0-9]{32}")))
+        require(result.getString("proof") == sign(endpoint.token, "server:${candidate.url}:$challenge:$ticket"))
+        return ticket
+    }
+    val cached = prefs.getString("last_auto_url", null)?.let { base ->
+        runCatching { Endpoint.parse(base, endpoint.token).also { require(it.cleartext && it.url != "auto") } }.getOrNull()
+    }
+    fun identify(candidate: Endpoint) = runCatching { candidate to verify(candidate) }.getOrNull()
+    val (target, ticket) = cached?.let(::identify) ?: discover(endpoint.token, directWifi)
+        .firstNotNullOfOrNull(::identify) ?: throw DiscoveryError("Không xác minh được TX3. Kiểm tra token, Wi-Fi và LAN của VPN.")
+    if (target.url != cached?.url) prefs.edit().putString("last_auto_url", target.url).apply()
+    return target to ticket
+}
+
+private fun Context.post(endpoint: Endpoint, path: String, body: JSONObject, directWifi: Boolean,
+                         ticket: String? = null): JSONObject {
     val deadline = SystemClock.elapsedRealtime() + 12_000L
     val url = URI(endpoint.url + path).toURL()
     val wifi = if (directWifi && endpoint.cleartext && vpnActive())
@@ -94,32 +123,39 @@ private fun Context.request(endpoint: Endpoint, path: String, body: JSONObject, 
     try {
         connection.requestMethod = "POST"
         connection.instanceFollowRedirects = false
-        connection.connectTimeout = 4000
-        connection.readTimeout = 4000
-        connection.setRequestProperty("Authorization", "Bearer " + endpoint.token)
+        connection.connectTimeout = if (ticket == "") 1200 else 4000
+        connection.readTimeout = connection.connectTimeout
+        val payload = body.toString()
+        if (ticket == null) connection.setRequestProperty("Authorization", "Bearer " + endpoint.token)
+        else if (ticket.isNotEmpty()) connection.setRequestProperty("Authorization",
+            "Timer $ticket." + sign(endpoint.token, "request:$ticket:$path:$payload"))
         connection.setRequestProperty("Content-Type", "application/json")
         connection.doOutput = true
-        connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-        when (val status = connection.responseCode) {
-            200 -> Unit
-            401 -> throw PairingError("Token thiết bị không hợp lệ.")
-            409 -> throw PairingError("Token đã được máy khác sử dụng. Vui lòng nhập token mới.")
-            412 -> throw PairingError("Đã gỡ kết nối. Mở Cài đặt và ghép lại token.")
-            else -> error("HTTP $status")
-        }
-        return connection.inputStream.bufferedReader(Charsets.UTF_8).use {
+        connection.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
+        val status = connection.responseCode
+        val stream = if (status == 200) connection.inputStream else connection.errorStream
+        val data = stream?.bufferedReader(Charsets.UTF_8)?.use {
             val buffer = CharArray(2049)
             var size = 0
             while (size < buffer.size) {
                 check(!Thread.currentThread().isInterrupted && SystemClock.elapsedRealtime() < deadline)
                 val count = it.read(buffer, size, buffer.size - size)
                 if (count < 0) break
-                check(count > 0)
                 size += count
             }
             require(size < buffer.size)
-            JSONObject(String(buffer, 0, size))
+            String(buffer, 0, size)
+        }.orEmpty()
+        if (!ticket.isNullOrEmpty()) require(connection.getHeaderField("X-Timer-Proof") ==
+            sign(endpoint.token, "reply:$ticket:$status:$data"))
+        when (status) {
+            200 -> Unit
+            401 -> throw PairingError("Token thiết bị không hợp lệ.")
+            409 -> throw PairingError("Token đã được máy khác sử dụng. Vui lòng nhập token mới.")
+            412 -> throw PairingError("Đã gỡ kết nối. Mở Cài đặt và ghép lại token.")
+            else -> error("HTTP $status")
         }
+        return JSONObject(data)
     } finally {
         connection.disconnect()
     }

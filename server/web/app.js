@@ -361,7 +361,7 @@ async function manage(path, body, creating) {
       get("usage-device").value = deviceId;
       get("add-device").reset();
       setInputVisible(false);
-      feedback.textContent = "Đã tạo máy. Nhập token vào APK.";
+      feedback.textContent = "Đã tạo máy. Nhập token vào Timer Lock trên thiết bị.";
     } else {
       showDevices(devices.map(row => row.id === device.id ? device : row));
       feedback.textContent = "Đã lưu tên.";

@@ -4,8 +4,8 @@ namespace TimerLock.Windows;
 
 internal sealed class TimerApplication : ApplicationContext
 {
-    private readonly ClientSettings settings;
-    private readonly DeviceClient client;
+    private ClientSettings settings;
+    private DeviceClient client;
     private readonly WindowsScreen screen = new();
     private readonly CancellationTokenSource lifetime = new();
     private readonly SynchronizationContext ui = SynchronizationContext.Current!;
@@ -32,7 +32,7 @@ internal sealed class TimerApplication : ApplicationContext
     private bool sessionLocked;
     private long retryAt;
     private long lastPoll = -1000L;
-    private bool settingsOpen;
+    private bool settingsOpen, reload;
     private bool announcedReady;
 
     internal TimerApplication(ClientSettings settings)
@@ -153,6 +153,17 @@ internal sealed class TimerApplication : ApplicationContext
         lastPoll = Now;
         try
         {
+            if (reload)
+            {
+                var next = ClientSettings.Load();
+                client.FlushPoints();
+                var replacement = new DeviceClient(next);
+                client.Dispose();
+                client = replacement;
+                if (next.Token != settings.Token || next.Server != settings.Server) timer.Lock("locked");
+                settings = next;
+                reload = false;
+            }
             if (!client.Registered) await client.Register(lifetime.Token);
             Expire();
             int seconds = SecondsLeft;
@@ -174,7 +185,7 @@ internal sealed class TimerApplication : ApplicationContext
             failures = 0;
             retryAt = 0;
         }
-        catch (Exception error) when (error is HttpRequestException or IOException or
+        catch (Exception error) when (error is HttpRequestException or IOException or System.Net.Sockets.SocketException or
             InvalidOperationException or System.Text.Json.JsonException or OperationCanceledException or KeyNotFoundException)
         {
             if (!active) return;
@@ -195,6 +206,7 @@ internal sealed class TimerApplication : ApplicationContext
             if (active)
             {
                 bool urgent = pollAgain;
+                if (reload && urgent) retryAt = 0;
                 pollAgain = false;
                 Refresh();
                 if (failures > 0 || urgent) RequestPoll();
@@ -267,7 +279,13 @@ internal sealed class TimerApplication : ApplicationContext
         try
         {
             using var form = new UpdateForm(settings, RecordError);
-            form.ShowDialog(owner);
+            if (form.ShowDialog(owner) == DialogResult.OK)
+            {
+                retryAt = 0;
+                failures = 0;
+                reload = true;
+                RequestPoll();
+            }
         }
         finally { settingsOpen = false; counter.ApplyStyle(); }
     }

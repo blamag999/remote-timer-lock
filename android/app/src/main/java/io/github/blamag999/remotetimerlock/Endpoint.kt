@@ -5,7 +5,7 @@ import java.net.URI
 internal class Endpoint private constructor(val url: String, val token: String, val cleartext: Boolean) {
     // Only a literal private HTTP address on the directly attached IPv4 subnet.
     fun matchesWifi(local: ByteArray, prefix: Int): Boolean {
-        if (!cleartext || local.size != 4 || prefix !in 1..31) return false
+        if (url == "auto" || !cleartext || local.size != 4 || prefix !in 1..31) return false
         val host = URI(url).host.split('.').map { it.toInt().toByte() }.toByteArray()
         if (local.contentEquals(host)) return false
         return local.indices.all { i ->
@@ -19,6 +19,7 @@ internal class Endpoint private constructor(val url: String, val token: String, 
         private val ipv4Part = Regex("0|[1-9][0-9]{0,2}")
 
         fun parse(url: String, token: String): Endpoint {
+            if (url == "auto" && token.matches(tokenPattern)) return Endpoint(url, token, true)
             val uri = URI(url.trim())
             val host = requireNotNull(uri.host)
             val cleartext = uri.scheme == "http"

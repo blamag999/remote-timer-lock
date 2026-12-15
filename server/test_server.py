@@ -390,6 +390,35 @@ class ControllerTest(unittest.TestCase):
             with contextlib.closing(response):
                 return response.code, response.read()
 
+        from devices import mac
+        from server import QUESTION, mdns_answer
+        import struct
+        base = f"http://127.0.0.1:{device.server_port}"
+        query = struct.pack("!6H", 7, 0, 1, 0, 0, 0) + QUESTION
+        self.assertIsNone(mdns_answer(query[:-1], "127.0.0.1", device.server_port))
+        reply = mdns_answer(query, "127.0.0.1", device.server_port)
+        self.assertEqual(int.from_bytes(reply[66:68], "big"), device.server_port)
+        self.assertNotIn(b"fire-home", reply)
+        registry.create("Test LAN", "test-lan")
+        nonce = secrets.token_hex(16)
+        ask = dict(nonce=nonce, hint=mac("test-lan", "find:" + nonce))
+        self.assertEqual(call("/api/identify", ask)[0], 404)
+        self.assertEqual(call("/api/identify", dict(ask, hint="bad"), listener=device)[0], 401)
+        proof = json.loads(call("/api/identify", ask, listener=device)[1])
+        ticket = proof["ticket"]
+        self.assertEqual(proof["proof"], mac("test-lan", f"server:{base}:{nonce}:{ticket}"))
+        raw = json.dumps(dict(client=secrets.token_hex(16)))
+        sig = mac("test-lan", f"request:{ticket}:/api/register:{raw}")
+        req = urllib.request.Request(base + "/api/register", data=raw.encode(), headers={
+            "Authorization": f"Timer {ticket}.{sig}", "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=3) as result:
+            data = result.read().decode()
+            self.assertEqual(result.headers["X-Timer-Proof"], mac("test-lan", f"reply:{ticket}:200:{data}"))
+            self.assertEqual(json.loads(data)["name"], "Test LAN")
+        with self.assertRaises(urllib.error.HTTPError) as replay:
+            urllib.request.urlopen(req, timeout=3)
+        self.assertEqual(replay.exception.code, 401)
+
         self.assertEqual(call("/")[0], 200)
         self.assertEqual(call("/api/status?device=" + first["id"])[0], 200)
         command = dict(minutes=30, device=first["id"])

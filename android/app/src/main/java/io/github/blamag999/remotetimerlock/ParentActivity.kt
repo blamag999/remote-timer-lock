@@ -746,19 +746,51 @@ class ParentActivity : Activity() {
         val previousToken = prefs.getString("token", "").orEmpty()
         val draft = settingsDraft
         settingsDraft = null
-        val url = field("URL máy chủ (HTTP LAN hoặc HTTPS)", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI,
-            draft?.url ?: previousUrl, 360)
-        label("Nhập URL máy chủ", 14f)
-        val token = field("Token thiết bị", PASSWORD, draft?.token.orEmpty(), 260)
+        prefs.getString("device_name", null)?.takeIf { it.isNotBlank() }?.let { label("Thiết bị · $it", bold = true) }
+        val token = field("Token thiết bị", PASSWORD, draft?.token.orEmpty(), 300)
         token.filters = arrayOf(InputFilter.LengthFilter(128))
-        label("Nhập token. Bỏ trống để giữ token hiện tại.", 14f)
+        label("Nhập token để tìm TX3 khi lưu. Để trống token để giữ cấu hình đã lưu.", 14f)
+        val url = field("Nâng cao · URL thủ công", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI,
+            draft?.url ?: previousUrl.takeUnless { it == "auto" }.orEmpty(), 360)
+        url.hint = "Tự động tìm trong LAN"
+        label("Nhập URL để dùng HTTPS, Tailscale hoặc server cũ. Giữ URL và để trống token để dùng token đã lưu.", 14f)
+        val localOnly = android.widget.CheckBox(this).apply { text = "Ngắt kết nối, chỉ dùng cục bộ" }
+        if (previousToken.isNotEmpty()) layout.addView(localOnly)
         val wifi = android.widget.CheckBox(this).apply {
             text = "Dùng Wi-Fi trực tiếp cho máy chủ LAN khi bật VPN"
             isChecked = draft?.wifi ?: (previousUrl.isNotEmpty() &&
                 prefs.getString("direct_wifi_url", null) == previousUrl)
         }
         layout.addView(wifi)
-        label("Chỉ bật trên Wi-Fi tin cậy. Yêu cầu HTTP tới IP cùng mạng có thể đi ngoài VPN và không mã hóa token.", 14f)
+        label("Chỉ bật trên Wi-Fi tin cậy. HTTP thủ công có thể gửi token ngoài VPN.", 14f)
+        val checkStatus = compactStatus()
+        val check = actionButton("Kiểm tra kết nối LAN") {
+            if (!authorized || localOnly.isChecked) return@actionButton
+            if (url.text.isNotBlank()) {
+                checkStatus.text = "Địa chỉ thủ công được kiểm tra khi lưu."
+                return@actionButton
+            }
+            val secret = token.text.toString().trim().ifEmpty { previousToken }
+            val direct = wifi.isChecked
+            if (secret.isBlank()) {
+                checkStatus.text = "Nhập token thiết bị."
+                return@actionButton
+            }
+            if (!checkStatus.isEnabled) return@actionButton
+            checkStatus.isEnabled = false
+            checkStatus.text = "Đang tìm TX3…"
+            worker.execute {
+                val ok = runCatching { findServer(Endpoint.parse("auto", secret), direct) }.isSuccess
+                runOnUiThread {
+                    if (authorized && checkStatus.isAttachedToWindow) {
+                        checkStatus.isEnabled = true
+                        checkStatus.text = if (ok) "Đã xác minh TX3. Bấm Lưu để ghép máy."
+                            else "Kiểm tra token, Wi-Fi và quyền LAN của VPN."
+                    }
+                }
+            }
+        }
+        layout.addView(check)
         val pollLabel = label("Chu kỳ liên lạc với máy chủ (giây): ${pollSeconds()}")
         label("Chu kỳ mới")
         val intervalRow = LinearLayout(this)
@@ -835,9 +867,14 @@ class ParentActivity : Activity() {
             }
             val enteredUrl = url.text.toString().trim()
             val enteredToken = token.text.toString().trim()
+            if (enteredUrl.isNotEmpty() && enteredUrl != previousUrl && enteredToken.isEmpty()) {
+                reveal(remote)
+                status.text = "Nhập lại token khi đổi địa chỉ thủ công."
+                return@button
+            }
             val endpoint = try {
-                if (enteredUrl.isEmpty() && enteredToken.isEmpty()) null else Endpoint.parse(
-                    enteredUrl, enteredToken.ifEmpty { previousToken })
+                if (localOnly.isChecked || (enteredUrl.isEmpty() && enteredToken.isEmpty() && previousToken.isEmpty())) null else Endpoint.parse(
+                    enteredUrl.ifEmpty { "auto" }, enteredToken.ifEmpty { previousToken })
             } catch (_: Exception) {
                 reveal(remote)
                 status.text = "Dùng URL HTTP với IP LAN riêng hoặc URL HTTPS, cùng token thiết bị."
@@ -856,7 +893,7 @@ class ParentActivity : Activity() {
             if (directWifi) edit.putString("direct_wifi_url", endpoint?.url)
             else edit.remove("direct_wifi_url")
             if (changed) edit.remove("diagnostics").putLong("last_exit", System.currentTimeMillis())
-            if (endpoint == null) edit.remove("url").remove("token")
+            if (endpoint == null) edit.remove("device_name").remove("url").remove("token")
             else edit.putString("url", endpoint.url).putString("token", endpoint.token)
             if (endpoint?.token.orEmpty() != previousToken) edit.remove("applied").remove("source")
             if (value.isNotEmpty()) {
@@ -888,8 +925,14 @@ class ParentActivity : Activity() {
                     saving = false
                     if (isFinishing || isDestroyed || !authorized || !status.isAttachedToWindow) return@runOnUiThread
                     val issue = result.exceptionOrNull()
-                    if (issue == null) finishSettings()
+                    if (issue == null) {
+                        val name = result.getOrNull().orEmpty()
+                        edit.putString("device_name", name)
+                        if (name.isNotBlank()) android.widget.Toast.makeText(this, "Đã kết nối · $name", android.widget.Toast.LENGTH_LONG).show()
+                        finishSettings()
+                    }
                     else status.text = (issue as? PairingError)?.message
+                        ?: (issue as? DiscoveryError)?.message
                         ?: if (endpoint.cleartext && vpnActive()) "Kiểm tra Wi-Fi và quyền truy cập LAN của VPN."
                         else "Không kết nối được máy chủ. Kiểm tra URL và mạng."
                 }

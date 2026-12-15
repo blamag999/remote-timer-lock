@@ -3,7 +3,10 @@
 #Requires -RunAsAdministrator
 param(
     [Parameter(Mandatory)][string]$User,
-    [Parameter(Mandatory)][string]$Executable
+    [Parameter(Mandatory)][string]$Executable,
+    [switch]$Remove,
+    [switch]$SaveOnly,
+    [string]$SettingsBlob
 )
 $ErrorActionPreference = 'Stop'
 & (Join-Path $PSScriptRoot 'check-runtime.ps1')
@@ -13,7 +16,8 @@ if ($client.PSIsContainer -or $client.Name -ine 'timer-lock-windows.exe') {
 }
 $program = $client.FullName
 $directory = Split-Path -Parent $program
-if (!(Test-Path -LiteralPath (Join-Path $directory 'client.json') -PathType Leaf)) {
+$config = Join-Path $directory 'client.json'
+if (!$SettingsBlob -and !(Test-Path -LiteralPath $config -PathType Leaf)) {
     throw 'client.json is missing beside the executable.'
 }
 $sid = ([System.Security.Principal.NTAccount]::new($User)).Translate(
@@ -29,4 +33,33 @@ $task = @{
     Settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
     Description = 'Open the Timer Lock client in the managed user session.'
 }
-Register-ScheduledTask @task
+$temp = $config + '.' + [guid]::NewGuid().ToString('N')
+$backup = $temp + '.bak'
+$written = $false
+try {
+    if ($SettingsBlob) {
+        $bytes = [Convert]::FromBase64String($SettingsBlob)
+        if ($bytes.Length -lt 64 -or $bytes.Length -gt 12000) { throw 'Invalid settings.' }
+        $json = @{ protectedSettings = $SettingsBlob } | ConvertTo-Json -Compress
+        [IO.File]::WriteAllText($temp, $json)
+        if ([IO.File]::Exists($config)) { [IO.File]::Replace($temp, $config, $backup) }
+        else { [IO.File]::Move($temp, $config) }
+        $written = $true
+    }
+    if ($Remove) {
+        if (Get-ScheduledTask -TaskPath '\' | Where-Object { $_.TaskName -eq $task.TaskName }) {
+            Unregister-ScheduledTask -TaskName $task.TaskName -TaskPath '\' -Confirm:$false
+        }
+    } elseif (!$SaveOnly) {
+        Register-ScheduledTask @task -Force
+    }
+} catch {
+    if ($written) {
+        if ([IO.File]::Exists($backup)) { [IO.File]::Replace($backup, $config, $temp) }
+        else { [IO.File]::Delete($config) }
+    }
+    throw
+} finally {
+    [IO.File]::Delete($temp)
+}
+[IO.File]::Delete($backup)

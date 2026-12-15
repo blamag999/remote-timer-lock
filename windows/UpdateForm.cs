@@ -27,10 +27,17 @@ internal sealed class UpdateForm : Form
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(18) };
         var connection = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
         connection.Controls.Add(Heading("Kết nối thiết bị"));
-        connection.Controls.Add(new Label { Text = "Máy chủ", AutoSize = true });
-        connection.Controls.Add(new TextBox { Text = settings.Server, Width = 255, ReadOnly = true });
+        connection.Controls.Add(new Label { Text = settings.Name.Length == 0 ? "Máy chủ" : settings.Name, UseMnemonic = false, AutoSize = true });
+        connection.Controls.Add(new TextBox { Text = settings.Server == "auto" ? "Tự động · LAN" : settings.Server, Width = 255, ReadOnly = true });
         connection.Controls.Add(new Label { Text = $"Chu kỳ liên lạc: {settings.PollSeconds} giây", AutoSize = true });
-        connection.Controls.Add(new Label { Text = "Thiết lập trong client.json.", AutoSize = true });
+        var edit = new Button { Text = "Sửa kết nối", AutoSize = true };
+        edit.Click += (_, _) =>
+        {
+            if (busy) return;
+            using var setup = new SetupForm(settings);
+            if (setup.ShowDialog(this) == DialogResult.OK) DialogResult = DialogResult.OK;
+        };
+        connection.Controls.Add(edit);
 
         connection.Controls.Add(Heading("Đồng hồ nổi"));
         ClockStyle.AddEditor(connection);

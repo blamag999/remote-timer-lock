@@ -32,7 +32,9 @@ internal sealed class DeviceClient : IDisposable
     private readonly string path;
     private readonly ClientState state;
 
-    internal DeviceClient(ClientSettings settings)
+    private readonly Discovery discovery;
+    internal string Name { get; private set; } = "";
+    internal DeviceClient(ClientSettings settings, bool preview = false)
     {
         this.settings = settings;
         var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -52,18 +54,19 @@ internal sealed class DeviceClient : IDisposable
             state.Errors.Clear();
             state.Binding = binding;
         }
-        Save(state.Applied, state.Sequence, state.Pending);
+        if (!preview) Save(state.Applied, state.Sequence, state.Pending);
         http = new HttpClient(new HttpClientHandler
         {
             AllowAutoRedirect = false,
             UseProxy = settings.Server.StartsWith("https:", StringComparison.Ordinal)
         })
         {
-            BaseAddress = new Uri(settings.Server),
+            BaseAddress = settings.Server == "auto" ? null : new Uri(settings.Server),
             Timeout = TimeSpan.FromSeconds(8),
             MaxResponseContentBufferSize = 8192
         };
-        http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", settings.Token);
+        discovery = new Discovery(http, settings);
+        if (settings.Server != "auto") http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", settings.Token);
     }
 
     internal bool Registered => state.Registered;
@@ -111,14 +114,24 @@ internal sealed class DeviceClient : IDisposable
         }
     }
 
-    internal async Task Register(CancellationToken cancel)
+    internal async Task Register(CancellationToken cancel, bool preview = false)
     {
         using var content = JsonBody(new { client = state.Client });
-        using var response = await http.PostAsync("/api/register", content, cancel);
+        using var response = await discovery.Post("/api/register", content, cancel);
         response.EnsureSuccessStatusCode();
+        using var reply = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(cancel));
+        if (!reply.RootElement.GetProperty("paired").GetBoolean()) throw new PairingException();
+        Name = reply.RootElement.TryGetProperty("name", out var name) ? name.GetString() ?? "" : "";
+        if (preview) return;
         state.Registered = true;
         try { Save(state.Applied, state.Sequence, state.Pending); }
         catch { state.Registered = false; throw; }
+    }
+
+    internal async Task Check(CancellationToken cancel)
+    {
+        if (settings.Server == "auto") await discovery.Resolve(cancel);
+        else throw new IOException("Với URL thủ công, bấm Lưu để xác thực và ghép máy.");
     }
 
     internal void RecordError(string code, bool interactive, bool running)
@@ -151,7 +164,7 @@ internal sealed class DeviceClient : IDisposable
             platform = "windows", client_version = WindowsUpdate.InstalledVersion.ToString(3), poll_seconds = TimerRules.interval(settings.PollSeconds, interactive),
             usage_samples = state.Pending.Take(16).Select(sample => sample.Wire()).ToArray()
         });
-        using var response = await http.PostAsync("/api/poll", content, cancel);
+        using var response = await discovery.Post("/api/poll", content, cancel);
         if (response.StatusCode is HttpStatusCode.PreconditionFailed or HttpStatusCode.Conflict or HttpStatusCode.Unauthorized)
             throw new PairingException();
         response.EnsureSuccessStatusCode();

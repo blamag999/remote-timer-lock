@@ -15,6 +15,11 @@ internal static class Program
         SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
         try
         {
+            if (!File.Exists(ClientSettings.FileName))
+            {
+                using var setup = new SetupForm(null);
+                if (setup.ShowDialog() != DialogResult.OK) return;
+            }
             using var app = new TimerApplication(ClientSettings.Load());
             Application.Run(app);
         }
@@ -26,15 +31,41 @@ internal static class Program
     }
 }
 
-internal sealed record ClientSettings(string Server, string Token, int PollSeconds = 30)
+internal sealed record ClientSettings(string Server, string Token, int PollSeconds = 30, string Name = "", string Pin = "", bool Startup = true)
 {
+    internal static readonly string FileName = Path.Combine(AppContext.BaseDirectory, "client.json");
+
     internal static ClientSettings Load()
     {
-        var path = Path.Combine(AppContext.BaseDirectory, "client.json");
-        var settings = JsonSerializer.Deserialize<ClientSettings>(File.ReadAllText(path),
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-        if (settings is null || settings.PollSeconds is < 10 or > 120 ||
-            !System.Text.RegularExpressions.Regex.IsMatch(settings.Token ?? "", @"\A[A-Za-z0-9._-]{1,128}\z") ||
+        var json = File.ReadAllText(FileName);
+        using var doc = JsonDocument.Parse(json);
+        if (doc.RootElement.TryGetProperty("protectedSettings", out var data))
+            json = System.Text.Encoding.UTF8.GetString(System.Security.Cryptography.ProtectedData.Unprotect(
+                data.GetBytesFromBase64(), null, System.Security.Cryptography.DataProtectionScope.CurrentUser));
+        return Validate(JsonSerializer.Deserialize<ClientSettings>(json,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }));
+    }
+
+    internal static void Write(string data)
+    {
+        var bytes = Convert.FromBase64String(data);
+        if (bytes.Length is < 64 or > 12000) throw new InvalidDataException();
+        string temp = FileName + "." + Guid.NewGuid().ToString("N");
+        try
+        {
+            File.WriteAllText(temp, JsonSerializer.Serialize(new { protectedSettings = bytes }));
+            File.Move(temp, FileName, true);
+        }
+        finally { File.Delete(temp); }
+    }
+
+    internal static ClientSettings Validate(ClientSettings? settings)
+    {
+        if (settings == null || settings.PollSeconds is < 10 or > 120 ||
+            !System.Text.RegularExpressions.Regex.IsMatch(settings.Token ?? "", @"\A[A-Za-z0-9._-]{1,128}\z"))
+            throw new InvalidDataException("Kiểm tra token và chu kỳ 10–120 giây.");
+        if (settings.Server == "auto") return settings;
+        if (
             !Uri.TryCreate(settings.Server, UriKind.Absolute, out var url) ||
             !string.IsNullOrEmpty(url.UserInfo + url.Query + url.Fragment) || url.AbsolutePath != "/" ||
             !(url.Scheme == "https" || (url.Scheme == "http" && IsPrivateAddress(url.Host))))
@@ -44,7 +75,7 @@ internal sealed record ClientSettings(string Server, string Token, int PollSecon
         return settings with { Server = url.GetLeftPart(UriPartial.Authority) };
     }
 
-    private static bool IsPrivateAddress(string host)
+    internal static bool IsPrivateAddress(string host)
     {
         if (!IPAddress.TryParse(host, out var address) || address.AddressFamily != AddressFamily.InterNetwork ||
             address.ToString() != host) return false;

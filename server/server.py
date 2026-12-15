@@ -1,3 +1,5 @@
+import socket
+import struct
 import argparse
 import json
 import threading
@@ -7,7 +9,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from controller import Controller
-from devices import DeviceRegistry
+from devices import DeviceRegistry, mac
 from updates import Updates
 
 PRIVATE_LAN = tuple(IPv4Network(cidr) for cidr in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"))
@@ -18,6 +20,43 @@ def validate_device_bind(value):
     if str(address) != value or (value != "127.0.0.1" and not any(address in net for net in PRIVATE_LAN)):
         raise ValueError("Use 127.0.0.1 or an explicit private LAN IPv4 address")
     return value
+
+
+# Legacy unicast mDNS queries for our fixed DNS-SD instance, on the device interface only.
+SERVICE = b'\x0aTimer-Lock\x0a_timerlock\x04_tcp\x05local\x00'
+QUESTION = SERVICE + struct.pack('!HH', 33, 1)
+
+
+def mdns_answer(data, address, port):
+    if len(data) != 12 + len(QUESTION) or data[2:] != b'\0\0\0\1' + bytes(6) + QUESTION:
+        return None
+    host = b'\x0atimer-lock\x05local\0'
+    srv = struct.pack('!HHH', 0, 0, port) + host
+    return (data[:2] + struct.pack('!5H', 0x8400, 1, 1, 0, 1) + QUESTION +
+            b'\xc0\x0c' + struct.pack('!HHIH', 33, 1, 10, len(srv)) + srv +
+            host + struct.pack('!HHIH', 1, 1, 10, 4) + socket.inet_aton(address))
+
+
+def advertise(address, port, stop):
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            sock.bind(('', 5353))
+            sock.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP,
+                            socket.inet_aton('224.0.0.251') + socket.inet_aton(address))
+            sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_IF, socket.inet_aton(address))
+            sock.setsockopt(socket.IPPROTO_IP, socket.IP_TTL, 255)
+            sock.settimeout(1)
+            while not stop.is_set():
+                try:
+                    data, peer = sock.recvfrom(512)
+                except socket.timeout:
+                    continue
+                reply = mdns_answer(data, address, port)
+                if reply and peer[1] > 1024 and peer[1] != 5353 and any(IPv4Address(peer[0]) in n for n in PRIVATE_LAN):
+                    sock.sendto(reply, peer)
+    except OSError as exc:
+        print("mDNS unavailable:", exc, flush=True)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -37,6 +76,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Security-Policy",
                          "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+        if getattr(self, "signed", None):
+            token, ticket = self.signed
+            self.send_header("X-Timer-Proof", mac(token, f"reply:{ticket}:{status}:" + data.decode()))
         self.end_headers()
         self.wfile.write(data)
 
@@ -75,7 +117,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         paths = {"admin": ("/api/command", "/api/devices", "/api/device-name", "/api/device-token", "/api/device-unpair",
                            "/api/update-check", "/api/update-install", "/api/webapp"),
-                 "device": ("/api/poll", "/api/register")}
+                 "device": ("/api/poll", "/api/register", "/api/identify")}
         if self.path not in paths[self.server.role]:
             return self.reply(404, {"error": "not_found"})
         if self.server.role == "admin":
@@ -87,12 +129,23 @@ class Handler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", "0"))
             if not 0 < length <= (8192 if self.path == "/api/poll" else 2048) or self.headers.get_content_type() != "application/json":
                 raise ValueError("Invalid body")
-            body = json.loads(self.rfile.read(length))
+            raw = self.rfile.read(length)
+            body = json.loads(raw)
             if not isinstance(body, dict):
                 raise ValueError("Invalid body")
             if self.server.role == "device":
+                if self.path == "/api/identify":
+                    host, port = self.server.server_address
+                    proof = self.server.registry.identify(body, f"http://{host}:{port}")
+                    return self.reply(200 if proof else 401, proof or {})
+                auth = self.headers.get("Authorization", "")
+                if auth.startswith("Timer "):
+                    self.signed = self.server.registry.authorize_ticket(auth, self.path, raw)
+                    if not self.signed:
+                        return self.reply(401, {})
+                    auth = "Bearer " + self.signed[0]
                 status, result = self.server.registry.device_request(
-                    self.headers.get("Authorization", ""), body.get("client"), self.path == "/api/register", body)
+                    auth, body.get("client"), self.path == "/api/register", body)
                 if status == 401:
                     return self.reply(status, {"error": "unauthorized"})
                 if status == 409:
@@ -167,6 +220,8 @@ def main():
         listener = threading.Thread(target=device_server.serve_forever, daemon=True)
         worker.start()
         listener.start()
+        if device_bind != "127.0.0.1":
+            threading.Thread(target=advertise, args=(device_bind, device_port, stop), daemon=True).start()
         try:
             server.serve_forever()
         finally:

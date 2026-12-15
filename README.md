@@ -33,11 +33,19 @@ sudo tailscale serve status
 - APK chỉ chấp nhận HTTP với IPv4 LAN riêng dạng số (hoặc dùng HTTPS).
 - Cập nhật: chạy lại `sudo sh server/install.sh` (giữ cấu hình, token, lịch sử). Xem log: `sudo journalctl -u remote-timer-lock -n 50`. Gỡ: `sudo sh server/uninstall.sh`.
 
+### Ghép máy tự động trong LAN
+
+Cập nhật server trước. Trên dashboard, tạo một token ngẫu nhiên dài riêng cho từng máy. Trong app, nhập token, để trống URL rồi lưu. Khi ghép thành công, app hiện tên đã đặt trên TX3. **Kiểm tra kết nối** chỉ xác minh server, chưa chiếm lượt ghép.
+
+- Client tìm dịch vụ qua mDNS (UDP 5353) khi cần, thử lại địa chỉ đã tìm được trước. Nếu TX3 đổi IP, API phải lắng nghe trên IP mới. Nên đặt DHCP cố định vì `device_bind` trên server là IP cụ thể.
+- Chế độ tự động xác minh địa chỉ và ký yêu cầu, phản hồi bằng HMAC với mã dùng một lần. Token gốc không đi qua mạng. HTTP vẫn để lộ nội dung như tên ứng dụng. Chỉ dùng LAN tin cậy và tránh token dễ đoán.
+- Nếu mạng chặn multicast hoặc server cũ, nhập URL API thiết bị thủ công, ví dụ `http://IP_LAN_CUA_BAN:8766` hoặc URL HTTPS qua Tailscale. HTTP thủ công gửi token dạng rõ. Không dùng URL quản trị.
+
 ## 2. Cài APK trên Android
 
 1. Kết nối máy tính bảng vào cùng Wi-Fi LAN với TX3, cài APK (hoặc `adb install -r remote-timer-lock-debug.apk`).
-2. Mở app → **Cài đặt** → bật **Dịch vụ trợ năng**, nhập `http://IP_LAN_CUA_BAN:8766` và token thiết bị.
-3. Đặt mã xác nhận (8–128 ký tự; bỏ trống ở lần đầu nếu không cần khóa thao tác **Mở khóa**/**Cài đặt**) → **Hoàn tất cài đặt**.
+2. Mở app → **Cài đặt** → bật **Dịch vụ trợ năng**, vào **Điều khiển từ xa** và nhập token.
+3. Đặt mã xác nhận (8–32 ký tự; bỏ trống ở lần đầu nếu không cần khóa thao tác **Mở khóa**/**Cài đặt**) → **Hoàn tất cài đặt**.
 4. Tùy chọn bật **Bảo vệ chống gỡ trực tiếp** (dùng **Chuẩn bị gỡ** khi cần gỡ).
 
 Bộ đếm Android chỉ trừ giờ khi màn hình bật, kể cả khi đang ở màn hình khóa. Tắt màn hình giữ nguyên thời gian còn lại. Khởi động lại quay về trạng thái khóa. Có thể cấp giờ tại chỗ qua **Mở khóa** khi mất mạng.
@@ -52,7 +60,7 @@ Sau khi xác thực, chọn **Cấp thời gian mở khóa** trong Cài đặt h
 
 Nếu bật VPN khiến thiết bị mất liên lạc, hãy cho phép truy cập LAN trong cấu hình VPN khi chính sách mạng cho phép. Kiểm tra **Lần cuối** trên dashboard trước và sau khi bật VPN. Khi mất kết nối, máy vẫn tự khóa khi hết giờ của lượt đang chạy. Lệnh từ xa phải đợi máy liên lạc lại.
 
-Từ Android 2.2.5, có thể bật **Cài đặt → Điều khiển từ xa → Dùng Wi-Fi trực tiếp cho máy chủ LAN khi bật VPN** rồi chọn **Hoàn tất cài đặt**. Tùy chọn mặc định tắt. Chỉ dùng với Wi-Fi tin cậy vì HTTP truyền token không mã hóa, mạng khác có thể trùng địa chỉ. Khi VPN hoạt động và có đúng một kết nối Wi-Fi phù hợp, app yêu cầu Android gửi riêng thao tác ghép nối và đồng bộ đến IPv4 riêng cùng mạng qua Wi-Fi. Các URL HTTPS và cập nhật OTA vẫn dùng mạng mặc định. VPN chặn LAN hoặc chính sách bắt buộc VPN có thể khiến thao tác này thất bại. Khi ở ngoài mạng nhà, cần đường kết nối hợp lệ đến API thiết bị.
+Từ Android 2.2.5, có thể bật **Cài đặt → Điều khiển từ xa → Dùng Wi-Fi trực tiếp cho máy chủ LAN khi bật VPN** rồi chọn **Hoàn tất cài đặt**. Tùy chọn mặc định tắt. Chỉ dùng với Wi-Fi tin cậy vì HTTP thủ công truyền token không mã hóa, mạng khác có thể trùng địa chỉ. Khi VPN hoạt động và có đúng một kết nối Wi-Fi phù hợp, app yêu cầu Android gửi riêng thao tác ghép nối và đồng bộ đến IPv4 riêng cùng mạng qua Wi-Fi. Các URL HTTPS và cập nhật OTA vẫn dùng mạng mặc định. VPN chặn LAN hoặc chính sách bắt buộc VPN có thể khiến thao tác này thất bại. Khi ở ngoài mạng nhà, cần đường kết nối hợp lệ đến API thiết bị.
 
 ## 3. Thử nghiệm nhanh trên thiết bị
 

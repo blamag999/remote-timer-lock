@@ -17,6 +17,10 @@ TOKEN = re.compile(r"[A-Za-z0-9._-]{1,128}")
 DEVICE_ID = re.compile(r"[a-f0-9]{24}")
 
 
+def mac(token, message):
+    return hmac.digest(token.encode(), message.encode(), "sha256").hex()
+
+
 def digest(token):
     return hashlib.sha256(token.encode("ascii")).hexdigest()
 
@@ -31,6 +35,7 @@ class DeviceRegistry:
         self.previous_state = previous_state
         self.path = previous_state.with_name("devices.json")
         self.clock = clock
+        self.tickets = {}
         self.lock = threading.Lock()
         self.storage_failed = False
         self.entries = {}
@@ -208,6 +213,39 @@ class DeviceRegistry:
                 self.relay.request_sync()
             return self.public(updated)
 
+    def identify(self, body, base):
+        nonce = body.get("nonce")
+        if not isinstance(nonce, str) or not NONCE.fullmatch(nonce):
+            raise ValueError("Invalid challenge")
+        hint = body.get("hint")
+        if not isinstance(hint, str) or not re.fullmatch("[0-9a-f]{64}", hint):
+            return None
+        with self.lock:
+            for key, entry in self.entries.items():
+                token = entry.get("token_value")
+                if not token or not hmac.compare_digest(mac(token, "find:" + nonce), hint):
+                    continue
+                ticket = secrets.token_hex(16)
+                if len(self.tickets) >= 256:
+                    self.tickets.pop(next(iter(self.tickets)))
+                self.tickets[ticket] = (key, time.monotonic() + 15)
+                return dict(ticket=ticket, proof=mac(token, f"server:{base}:{nonce}:{ticket}"))
+        return None
+
+    def authorize_ticket(self, authorization, path, raw):
+        ticket, _, signature = authorization[6:].partition(".")
+        if not NONCE.fullmatch(ticket) or not re.fullmatch("[0-9a-f]{64}", signature):
+            return None
+        with self.lock:
+            key, until = self.tickets.pop(ticket, (None, 0))
+            entry = self.entries.get(key)
+            if not entry or time.monotonic() >= until:
+                return None
+            token = entry["token_value"]
+            if hmac.compare_digest(mac(token, f"request:{ticket}:{path}:" + raw.decode()), signature):
+                return token, ticket
+        return None
+
     def device_request(self, authorization, client, registering, body):
         kind, _, token = authorization.partition(" ")
         if kind != "Bearer" or not TOKEN.fullmatch(token):
@@ -229,7 +267,7 @@ class DeviceRegistry:
                 self.save([updated if k == key else e for k, e in self.entries.items()])
                 self.entries[key] = updated
             if registering:
-                return 200, {"paired": True}
+                return 200, {"paired": True, "name": entry["name"]}
             result = self.controllers[key].poll(body)
             if self.relay:
                 version = (body.get("platform", "android"), body.get("client_version") or body.get("apk_version"))
