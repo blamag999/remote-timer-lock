@@ -4,7 +4,7 @@ Quy tắc làm việc: [AGENTS.md](AGENTS.md) · Kiểm thử mới nhất: [VER
 
 Web phụ huynh cấp thời gian cho máy tính bảng Android 9+ và PC Windows đã đăng ký. Khi nhận lượt, máy hiện **Bạn được dùng trong … phút** và chỉ đếm ngược sau khi bấm **Bắt đầu**. Khi hết giờ hoặc nhận **Khóa ngay**, máy hiện **Hết thời gian** và khóa.
 
-## Tính năng nguồn 2.1.0 & Windows
+## Tính năng chính
 - **Android:** Chu kỳ liên lạc mặc định 30s (chỉnh 10–120s trong **Cài đặt → Điều khiển từ xa**). **Khi máy khóa** và **Cập nhật ứng dụng** hỗ trợ chọn ứng dụng ngoại lệ, tạm dừng media (cần quyền truy cập thông báo) và OTA thủ công (`timer-lock-android-vX.Y.Z.apk` / `remote-timer-lock.apk`).
 - **Server:** Worker systemd chỉ chạy khi bấm **Kiểm tra cập nhật**, xác minh `rtl-server.json`, chữ ký OpenSSL SHA-256 (`rtl-server.json.sig`) và gói `timer-lock-dashboard-vX.Y.Z.tar.gz`; tự khôi phục bản trước nếu health check lỗi.
 - **Thống kê thời lượng ước tính:** Android ghi mốc khi ứng dụng đổi và dùng thời gian đã tiêu thụ của đồng hồ. Windows kiểm tra ứng dụng theo nhịp hiện bộ đếm. Hai client gửi mốc theo nhịp liên lạc sẵn có (hàng đợi tối đa 128 mốc, gửi tối đa 16 mốc/lần). Server cộng khoảng giữa 2 mốc liên tiếp hợp lệ; không thu thập URL/nội dung màn hình.
@@ -33,7 +33,7 @@ sudo tailscale serve status
 - APK chỉ chấp nhận HTTP với IPv4 LAN riêng dạng số (hoặc dùng HTTPS).
 - Cập nhật: chạy lại `sudo sh server/install.sh` (giữ cấu hình, token, lịch sử). Xem log: `sudo journalctl -u remote-timer-lock -n 50`. Gỡ: `sudo sh server/uninstall.sh`.
 
-## 2. Cài APK trên Fire HD 10
+## 2. Cài APK trên Android
 
 1. Kết nối máy tính bảng vào cùng Wi-Fi LAN với TX3, cài APK (hoặc `adb install -r remote-timer-lock-debug.apk`).
 2. Mở app → **Cài đặt** → bật **Dịch vụ trợ năng**, nhập `http://IP_LAN_CUA_BAN:8766` và token thiết bị.
