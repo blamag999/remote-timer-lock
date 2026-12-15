@@ -24,3 +24,7 @@ Trong lượt đang chạy, bấm biểu tượng Timer Lock ở khay hệ thố
 3. Release đã xuất bản trước khi bật bất biến không đáp ứng điều kiện OTA. Dùng tag phiên bản mới khi cần sửa tệp. Trình cập nhật cần đọc được metadata GitHub, gồm `immutable: true` và `digest` SHA-256 của asset.
 
 Trong mã nguồn hiện tại, tắt màn hình hoặc khóa phiên Windows tạm dừng lượt. Khi quay lại, đồng hồ tiếp tục với thời lượng còn lại. Phần này dùng TimerState.g.cs sinh từ lõi Kotlin.
+
+## Windows Lite
+
+[Windows Lite](../windows-lite/README.md) là bản thử nghiệm .NET Framework 4.8 tại b794505. Bản này có bộ kiểm thử riêng, chưa có giao diện và lõi chung mới. Quy trình OTA chính vẫn dùng dự án .NET 8 trong thư mục này.
