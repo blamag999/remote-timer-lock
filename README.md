@@ -5,7 +5,7 @@ Quy tắc làm việc: [AGENTS.md](AGENTS.md) · Kiểm thử mới nhất: [VER
 Web phụ huynh cấp thời gian cho máy tính bảng Android 9+ và PC Windows đã đăng ký. Khi nhận lượt, máy hiện **Bạn được dùng trong … phút** và chỉ đếm ngược sau khi bấm **Bắt đầu**. Khi hết giờ hoặc nhận **Khóa ngay**, máy hiện **Hết thời gian** và khóa.
 
 ## Tính năng nguồn 2.1.0 & Windows
-- **Android:** Chu kỳ liên lạc mặc định 30s (chỉnh 10–120s trong **Thiết lập → Điều khiển từ xa**). **Khóa & Cập nhật** hỗ trợ chọn ứng dụng ngoại lệ, tạm dừng media (cần quyền truy cập thông báo) và OTA thủ công (`timer-lock-android-vX.Y.Z.apk` / `remote-timer-lock.apk`).
+- **Android:** Chu kỳ liên lạc mặc định 30s (chỉnh 10–120s trong **Cài đặt → Điều khiển từ xa**). **Khi máy khóa** và **Cập nhật ứng dụng** hỗ trợ chọn ứng dụng ngoại lệ, tạm dừng media (cần quyền truy cập thông báo) và OTA thủ công (`timer-lock-android-vX.Y.Z.apk` / `remote-timer-lock.apk`).
 - **Server:** Worker systemd chỉ chạy khi bấm **Kiểm tra cập nhật**, xác minh `rtl-server.json`, chữ ký OpenSSL SHA-256 (`rtl-server.json.sig`) và gói `timer-lock-dashboard-vX.Y.Z.tar.gz`; tự khôi phục bản trước nếu health check lỗi.
 - **Thống kê thời lượng ước tính:** Android ghi mốc khi ứng dụng đổi và dùng thời gian đã tiêu thụ của đồng hồ. Windows kiểm tra ứng dụng theo nhịp hiện bộ đếm. Hai client gửi mốc theo nhịp liên lạc sẵn có (hàng đợi tối đa 128 mốc, gửi tối đa 16 mốc/lần). Server cộng khoảng giữa 2 mốc liên tiếp hợp lệ; không thu thập URL/nội dung màn hình.
 - **Windows:** Chi tiết ở [windows/README.md](windows/README.md). Dùng cùng URL API thiết bị, token riêng mỗi PC, cảnh báo trước 5 phút/1 phút và nút **Tắt máy** trên màn hình chặn.
@@ -36,21 +36,23 @@ sudo tailscale serve status
 ## 2. Cài APK trên Fire HD 10
 
 1. Kết nối máy tính bảng vào cùng Wi-Fi LAN với TX3, cài APK (hoặc `adb install -r remote-timer-lock-debug.apk`).
-2. Mở app → **Thiết lập nguyên tắc** → bật **Dịch vụ trợ năng**, nhập `http://IP_LAN_CUA_BAN:8766` và token thiết bị.
+2. Mở app → **Cài đặt** → bật **Dịch vụ trợ năng**, nhập `http://IP_LAN_CUA_BAN:8766` và token thiết bị.
 3. Đặt mã xác nhận (8–128 ký tự; bỏ trống ở lần đầu nếu không cần khóa thao tác **Mở khóa**/**Cài đặt**) → **Hoàn tất cài đặt**.
 4. Tùy chọn bật **Bảo vệ chống gỡ trực tiếp** (dùng **Chuẩn bị gỡ** khi cần gỡ).
 
 Bộ đếm Android chỉ trừ giờ khi màn hình bật, kể cả khi đang ở màn hình khóa. Tắt màn hình giữ nguyên thời gian còn lại. Khởi động lại quay về trạng thái khóa. Có thể cấp giờ tại chỗ qua **Mở khóa** khi mất mạng.
 
-Trong lượt đang chạy, mở biểu tượng ứng dụng để xem đồng hồ. Chọn **Cài đặt** để nhập mã nếu đã đặt.
+Trong lượt đang chạy, mở biểu tượng ứng dụng để xem **Đang dùng** và **Hôm nay** cùng màn hình. Trong **Cài đặt → Đồng hồ nổi**, chọn góc, cỡ chữ và độ hiển thị. Các lựa chọn này lưu ngay. Chọn **Cài đặt** để nhập mã nếu đã đặt.
 
-Sau khi xác thực, chọn **Cấp thời gian mở khóa** trong Cài đặt hoặc tích **Cấp thời gian mở khóa sau khi lưu** khi thiết lập lần đầu. Chọn 30, 60 hoặc nhập 1–1440 phút. Xác nhận thay thế lượt hiện tại. Đồng hồ chạy khi bấm **Bắt đầu**.
+**Hôm nay** cộng thời lượng ứng dụng được nhận diện trên thiết bị từ khi dùng mã nguồn mới, theo UTC+7. Tổng có thể thấp hơn thời gian lượt do loại trừ màn hình chính Android, màn hình Timer Lock và khoảng không xác định được ứng dụng. Không tải lịch sử từ Hub. Hai client dùng lại mốc chuyển ứng dụng và đồng bộ, giãn liên lạc định kỳ lên 120 giây khi tắt màn hình hoặc khóa phiên Windows và yêu cầu đồng bộ khi trở lại. Khi lỗi mạng vẫn áp dụng thời gian chờ thử lại.
+
+Sau khi xác thực, chọn **Cấp thời gian mở khóa** trong Cài đặt hoặc tích **Cấp thời gian mở khóa sau khi lưu** khi thiết lập lần đầu. Chọn 5, 15, 30, 60 phút hoặc nhập 1–1440 phút. Xác nhận thay thế lượt hiện tại. Đồng hồ chạy khi bấm **Bắt đầu**.
 
 ### Android dùng VPN và máy chủ LAN
 
 Nếu bật VPN khiến thiết bị mất liên lạc, hãy cho phép truy cập LAN trong cấu hình VPN khi chính sách mạng cho phép. Kiểm tra **Lần cuối** trên dashboard trước và sau khi bật VPN. Khi mất kết nối, máy vẫn tự khóa khi hết giờ của lượt đang chạy. Lệnh từ xa phải đợi máy liên lạc lại.
 
-Từ Android 2.2.5, có thể bật **Thiết lập → Điều khiển từ xa → Dùng Wi-Fi trực tiếp cho máy chủ LAN khi bật VPN** rồi chọn **Hoàn tất cài đặt**. Tùy chọn mặc định tắt. Chỉ dùng với Wi-Fi tin cậy vì HTTP truyền token không mã hóa, mạng khác có thể trùng địa chỉ. Khi VPN hoạt động và có đúng một kết nối Wi-Fi phù hợp, app yêu cầu Android gửi riêng thao tác ghép nối và đồng bộ đến IPv4 riêng cùng mạng qua Wi-Fi. Các URL HTTPS và cập nhật OTA vẫn dùng mạng mặc định. VPN chặn LAN hoặc chính sách bắt buộc VPN có thể khiến thao tác này thất bại. Khi ở ngoài mạng nhà, cần đường kết nối hợp lệ đến API thiết bị.
+Từ Android 2.2.5, có thể bật **Cài đặt → Điều khiển từ xa → Dùng Wi-Fi trực tiếp cho máy chủ LAN khi bật VPN** rồi chọn **Hoàn tất cài đặt**. Tùy chọn mặc định tắt. Chỉ dùng với Wi-Fi tin cậy vì HTTP truyền token không mã hóa, mạng khác có thể trùng địa chỉ. Khi VPN hoạt động và có đúng một kết nối Wi-Fi phù hợp, app yêu cầu Android gửi riêng thao tác ghép nối và đồng bộ đến IPv4 riêng cùng mạng qua Wi-Fi. Các URL HTTPS và cập nhật OTA vẫn dùng mạng mặc định. VPN chặn LAN hoặc chính sách bắt buộc VPN có thể khiến thao tác này thất bại. Khi ở ngoài mạng nhà, cần đường kết nối hợp lệ đến API thiết bị.
 
 ## 3. Thử nghiệm nhanh trên thiết bị
 

@@ -21,7 +21,7 @@ internal sealed class UpdateForm : Form
         MinimizeBox = false;
         MaximizeBox = false;
         TopMost = true;
-        ClientSize = new Size(720, 370);
+        ClientSize = new Size(780, 540);
         MinimumSize = new Size(420, 410);
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(18) };
@@ -32,6 +32,8 @@ internal sealed class UpdateForm : Form
         connection.Controls.Add(new Label { Text = $"Chu kỳ liên lạc: {settings.PollSeconds} giây", AutoSize = true });
         connection.Controls.Add(new Label { Text = "Thiết lập trong client.json.", AutoSize = true });
 
+        connection.Controls.Add(Heading("Đồng hồ nổi"));
+        ClockStyle.AddEditor(connection);
         var updates = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
         updates.Controls.Add(Heading("Cập nhật ứng dụng"));
         updates.Controls.Add(new Label { Text = "Đang dùng: " + WindowsUpdate.InstalledVersion.ToString(3), AutoSize = true });
@@ -60,6 +62,7 @@ internal sealed class UpdateForm : Form
         Resize += (_, _) => Arrange();
         updates.Resize += (_, _) => status.Width = Math.Max(200, updates.ClientSize.Width - 16);
         Arrange();
+        Theme.Style(this, check);
 
         if (!update.HelperAvailable)
         {

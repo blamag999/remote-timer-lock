@@ -55,7 +55,12 @@ class ParentActivity : Activity() {
     private var authorized = false
     private var leavingForSettings = false
     private var destination = SETTINGS
-    private var lockSettings = false
+    private var expanded = ""
+    private val presetsMinutes = listOf(5, 15, 30, 60)
+    private lateinit var sessionInfo: TextView
+    private lateinit var ring: android.widget.ProgressBar
+    private lateinit var daily: LinearLayout
+    private var shownDay = -1L
     private var settingsDraft: SettingsDraft? = null
     private var captureSettingsDraft: (() -> SettingsDraft)? = null
     private var availableApk: ApkRelease? = null
@@ -74,20 +79,83 @@ class ParentActivity : Activity() {
         authDialog = null
         leavingForSettings = false
         destination = SETTINGS
-        render("Remote Timer Lock", 420)
-        label("Thời gian còn lại", 20f).apply {
-            gravity = Gravity.CENTER
-            setPadding(0, dp(42), 0, 0)
+        render("Timer Lock", 960)
+        val page = layout
+        val wide = resources.configuration.screenWidthDp >= 820
+        val columns = LinearLayout(this).apply {
+            orientation = if (wide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
         }
-        clockLabel = label("", 64f, true).apply {
+        page.addView(columns)
+        fun card() = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(Color.rgb(21, 40, 57), 20)
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            columns.addView(this, LinearLayout.LayoutParams(if (wide) 0 else -1, -2, if (wide) 1f else 0f)
+                .apply { setMargins(dp(4), dp(6), dp(4), dp(6)) })
+        }
+        layout = card()
+        label("Đang dùng", 21f, true).gravity = Gravity.CENTER
+        val dial = FrameLayout(this)
+        val side = dp((resources.configuration.screenWidthDp * .63f).toInt().coerceAtMost(280))
+        layout.addView(dial, LinearLayout.LayoutParams(side, side).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        ring = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 1000
+            progressDrawable = object : ColorDrawable() {
+                private val pen = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    style = android.graphics.Paint.Style.STROKE
+                    strokeWidth = dp(9).toFloat()
+                    strokeCap = android.graphics.Paint.Cap.ROUND
+                }
+                override fun draw(canvas: android.graphics.Canvas) {
+                    val box = android.graphics.RectF(bounds)
+                    box.inset(pen.strokeWidth, pen.strokeWidth)
+                    pen.color = tint
+                    canvas.drawOval(box, pen)
+                    pen.color = accent
+                    canvas.drawArc(box, -90f, level * .036f, false, pen)
+                }
+                override fun onLevelChange(level: Int): Boolean { invalidateSelf(); return true }
+            }
+        }
+        dial.addView(ring, FrameLayout.LayoutParams(-1, -1))
+        clockLabel = textLabel("", 60f, true).apply {
             gravity = Gravity.CENTER
             setTextColor(accent)
             setSingleLine()
-            setAutoSizeTextTypeUniformWithConfiguration(24, 64, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
-            height = dp(112)
+            setAutoSizeTextTypeUniformWithConfiguration(16, 68, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+            dial.addView(this, FrameLayout.LayoutParams((side * .78).toInt(), -1, Gravity.CENTER))
         }
+        sessionInfo = label("", 17f).apply { gravity = Gravity.CENTER }
+        button("Tiếp tục sử dụng", true) { finish() }
         button("Cài đặt") { authenticate() }
-        button("Quay lại") { finish() }
+        daily = card()
+        shownDay = -1
+        layout = page
+    }
+
+    private fun showToday(day: Long) {
+        shownDay = day
+        val apps = LockService.active?.dailyApps().orEmpty()
+        val total = apps.values.sum()
+        val page = layout
+        layout = daily
+        daily.removeAllViews()
+        label("Hôm nay", 21f, true)
+        label(duration(total), 28f, true).setTextColor(accent)
+        if (apps.isEmpty()) label("Chưa ghi nhận ứng dụng nào.").setTextColor(muted)
+        for ((name, ms) in apps.entries.sortedByDescending { it.value }) {
+            label("$name  ·  ${duration(ms)}", 17f)
+            layout.addView(android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+                progressTintList = android.content.res.ColorStateList.valueOf(accent)
+                progress = (100L * ms / total).toInt().coerceAtLeast(1)
+            })
+        }
+        layout = page
+    }
+
+    private fun duration(ms: Long): String {
+        val seconds = ms / 1000
+        return if (seconds < 60) "$seconds giây" else "${seconds / 60} phút ${seconds % 60} giây"
     }
 
     private fun updateClock() {
@@ -100,6 +168,19 @@ class ParentActivity : Activity() {
         }
         val seconds = (left + 999L) / 1000L
         label.text = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+        val granted = LockService.active?.initialMinutes ?: 0
+        ring.progress = (left / (60L * granted.coerceAtLeast(1))).toInt()
+        val now = System.currentTimeMillis()
+        val day = (now + 25200000L) / 86400000L
+        if (day != shownDay) showToday(day)
+        val end = android.text.format.DateFormat.getTimeFormat(this).format(java.util.Date(now + left))
+        val state = when {
+            !prefs.contains("url") -> "Chế độ cục bộ"
+            LockService.active?.pairingError != null -> "Kiểm tra kết nối"
+            LockService.active?.connected == true -> "Đã kết nối"
+            else -> "Đang kết nối"
+        }
+        sessionInfo.text = "Dự kiến hết lúc $end\nĐã dùng ${duration(TimerRules.usageTime(granted, left))} / $granted phút\n$state"
         label.postDelayed(clockTick, (left - 1L) % 1000L + 1L)
     }
 
@@ -113,8 +194,8 @@ class ParentActivity : Activity() {
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        window.statusBarColor = accent
-        window.navigationBarColor = ink
+        window.statusBarColor = surface
+        window.navigationBarColor = surface
         destination = intent.getStringExtra(DESTINATION).takeIf { it == GRANT } ?: SETTINGS
         if (!intent.hasExtra(DESTINATION) && (LockService.active?.countdownMillis() ?: 0L) > 0L)
             showClock()
@@ -124,6 +205,7 @@ class ParentActivity : Activity() {
     override fun onResume() {
         super.onResume()
         if (Build.VERSION.SDK_INT < 29) LockService.setParentInForeground(true)
+        shownDay = -1
         updateClock()
         if (leavingForSettings) {
             leavingForSettings = false
@@ -459,16 +541,21 @@ class ParentActivity : Activity() {
             filters = arrayOf(InputFilter.LengthFilter(4))
         }
         var selected: Int? = 30
-        val presets = listOf(30, 60).associateWith { minutes ->
+        val presets = presetsMinutes.associateWith { minutes ->
             actionButton("$minutes phút") {
                 number.clearFocus()
                 number.text.clear()
                 selected = minutes
                 updatePresets(row, number, selected)
-            }.apply { setPadding(dp(3), 0, dp(3), 0) }
+            }.apply {
+                setPadding(dp(2), 0, dp(2), 0)
+                setSingleLine()
+                setAutoSizeTextTypeUniformWithConfiguration(11, 19, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+            }
         }
-        for (control in presets.values + number) row.addView(control,
+        for (control in presets.values) row.addView(control,
             LinearLayout.LayoutParams(0, dp(54), 1f).apply { marginEnd = dp(4) })
+        layout.addView(number)
         updatePresets(row, number, selected)
         number.setOnFocusChangeListener { _, focused ->
             if (focused) {
@@ -503,11 +590,11 @@ class ParentActivity : Activity() {
     }
 
     private fun updatePresets(row: LinearLayout, number: EditText, selected: Int?) {
-        listOf(30, 60).forEachIndexed { index, minutes ->
+        presetsMinutes.forEachIndexed { index, minutes ->
             val button = row.getChildAt(index) as android.widget.Button
             button.isSelected = selected == minutes
             button.backgroundTintList = android.content.res.ColorStateList.valueOf(if (button.isSelected) accent else tint)
-            button.setTextColor(if (button.isSelected) android.graphics.Color.WHITE else ink)
+            button.setTextColor(if (button.isSelected) surface else ink)
         }
         number.background = rounded(tint, 8).apply {
             if (selected == null) setStroke(dp(2), accent)
@@ -577,39 +664,84 @@ class ParentActivity : Activity() {
         }
     }
 
-    private fun showSettings() {
-        render("Thiết lập nguyên tắc")
-        val tabs = LinearLayout(this)
-        layout.addView(tabs)
-        for ((title, locked) in listOf("Thiết lập" to false, "Khóa & Cập nhật" to true)) {
-            tabs.addView(actionButton(title, lockSettings == locked) {
-                if (lockSettings != locked) {
-                    if (!lockSettings) settingsDraft = captureSettingsDraft?.invoke()
-                    captureSettingsDraft = null
-                    lockSettings = locked
-                    showSettings()
-                }
-            }, LinearLayout.LayoutParams(0, -2, 1f))
+    private fun section(title: String, open: Boolean = false): LinearLayout {
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(10), dp(6), dp(10), dp(14))
+            visibility = if (open || expanded == title) View.VISIBLE else View.GONE
         }
+        lateinit var header: android.widget.Button
+        fun caption() = (if (body.visibility == View.VISIBLE) "−   " else "+   ") + title
+        header = actionButton(caption()) {
+            body.visibility = if (body.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            expanded = if (body.visibility == View.VISIBLE) title else ""
+            header.text = caption()
+        }
+        body.tag = header
+        header.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        layout.addView(header)
+        layout.addView(body)
+        return body
+    }
+
+    private fun reveal(body: LinearLayout) {
+        if (body.visibility == View.GONE) (body.tag as View).performClick()
+    }
+
+    private fun floatingSettings() {
+        val preview = label("24:59", bold = true).apply {
+            setTextColor(accent)
+            background = rounded(tint)
+        }
+        fun refreshPreview() {
+            preview.textSize = prefs.getInt("size", 18).toFloat()
+            preview.alpha = prefs.getInt("opacity", 80) / 100f
+            preview.gravity = prefs.getInt("corner", Gravity.TOP or Gravity.END)
+            preview.height = dp(86)
+        }
+        fun choice(key: String, title: String, names: List<String>, values: List<Int>) {
+            fun caption() = "$title · " + names[values.indexOf(prefs.getInt(key, values.first())).coerceAtLeast(0)]
+            lateinit var control: android.widget.Button
+            control = actionButton(caption()) {
+                AlertDialog.Builder(this).setTitle(title).setItems(names.toTypedArray()) { _, i ->
+                    if (authorized) {
+                        prefs.edit().putInt(key, values[i]).apply()
+                        control.text = caption()
+                        refreshPreview()
+                    }
+                }.show()
+            }
+            layout.addView(control)
+        }
+        choice("size", "Cỡ chữ", listOf("Vừa", "Nhỏ", "Lớn"), listOf(18, 15, 23))
+        choice("opacity", "Độ hiển thị", listOf("80%", "55%", "100%"), listOf(80, 55, 100))
+        choice("corner", "Vị trí", listOf("Trên phải", "Trên trái", "Dưới phải", "Dưới trái"),
+            listOf(Gravity.TOP or Gravity.END, Gravity.TOP or Gravity.START,
+                Gravity.BOTTOM or Gravity.END, Gravity.BOTTOM or Gravity.START))
+        refreshPreview()
+    }
+
+    private fun showSettings() {
+        render("Cài đặt", 680)
+        val page = layout
         if (isConfigured()) {
-            button("Cấp thời gian mở khóa") {
+            button("Cấp thời gian mở khóa", true) {
                 if (!authorized || updating) return@button
-                if (!lockSettings) settingsDraft = captureSettingsDraft?.invoke()
+                settingsDraft = captureSettingsDraft?.invoke()
                 captureSettingsDraft = null
                 showGrant(fromSettings = true)
             }
         }
-        if (lockSettings) {
-            showLockAndUpdate()
-            return
-        }
+        layout = section("Trợ năng và chẩn đoán", LockService.active == null)
         showServiceStatus()
-        button("Mở cài đặt trợ năng") {
-            openSystem(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-        }
-        showDeviceAdmin()
-
-        label("Điều khiển từ xa", 20f, true)
+        button("Mở cài đặt trợ năng") { openSystem(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        layout = page
+        layout = section("Đồng hồ nổi")
+        floatingSettings()
+        layout = page
+        showLockAndUpdate()
+        val remote = section("Điều khiển từ xa", !isConfigured())
+        layout = remote
         val previousUrl = prefs.getString("url", "").orEmpty()
         val previousToken = prefs.getString("token", "").orEmpty()
         val draft = settingsDraft
@@ -656,6 +788,10 @@ class ParentActivity : Activity() {
         }
         intervalRow.addView(actionButton("Lưu") { saveInterval() })
 
+        layout = page
+        val protection = section("Mã xác nhận và bảo vệ", !isConfigured())
+        layout = protection
+        showDeviceAdmin()
         val hasCredential = prefs.contains("pin")
         val code = field(if (hasCredential) "Đổi mã xác nhận" else "Đặt mã xác nhận", PASSWORD, draft?.code.orEmpty(), 260)
         code.filters = arrayOf(InputFilter.LengthFilter(32))
@@ -664,8 +800,17 @@ class ParentActivity : Activity() {
         }
         label(if (hasCredential) "8–32 ký tự. Bỏ trống để giữ mã hiện tại."
             else "8–32 ký tự. Có thể bỏ trống.", 14f)
-        val status = compactStatus()
         val codeStatus = compactStatus(1)
+        layout = page
+        val status = compactStatus()
+        status.visibility = View.GONE
+        status.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                status.visibility = if (s.isNullOrEmpty()) View.GONE else View.VISIBLE
+            }
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
         code.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -694,15 +839,17 @@ class ParentActivity : Activity() {
                 if (enteredUrl.isEmpty() && enteredToken.isEmpty()) null else Endpoint.parse(
                     enteredUrl, enteredToken.ifEmpty { previousToken })
             } catch (_: Exception) {
+                reveal(remote)
                 status.text = "Dùng URL HTTP với IP LAN riêng hoặc URL HTTPS, cùng token thiết bị."
                 return@button
             }
             val value = code.text.toString()
             if (value.isNotEmpty() && (value.length !in 8..32 || value.isBlank())) {
+                reveal(protection)
                 codeStatus.text = "Nhập mã từ 8 đến 32 ký tự."
                 return@button
             }
-            if (interval.text.isNotEmpty() && !saveInterval()) return@button
+            if (interval.text.isNotEmpty() && !saveInterval()) { reveal(remote); return@button }
             val directWifi = wifi.isChecked && endpoint?.cleartext == true
             val changed = endpoint?.url.orEmpty() != previousUrl || endpoint?.token.orEmpty() != previousToken
             val edit = prefs.edit().putBoolean("configured", true)
@@ -752,17 +899,18 @@ class ParentActivity : Activity() {
     }
 
     private fun showLockAndUpdate() {
-        label("Khi máy khóa", 20f, true)
+        val page = layout
+        layout = section("Khi máy khóa")
         val exceptions = prefs.getStringSet("lock_exceptions", emptySet()).orEmpty()
-        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        val home = packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
-            .map { it.activityInfo.packageName }.toSet()
-        val installed = packageManager.queryIntentActivities(launcher, 0)
-            .filter { it.activityInfo.packageName != packageName && it.activityInfo.packageName !in home }
-            .associate { it.activityInfo.packageName to it.loadLabel(packageManager).toString() }
         label("Chọn ứng dụng ngoại lệ")
         button("Mở danh sách") {
             if (!authorized) return@button
+            val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            val home = packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
+                .map { it.activityInfo.packageName }.toSet()
+            val installed = packageManager.queryIntentActivities(launcher, 0)
+                .filter { it.activityInfo.packageName != packageName && it.activityInfo.packageName !in home }
+                .associate { it.activityInfo.packageName to it.loadLabel(packageManager).toString() }
             val candidates = installed.filterKeys { it !in exceptions }.entries.sortedBy { it.value }
             val checked = BooleanArray(candidates.size)
             AlertDialog.Builder(this).setTitle("Ứng dụng trên thiết bị")
@@ -777,6 +925,10 @@ class ParentActivity : Activity() {
                 }.show()
         }
         if (exceptions.isEmpty()) label("Chưa có ứng dụng ngoại lệ.", 14f)
+        val installed = exceptions.associateWith { pkg ->
+            runCatching { packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() }
+                .getOrDefault(pkg)
+        }
         for (id in exceptions.sortedBy { installed[it] ?: it }) {
             val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
             row.addView(textLabel(installed[id] ?: id), LinearLayout.LayoutParams(0, -2, 1f))
@@ -795,7 +947,8 @@ class ParentActivity : Activity() {
         button("Cấp quyền điều khiển media") {
             openSystem(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
-        label("Cập nhật ứng dụng", 20f, true)
+        layout = page
+        layout = section("Cập nhật ứng dụng")
         label("Phiên bản hiện tại: ${apkVersion()}")
         val status = compactStatus()
         val update = actionButton("Tải và cài đặt", true) {
@@ -854,10 +1007,12 @@ class ParentActivity : Activity() {
             }
         }
         layout.addView(update)
-        button("Quay lại") { finish() }
+        layout = page
     }
 
     private fun saveExceptions(exceptions: Set<String>) {
+        settingsDraft = captureSettingsDraft?.invoke()
+        expanded = "Khi máy khóa"
         prefs.edit().putStringSet("lock_exceptions", exceptions.toSet()).apply()
         LockService.active?.refreshSettings()
         showSettings()

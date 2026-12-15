@@ -63,10 +63,18 @@ class LockService : AccessibilityService() {
     private var usageSource = 0L
     private val usagePoints = ArrayList<UsagePoint>()
     private var lastUsageApp: String? = null
-    private var initialMinutes = 0
+    internal var initialMinutes = 0
+        private set
+    private val today by lazy { Today(this) }
+    internal fun dailyApps(): Map<String, Long> {
+        sampleUsage(force = true)
+        return today.snapshot()
+    }
     private var warningLevel = 0
     private var warningUntil = 0L
     private var counterStyle = -1
+    internal var connected = false
+        private set
     internal var pairingError: String? = null
         private set
 
@@ -212,6 +220,7 @@ class LockService : AccessibilityService() {
 
     private fun reloadConnection(restore: Boolean = false) {
         pairingError = null
+        connected = false
         session = nonce()
         val prefs = preferences()
         applied = prefs.getLong("applied", 0L)
@@ -314,14 +323,14 @@ class LockService : AccessibilityService() {
         val client = runCatching { clientId() }.getOrNull()
         if (client == null) {
             pacing.failed(SystemClock.elapsedRealtime())
-            schedulePoll(pacing.delay(pollSeconds()))
+            schedulePoll(pacing.delay(TimerRules.interval(pollSeconds(), screenOn)))
             return
         }
         inFlight = true
         val requestSession = session
         val diagnostic = nextError()
         val report = Report(applied, timer.remaining(), timer.offered, timer.source, timer.outcome, version,
-            pollSeconds(), timer.paused, screenOn)
+            TimerRules.interval(pollSeconds(), screenOn), timer.paused, screenOn)
         sampleUsage(force = true)
         val points = usagePoints.toList()
         usagePoints.clear()
@@ -340,6 +349,7 @@ class LockService : AccessibilityService() {
                     return@post
                 }
                 result.getOrNull()?.errorAck?.takeIf { it.isNotEmpty() }?.let { nextError(it) }
+                connected = result.isSuccess
                 val issue = result.exceptionOrNull()
                 if (issue is PairingError && screenOn && report.interactive && pairingError.isNullOrEmpty()) recordError("pairing")
                 if (issue != null) pacing.failed(SystemClock.elapsedRealtime()) else pacing.succeeded()
@@ -361,7 +371,7 @@ class LockService : AccessibilityService() {
                 val sendAgain = reportAgain
                 reportAgain = false
                 if (sendAgain) requestPoll()
-                else schedulePoll(pacing.delay(pollSeconds()))
+                else schedulePoll(pacing.delay(TimerRules.interval(pollSeconds(), screenOn)))
             }
         }
     }
@@ -414,8 +424,10 @@ class LockService : AccessibilityService() {
             usagePoints.removeAt(0)
             usagePoints[0] = usagePoints[0].copy(app = null)
         }
-        usagePoints.add(UsagePoint(run, TimerRules.usageTime(initialMinutes, left),
-            app?.let(::applicationLabel), usageSource))
+        val used = TimerRules.usageTime(initialMinutes, left)
+        val name = app?.let(::applicationLabel)
+        today.record(run, used, name)
+        usagePoints.add(UsagePoint(run, used, name, usageSource))
         if (finished) usageRun = null
     }
 
@@ -475,11 +487,12 @@ class LockService : AccessibilityService() {
             val style = level * 2 + if (pulse) 1 else 0
             if (style != counterStyle) {
                 counterStyle = style
+                label.setTextColor(if (level == 0) accent else Color.WHITE)
                 val background = label.background as GradientDrawable
                 background.setColor(when (level) {
                     2 -> Color.rgb(127, 28, 39)
                     1 -> Color.rgb(122, 70, 0)
-                    else -> Color.argb(215, 15, 36, 72)
+                    else -> Color.rgb(21, 40, 57)
                 })
                 background.setStroke(if (pulse) dp(1) else 0, Color.rgb(255, 202, 117))
             }
@@ -493,25 +506,26 @@ class LockService : AccessibilityService() {
     private var home = emptySet<String>()
 
     private fun showCounter() {
-        val label = textLabel("", 15f, true).apply {
-            background = rounded(Color.argb(215, 15, 36, 72), 9)
+        val opacity = preferences().getInt("opacity", 80) / 100f
+        val label = textLabel("", preferences().getInt("size", 18).toFloat(), true).apply {
+            background = rounded(Color.rgb(21, 40, 57), 9)
             setTextColor(Color.WHITE)
             setShadowLayer(dp(2).toFloat(), 0f, dp(1).toFloat(), Color.argb(210, 0, 0, 0))
             setPadding(dp(10), dp(4), dp(10), dp(4))
-            alpha = 0.40f
+            alpha = opacity
         }
         val params = WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
             PixelFormat.TRANSLUCENT).apply {
-            gravity = Gravity.TOP or Gravity.END
+            gravity = preferences().getInt("corner", Gravity.TOP or Gravity.END)
             x = dp(12)
             y = dp(12)
             fitSystemBars()
         }
         if (attach(label, params)) {
             counter = label
-            label.fadeIn(targetAlpha = 0.40f)
+            label.fadeIn(targetAlpha = opacity)
         }
     }
 
@@ -555,7 +569,7 @@ class LockService : AccessibilityService() {
         val scroll = ScrollView(this).apply {
             isFillViewport = true
             isClickable = true
-            setBackgroundColor(tint)
+            setBackgroundColor(surface)
             addView(panel)
         }
         val params = WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT,

@@ -2,6 +2,8 @@
 
 Client WinForms .NET 8 dùng API thiết bị của server. Phiên bản nguồn là 1.1.0. Bản xem thử Windows x64 chạy từ ZIP, có runtime đi kèm, chưa ký Authenticode và chưa đưa lên GitHub Releases. [Mockup Windows](../docs/windows-mockup.html).
 
+Trong lượt đang chạy, bấm biểu tượng Timer Lock ở khay hệ thống để xem **Đang dùng** và **Hôm nay**. Đồng hồ nổi cho phép bấm xuyên. Khi máy bị khóa, vào **Cài đặt → Đồng hồ nổi** để chỉnh vị trí, cỡ và độ hiển thị. Tùy chọn và thống kê ngày gần nhất nằm ở `%LOCALAPPDATA%\TimerLock` của người dùng. Cấp giờ trên dashboard như trước.
+
 ## Khi được phép triển khai
 
 1. Giữ một tài khoản admin riêng có mật khẩu và dùng tài khoản thường cho người cần quản lý. Giải nén đầy đủ gói vào một thư mục dưới `Program Files` mà chỉ admin có quyền sửa.

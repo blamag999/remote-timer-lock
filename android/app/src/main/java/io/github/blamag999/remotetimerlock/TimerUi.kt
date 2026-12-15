@@ -14,12 +14,12 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 
-internal val ink = Color.rgb(15, 36, 72)
-internal val muted = Color.rgb(82, 104, 138)
-internal val surface = Color.rgb(250, 252, 255)
-internal val tint = Color.rgb(228, 240, 254)
-internal val accent = Color.rgb(15, 98, 230)
-internal val errorInk = Color.rgb(185, 28, 28)
+internal val ink = Color.parseColor("#f4f8ff")
+internal val muted = Color.parseColor("#aabfd1")
+internal val surface = Color.parseColor("#0c1825")
+internal val tint = Color.parseColor("#203649")
+internal val accent = Color.parseColor("#71e3c4")
+internal val errorInk = Color.parseColor("#ff9090")
 
 internal const val ANIM_DURATION_MS = 200L
 
@@ -33,7 +33,7 @@ internal fun Context.rounded(color: Int, radius: Int = 12) = GradientDrawable().
 internal fun Context.textLabel(value: String, size: Float = 16f, bold: Boolean = false) =
     TextView(this).apply {
         text = value
-        textSize = size
+        textSize = size * if (resources.configuration.smallestScreenWidthDp >= 600) 1.18f else 1f
         setTextColor(ink)
         if (bold) setTypeface(typeface, Typeface.BOLD)
     }
@@ -42,9 +42,10 @@ internal fun Context.actionButton(value: String, primary: Boolean = false, actio
     Button(this).apply {
         text = value
         isAllCaps = false
-        minHeight = dp(48)
+        textSize = if (resources.configuration.smallestScreenWidthDp >= 600) 19f else 16f
+        minHeight = dp(54)
         backgroundTintList = ColorStateList.valueOf(if (primary) accent else tint)
-        setTextColor(if (primary) Color.WHITE else ink)
+        setTextColor(if (primary) surface else ink)
         setOnClickListener { action() }
     }
 

@@ -59,6 +59,7 @@ internal sealed class GateForm : Form
         };
         layout.Controls.Add(shutdown, 0, 5);
         Controls.Add(layout);
+        Theme.Style(this, start);
         FormClosing += (_, args) =>
         {
             if (args.CloseReason == CloseReason.UserClosing) args.Cancel = true;
@@ -89,6 +90,17 @@ internal sealed class CounterForm : Form
         ShowInTaskbar = false;
         TopMost = true;
         Controls.Add(text);
+        ApplyStyle();
+    }
+
+    private ClockStyle style = new();
+    internal void ApplyStyle()
+    {
+        style = ClockStyle.Load();
+        Opacity = style.Percent / 100.0;
+        var old = text.Font;
+        text.Font = new Font("Segoe UI", style.Size, FontStyle.Bold);
+        old.Dispose();
     }
 
     protected override bool ShowWithoutActivation => true;
@@ -111,14 +123,17 @@ internal sealed class CounterForm : Form
     internal void UpdateText(int seconds, int level, string warning)
     {
         var area = Screen.PrimaryScreen?.WorkingArea ?? SystemInformation.WorkingArea;
-        Size = warning.Length > 0 ? new Size(270, 58) : new Size(100, 36);
-        Location = new Point(area.Right - Width - 12, area.Top + 12);
+        int scale = style.Size * DeviceDpi / 96;
+        Size = warning.Length > 0 ? new Size(24 * scale, 5 * scale) : new Size(9 * scale, 3 * scale);
+        Location = new Point(style.Corner % 2 == 0 ? area.Right - Width - 12 : area.Left + 12,
+            style.Corner < 2 ? area.Top + 12 : area.Bottom - Height - 12);
+        text.ForeColor = level == 0 ? Theme.Mint : Color.White;
         BackColor = level switch
         {
             2 when seconds % 2 == 0 => Color.FromArgb(127, 29, 42),
             2 => Color.FromArgb(163, 38, 48),
             1 => Color.FromArgb(120, 69, 0),
-            _ => Color.FromArgb(25, 89, 62)
+            _ => Theme.Panel
         };
         text.Text = $"{seconds / 60}:{seconds % 60:00}{warning}";
     }

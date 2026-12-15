@@ -101,6 +101,17 @@ internal static class TimerRules {
         return System.Math.Max(0L, minutes * 60_000L - left);
     }
 
+    internal static long dailyDelta(long previous, long current, long sinceMidnight) {
+        if (previous < 0L || current <= previous || sinceMidnight <= 0L) return 0L;
+        if (current - previous > sinceMidnight) return sinceMidnight;
+        return current - previous;
+    }
+
+    internal static int interval(int seconds, bool interactive) {
+        if (!interactive) return 120;
+        return seconds;
+    }
+
     internal static bool sample(bool end, bool changed, bool force, bool hasApp) {
         return end || changed || (force && hasApp);
     }

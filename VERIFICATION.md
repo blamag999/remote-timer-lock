@@ -1,6 +1,6 @@
-# Server 2.2.4 · Đồng bộ thiết bị và lịch sử
+# Giao diện client Android và Windows · Chưa phát hành
 
-- 23 kiểm thử Python đạt. Dùng bộ nhận giả lập để thử tự gửi tên máy khi khởi động, đổi tên ngoại tuyến, đọc lại 12 lượt từ ổ đĩa sau khởi động, lỗi mạng rồi gửi lại theo đợt 5, 5, 2 và kiểm tra không có token trong dữ liệu.
-- Node kiểm thử Receiver với cùng mã lượt trên hai máy, nhận trùng, thứ tự cũ, đổi tên, số phút cấp và thời điểm gốc. Kiểm thử Hub xác nhận tên Devices ưu tiên cho lịch sử và máy ngoại tuyến.
-- Chromium tại 375 và 1280 px với API giả lập kiểm tra hai nút đồng bộ, bộ đếm tiến độ, lưu URL, gửi thử và tắt. Kiểm tra cú pháp app.js đạt.
-- Chưa vận hành trên TX3 và Google Sheets thật, chưa đo chu kỳ 6 giờ thực tế. Không thay đổi Android hoặc Windows trong lần này.
+- Android SDK 34, JDK 17, aapt2 và Kotlin biên dịch tài nguyên và mã nguồn thành công. TimerStateCheck và PollPacingCheck đạt. Có cảnh báo API SOFT_INPUT_ADJUST_RESIZE cũ.
+- Windows WinForms .NET 8 Debug biên dịch trên Linux, không lỗi hoặc cảnh báo. Kiểm tra đồng bộ mã sinh và chạy bộ test lõi C# đạt. Hai nền tảng kiểm tra mốc trùng, giảm, cắt qua nửa đêm và chu kỳ khi ngủ.
+- Kiểm thử .NET tạm với lớp DailyUsage và thư mục dữ liệu trống qua hai lượt, khoảng không có ứng dụng và mốc trùng. Sau khi đọc lại, hai ứng dụng đạt lần lượt 50 và 10 giây như dự kiến.
+- Chưa chạy giao diện native, đo pin, kiểm tra tắt mở màn hình, VPN, trợ năng hoặc OTA trên thiết bị thật. Chưa đóng gói, ký hay phát hành.

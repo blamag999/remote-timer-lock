@@ -12,6 +12,9 @@ internal sealed class TimerApplication : ApplicationContext
     private readonly System.Windows.Forms.Timer network = new();
     private readonly System.Windows.Forms.Timer display = new();
     private readonly List<GateForm> gates = [];
+    private readonly DailyUsage today = new();
+    private SessionForm? details;
+    private readonly NotifyIcon tray = new() { Icon = SystemIcons.Information, Text = "Timer Lock · Đang dùng" };
     private readonly CounterForm counter = new();
     private readonly string session = Guid.NewGuid().ToString("N");
     private string? run;
@@ -36,6 +39,14 @@ internal sealed class TimerApplication : ApplicationContext
     {
         this.settings = settings;
         client = new DeviceClient(settings);
+        tray.MouseClick += (_, _) =>
+        {
+            if (!active || SecondsLeft <= 0 || sessionLocked || !screen.Interactive) return;
+            if (details == null || details.IsDisposed) details = new SessionForm();
+            details.ShowTime(SecondsLeft, initialMinutes, today, announcedReady && failures == 0);
+            details.Show();
+            details.Activate();
+        };
         network.Tick += async (_, _) => { network.Stop(); await Poll(); };
         display.Tick += (_, _) => { display.Stop(); Refresh(); };
         screen.Changed += DisplayChanged;
@@ -112,7 +123,9 @@ internal sealed class TimerApplication : ApplicationContext
         string? app = !end && !sessionLocked && screen.Interactive ? screen.ForegroundApp() : null;
         if (!TimerRules.sample(end, app != lastApp, force, app != null)) return;
         lastApp = app;
-        client.QueuePoint(run, TimerRules.usageTime(initialMinutes, left), app, usageSource);
+        long used = TimerRules.usageTime(initialMinutes, left);
+        today.Record(run, used, app);
+        client.QueuePoint(run, used, app, usageSource);
         if (end) run = null;
     }
 
@@ -185,7 +198,7 @@ internal sealed class TimerApplication : ApplicationContext
                 pollAgain = false;
                 Refresh();
                 if (failures > 0 || urgent) RequestPoll();
-                else Schedule(network, settings.PollSeconds * 1000L);
+                else Schedule(network, TimerRules.interval(settings.PollSeconds, screen.Interactive && !sessionLocked) * 1000L);
             }
         }
     }
@@ -199,6 +212,12 @@ internal sealed class TimerApplication : ApplicationContext
         int seconds = SecondsLeft;
         SampleUsage();
         bool visible = screen.Interactive && !sessionLocked;
+        tray.Visible = visible && seconds > 0;
+        if (!tray.Visible || details?.IsDisposed == true)
+        {
+            details?.Dispose();
+            details = null;
+        }
         if (seconds > 0)
         {
             CloseGates();
@@ -219,6 +238,7 @@ internal sealed class TimerApplication : ApplicationContext
                 2 => "\nSắp hết thời gian dùng máy",
                 _ => ""
             };
+            details?.ShowTime(seconds, initialMinutes, today, announcedReady && failures == 0);
             counter.UpdateText(seconds, level, warning);
             if (!counter.Visible) counter.Show();
             Schedule(display, Math.Max(1, (MillisLeft - 1) % 1000 + 1));
@@ -249,7 +269,7 @@ internal sealed class TimerApplication : ApplicationContext
             using var form = new UpdateForm(settings, RecordError);
             form.ShowDialog(owner);
         }
-        finally { settingsOpen = false; }
+        finally { settingsOpen = false; counter.ApplyStyle(); }
     }
 
     private void AnnounceReady()
@@ -290,6 +310,8 @@ internal sealed class TimerApplication : ApplicationContext
             network.Dispose();
             display.Dispose();
             CloseGates();
+            details?.Dispose();
+            tray.Dispose();
             counter.Dispose();
             screen.Dispose();
             client.Dispose();

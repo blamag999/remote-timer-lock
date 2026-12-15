@@ -100,5 +100,11 @@ fun main() {
     check(!TimerRules.accepts(2L, 2L, 0, 0L, 0L))
     check(!TimerRules.accepts(3L, 2L, 5, 1000L, 1000L))
     check(TimerRules.stage(0, 0) == "locked")
+    check(TimerRules.dailyDelta(30000L, 60000L, 5000L) == 5000L)
+    check(TimerRules.dailyDelta(60000L, 60000L, 80000L) == 0L)
+    check(TimerRules.dailyDelta(60000L, 1000L, 80000L) == 0L)
+    check(TimerRules.dailyDelta(1000L, 60000L, 80000L) == 59000L)
+    check(TimerRules.interval(15, false) == 120)
+    check(TimerRules.interval(15, true) == 15)
     println("TimerState and endpoint checks passed")
 }

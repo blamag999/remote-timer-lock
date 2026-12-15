@@ -104,6 +104,17 @@ internal object TimerRules {
         return maxOf(0L, minutes * 60_000L - left)
     }
 
+    fun dailyDelta(previous: Long, current: Long, sinceMidnight: Long): Long {
+        if (previous < 0L || current <= previous || sinceMidnight <= 0L) return 0L
+        if (current - previous > sinceMidnight) return sinceMidnight
+        return current - previous
+    }
+
+    fun interval(seconds: Int, interactive: Boolean): Int {
+        if (!interactive) return 120
+        return seconds
+    }
+
     fun sample(end: Boolean, changed: Boolean, force: Boolean, hasApp: Boolean): Boolean {
         return end || changed || (force && hasApp)
     }

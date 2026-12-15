@@ -148,7 +148,7 @@ internal sealed class DeviceClient : IDisposable
             diagnostic = error == null ? null : new { id = error.Id, at = error.At, code = error.Code, detail = 0, os = Environment.OSVersion.Version.Build, interactive = error.Interactive, running = error.Running },
             client = state.Client, session, nonce, applied = state.Applied, remaining, offered = offer,
             source, outcome, paused, interactive, stage = TimerRules.stage(offer, remaining),
-            platform = "windows", client_version = WindowsUpdate.InstalledVersion.ToString(3), poll_seconds = settings.PollSeconds,
+            platform = "windows", client_version = WindowsUpdate.InstalledVersion.ToString(3), poll_seconds = TimerRules.interval(settings.PollSeconds, interactive),
             usage_samples = state.Pending.Take(16).Select(sample => sample.Wire()).ToArray()
         });
         using var response = await http.PostAsync("/api/poll", content, cancel);
