@@ -17,11 +17,11 @@ function doPost(e) {
     } else if (signature !== undefined) return reply({});
     const r = JSON.parse(payload);
     const codes = ["network","pairing","accessibility_disconnect","overlay_attach","overlay_resize",
-      "ota_check","ota_download","ota_install","process_exit","timer_restore","usage"];
+      "ota_check","ota_download","ota_install","process_exit","timer_restore","usage","sync"];
     if (!Number.isInteger(r.sent) || Math.abs(Date.now() / 1000 - r.sent) > 300 ||
         typeof r.id !== "string" || !/^[a-f0-9]{32}$/.test(r.id) ||
         typeof r.device !== "string" || !/^[a-f0-9]{24}$/.test(r.device) ||
-        !codes.includes(r.code) || !["windows", "android"].includes(r.platform) ||
+        !codes.includes(r.code) || (!["windows", "android"].includes(r.platform) && !(r.code==="sync" && r.platform==="unknown")) ||
         typeof r.version !== "string" || !/^[a-zA-Z0-9.+_-]{1,32}$/.test(r.version) ||
         !Number.isInteger(r.at) || r.at <= 0 || r.at >= 1e13 ||
         (r.code !== "usage" && (!Number.isInteger(r.detail) || r.detail < -100 || r.detail > 65535)))
@@ -33,6 +33,22 @@ function doPost(e) {
     if (!lock.tryLock(5000)) return reply({});
     try {
       const book = SpreadsheetApp.openById(props.getProperty("SHEET_ID"));
+      if (r.code === "sync") {
+        if (!Number.isSafeInteger(r.seen) || r.seen < 0 || r.seen >= 1e13 ||
+            !Array.isArray(r.history) || r.history.length > 5) return reply({});
+        for (const h of r.history) {
+          if (typeof h.id !== "string" || !/^[a-f0-9]{32}$/.test(h.id) ||
+              !Number.isInteger(h.at) || h.at <= 0 || h.at >= 1e13) return reply({});
+          // A current OS/app version is not necessarily the historical version.
+          storeUsage_(book, {device:r.device,name:r.name,platform:r.platform,version:"unknown",
+            id:h.id,at:h.at,apps:h.apps,minutes:h.minutes,seq:h.seq,source:h.source,replay:true});
+        }
+        if (!r.history.length) storeDevice_(book,r);
+        SpreadsheetApp.flush();
+        return reply({ack:r.id});
+      }
+      if (!probe && r.name && Number.isSafeInteger(r.seen) && r.seen>0 && r.seen<1e13)
+        storeDevice_(book,{...r,at:r.seen});
       if (r.code === "usage") {
         storeUsage_(book, r);
         const total = r.apps.reduce((sum,pair)=>sum+pair[1],0);
@@ -76,6 +92,24 @@ function doPost(e) {
   }
 }
 
+// One row per registry ID. Keep the last known client metadata across TX3 restarts.
+function storeDevice_(book,r) {
+  const sheet = book.getSheetByName("Devices") || book.insertSheet("Devices");
+  if (!sheet.getLastRow()) sheet.appendRow(["Thiết bị","Tên máy","Nền tảng","Phiên bản","Liên lạc cuối","Đồng bộ"]);
+  const last = sheet.getLastRow();
+  const rows = last > 1 ? sheet.getRange(2,1,last-1,6).getValues() : [];
+  const i = rows.findIndex(row=>row[0]===r.device);
+  const old = rows[i] || [];
+  if (old[5] instanceof Date && +old[5] > r.at) return;
+  const target = i<0 ? last+1 : i+2;
+  if (target>sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(),100);
+  const date = "yyyy-mm-dd hh:mm:ss";
+  sheet.getRange(target,1,1,6).setNumberFormats([["@","@","@","@",date,date]])
+    .setValues([[r.device,r.name,r.platform==="unknown" ? old[2]||"" : r.platform,
+      r.version==="unknown" ? old[3]||"" : r.version,
+      r.seen && (!old[4] || r.seen > +old[4]) ? new Date(r.seen) : old[4]||"",new Date(r.at)]]);
+}
+
 // One cumulative snapshot per device and unlock run. Never add retries to totals.
 function storeUsage_(book, r) {
   if (typeof r.seq !== "string" || typeof r.source !== "string" || !/^[0-9]{1,19}$/.test(r.source) ||
@@ -100,6 +134,11 @@ function storeUsage_(book, r) {
     if (row[1] !== r.device) continue;
     const prev = String(row[5]);
     if (prev.length > r.seq.length || (prev.length === r.seq.length && prev >= r.seq)) return;
+    if (r.replay) {
+      r.platform = row[2] || r.platform;
+      r.version = row[3] || r.version;
+      r.minutes = r.minutes || Number(row[9]) || 0;
+    }
     target = cell.getRow();
     previous = new Map(JSON.parse(row[7]));
     days = row[10] ? JSON.parse(row[10]) : {[usageDay_(row[0].getTime())]: [...previous]};

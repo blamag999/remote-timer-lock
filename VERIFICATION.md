@@ -1,6 +1,6 @@
-# Lõi chung và báo cáo theo thiết bị · Chưa phát hành
+# Đồng bộ thiết bị và lịch sử · Chưa phát hành
 
-- 21 kiểm thử Python đạt. Receiver Node kiểm tra xác thực, gộp lỗi, nhận lại cùng ID, bỏ lỗi mạng, vượt giờ, giới hạn 100 dòng lỗi và dữ liệu qua nửa đêm.
-- Kotlin SDK 34 biên dịch đạt, còn cảnh báo SOFT_INPUT_ADJUST_RESIZE. TimerStateCheck, PollPacingCheck và cùng nhóm kiểm thử lõi trên .NET 8 đạt. Windows Debug biên dịch đạt. Đã kiểm tra đồng bộ mã sinh.
-- Chromium dùng dữ liệu giả ở 375 và 1280 px cho TX3 và Hub. Hub kiểm thử Node với 522 lượt, 2 máy và ranh giới năm.
-- Chưa thử trên thiết bị, WinForms thực tế hay triển khai tới tài khoản Google. Dịch vụ bị dừng hoàn toàn chỉ báo được khi kết nối lại. Chưa đóng gói, ký hoặc phát hành OTA.
+- 23 kiểm thử Python đạt. Dùng bộ nhận giả lập để thử tự gửi tên máy khi khởi động, đổi tên ngoại tuyến, đọc lại 12 lượt từ ổ đĩa sau khởi động, lỗi mạng rồi gửi lại theo đợt 5, 5, 2 và kiểm tra không có token trong dữ liệu.
+- Node kiểm thử Receiver với cùng mã lượt trên hai máy, nhận trùng, thứ tự cũ, đổi tên, số phút cấp và thời điểm gốc. Kiểm thử Hub xác nhận tên Devices ưu tiên cho lịch sử và máy ngoại tuyến.
+- Chromium tại 375 và 1280 px với API giả lập kiểm tra hai nút đồng bộ, bộ đếm tiến độ, lưu URL, gửi thử và tắt. Kiểm tra cú pháp app.js đạt.
+- Chưa vận hành trên TX3 và Google Sheets thật, chưa đo chu kỳ 6 giờ thực tế. Không thay đổi Android hoặc Windows trong lần này.

@@ -98,7 +98,7 @@ Sửa TimerState.kt trong Android cho đồng hồ, lệnh, cảnh báo, mốc s
 
 Cập nhật bộ nhận [Code.gs](google/Code.gs) trước, sau đó cập nhật server, client và Personal Hub. Khi đã cấu hình chuyển tiếp Google, cùng bảng tính có thêm trang `Usage` lưu các lượt lâu dài, không tự xóa lượt cũ. Chỉ trang `Errors` giới hạn 100 báo cáo lỗi. Dữ liệu gồm mã thiết bị, nền tảng, phiên bản, mốc đồng bộ, mã lượt, số phút cấp từ xa, tên ứng dụng và thời gian dùng ước tính. Không chia sẻ bảng tính công khai.
 
-Server gửi tổng lũy kế theo mã lượt, thường mỗi hai phút nếu có dữ liệu mới và khi nhận mốc kết thúc. Gửi lại cùng lượt sẽ cập nhật dòng cũ. Không tạo tệp hàng đợi mới trên server. Nếu server khởi động lại trước khi chuyển tiếp thành công, lượt đã kết thúc có thể thiếu trên Google. Dashboard Timer Lock vẫn dùng lịch sử cục bộ sẵn có.
+Server gửi tổng lũy kế theo mã lượt, thường mỗi hai phút nếu có dữ liệu mới và khi nhận mốc kết thúc. Gửi lại cùng lượt sẽ cập nhật dòng cũ. Không tạo tệp hàng đợi mới trên server. Khi khởi động lại, bản nguồn mới đối chiếu các lượt còn lưu với Google. Dashboard Timer Lock vẫn dùng lịch sử cục bộ sẵn có.
 
 Với lệnh cấp từ xa còn trong lịch sử, tổng thời gian mới ghi nhận của các ứng dụng trong cùng lệnh không vượt số phút cấp. Lượt cấp tại máy dùng đồng hồ của client. Thời gian ở màn hình chính, ứng dụng bị loại trừ, mất mốc hoặc đổi app quá nhanh có thể làm tổng thấp hơn thời gian cấp. Báo cáo cũ vượt giới hạn được đánh dấu để kiểm tra, không sửa ngược dữ liệu.
 
@@ -109,3 +109,12 @@ Các kỳ ngày, tháng, năm tính theo giờ Việt Nam tại mốc đồng b�
 ### Tên máy trong báo cáo từ server 2.2.3
 
 Khi bật chuyển tiếp, tên đã đặt trên TX3 đi cùng mã thiết bị trong báo cáo mới. Cập nhật triển khai Receiver bằng google/Code.gs để thêm cột Tên máy ở Errors (I) và Usage (L). Trong Personal Hub cập nhật TimerLock.gs và Hub.html. Hub dùng tên mới nhất đã nhận theo mã máy cho cả lịch sử. Bộ chọn máy trong bảng sử dụng TX3 cũng đổi máy đang điều khiển.
+
+
+### Đồng bộ thiết bị và lịch sử từ TX3 (mã nguồn chưa phát hành)
+
+Triển khai lại Receiver với `google/Code.gs`, cập nhật `TimerLock.gs` của Personal Hub rồi cập nhật server. Khi đã bật chuyển tiếp, khởi động TX3 hoặc lưu URL sẽ tự gửi danh sách máy vào `Devices`, sau đó đối chiếu tối đa 200 lượt sử dụng còn lưu mỗi máy với `Usage`. Có thể chạy lại bằng **Đồng bộ lại lịch sử**. Kiểm tra đúng URL trước khi lưu vì URL này sẽ nhận cả tên máy và lịch sử ứng dụng. Không gửi token, mã khách hoặc PIN.
+
+**Đồng bộ thiết bị ngay** chỉ cập nhật danh sách. TX3 cũng đồng bộ khi thêm, đổi tên, đổi phiên bản, nhận báo cáo và đối chiếu định kỳ 6 giờ. Không đánh thức máy. Khi mất mạng, thử lại sau 10 giây và tăng dần đến 10 phút. Nếu Google từ chối, kiểm tra bản triển khai Receiver và quyền ghi. Bộ đếm lượt gồm cả các lượt đã có trên Google. Nếu có lượt bị bỏ qua, kiểm tra rồi chạy lại.
+
+Lượt được nhận diện bằng mã máy và mã lượt. Bản đã có cùng thứ tự hoặc mới hơn giữ nguyên. Phần thời lượng còn thiếu được tính theo ngày cập nhật cuối tại TX3 (UTC+7). Lượt ngoại tuyến có thể không còn thông tin phiên bản, nền tảng hoặc phút cấp. Không thể phục hồi lượt đã xóa khỏi cả hai nơi hoặc suy ra từng ngày từ một tổng duy nhất. Lịch sử lệnh không có thời lượng ứng dụng không được đưa vào Usage.

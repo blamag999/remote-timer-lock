@@ -24,6 +24,7 @@ def digest(token):
 class DeviceRegistry:
     def __init__(self, previous_state, previous_token=None, clock=None):
         self.relay = None
+        self.versions = {}
         self.webapp_path = previous_state.with_name("webapp.json")
         self.webapp_lock = threading.Lock()
         self.webapp_invalid = False
@@ -83,6 +84,8 @@ class DeviceRegistry:
             self.entries[key] = entry
             self.controllers[key] = controller
             self.by_digest[value] = key
+            if self.relay:
+                self.relay.request_sync()
             return self.public(entry)
 
     def rename(self, key, name):
@@ -93,6 +96,8 @@ class DeviceRegistry:
             updated = dict(self.entries[key], name=name)
             self.save([updated if k == key else e for k, e in self.entries.items()])
             self.entries[key] = updated
+            if self.relay:
+                self.relay.request_sync()
             return self.public(updated)
 
     @staticmethod
@@ -118,6 +123,7 @@ class DeviceRegistry:
                 secret = config.get("error_secret", "")
             if url:
                 self.relay = ErrorRelay(url, secret)
+                self.relay.attach(self)
         except (ValueError, KeyError, OSError, TypeError):
             self.webapp_invalid = True
 
@@ -128,16 +134,21 @@ class DeviceRegistry:
                 return {"enabled": False, "invalid": self.webapp_invalid}
             with relay.lock:
                 return dict(enabled=True, suffix=relay.url.split("/")[-2][-6:],
-                            signed=bool(relay.secret), last=relay.last_result,
+                            signed=bool(relay.secret), last=relay.last_result, sync=dict(relay.progress),
                             pending=len(relay.pending), tested=relay.tested)
 
     def configure_webapp(self, action, url):
-        if action not in ("save", "test", "disable") or not isinstance(url, str):
+        if action not in ("save", "test", "disable", "sync", "history") or not isinstance(url, str):
             raise ValueError("Bad action")
         if not self.webapp_lock.acquire(blocking=False):
             return 409, {"error": "busy"}
         try:
             current = self.relay
+            if action in ("sync", "history"):
+                if not current:
+                    raise ValueError("Not configured")
+                current.request_sync(action == "history")
+                return 200, self.webapp_status()
             if action == "test":
                 if not current:
                     raise ValueError("Not configured")
@@ -165,6 +176,7 @@ class DeviceRegistry:
                     self.webapp_invalid = False
                     if candidate:
                         candidate.start()
+                        candidate.attach(self)
             return 200, self.webapp_status()
         finally:
             self.webapp_lock.release()
@@ -192,6 +204,8 @@ class DeviceRegistry:
             updated.pop("client", None)
             self.save([updated if k == key else e for k, e in self.entries.items()])
             self.entries[key] = updated
+            if self.relay:
+                self.relay.request_sync()
             return self.public(updated)
 
     def device_request(self, authorization, client, registering, body):
@@ -218,6 +232,11 @@ class DeviceRegistry:
                 return 200, {"paired": True}
             result = self.controllers[key].poll(body)
             if self.relay:
+                version = (body.get("platform", "android"), body.get("client_version") or body.get("apk_version"))
+                if self.versions.get(key) != version:
+                    self.versions[key] = version
+                    if self.relay.registry:
+                        self.relay.request_sync()
                 name = entry["name"]
                 if name.isascii() and digest(name) in self.by_digest:
                     name = None
@@ -265,14 +284,117 @@ class ErrorRelay:
         self.closed = threading.Event()
         self.last_result = None
         self.tested = None
+        self.registry = None
+        self.wake = threading.Event()
+        self.replay = False
+        self.progress = dict(active=False, devices=0, total=0, runs=0, available=0)
         if start:
             self.start()
 
     def start(self):
         threading.Thread(target=self.run, daemon=True).start()
 
+    def attach(self, registry):
+        self.registry = registry
+        self.request_sync(True)
+        threading.Thread(target=self.sync_loop, daemon=True).start()
+
+    def request_sync(self, history=False):
+        with self.lock:
+            self.replay |= history
+            self.wake.set()
+            self.progress["active"] = True
+
+    def sync_loop(self):
+        # Independent of client polling. Never hold a registry lock during HTTP.
+        while not self.closed.is_set():
+            self.wake.wait(6 * 3600)
+            if self.closed.is_set():
+                return
+            with self.lock:
+                self.wake.clear()
+                history, self.replay = self.replay, False
+            self.sync_pass(history)
+            with self.lock:
+                self.progress["active"] = self.wake.is_set()
+                if not self.closed.is_set():
+                    self.progress["completed"] = time.time()
+
+    def sync_pass(self, history):
+        with self.registry.lock:
+            controllers = list(self.registry.controllers.items())
+        runs = {}
+        if history:
+            for key, controller in controllers:
+                with controller.lock:
+                    runs[key] = [run for run, data in controller.usage.items() if data.get("apps")]
+        with self.lock:
+            self.progress.update(active=True, devices=0, total=len(controllers), error=None)
+            if history:
+                self.progress.update(runs=0, skipped=0, available=sum(map(len, runs.values())))
+        # Send names first, even for machines that have never reported usage.
+        for key, _ in controllers:
+            if not self.sync_batch(key, []):
+                return
+        for key, controller in controllers:
+            batch = []
+            for run in runs.get(key, []):
+                snapshot = controller.usage_snapshot(run)
+                if not snapshot:
+                    with self.lock:
+                        self.progress["skipped"] += 1
+                    continue
+                item = dict(snapshot, id=run)
+                # Bound both Apps Script execution time and the escaped envelope.
+                if batch and (len(batch) >= 5 or
+                              len(json.dumps(json.dumps(batch + [item]))) > 94000):
+                    if not self.sync_batch(key, batch):
+                        return
+                    batch = []
+                batch.append(item)
+            if batch and not self.sync_batch(key, batch):
+                return
+
+    def sync_batch(self, key, batch):
+        delay = 10
+        while not self.closed.is_set():
+            with self.registry.lock:
+                name = self.registry.entries[key]["name"]
+                if name.isascii() and digest(name) in self.registry.by_digest:
+                    name = ""
+                controller = self.registry.controllers[key]
+                with controller.lock:
+                    report = controller.report or {}
+            event = dict(code="sync", device=key, name=name, id=secrets.token_hex(16),
+                         at=int(time.time()*1000), detail=0, history=batch,
+                         seen=int(report.get("seen", 0)*1000),
+                         platform=report.get("platform") or "unknown",
+                         version=report.get("apk_version") or "unknown")
+            if self.closed.is_set():
+                return False
+            issue = self.send(event)
+            with self.lock:
+                self.progress["error"] = issue
+                if not issue:
+                    self.progress["runs" if batch else "devices"] += len(batch) or 1
+            if not issue:
+                return not self.closed.wait(0.5)
+            # Isolate bad historical rows so other devices can still finish.
+            if batch and issue == "rejected" and delay >= 40:
+                if len(batch) > 1:
+                    return all(self.sync_batch(key, [row]) for row in batch)
+                with self.lock:
+                    self.progress["skipped"] += 1
+                    self.progress["error"] = None
+                return True
+            if self.closed.wait(delay):
+                return False
+            delay = min(600, delay * 2)
+        return False
+
     def stop(self):
         self.closed.set()
+        self.wake.set()
         try:
             self.jobs.put_nowait(None)
         except queue.Full:
@@ -299,7 +421,7 @@ class ErrorRelay:
             elif device not in self.pending and not self.jobs.full() and time.monotonic() >= self.retry_at:
                 self.pending.add(device)
                 self.jobs.put_nowait(dict(context, device=device, id=uid, code=code, at=at, detail=detail,
-                                           platform=body.get("platform", "android"), **({"name": name} if name else {}),
+                                           platform=body.get("platform", "android"), **({"name": name, "seen": int(time.time()*1000)} if name else {}),
                                            version=body.get("client_version") or body.get("apk_version") or "unknown"))
 
     def offer_usage(self, device, body, controller, *, name=None):
@@ -325,7 +447,7 @@ class ErrorRelay:
                 self.pending.add(device)
                 self.next_usage[device] = now + 120
                 self.jobs.put_nowait(dict(snapshot, id=run, device=device, code="usage",
-                    platform=body.get("platform", "android"), **({"name": name} if name else {}),
+                    platform=body.get("platform", "android"), **({"name": name, "seen": int(time.time()*1000)} if name else {}),
                     version=body.get("client_version") or body.get("apk_version") or "unknown"))
                 break
 

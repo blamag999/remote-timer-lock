@@ -25,7 +25,8 @@ const createSheet = rows => ({
     sort: () => rows.splice(1, n, ...rows.slice(1).sort((a,b) => b[0] - a[0]))
   })
 });
-const sheetRows = rows, usage = [];
+const sheetRows = rows, usage = [], devices = [];
+const deviceSheet = createSheet(devices);
 const sheet = createSheet(rows), usageSheet = createSheet(usage);
 let configuredSecret = secret;
 const context = {
@@ -33,7 +34,7 @@ const context = {
   Utilities: {computeHmacSha256Signature: (s,k) => [...mac(s,k)], Charset: {}},
   PropertiesService: {getScriptProperties: () => ({getProperty: key => key==="ERROR_SECRET" ? configuredSecret : "test"})},
   LockService: {getScriptLock: () => ({tryLock: () => true, releaseLock() {}})},
-  SpreadsheetApp: {openById: () => ({getSheetByName: name => name === "Usage" ? usageSheet : sheet}), flush() {}},
+  SpreadsheetApp: {openById: () => ({getSheetByName: name => name === "Devices" ? deviceSheet : name === "Usage" ? usageSheet : sheet}), flush() {}},
   ContentService: {createTextOutput: s => ({setMimeType: () => JSON.parse(s)}), MimeType: {}}
 };
 vm.runInNewContext(fs.readFileSync(__dirname + "/Code.gs","utf8"), context);
@@ -103,3 +104,33 @@ assert.equal(rows[1][9],1);
 configuredSecret = "short";
 assert.deepEqual(unsigned("network"),{});
 console.log("Unsigned errors and usage, signed compatibility and validation passed");
+
+configuredSecret=null;
+function sync(data) {
+  const payload=JSON.stringify({sent:Math.floor(Date.now()/1000),id:"f".repeat(32),
+    device:"a".repeat(24),code:"sync",detail:0,at:3000,seen:2500,name:"Tablet A",
+    platform:"windows",version:"1.1.0",history:[],...data});
+  return context.doPost({postData:{contents:JSON.stringify({payload})}});
+}
+assert.ok(sync({}).ack);
+assert.ok(sync({name:"Tablet B",at:4000,seen:0,platform:"unknown",version:"unknown"}).ack);
+assert.ok(sync({}).ack);
+assert.equal(devices.length,2);
+assert.equal(devices[1][1],"Tablet B");
+assert.equal(devices[1][2],"windows");
+assert.equal(devices[1][4].getTime(),2500);
+const old={id:"e".repeat(32),at:1000,seq:"9",minutes:5,source:"12",apps:[["Video",9000]]};
+const before=usage.length;
+assert.ok(sync({history:[old]}).ack);
+assert.ok(sync({history:[old]}).ack);
+assert.equal(usage.length,before+1);
+assert.equal(usage[before][0].getTime(),1000);
+assert.ok(sync({history:[{...old,seq:"10",minutes:0,apps:[["Video",13000]]}]}).ack);
+assert.ok(sync({history:[old]}).ack);
+assert.equal(usage[before][6],13000);
+assert.equal(usage[before][9],5);
+assert.equal(JSON.parse(usage[before][10])["1970-01-01"][0][1],13000);
+assert.ok(sync({device:"b".repeat(24),history:[old]}).ack);
+assert.equal(usage.length,before+2);
+assert.deepEqual(sync({history:Array(6).fill(old)}),{});
+console.log("Device rename, offline replay, grant retention and per-device deduplication passed");

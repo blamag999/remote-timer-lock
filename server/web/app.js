@@ -182,6 +182,7 @@ const webappUrl = get("webapp-url");
 const webappFeedback = get("webapp-feedback");
 let webappBusy = false;
 let webappEnabled = false;
+let syncing = false;
 
 function webappError(code) {
   if (code === "busy") return "Một lần gửi thử đang chạy. Vui lòng đợi.";
@@ -196,12 +197,23 @@ function webappError(code) {
 
 function webappButtons() {
   webappForm.querySelectorAll("button,input").forEach(el => { el.disabled = webappBusy; });
+  get("webapp-sync").disabled = get("webapp-history").disabled = syncing || webappBusy || !webappEnabled;
   get("webapp-test").disabled = get("webapp-disable").disabled = webappBusy || !webappEnabled;
 }
 
 function showWebapp(info) {
   if (!info) return;
   webappEnabled = info.enabled;
+  const sync = info.sync;
+  syncing = Boolean(sync?.active);
+  get("sync-progress").textContent = !sync ? "" : [
+    syncing ? "Đang đồng bộ" : sync.skipped ? "Đồng bộ chưa đủ" : "Đã đồng bộ",
+    sync.skipped ? "Chưa gửi được " + sync.skipped + " lượt" : "",
+    "Thiết bị " + sync.devices + "/" + sync.total,
+    "Lượt đã đối chiếu " + sync.runs + "/" + sync.available,
+    sync.completed ? "Lần hoàn tất " + format.format(sync.completed * 1000) : "",
+    sync.error ? "Sẽ thử lại. " + webappError(sync.error) : ""
+  ].filter(Boolean).join(" · ");
   webappButtons();
   get("webapp-state").textContent = info.enabled
     ? "Đang bật · …" + info.suffix + "/exec" + (info.signed ? " · HMAC" : "")
@@ -220,10 +232,11 @@ function showWebapp(info) {
 async function configureWebapp(action) {
   if (webappBusy) return;
   if (action === "disable" && !confirm("Ngừng chuyển tiếp và xóa URL đã lưu trên dashboard?")) return;
+  const manual = action === "sync" || action === "history";
   const url = action === "save" ? webappUrl.value.trim() : "";
   webappBusy = true;
   webappButtons();
-  webappFeedback.textContent = action === "disable" ? "Đang tắt…" : "Đang gửi thử đến Google…";
+  webappFeedback.textContent = manual ? "Đang yêu cầu đồng bộ…" : action === "disable" ? "Đang tắt…" : "Đang gửi thử đến Google…";
   try {
     const response = await fetch("/api/webapp", {
       method:"POST", headers:{"Content-Type":"application/json"},
@@ -235,6 +248,10 @@ async function configureWebapp(action) {
       return;
     }
     showWebapp(result);
+    if (manual) {
+      webappFeedback.textContent = "Đã yêu cầu đồng bộ nền. Có thể đóng trang.";
+      return;
+    }
     if (action !== "test") webappUrl.value = "";
     webappFeedback.textContent = action === "disable" ? "Đã tắt chuyển tiếp." :
       action === "save" ? "Đã ghi dòng TEST và lưu URL. Không cần khởi động lại." :
@@ -247,6 +264,8 @@ async function configureWebapp(action) {
   }
 }
 webappForm.onsubmit = event => { event.preventDefault(); configureWebapp("save"); };
+get("webapp-sync").onclick = () => configureWebapp("sync");
+get("webapp-history").onclick = () => configureWebapp("history");
 get("webapp-test").onclick = () => configureWebapp("test");
 get("webapp-disable").onclick = () => configureWebapp("disable");
 

@@ -266,6 +266,67 @@ class ControllerTest(unittest.TestCase):
         self.poll(applied=grant, source=grant, stage="waiting", offered=15)
         self.assertEqual(self.controller.status()["state"], "applied")
 
+    def test_background_sync_on_start_and_rename_without_a_poll(self):
+        registry = DeviceRegistry(self.state)
+        key = registry.create("Tablet A", secrets.token_hex(16))["id"]
+        received = threading.Event()
+        names = []
+
+        def capture(event):
+            names.append(event["name"])
+            received.set()
+            return True
+
+        with patch.object(ErrorRelay, "deliver", side_effect=capture):
+            registry.load_webapp({"error_webapp": "https://script.google.com/macros/s/TEST_ONLY/exec"})
+            try:
+                self.assertTrue(received.wait(3))
+                received.clear()
+                registry.rename(key, "Tablet B")
+                self.assertTrue(received.wait(3))
+                self.assertEqual(names, ["Tablet A", "Tablet B"])
+            finally:
+                registry.relay.stop()
+
+    def test_offline_sync_replays_saved_usage_without_client_or_token(self):
+        registry = DeviceRegistry(self.state, clock=lambda: self.now)
+        token = secrets.token_hex(16)
+        key = registry.create("Tablet A", token)["id"]
+        controller = registry.get(key)
+        for i in range(1, 13):
+            run = format(i, "032x")
+            samples = [[2*i-1, run, 0, "App", 0], [2*i, run, 3000, None, 0]]
+            controller.poll(dict(self.payload(), usage_samples=samples, poll_seconds=30))
+        registry = DeviceRegistry(self.state)
+        self.assertIsNone(registry.get(key).report)
+        relay = ErrorRelay("https://script.google.com/macros/s/TEST_ONLY/exec", start=False)
+        registry.relay = relay
+        relay.registry = registry
+        self.addCleanup(relay.stop)
+        with patch.object(relay.closed, "wait", return_value=False), patch.object(
+                relay, "send", side_effect=["network", None, None, None, None]) as send:
+            relay.sync_pass(True)
+            events = [call.args[0] for call in send.call_args_list]
+            self.assertEqual([len(e["history"]) for e in events], [0, 0, 5, 5, 2])
+            self.assertNotIn(token, json.dumps(events))
+            self.assertNotIn(registry.entries[key]["token"], json.dumps(events))
+            self.assertEqual(events[2]["history"][0]["at"], 100000)
+            self.assertEqual(events[2]["history"][0]["apps"], [("App", 3000)])
+            self.assertEqual(relay.progress["runs"], 12)
+            self.assertEqual(relay.progress["devices"], 1)
+            self.assertIsNone(relay.progress["error"])
+        registry.rename(key, "Tablet B")
+        self.assertTrue(relay.wake.is_set())
+        with patch.object(relay.closed, "wait", return_value=False), patch.object(
+                relay, "send", return_value=None) as send:
+            relay.sync_pass(False)
+            self.assertEqual(send.call_args.args[0]["name"], "Tablet B")
+            self.assertEqual(send.call_args.args[0]["history"], [])
+        self.assertEqual(registry.configure_webapp("history", "")[0], 200)
+        self.assertTrue(relay.replay)
+        self.assertEqual(registry.configure_webapp("sync", "")[0], 200)
+        self.assertTrue(relay.replay)
+
     def test_webapp_override_is_verified_persistent_and_private(self):
         url = "https://script.google.com/macros/s/TEST_ONLY/exec"
         config = {"error_webapp": url, "error_secret": secrets.token_hex(32)}
