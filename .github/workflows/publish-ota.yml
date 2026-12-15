@@ -24,6 +24,9 @@ jobs:
       RUN_ID: ${{ inputs.run_id }}
       GH_REPO: ${{ github.repository }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Check package provenance
         env:
           GH_TOKEN: ${{ github.token }}
@@ -49,12 +52,12 @@ jobs:
           if [[ "$COMPONENT" == windows ]]; then
             openssl x509 -inform DER -in release-public.cer -pubkey -noout > ../key.pem
             echo '659a2e765bb1901026014a3a71be94147244f3fa11efe9d11359572736dbd533  windows-signing-public.cer' | sha256sum -c -
-            title=Windows
-            notes='Thống kê ứng dụng theo lượt mở khóa, ghi nhận khi chuyển ứng dụng và báo cáo lỗi đồng bộ, cập nhật. Dùng gói ZIP cho cài đặt mới.'
+            title='🖥️ Windows Lite'
+            notes='Tải ZIP x64 để cài mới. Dùng EXE cho OTA. Cần .NET Desktop Runtime 8 x64.'
           else
             cp release-public.pem ../key.pem
-            title=Server
-            notes='Cập nhật Code.gs của Timer Lock Receiver và TimerLock.gs của Personal Hub trước. TX3 tự đồng bộ tên máy và đối chiếu tối đa 200 lượt sử dụng còn lưu mỗi máy khi khởi động hoặc lưu URL. Có nút gửi lại lịch sử và theo dõi tiến độ. Bỏ lỗi đồng bộ mạng thông thường.'
+            title='🖧 Server TX3'
+            notes='Tải gói bootstrap để cài mới trên TX3. Dùng mục Cập nhật trên trang quản trị để nâng cấp.'
           fi
           echo '34625c8f41979caf68cdd1d3eb9a66b8ca8b57000ecc7bc5f9c30a41c061b6ef  ../key.pem' | sha256sum -c -
           openssl dgst -sha256 -verify ../key.pem -signature "$manifest.sig" "$manifest"
@@ -69,4 +72,9 @@ jobs:
           fi
           [[ $(jq -r .asset "$manifest") == "$asset" ]]
           echo "$(jq -r .sha256 "$manifest")  $asset" | sha256sum -c -
-          gh release create "$tag" ./* --target "$PACKAGE_SHA" --latest=false --title "Timer Lock $title $version" --notes "$notes"
+          gh release create "$tag" ./* --target "$PACKAGE_SHA" --latest=false --title "$title · v$version" --notes "$notes"
+          echo "PUBLISHED_TAG=$tag" >> "$GITHUB_ENV"
+      - name: Refresh download table
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/downloads.py

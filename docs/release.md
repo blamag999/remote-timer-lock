@@ -23,3 +23,11 @@ Chạy **Package Timer Lock components** trên `main` và chọn `android`, `ser
 Với Windows, bật **Settings → General → Releases → Enable release immutability** trước khi phát hành. Trình cập nhật yêu cầu Release bất biến với đúng một EXE Windows có tên theo phiên bản và digest SHA-256.
 
 Để công bố gói server và Windows đã ký từ một lần đóng gói thành công trên main, chạy thủ công **Publish signed server or Windows OTA** cho từng thành phần với `run_id` của **Package Timer Lock components**. Quy trình kiểm tra nguồn gói, khóa công khai, chữ ký manifest và SHA-256 trước khi tạo release từ commit đóng gói. Khi thay khóa ký cần xem xét khả năng nâng cấp từ phiên bản cũ và cập nhật dấu vân tay đã xác minh trong workflow.
+
+## Bảng tải trên README
+
+Sau khi tạo Release, hai workflow phát hành chạy `scripts/downloads.py` để cập nhật riêng vùng `downloads` trên `main`. Script chọn phiên bản ổn định cao nhất có đúng gói cài đặt từng thành phần. Nếu bước này lỗi sau khi Release đã tạo hoặc khi đăng thủ công, dùng GitHub CLI đã đăng nhập có quyền ghi vào repo để làm mới bảng. Thay tag ví dụ bằng tag đã phát hành.
+
+```sh
+GITHUB_REPOSITORY=blamag999/remote-timer-lock PUBLISHED_TAG=android-v2.2.5 python3 scripts/downloads.py
+```

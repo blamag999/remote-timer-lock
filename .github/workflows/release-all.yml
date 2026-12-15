@@ -57,8 +57,14 @@ jobs:
             "delivery/timer-lock-android-v$version.apk" \
             delivery/android-signing-public.pem \
             --target "${{ github.sha }}" \
-            --title "Timer Lock Android $version" \
-            --notes "Mở ứng dụng trong lượt để xem đồng hồ mà không cần nhập mã. Cài đặt vẫn được bảo vệ. Thử lại khi đổi mạng và hỗ trợ tùy chọn Wi-Fi trực tiếp cho máy chủ cùng mạng LAN khi bật VPN. Chỉ bật trên Wi-Fi tin cậy."
+            --title "📱 Android · v$version" \
+            --notes "Tải APK để cài đặt hoặc cập nhật. Khi ghép lần đầu, bật trợ năng và nhập token thiết bị."
+          echo "PUBLISHED_TAG=$tag" >> "$GITHUB_ENV"
+      - name: Refresh download table
+        if: inputs.publish == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/downloads.py
 
   server:
     if: github.ref == 'refs/heads/main' && (inputs.component == 'all' || inputs.component == 'server')

@@ -2,6 +2,20 @@
 
 Cấp thời gian sử dụng Android và Windows từ bảng điều khiển trên TX3. Đồng hồ chỉ chạy khi người dùng bấm **Bắt đầu** trên thiết bị. Máy tự khóa khi hết giờ, kể cả khi mất mạng.
 
+## Tải xuống
+
+<!-- downloads:start -->
+
+| Thành phần | Bản ổn định | Tải xuống |
+| --- | --- | --- |
+| [📱 Android](https://github.com/blamag999/remote-timer-lock/releases?q=android-v) | [v2.2.5](https://github.com/blamag999/remote-timer-lock/releases/tag/android-v2.2.5) | [APK](https://github.com/blamag999/remote-timer-lock/releases/download/android-v2.2.5/timer-lock-android-v2.2.5.apk) |
+| [🖥️ Windows](https://github.com/blamag999/remote-timer-lock/releases?q=windows-v) | [v1.1.0](https://github.com/blamag999/remote-timer-lock/releases/tag/windows-v1.1.0) | [ZIP x64](https://github.com/blamag999/remote-timer-lock/releases/download/windows-v1.1.0/timer-lock-windows-v1.1.0-win-x64.zip) |
+| [🖧 Server TX3](https://github.com/blamag999/remote-timer-lock/releases?q=server-v) | [v2.2.4](https://github.com/blamag999/remote-timer-lock/releases/tag/server-v2.2.4) | [TAR.GZ cài mới](https://github.com/blamag999/remote-timer-lock/releases/download/server-v2.2.4/timer-lock-dashboard-bootstrap-v2.2.4.tar.gz) |
+
+<!-- downloads:end -->
+
+Chọn tên thành phần để xem lịch sử hoặc số phiên bản để đọc ghi chú. Hướng dẫn bên dưới áp dụng cho mã nguồn trên `main`.
+
 ## Mục lục
 
 [Cài TX3](#cài-tx3) · [Ghép thiết bị](#ghép-thiết-bị) · [Cấp giờ và khóa máy](#cấp-giờ-và-khóa-máy) · [Personal Hub](#personal-hub) · [Xử lý sự cố](#xử-lý-sự-cố) · [Phát triển](#phát-triển)
