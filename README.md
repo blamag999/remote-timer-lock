@@ -8,7 +8,7 @@ Cấp thời gian sử dụng Android và Windows từ bảng điều khiển tr
 
 | Thành phần | Bản ổn định | Tải xuống |
 | --- | --- | --- |
-| [📱 Android](https://github.com/blamag999/remote-timer-lock/releases?q=android-v) | [v2.2.5](https://github.com/blamag999/remote-timer-lock/releases/tag/android-v2.2.5) | [APK](https://github.com/blamag999/remote-timer-lock/releases/download/android-v2.2.5/timer-lock-android-v2.2.5.apk) |
+| [📱 Android](https://github.com/blamag999/remote-timer-lock/releases?q=android-v) | [v2.3.0](https://github.com/blamag999/remote-timer-lock/releases/tag/android-v2.3.0) | [APK](https://github.com/blamag999/remote-timer-lock/releases/download/android-v2.3.0/timer-lock-android-v2.3.0.apk) |
 | [🖥️ Windows](https://github.com/blamag999/remote-timer-lock/releases?q=windows-v) | [v1.1.0](https://github.com/blamag999/remote-timer-lock/releases/tag/windows-v1.1.0) | [ZIP x64](https://github.com/blamag999/remote-timer-lock/releases/download/windows-v1.1.0/timer-lock-windows-v1.1.0-win-x64.zip) |
 | [🖧 Server TX3](https://github.com/blamag999/remote-timer-lock/releases?q=server-v) | [v2.3.0](https://github.com/blamag999/remote-timer-lock/releases/tag/server-v2.3.0) | [TAR.GZ cài mới](https://github.com/blamag999/remote-timer-lock/releases/download/server-v2.3.0/timer-lock-dashboard-bootstrap-v2.3.0.tar.gz) |
 
