@@ -20,3 +20,5 @@ Client WinForms .NET 8 dùng API thiết bị của server. Phiên bản nguồn
 1. Workflow **Package or publish all components** tạo gói Windows có manifest đã ký và khóa công khai để cài lần đầu. Workflow Windows riêng chỉ tạo tệp dùng thử. Xem [thiết lập ký chung](../README.md#thiết-lập-ký-và-phát-hành-chung).
 2. Trước khi phát hành, bật **Settings → General → Releases → Enable release immutability**. Tạo Release ở trạng thái Draft, thêm đúng một EXE có tên phiên bản rồi Publish khi được phép. Có thể thêm ZIP cài thử cùng Release.
 3. Release đã xuất bản trước khi bật bất biến không đáp ứng điều kiện OTA. Dùng tag phiên bản mới khi cần sửa tệp. Trình cập nhật cần đọc được metadata GitHub, gồm `immutable: true` và `digest` SHA-256 của asset.
+
+Trong mã nguồn hiện tại, tắt màn hình hoặc khóa phiên Windows tạm dừng lượt. Khi quay lại, đồng hồ tiếp tục với thời lượng còn lại. Phần này dùng TimerState.g.cs sinh từ lõi Kotlin.

@@ -16,12 +16,9 @@ internal sealed class TimerApplication : ApplicationContext
     private readonly string session = Guid.NewGuid().ToString("N");
     private string? run;
     private string? lastApp;
-    private string outcome = "none";
+    private readonly TimerState timer = new(() => Now);
     private string feedback = "";
-    private long source;
     private long usageSource;
-    private long deadline;
-    private int offer;
     private int initialMinutes;
     private int warningLevel;
     private long warningUntil;
@@ -49,8 +46,8 @@ internal sealed class TimerApplication : ApplicationContext
     }
 
     private static long Now => Environment.TickCount64;
-    private long MillisLeft => Math.Max(0, deadline - Now);
-    private int SecondsLeft => (int)((MillisLeft + 999) / 1000);
+    private long MillisLeft => timer.millisLeft();
+    private int SecondsLeft => timer.remaining();
 
     private void DisplaysChanged(object? sender, EventArgs args) => ui.Post(_ =>
     {
@@ -73,6 +70,9 @@ internal sealed class TimerApplication : ApplicationContext
         RequestPoll();
     }
 
+    private void RecordError(string code) =>
+        client.RecordError(code, screen.Interactive && !sessionLocked, MillisLeft > 0);
+
     private void RequestPoll()
     {
         if (!active) return;
@@ -93,14 +93,12 @@ internal sealed class TimerApplication : ApplicationContext
 
     private void StartUsage()
     {
-        if (offer == 0) return;
-        initialMinutes = offer;
-        deadline = Now + offer * 60_000L;
-        offer = 0;
+        initialMinutes = timer.offered;
+        if (!timer.start()) return;
         warningLevel = 0;
         warningUntil = 0;
         run = Guid.NewGuid().ToString("N");
-        usageSource = source;
+        usageSource = timer.source;
         Refresh();
         RequestPoll();
     }
@@ -109,35 +107,29 @@ internal sealed class TimerApplication : ApplicationContext
     private void SampleUsage(bool force = false, bool end = false)
     {
         if (run is null) return;
-        long now = Now;
-        end |= now >= deadline;
+        long left = timer.millisLeft();
+        end |= left == 0;
         string? app = !end && !sessionLocked && screen.Interactive ? screen.ForegroundApp() : null;
-        if (!end && app == lastApp && (!force || app == null)) return;
+        if (!TimerRules.sample(end, app != lastApp, force, app != null)) return;
         lastApp = app;
-        client.QueuePoint(run, Math.Min(now, deadline), app, usageSource);
+        client.QueuePoint(run, TimerRules.usageTime(initialMinutes, left), app, usageSource);
         if (end) run = null;
     }
 
     private void Expire()
     {
-        if (deadline == 0 || MillisLeft > 0) return;
+        if (!timer.expire()) return;
         SampleUsage(end: true);
-        deadline = 0;
-        outcome = "ended";
         RequestPoll();
     }
 
     private void Apply(JsonElementCommand command, long sent)
     {
-        if (command.Id <= client.Applied || command.Minutes is < 0 or > 1440 ||
-            (command.Minutes > 0 && (command.ValidMs is < 1 or > 1_800_000 || Now - sent >= command.ValidMs)))
+        if (!TimerRules.accepts(command.Id, client.Applied, command.Minutes, command.ValidMs, Now - sent))
             return;
         client.SetApplied(command.Id);
         SampleUsage(end: true);
-        deadline = 0;
-        offer = command.Minutes;
-        if (offer > 0) source = command.Id;
-        outcome = offer > 0 ? "none" : "locked";
+        timer.command(command.Minutes, command.Id);
         pollAgain = true;
     }
 
@@ -154,8 +146,8 @@ internal sealed class TimerApplication : ApplicationContext
             SampleUsage(force: true);
             client.FlushPoints();
             long sent = Now;
-            using var result = await client.Poll(session, Guid.NewGuid().ToString("N"), seconds, offer,
-                source, outcome, lifetime.Token);
+            using var result = await client.Poll(session, Guid.NewGuid().ToString("N"), seconds, timer.offered,
+                timer.source, timer.outcome, timer.paused, screen.Interactive && !sessionLocked, lifetime.Token);
             if (!active) return;
             if (result.RootElement.TryGetProperty("command", out var cmd))
             {
@@ -173,15 +165,13 @@ internal sealed class TimerApplication : ApplicationContext
             InvalidOperationException or System.Text.Json.JsonException or OperationCanceledException or KeyNotFoundException)
         {
             if (!active) return;
-            if (failures == 0) client.RecordError(error is PairingException ? "pairing" : "network");
+            if (error is PairingException && screen.Interactive && !sessionLocked && failures == 0) RecordError("pairing");
             failures = Math.Min(4, failures + 1);
             retryAt = Now + Math.Min(240_000L, settings.PollSeconds * 1000L * (1 << failures));
             if (error is PairingException)
             {
                 SampleUsage(end: true);
-                deadline = 0;
-                offer = 0;
-                outcome = "locked";
+                timer.Lock("locked");
                 feedback = "Kiểm tra token hoặc ghép lại thiết bị.";
             }
             else feedback = "Chưa liên lạc được với máy chủ.";
@@ -204,6 +194,7 @@ internal sealed class TimerApplication : ApplicationContext
     {
         display.Stop();
         if (!active) return;
+        timer.setScreenOn(screen.Interactive && !sessionLocked);
         Expire();
         int seconds = SecondsLeft;
         SampleUsage();
@@ -214,10 +205,9 @@ internal sealed class TimerApplication : ApplicationContext
             if (!visible)
             {
                 counter.Hide();
-                Schedule(display, MillisLeft);
                 return;
             }
-            int level = seconds <= 60 ? 2 : seconds <= 300 && initialMinutes >= 5 ? 1 : 0;
+            int level = TimerRules.warning(seconds, initialMinutes);
             if (level > warningLevel)
             {
                 warningLevel = level;
@@ -246,7 +236,7 @@ internal sealed class TimerApplication : ApplicationContext
                     gate.Show();
                 }
             }
-            foreach (var gate in gates) gate.UpdateText(offer, outcome, feedback);
+            foreach (var gate in gates) gate.UpdateText(timer.offered, timer.outcome, feedback);
         }
     }
 
@@ -256,7 +246,7 @@ internal sealed class TimerApplication : ApplicationContext
         settingsOpen = true;
         try
         {
-            using var form = new UpdateForm(settings, client.RecordError);
+            using var form = new UpdateForm(settings, RecordError);
             form.ShowDialog(owner);
         }
         finally { settingsOpen = false; }

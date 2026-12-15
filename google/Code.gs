@@ -26,6 +26,8 @@ function doPost(e) {
         !Number.isInteger(r.at) || r.at <= 0 || r.at >= 1e13 ||
         (r.code !== "usage" && (!Number.isInteger(r.detail) || r.detail < -100 || r.detail > 65535)))
       return reply({});
+    const probe = r.version === "TEST" && r.device === "0".repeat(24);
+    if (r.code === "network" && !probe) return reply({ack:r.id});
     r.name = typeof r.name === "string" ? r.name.trim().slice(0,64).replace(/^[=+@-]/, "'$&") : "";
     const lock = LockService.getScriptLock();
     if (!lock.tryLock(5000)) return reply({});
@@ -33,22 +35,38 @@ function doPost(e) {
       const book = SpreadsheetApp.openById(props.getProperty("SHEET_ID"));
       if (r.code === "usage") {
         storeUsage_(book, r);
-        return reply({ack: r.id});
+        const total = r.apps.reduce((sum,pair)=>sum+pair[1],0);
+        if (!r.minutes || total <= r.minutes*60000) return reply({ack:r.id});
+        r.code = "usage_overrun";
+        r.detail = 0;
       }
       const sheet = book.getSheetByName("Errors") || book.insertSheet("Errors");
-      if (!sheet.getLastRow()) sheet.appendRow(["Nhận lúc", "Thiết bị", "Nền tảng", "Phiên bản",
-        "Xảy ra lúc", "Lỗi", "Mã", "ID", "Tên máy"]);
-      if (sheet.getLastColumn() < 9) sheet.getRange(1, 9).setValue("Tên máy");
-      const n = sheet.getLastRow() - 1;
-      const rows = n ? sheet.getRange(2, 1, n, 9).getValues() : [];
-      if (!rows.some(row => row[7] === r.id && row[1] === r.device)) {
-        const values = [new Date(), r.device, r.platform, r.version, new Date(r.at), r.code, r.detail, r.id, r.name];
-        const target = n < 100 ? n + 2 : 101;
-        sheet.getRange(target, 1, 1, 9).setNumberFormats([["yyyy-mm-dd hh:mm:ss","@","@","@",
-          "yyyy-mm-dd hh:mm:ss","@","0","@","@"]]).setValues([values]);
-        sheet.getRange(2, 1, Math.min(n + 1, 100), 9).sort({column: 1, ascending: false});
-        SpreadsheetApp.flush();
-      }
+      const headers = ["Nhận lúc","Thiết bị","Nền tảng","Phiên bản","Xảy ra lúc","Lỗi","Mã",
+        "ID","Tên máy","Số lần","Trạng thái","ID đã nhận","Bắt đầu"];
+      if (!sheet.getLastRow()) sheet.appendRow(headers);
+      else if (sheet.getLastColumn() < headers.length) sheet.getRange(1,1,1,headers.length).setValues([headers]);
+      const n = Math.min(100,sheet.getLastRow()-1);
+      const rows = n ? sheet.getRange(2,1,n,headers.length).getValues() : [];
+      const ids = row => String(row[11] || row[7]).split(",");
+      if (rows.some(row => row[1] === r.device && ids(row).includes(r.id))) return reply({ack:r.id});
+      const index = probe ? -1 : rows.findIndex(row => row[1] === r.device && row[5] === r.code &&
+        row[12] instanceof Date && r.at >= +row[12] && r.at - row[12] < 1800000 && row[9] < 1000);
+      const prev = rows[index];
+      const context = [];
+      if (Number.isInteger(r.os) && r.os > 0 && r.os < 1000000)
+        context.push((r.platform === "android" ? "API " : "Build ") + r.os);
+      if (typeof r.interactive === "boolean") context.push(r.interactive ? "Đang dùng" : "Đang nghỉ");
+      if (typeof r.running === "boolean") context.push(r.running ? "Đang đếm" : "Không đếm");
+      if (typeof r.service === "boolean") context.push(r.service ? "Có trợ năng" : "Mất trợ năng");
+      const values = [new Date(),r.device,r.platform,r.version,new Date(r.at),r.code,r.detail,r.id,
+        r.name, prev ? prev[9]+1 : 1,context.join(" · "),
+        (prev ? ids(prev).concat(r.id) : [r.id]).join(","),prev ? prev[12] : new Date(r.at)];
+      const target = prev ? index+2 : Math.min(101,n+2);
+      const date = "yyyy-mm-dd hh:mm:ss";
+      sheet.getRange(target,1,1,headers.length).setNumberFormats([[date,"@","@","@",date,"@","0","@","@","0","@","@",date]])
+        .setValues([values]);
+      sheet.getRange(2,1,Math.min(n+(prev?0:1),100),headers.length).sort({column:1,ascending:false});
+      SpreadsheetApp.flush();
       return reply({ack: r.id});
     } finally {
       lock.releaseLock();

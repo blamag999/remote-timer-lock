@@ -523,6 +523,8 @@ class ParentActivity : Activity() {
         }
         val component = ComponentName(this, LockService::class.java)
         return if (enabled.orEmpty().split(':').any { ComponentName.unflattenFromString(it) == component }) {
+            if (preferences().getLong("service_gap", 0L) == 0L)
+                preferences().edit().putLong("service_gap", System.currentTimeMillis()).apply()
             "Đã bật nhưng chưa kết nối. Nếu vẫn vậy sau vài giây, hãy tắt rồi bật lại dịch vụ trợ năng."
         } else "Chưa bật dịch vụ trợ năng trong Cài đặt."
     }

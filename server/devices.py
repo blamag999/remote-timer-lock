@@ -218,8 +218,11 @@ class DeviceRegistry:
                 return 200, {"paired": True}
             result = self.controllers[key].poll(body)
             if self.relay:
-                self.relay.offer(key, body, result, name=entry["name"])
-                self.relay.offer_usage(key, body, self.controllers[key], name=entry["name"])
+                name = entry["name"]
+                if name.isascii() and digest(name) in self.by_digest:
+                    name = None
+                self.relay.offer(key, body, result, name=name)
+                self.relay.offer_usage(key, body, self.controllers[key], name=name)
             return 200, result
 
     def history(self):
@@ -284,12 +287,18 @@ class ErrorRelay:
                 and code in self.codes and type(at) is int and 0 < at < 10**13
                 and type(detail) is int and -100 <= detail <= 65535):
             return
+        if code == "network":
+            result["diagnostic_ack"] = uid
+            return
+        context = {k: event[k] for k in ("interactive", "running", "service") if type(event.get(k)) is bool}
+        if type(event.get("os")) is int and 0 < event["os"] < 1000000:
+            context["os"] = event["os"]
         with self.lock:
             if self.confirmed.get(device) == uid:
                 result["diagnostic_ack"] = uid
             elif device not in self.pending and not self.jobs.full() and time.monotonic() >= self.retry_at:
                 self.pending.add(device)
-                self.jobs.put_nowait(dict(device=device, id=uid, code=code, at=at, detail=detail,
+                self.jobs.put_nowait(dict(context, device=device, id=uid, code=code, at=at, detail=detail,
                                            platform=body.get("platform", "android"), **({"name": name} if name else {}),
                                            version=body.get("client_version") or body.get("apk_version") or "unknown"))
 

@@ -40,7 +40,7 @@ vm.runInNewContext(fs.readFileSync(__dirname + "/Code.gs","utf8"), context);
 function send(i, invalid = false, age = 0) {
   const payload = JSON.stringify({sent: Math.floor(Date.now()/1000) - age,
     id: i.toString(16).padStart(32,"0"), device: (i%2).toString().repeat(24),
-    code: "network", at: Date.now(), platform: i%2 ? "android" : "windows", version:"1.0", detail:i});
+    code: "overlay_attach", at: 1000+i*1800000, platform: i%2 ? "android" : "windows", version:"1.0", detail:i});
   const signature = invalid ? "" : mac(payload,secret).toString("hex");
   return context.doPost({postData:{contents:JSON.stringify({payload,signature})}});
 }
@@ -79,8 +79,8 @@ assert.deepEqual(JSON.parse(usage[106][10]),{
 assert.equal(usage.length,107);
 console.log("Legacy and midnight usage checks passed");
 
-function unsigned(code) {
-  const payload = JSON.stringify({sent:Math.floor(Date.now()/1000), id:"b".repeat(32),
+function unsigned(code, id="b".repeat(32)) {
+  const payload = JSON.stringify({sent:Math.floor(Date.now()/1000), id,
     device:"a".repeat(24), code, at:Date.now(), platform:"android", version:"2.2.4",detail:0});
   return context.doPost({postData:{contents:JSON.stringify({payload})}});
 }
@@ -88,9 +88,18 @@ assert.deepEqual(unsigned("network"),{});
 configuredSecret = null;
 assert.deepEqual(unsigned("unknown"),{});
 assert.deepEqual(unsigned("network"),{ack:"b".repeat(32)});
+assert.equal(rows[1][6],105);
+assert.ok(unsigned("overlay_attach").ack);
+assert.ok(unsigned("overlay_attach","c".repeat(32)).ack);
+assert.ok(unsigned("overlay_attach").ack);
+assert.equal(rows[1][9],2);
 assert.ok(usagePost(107,"1",9000).ack);
 assert.equal(rows.length,101);
 assert.equal(usage.length,108);
+assert.ok(usagePost(108,"1",301000).ack);
+assert.equal(rows[1][5],"usage_overrun");
+assert.ok(usagePost(108,"1",301000).ack);
+assert.equal(rows[1][9],1);
 configuredSecret = "short";
 assert.deepEqual(unsigned("network"),{});
 console.log("Unsigned errors and usage, signed compatibility and validation passed");

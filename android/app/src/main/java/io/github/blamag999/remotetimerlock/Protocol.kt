@@ -16,13 +16,9 @@ internal data class PollResponse(val command: Command?, val usageAck: Long, val 
 
 internal data class Command(val id: Long, val minutes: Int, val validUntil: Long)
 internal data class Report(val applied: Long, val remaining: Int, val offered: Int,
-    val source: Long, val outcome: String, val version: String, val pollSeconds: Int, val paused: Boolean) {
+    val source: Long, val outcome: String, val version: String, val pollSeconds: Int, val paused: Boolean, val interactive: Boolean) {
     val stage: String
-        get() = when {
-            offered > 0 -> "waiting"
-            remaining > 0 -> "running"
-            else -> "locked"
-        }
+        get() = TimerRules.stage(offered, remaining)
 }
 
 internal fun nonce(): String = UUID.randomUUID().toString().replace("-", "")
@@ -47,7 +43,7 @@ internal fun Context.poll(endpoint: Endpoint, client: String, session: String, r
         .put("applied", report.applied).put("remaining", report.remaining).put("offered", report.offered)
         .put("apk_version", report.version).put("poll_seconds", report.pollSeconds)
         .put("source", report.source).put("outcome", report.outcome).put("stage", report.stage)
-        .put("paused", report.paused)
+        .put("paused", report.paused).put("interactive", report.interactive)
     if (diagnostic != null) body.put("diagnostic", diagnostic)
     if (samples.length() > 0) body.put("usage_samples", samples)
     val started = SystemClock.elapsedRealtime()
@@ -59,10 +55,9 @@ internal fun Context.poll(endpoint: Endpoint, client: String, session: String, r
     val command = response.optJSONObject("command") ?: return PollResponse(null, usageAck, errorAck)
     val id = command.getLong("id")
     val minutes = command.getInt("minutes")
-    require(id > report.applied && minutes in 0..1440)
+    val lifetime = if (minutes == 0) 0L else command.getLong("valid_ms")
+    require(TimerRules.accepts(id, report.applied, minutes, lifetime, 0L))
     if (minutes == 0) return PollResponse(Command(id, 0, Long.MAX_VALUE), usageAck, errorAck)
-    val lifetime = command.getLong("valid_ms")
-    require(lifetime in 1..1_800_000)
     return PollResponse(Command(id, minutes, started + lifetime), usageAck, errorAck)
 }
 

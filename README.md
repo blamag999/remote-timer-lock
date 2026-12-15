@@ -86,11 +86,13 @@ Android và Windows gửi mã lỗi theo nhịp liên lạc hiện có. Server c
 
 Hệ thống cũ có thể tiếp tục dùng HMAC bằng cách giữ cùng khóa ít nhất 32 ký tự ở cả `ERROR_SECRET` và `error_secret`. Bộ nhận có khóa sẽ từ chối yêu cầu thiếu chữ ký.
 
-Mỗi máy giữ tối đa 100 sự kiện chưa xác nhận, bỏ sự kiện cũ nhất khi đầy. Khi không có cấu hình Google hoặc Google không phản hồi, máy vẫn giữ hàng đợi. Khi đổi máy chủ hoặc token, hàng đợi cũ bị xóa. Các lỗi giống nhau liên tiếp được gộp trong 5 phút. Báo cáo gồm ID ngẫu nhiên, mã thiết bị, nền tảng, phiên bản client lúc gửi, thời điểm, loại sự kiện và mã số. Không gửi tên máy, URL, token, PIN hay nội dung ngoại lệ.
+Mỗi máy giữ tối đa 100 sự kiện chưa xác nhận, bỏ sự kiện cũ nhất khi đầy. Khi không có cấu hình Google hoặc Google không phản hồi, máy vẫn giữ hàng đợi. Khi đổi máy chủ hoặc token, hàng đợi cũ bị xóa. Ứng dụng bỏ qua lỗi đồng bộ mạng và chặn lặp liên tiếp trong 10 giây. Receiver gộp cùng thiết bị và mã lỗi trong 30 phút, hiển thị số lần đã nhận và loại bản gửi lại theo ID. Dòng TEST của thao tác gửi thử vẫn có trong Errors. Không gửi token, PIN, URL hoặc nội dung ngoại lệ.
 
-- `network`, `pairing` là lỗi đồng bộ và ghép nối. `ota_check`, `ota_download`, `ota_install` là lỗi kiểm tra, tải hoặc cài cập nhật.
-- Trên Android, `accessibility_disconnect` ghi nhận lúc hệ thống gọi onUnbind, kể cả khi chủ động tắt dịch vụ. `overlay_attach` và `overlay_resize` là lỗi lớp phủ. `timer_restore` đánh dấu lượt được khôi phục.
-- `process_exit` dùng mã ApplicationExitInfo trên Android 11 trở lên. Mã 3 là thiếu bộ nhớ, 4 và 5 là sự cố ứng dụng, 6 là không phản hồi. Nếu Android dừng tiến trình đột ngột, dữ liệu chỉ có thể gửi sau khi dịch vụ kết nối lại.
+Báo cáo có tên và mã thiết bị, phiên bản ứng dụng, thời điểm và mã lỗi. Nếu có, kèm bản dựng Windows hoặc cấp API Android, trạng thái tương tác, đồng hồ và trợ năng tại lúc ghi nhận. Android báo sự cố tiến trình, lỗi lớp phủ, khôi phục thất bại, ngắt trợ năng ảnh hưởng lượt hoặc kéo dài từ 60 giây khi dịch vụ kết nối lại. Lỗi ghép nối, OTA và vượt giờ cấp được giữ. Trạng thái cần kiểm tra kết nối chỉ là suy đoán từ lần cuối đang hoạt động và thời gian mất liên lạc.
+
+### Lõi dùng chung Android và Windows
+
+Sửa TimerState.kt trong Android cho đồng hồ, lệnh, cảnh báo, mốc sử dụng và quy tắc lọc lỗi. Chạy `python3 scripts/sync-core.py` và lưu cả windows/TimerState.g.cs vào Git. Bộ sinh chỉ hỗ trợ cú pháp giới hạn dùng trong tệp này. Kiểm tra bằng `python3 scripts/sync-core.py --check --test-dir /tmp/timer-check` rồi `dotnet run --project /tmp/timer-check` và chạy TimerStateCheck trên Kotlin. Ứng dụng chạy độc lập, không cần Python trên thiết bị.
 
 ### Thời gian dùng ứng dụng trên Personal Hub
 

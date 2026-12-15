@@ -143,7 +143,7 @@ class LockService : AccessibilityService() {
             wakeChecks = if (screenOn) 4 else 0
             if (screenOn) overlayRetryAt = 0L
             refresh()
-            if (screenOn || wasScreenOn != screenOn && timer.paused) requestPoll()
+            if (screenOn || wasScreenOn != screenOn) requestPoll()
         }
     }
 
@@ -180,13 +180,20 @@ class LockService : AccessibilityService() {
             }.isSuccess
         }
         reloadConnection(restore = true)
+        val gap = preferences().getLong("service_gap", 0L)
+        if (gap > 0) {
+            val interrupted = preferences().getBoolean("gap_running", false)
+            preferences().edit().remove("service_gap").remove("gap_running").apply()
+            if (System.currentTimeMillis() - gap >= 60_000 || (interrupted && timer.millisLeft() == 0L))
+                recordError("accessibility_disconnect", at = gap)
+        }
         val binding = session
         worker.execute {
             val exit = lastProcessExit() ?: return@execute
             handler.post {
                 if (active === this && binding == session && exit.second > preferences().getLong("last_exit", 0)) {
                     preferences().edit().putLong("last_exit", exit.second).apply()
-                    if (exit.first in 3..9) recordError("process_exit", exit.first, exit.second)
+                    if (exit.first in 4..6) recordError("process_exit", exit.first, exit.second)
                 }
             }
         }
@@ -216,7 +223,7 @@ class LockService : AccessibilityService() {
         if (restore && left > 0 && prefs.getInt("paused_boot", -1) ==
             Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT, -2)) {
             timer.restorePaused(left)
-            recordError("timer_restore")
+            if (timer.millisLeft() <= 0) recordError("timer_restore")
             initialMinutes = prefs.getInt("paused_minutes", 0)
             usageRun = prefs.getString("paused_run", null) ?: nonce()
             usageSource = timer.source
@@ -314,7 +321,7 @@ class LockService : AccessibilityService() {
         val requestSession = session
         val diagnostic = nextError()
         val report = Report(applied, timer.remaining(), timer.offered, timer.source, timer.outcome, version,
-            pollSeconds(), timer.paused)
+            pollSeconds(), timer.paused, screenOn)
         sampleUsage(force = true)
         val points = usagePoints.toList()
         usagePoints.clear()
@@ -334,7 +341,7 @@ class LockService : AccessibilityService() {
                 }
                 result.getOrNull()?.errorAck?.takeIf { it.isNotEmpty() }?.let { nextError(it) }
                 val issue = result.exceptionOrNull()
-                if (issue != null) recordError(if (issue is PairingError) "pairing" else "network")
+                if (issue is PairingError && screenOn && report.interactive && pairingError.isNullOrEmpty()) recordError("pairing")
                 if (issue != null) pacing.failed(SystemClock.elapsedRealtime()) else pacing.succeeded()
                 if (issue is PairingError) {
                     pairingError = issue.message
@@ -373,7 +380,7 @@ class LockService : AccessibilityService() {
         if (!preferences().edit().putLong("applied", command.id).putLong("source", source).remove("paused_ms").commit()) return
         sampleUsage(end = true)
         applied = command.id
-        if (command.minutes > 0) timer.prepare(command.minutes, command.id) else timer.lock("locked")
+        timer.command(command.minutes, command.id)
         refresh()
         reportAgain = true
     }
@@ -400,14 +407,14 @@ class LockService : AccessibilityService() {
         val app = foreground?.takeIf { !finished && screenOn && !parentInForeground &&
             it !in essential && it !in home &&
             !getSystemService(KeyguardManager::class.java).isKeyguardLocked }
-        if (!finished && app == lastUsageApp && (!force || app == null)) return
+        if (!TimerRules.sample(finished, app != lastUsageApp, force, app != null)) return
         lastUsageApp = app
         if (usagePoints.size >= 96) {
             // Break the interval across any dropped transitions.
             usagePoints.removeAt(0)
             usagePoints[0] = usagePoints[0].copy(app = null)
         }
-        usagePoints.add(UsagePoint(run, (initialMinutes * 60_000L - left).coerceAtLeast(0L),
+        usagePoints.add(UsagePoint(run, TimerRules.usageTime(initialMinutes, left),
             app?.let(::applicationLabel), usageSource))
         if (finished) usageRun = null
     }
@@ -452,11 +459,7 @@ class LockService : AccessibilityService() {
         val label = counter
         if (open && label != null) {
             val seconds = remaining % 60
-            val level = when {
-                remaining <= 60 -> 2
-                remaining <= 300 && initialMinutes >= 5 -> 1
-                else -> 0
-            }
+            val level = TimerRules.warning(remaining, initialMinutes)
             if (level > warningLevel) {
                 warningLevel = level
                 warningUntil = now + 6500L
@@ -635,7 +638,8 @@ class LockService : AccessibilityService() {
     override fun onInterrupt() = Unit
 
     override fun onUnbind(intent: Intent?): Boolean {
-        recordError("accessibility_disconnect")
+        if (screenOn && timer.millisLeft() > 0)
+            preferences().edit().putLong("service_gap", System.currentTimeMillis()).putBoolean("gap_running", true).apply()
         stop()
         return super.onUnbind(intent)
     }

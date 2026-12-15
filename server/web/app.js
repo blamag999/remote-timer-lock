@@ -155,7 +155,10 @@ function showStatus(status) {
   showUsage(status.usage || [], status.history);
   get("poll-period").textContent = status.poll_seconds ? status.poll_seconds + " giây" : "Chưa báo cáo";
   get("last-contact").textContent = status.last_seen != null ? format.format(status.last_seen * 1000) : "Chưa liên lạc";
-  get("status").textContent = status.online ? "Trực tuyến" : "Ngoại tuyến";
+  get("status").textContent = status.interactive === false
+    ? (status.online ? "Đang nghỉ" : "Lần cuối đang nghỉ")
+    : status.online ? "Đang kết nối" : status.check_connection ? "Cần kiểm tra kết nối"
+    : status.last_seen != null ? "Mất liên lạc" : "Chưa liên lạc";
   get("status").classList.toggle("offline", !status.online);
   let state = "Máy đang khóa";
   if (!status.online) state = "Chưa có trạng thái";

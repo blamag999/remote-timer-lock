@@ -192,7 +192,8 @@ class Controller:
             changed = self.refresh(now)
             if samples:
                 changed = self.record_samples(samples, interval, now) or changed
-            report = dict(seen=now, stage=stage, remaining=remaining, paused=paused, offered=offered,
+            interactive = body.get("interactive")
+            report = dict(interactive=interactive if type(interactive) is bool else (False if paused else None), seen=now, stage=stage, remaining=remaining, paused=paused, offered=offered,
                           apk_version=version, poll_seconds=interval, platform=platform)
             entry = self.history_entry(source)
             for previous in self.history:
@@ -250,7 +251,11 @@ class Controller:
             online_window = 2 * interval + 10 if interval else ONLINE_SECONDS
             online = report is not None and now - report["seen"] < online_window
             age = max(0, int(now - report["seen"])) if report else 0
-            return dict(online=online, stage=report["stage"] if online else None,
+            return dict(interactive=report.get("interactive") if report else None,
+                        check_connection=bool(report and not online and report.get("interactive") is True
+                                              and report["stage"] == "running" and age >= max(60, online_window)
+                                              and age < report["remaining"]),
+                        online=online, stage=report["stage"] if online else None,
                         remaining=max(0, report["remaining"] - (0 if report["paused"] else age)) if online else None,
                         paused=online and report["paused"],
                         offered=report["offered"] if online else None, state=self.last_state,

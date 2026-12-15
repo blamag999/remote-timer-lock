@@ -35,6 +35,20 @@ class ControllerTest(unittest.TestCase):
     def poll(self, **options):
         return self.controller.poll(self.payload(**options))
 
+    def test_idle_and_network_diagnostics(self):
+        self.controller.poll(dict(self.payload(),interactive=False))
+        self.assertIs(self.controller.status()["interactive"],False)
+        self.now += 300
+        self.assertFalse(self.controller.status()["check_connection"])
+        with patch("devices.threading.Thread.start"):
+            relay = ErrorRelay("https://script.google.com/macros/s/TEST_ONLY/exec")
+        event = dict(id=secrets.token_hex(16),code="network",detail=0,at=123)
+        for platform in ("windows","android"):
+            result = {}
+            relay.offer(platform,dict(platform=platform,diagnostic=event),result)
+            self.assertEqual(result["diagnostic_ack"],event["id"])
+            self.assertTrue(relay.jobs.empty())
+
     def test_webapp_without_secret(self):
         import io
         url = "https://script.google.com/macros/s/TEST_ONLY/exec"

@@ -12,7 +12,7 @@ internal sealed record UsageSample(long Sequence, string Run, long Time, string?
     internal object?[] Wire() => [Sequence, Run, Time, App, Source];
 }
 
-internal sealed record Diagnostic(string Id, long At, string Code);
+internal sealed record Diagnostic(string Id, long At, string Code, bool? Interactive = null, bool? Running = null);
 
 internal sealed class ClientState
 {
@@ -121,11 +121,12 @@ internal sealed class DeviceClient : IDisposable
         catch { state.Registered = false; throw; }
     }
 
-    internal void RecordError(string code)
+    internal void RecordError(string code, bool interactive, bool running)
     {
+        if (!TimerRules.report(code, interactive)) return;
         var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        if (state.Errors.LastOrDefault() is { } last && last.Code == code && now - last.At < 300000) return;
-        state.Errors.Add(new Diagnostic(Guid.NewGuid().ToString("N"), now, code));
+        if (state.Errors.LastOrDefault() is { } last && last.Code == code && TimerRules.duplicate(now - last.At)) return;
+        state.Errors.Add(new Diagnostic(Guid.NewGuid().ToString("N"), now, code, interactive, running));
         if (state.Errors.Count > 100) state.Errors.RemoveAt(0);
         SaveErrors();
     }
@@ -138,14 +139,15 @@ internal sealed class DeviceClient : IDisposable
     }
 
     internal async Task<JsonDocument> Poll(string session, string nonce, int remaining, int offer, long source,
-        string outcome, CancellationToken cancel)
+        string outcome, bool paused, bool interactive, CancellationToken cancel)
     {
+        if (state.Errors.RemoveAll(item => item.Code == "network") > 0) SaveErrors();
         var error = state.Errors.FirstOrDefault();
         using var content = JsonBody(new
         {
-            diagnostic = error == null ? null : new { id = error.Id, at = error.At, code = error.Code, detail = 0 },
+            diagnostic = error == null ? null : new { id = error.Id, at = error.At, code = error.Code, detail = 0, os = Environment.OSVersion.Version.Build, interactive = error.Interactive, running = error.Running },
             client = state.Client, session, nonce, applied = state.Applied, remaining, offered = offer,
-            source, outcome, stage = offer > 0 ? "waiting" : remaining > 0 ? "running" : "locked",
+            source, outcome, paused, interactive, stage = TimerRules.stage(offer, remaining),
             platform = "windows", client_version = WindowsUpdate.InstalledVersion.ToString(3), poll_seconds = settings.PollSeconds,
             usage_samples = state.Pending.Take(16).Select(sample => sample.Wire()).ToArray()
         });

@@ -25,6 +25,7 @@
 - `server/`: `server.py` (HTTP), `controller.py` (lượt/thống kê), `devices.py` (thiết bị/token), `updates.py` & `server-update.py` (OTA), `web/` (`index.html`, `app.js`, `style.css`), `test_server.py`, `test_updates.py`.
 - `android/app/src/main/java/.../remotetimerlock/`: `ParentActivity.kt`, `LockService.kt`, `Protocol.kt`, `TimerState.kt`, `PollPacing.kt`, `UsageOutbox.kt`, `Diagnostics.kt`, `ApkUpdate.kt`, `Endpoint.kt`; test: `android/app/src/testStandalone/`.
 - `windows/`: `TimerApplication.cs`, `DeviceClient.cs`, `GateForm.cs`, `UpdateForm.cs`, `WindowsUpdate.cs`, `WindowsScreen.cs`, `update-client.ps1`.
+- `scripts/sync-core.py` sinh `windows/TimerState.g.cs` từ `TimerState.kt`. Sau khi sửa lõi, chạy bộ sinh rồi kiểm tra với `--check`.
 - `scripts/`: `create-release-keys.sh`, `setup-release-secrets.sh`, `prepare-release.sh`.
 
 ## Lệnh kiểm thử nhanh
