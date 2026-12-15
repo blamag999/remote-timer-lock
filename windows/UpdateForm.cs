@@ -21,7 +21,9 @@ internal sealed class UpdateForm : Form
         MinimizeBox = false;
         MaximizeBox = false;
         TopMost = true;
-        ClientSize = new Size(780, 540);
+        var area = SystemInformation.WorkingArea;
+        ClientSize = new Size(Math.Min(LogicalToDeviceUnits(780), area.Width - 40),
+            Math.Min(LogicalToDeviceUnits(540), area.Height - 80));
         MinimumSize = new Size(420, 410);
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(18) };
@@ -51,7 +53,7 @@ internal sealed class UpdateForm : Form
 
         void Arrange()
         {
-            bool wide = ClientSize.Width >= 650;
+            bool wide = ClientSize.Width >= LogicalToDeviceUnits(650);
             int columns = wide ? 2 : 1;
             if (layout.ColumnCount == columns && layout.Controls.Count != 0) return;
             layout.SuspendLayout();

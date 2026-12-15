@@ -3,6 +3,9 @@ package io.github.blamag999.remotetimerlock
 import java.net.URI
 
 internal class Endpoint private constructor(val url: String, val token: String, val cleartext: Boolean) {
+    // Owned by the serial poll worker. Consumed before each request.
+    var next: Triple<Endpoint, String, Long>? = null
+
     // Only a literal private HTTP address on the directly attached IPv4 subnet.
     fun matchesWifi(local: ByteArray, prefix: Int): Boolean {
         if (url == "auto" || !cleartext || local.size != 4 || prefix !in 1..31) return false

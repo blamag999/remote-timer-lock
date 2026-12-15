@@ -2,6 +2,7 @@
     [string]$Candidate,
     [long]$ReleaseId,
     [string]$TaskName,
+    [string]$CallerSid,
     [string]$InstallDirectory = $PSScriptRoot
 )
 $ErrorActionPreference = 'Stop'
@@ -168,19 +169,25 @@ try {
         if ($Candidate -or $TaskName) { throw 'Cần quyền quản trị.' }
         $shell = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell/v1.0/powershell.exe'
         $arguments = '-NoProfile -NonInteractive -WindowStyle Hidden -File "' + $PSCommandPath + '"'
+        $arguments += ' -CallerSid ' + [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
         $elevated = Start-Process -FilePath $shell -ArgumentList $arguments -Verb RunAs -Wait -PassThru
         exit $elevated.ExitCode
     }
     if (!$TaskName) {
-        $matching = @(Get-ScheduledTask -TaskPath '\' | Where-Object {
-            $_.TaskName -like 'Remote Timer Lock - S-*' -and $_.Actions.Execute -ieq $current
-        })
-        if ($matching.Count -ne 1) { throw 'Cần đúng một tác vụ đăng nhập Timer Lock cho thư mục này.' }
-        $TaskName = $matching[0].TaskName
+        if (!$CallerSid) { $CallerSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value }
+        $TaskName = "Remote Timer Lock - $CallerSid"
     }
     if ($TaskName -notmatch '^Remote Timer Lock - S-[0-9-]+$') { throw 'Tác vụ không hợp lệ.' }
     $sid = [Security.Principal.SecurityIdentifier]::new($TaskName.Substring('Remote Timer Lock - '.Length))
-    $task = Get-ScheduledTask -TaskName $TaskName -TaskPath '\'
+    $task = Get-ScheduledTask -TaskPath '\' | Where-Object { $_.TaskName -eq $TaskName }
+    if (!$task) {
+        # No logon trigger. This task can only launch the client on demand for OTA.
+        $identity = $sid.Translate([Security.Principal.NTAccount]).Value
+        $action = New-ScheduledTaskAction -Execute $current -WorkingDirectory $InstallDirectory
+        $limited = New-ScheduledTaskPrincipal -UserId $identity -LogonType Interactive -RunLevel Limited
+        $options = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+        $task = Register-ScheduledTask -TaskName $TaskName -Action $action -Principal $limited -Settings $options
+    }
     if ($task.State -eq 'Disabled' -or @($task.Actions).Count -ne 1 -or
         $task.Actions.Execute -ine $current -or $task.Principal.RunLevel -ne 'Limited') {
         throw 'Tác vụ phải chạy client từ đúng đường dẫn cố định.'
@@ -230,6 +237,18 @@ try {
     Disable-ScheduledTask -TaskName $TaskName -TaskPath '\' | Out-Null
     $disabled = $true
     Stop-ScheduledTask -TaskName $TaskName -TaskPath '\'
+    # A manually opened client is outside Task Scheduler. Match both image and account.
+    foreach ($app in Get-CimInstance Win32_Process -Filter "Name='timer-lock-windows.exe'") {
+        if ($app.ExecutablePath -ine $current) { continue }
+        $owner = Invoke-CimMethod -InputObject $app -MethodName GetOwnerSid
+        if ($owner.ReturnValue -eq 0 -and $owner.Sid -eq $sid.Value) {
+            $running = Get-Process -Id $app.ProcessId -ErrorAction SilentlyContinue
+            if ($running -and $running.Path -ieq $current -and $running.StartTime -le $app.CreationDate.AddSeconds(1)) {
+                $running.Kill()
+                [void]$running.WaitForExit(3000)
+            }
+        }
+    }
     for ($attempt = 0; $attempt -lt 20; $attempt++) {
         try {
             [IO.File]::Replace($staging, $current, $backup)

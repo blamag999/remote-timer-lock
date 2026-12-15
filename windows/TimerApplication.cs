@@ -173,6 +173,9 @@ internal sealed class TimerApplication : ApplicationContext
             using var result = await client.Poll(session, Guid.NewGuid().ToString("N"), seconds, timer.offered,
                 timer.source, timer.outcome, timer.paused, screen.Interactive && !sessionLocked, lifetime.Token);
             if (!active) return;
+            if (result.RootElement.TryGetProperty("device_name", out var name) &&
+                name.GetString() is { Length: > 0 } label && label != settings.Name)
+                settings = settings with { Name = label };
             if (result.RootElement.TryGetProperty("command", out var cmd))
             {
                 var command = new JsonElementCommand(cmd.GetProperty("id").GetInt64(),
@@ -186,6 +189,7 @@ internal sealed class TimerApplication : ApplicationContext
             retryAt = 0;
         }
         catch (Exception error) when (error is HttpRequestException or IOException or System.Net.Sockets.SocketException or
+            InvalidDataException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException or FormatException or
             InvalidOperationException or System.Text.Json.JsonException or OperationCanceledException or KeyNotFoundException)
         {
             if (!active) return;
@@ -278,6 +282,13 @@ internal sealed class TimerApplication : ApplicationContext
         settingsOpen = true;
         try
         {
+            if (settings.Pin.Length > 0)
+            {
+                using var auth = new SetupForm(settings, authenticateOnly: true);
+                if (auth.ShowDialog(owner) != DialogResult.OK) return;
+            }
+            if (SecondsLeft > 0 || owner.IsDisposed) return;
+            SupportFiles.Ensure();
             using var form = new UpdateForm(settings, RecordError);
             if (form.ShowDialog(owner) == DialogResult.OK)
             {
@@ -286,6 +297,10 @@ internal sealed class TimerApplication : ApplicationContext
                 reload = true;
                 RequestPoll();
             }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            MessageBox.Show(owner, "Không mở được cài đặt. " + error.Message, "Timer Lock");
         }
         finally { settingsOpen = false; counter.ApplyStyle(); }
     }

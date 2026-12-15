@@ -106,5 +106,9 @@ fun main() {
     check(TimerRules.dailyDelta(1000L, 60000L, 80000L) == 59000L)
     check(TimerRules.interval(15, false) == 120)
     check(TimerRules.interval(15, true) == 15)
+    check(TimerRules.recovered(60000L, 1000L, 31000L, true) == 30000L)
+    check(TimerRules.recovered(60000L, 1000L, 70000L, true) == 0L)
+    check(TimerRules.recovered(60000L, -1L, 70000L, true) == 60000L)
+    check(TimerRules.recovered(60000L, -1L, 70000L, false) == 0L)
     println("TimerState and endpoint checks passed")
 }

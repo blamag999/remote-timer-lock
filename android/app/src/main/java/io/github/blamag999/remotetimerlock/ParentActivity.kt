@@ -892,7 +892,7 @@ class ParentActivity : Activity() {
             val edit = prefs.edit().putBoolean("configured", true)
             if (directWifi) edit.putString("direct_wifi_url", endpoint?.url)
             else edit.remove("direct_wifi_url")
-            if (changed) edit.remove("diagnostics").putLong("last_exit", System.currentTimeMillis())
+            if (changed) edit.remove("paused_ms").remove("timer_at").remove("diagnostics").putLong("last_exit", System.currentTimeMillis())
             if (endpoint == null) edit.remove("device_name").remove("url").remove("token")
             else edit.putString("url", endpoint.url).putString("token", endpoint.token)
             if (endpoint?.token.orEmpty() != previousToken) edit.remove("applied").remove("source")

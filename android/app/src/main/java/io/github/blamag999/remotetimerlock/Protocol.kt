@@ -12,7 +12,7 @@ import java.net.Proxy
 import java.net.URI
 import java.util.UUID
 
-internal data class PollResponse(val command: Command?, val usageAck: Long, val errorAck: String)
+internal data class PollResponse(val command: Command?, val usageAck: Long, val errorAck: String, val name: String)
 
 internal data class Command(val id: Long, val minutes: Int, val validUntil: Long)
 internal data class Report(val applied: Long, val remaining: Int, val offered: Int,
@@ -51,15 +51,16 @@ internal fun Context.poll(endpoint: Endpoint, client: String, session: String, r
     val response = request(endpoint, "/api/poll", body,
         preferences().getString("direct_wifi_url", null) == endpoint.url)
     require(response.getString("nonce") == nonce)
+    val name = response.optString("device_name")
     val errorAck = response.optString("diagnostic_ack")
     val usageAck = response.optLong("usage_ack", 0)
-    val command = response.optJSONObject("command") ?: return PollResponse(null, usageAck, errorAck)
+    val command = response.optJSONObject("command") ?: return PollResponse(null, usageAck, errorAck, name)
     val id = command.getLong("id")
     val minutes = command.getInt("minutes")
     val lifetime = if (minutes == 0) 0L else command.getLong("valid_ms")
     require(TimerRules.accepts(id, report.applied, minutes, lifetime, 0L))
-    if (minutes == 0) return PollResponse(Command(id, 0, Long.MAX_VALUE), usageAck, errorAck)
-    return PollResponse(Command(id, minutes, started + lifetime), usageAck, errorAck)
+    if (minutes == 0) return PollResponse(Command(id, 0, Long.MAX_VALUE), usageAck, errorAck, name)
+    return PollResponse(Command(id, minutes, started + lifetime), usageAck, errorAck, name)
 }
 
 internal fun Context.vpnActive(): Boolean = runCatching {
@@ -83,8 +84,14 @@ private fun Context.directWifiNetwork(endpoint: Endpoint): Network? {
 
 private fun Context.request(endpoint: Endpoint, path: String, body: JSONObject, directWifi: Boolean): JSONObject {
     if (endpoint.url != "auto") return post(endpoint, path, body, directWifi)
-    val (target, ticket) = findServer(endpoint, directWifi)
-    return post(target, path, body, directWifi, ticket)
+    val saved = endpoint.next
+    endpoint.next = null
+    val (target, ticket) = if (saved != null && SystemClock.elapsedRealtime() < saved.third)
+        saved.first to saved.second else findServer(endpoint, directWifi)
+    val reply = post(target, path, body, directWifi, ticket)
+    val next = reply.optString("next_ticket")
+    if (next.matches(Regex("[a-f0-9]{32}"))) endpoint.next = Triple(target, next, SystemClock.elapsedRealtime() + 270000L)
+    return reply
 }
 
 internal fun Context.findServer(endpoint: Endpoint, directWifi: Boolean): Pair<Endpoint, String> {

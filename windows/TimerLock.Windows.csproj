@@ -3,10 +3,16 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <SelfContained>false</SelfContained>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>timer-lock-windows</AssemblyName>
-    <Version>1.1.0</Version>
+    <Version>2.3.0</Version>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="register-logon-task.ps1;update-client.ps1;check-runtime.ps1;autoupdate.bat;Start-Timer-Lock.cmd">
+      <LogicalName>Support.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
 </Project>

@@ -117,7 +117,7 @@ internal sealed class WindowsUpdate : IDisposable
         finally { handedOff = false; }
     }
 
-    private ProcessStartInfo PowerShell(string path, long releaseId, string taskName)
+    internal static void RequireManagedDirectory()
     {
         var root = new DirectoryInfo(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles));
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
@@ -127,6 +127,11 @@ internal sealed class WindowsUpdate : IDisposable
                 throw new IOException("Đặt client và script trong thư mục được quản trị dưới Program Files.");
             directory = directory.Parent;
         }
+    }
+
+    private ProcessStartInfo PowerShell(string path, long releaseId, string taskName)
+    {
+        RequireManagedDirectory();
         static string Quote(string value) => "'" + value.Replace("'", "''") + "'";
         var script = $"& {Quote(helper)} -Candidate {Quote(path)} -ReleaseId {releaseId} -TaskName {Quote(taskName)}; exit $LASTEXITCODE";
         var encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));

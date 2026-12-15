@@ -37,8 +37,8 @@ sudo tailscale serve status
 
 Cập nhật server trước. Trên dashboard, tạo một token ngẫu nhiên dài riêng cho từng máy. Trong app, nhập token, để trống URL rồi lưu. Khi ghép thành công, app hiện tên đã đặt trên TX3. **Kiểm tra kết nối** chỉ xác minh server, chưa chiếm lượt ghép.
 
-- Client tìm dịch vụ qua mDNS (UDP 5353) khi cần, thử lại địa chỉ đã tìm được trước. Nếu TX3 đổi IP, API phải lắng nghe trên IP mới. Nên đặt DHCP cố định vì `device_bind` trên server là IP cụ thể.
-- Chế độ tự động xác minh địa chỉ và ký yêu cầu, phản hồi bằng HMAC với mã dùng một lần. Token gốc không đi qua mạng. HTTP vẫn để lộ nội dung như tên ứng dụng. Chỉ dùng LAN tin cậy và tránh token dễ đoán.
+- Client tìm dịch vụ qua mDNS (UDP 5353) khi cần, thử lại địa chỉ đã tìm được trước. Lần đầu chạy 2.3.0, TX3 cần có đúng IP LAN đã cấu hình để ghi nhớ giao diện mạng. Khi DHCP đổi IP trên cùng giao diện, server kiểm tra mỗi 15 giây và mở lại API trên IP riêng mới. Nếu đổi card mạng, cấu hình lại `RTL_DEVICE_BIND`. URL thủ công không tự đổi.
+- Chế độ tự động xác minh địa chỉ và ký yêu cầu, phản hồi bằng HMAC với mã dùng một lần. Mỗi phản hồi đồng bộ đã xác minh cấp mã cho lần kế tiếp, hết hạn sau 5 phút. Tên thiết bị cập nhật ở lần đồng bộ thành công tiếp theo. Token gốc không đi qua mạng. HTTP vẫn để lộ nội dung như tên ứng dụng. Chỉ dùng LAN tin cậy và tránh token dễ đoán.
 - Nếu mạng chặn multicast hoặc server cũ, nhập URL API thiết bị thủ công, ví dụ `http://IP_LAN_CUA_BAN:8766` hoặc URL HTTPS qua Tailscale. HTTP thủ công gửi token dạng rõ. Không dùng URL quản trị.
 
 ## 2. Cài APK trên Android
@@ -48,7 +48,7 @@ Cập nhật server trước. Trên dashboard, tạo một token ngẫu nhiên d
 3. Đặt mã xác nhận (8–32 ký tự; bỏ trống ở lần đầu nếu không cần khóa thao tác **Mở khóa**/**Cài đặt**) → **Hoàn tất cài đặt**.
 4. Tùy chọn bật **Bảo vệ chống gỡ trực tiếp** (dùng **Chuẩn bị gỡ** khi cần gỡ).
 
-Bộ đếm Android chỉ trừ giờ khi màn hình bật, kể cả khi đang ở màn hình khóa. Tắt màn hình giữ nguyên thời gian còn lại. Khởi động lại quay về trạng thái khóa. Có thể cấp giờ tại chỗ qua **Mở khóa** khi mất mạng.
+Bộ đếm Android chỉ trừ giờ khi màn hình bật, kể cả khi đang ở màn hình khóa. Tắt màn hình giữ nguyên thời gian còn lại. Nếu Android dừng tiến trình, khi trợ năng kết nối lại trong cùng lần khởi động, app khôi phục thời lượng còn lại theo đồng hồ hệ thống đơn điệu. Nếu dịch vụ ngừng lúc máy đang dùng, khoảng gián đoạn vẫn tính vào lượt. Khởi động lại máy quay về trạng thái khóa. Có thể cấp giờ tại chỗ qua **Mở khóa** khi mất mạng.
 
 Trong lượt đang chạy, mở biểu tượng ứng dụng để xem **Đang dùng** và **Hôm nay** cùng màn hình. Trong **Cài đặt → Đồng hồ nổi**, chọn góc, cỡ chữ và độ hiển thị. Các lựa chọn này lưu ngay. Chọn **Cài đặt** để nhập mã nếu đã đặt.
 

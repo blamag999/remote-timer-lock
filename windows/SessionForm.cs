@@ -108,13 +108,21 @@ internal sealed class SessionForm : Form
         Text = "Timer Lock · Đang dùng";
         StartPosition = FormStartPosition.CenterScreen;
         var area = SystemInformation.WorkingArea;
-        Size = new Size(Math.Min(550, area.Width), Math.Min(740, area.Height));
+        Size = new Size(Math.Min(LogicalToDeviceUnits(550), area.Width), Math.Min(LogicalToDeviceUnits(740), area.Height));
         Padding = new Padding(18);
         var resume = new Button { Text = "Tiếp tục sử dụng", Dock = DockStyle.Bottom, Height = 54 };
         resume.Click += (_, _) => Close();
         Controls.AddRange([list, info, dial, resume]);
         Theme.Style(this, resume);
-        Resize += (_, _) => revision = -1;
+        void Fit()
+        {
+            info.Height = Math.Max(74, Font.Height * 4);
+            resume.Height = Math.Max(54, Font.Height * 2);
+            dial.Height = Math.Max(90, Math.Min(LogicalToDeviceUnits(235), ClientSize.Height / 3));
+            revision = -1;
+        }
+        Resize += (_, _) => Fit();
+        Fit();
     }
 
     private static string Duration(long ms) => $"{ms / 60000} phút {ms / 1000 % 60} giây";

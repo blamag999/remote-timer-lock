@@ -104,6 +104,12 @@ internal object TimerRules {
         return maxOf(0L, minutes * 60_000L - left)
     }
 
+    fun recovered(left: Long, savedAt: Long, current: Long, sameBoot: Boolean): Long {
+        if (!sameBoot || left <= 0L || left > 86400000L || savedAt > current) return 0L
+        if (savedAt < 0L) return left
+        return maxOf(0L, left - (current - savedAt))
+    }
+
     fun dailyDelta(previous: Long, current: Long, sinceMidnight: Long): Long {
         if (previous < 0L || current <= previous || sinceMidnight <= 0L) return 0L
         if (current - previous > sinceMidnight) return sinceMidnight

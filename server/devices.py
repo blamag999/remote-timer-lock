@@ -232,6 +232,18 @@ class DeviceRegistry:
                 return dict(ticket=ticket, proof=mac(token, f"server:{base}:{nonce}:{ticket}"))
         return None
 
+    def renew(self, token):
+        # One-use successor carried inside the signed reply.
+        with self.lock:
+            key = self.by_digest.get(digest(token))
+            if key is None:
+                return None
+            ticket = secrets.token_hex(16)
+            if len(self.tickets) >= 256:
+                self.tickets.pop(next(iter(self.tickets)))
+            self.tickets[ticket] = (key, time.monotonic() + 300)
+            return ticket
+
     def authorize_ticket(self, authorization, path, raw):
         ticket, _, signature = authorization[6:].partition(".")
         if not NONCE.fullmatch(ticket) or not re.fullmatch("[0-9a-f]{64}", signature):
@@ -280,7 +292,7 @@ class DeviceRegistry:
                     name = None
                 self.relay.offer(key, body, result, name=name)
                 self.relay.offer_usage(key, body, self.controllers[key], name=name)
-            return 200, result
+            return 200, dict(result, device_name=entry["name"])
 
     def history(self):
         with self.lock:

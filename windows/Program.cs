@@ -7,20 +7,40 @@ namespace TimerLock.Windows;
 internal static class Program
 {
     [STAThread]
-    private static void Main()
+    private static void Main(string[] args)
     {
+        if (args is ["--refresh-support"])
+        {
+            try { SupportFiles.Install(); }
+            catch { Environment.ExitCode = 1; }
+            return;
+        }
         using var singleInstance = new Mutex(true, @"Local\TimerLock.Windows", out bool created);
         if (!created) return;
         ApplicationConfiguration.Initialize();
         SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
         try
         {
-            if (!File.Exists(ClientSettings.FileName))
+            ClientSettings? settings = null;
+            if (File.Exists(ClientSettings.FileName))
             {
+                try { settings = ClientSettings.Load(); }
+                catch (Exception ex) when (ex is JsonException or InvalidDataException or
+                    System.Security.Cryptography.CryptographicException or FormatException or InvalidOperationException)
+                {
+                    if (MessageBox.Show("Không đọc được cấu hình. Hãy kiểm tra tài khoản Windows. Thiết lập lại trên tài khoản này? Chỉ thay cấu hình sau khi lưu.",
+                        "Timer Lock", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                        MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+                }
+            }
+            if (settings == null)
+            {
+                SupportFiles.Ensure();
                 using var setup = new SetupForm(null);
                 if (setup.ShowDialog() != DialogResult.OK) return;
+                settings = ClientSettings.Load();
             }
-            using var app = new TimerApplication(ClientSettings.Load());
+            using var app = new TimerApplication(settings);
             Application.Run(app);
         }
         catch (Exception error)
@@ -64,6 +84,9 @@ internal sealed record ClientSettings(string Server, string Token, int PollSecon
         if (settings == null || settings.PollSeconds is < 10 or > 120 ||
             !System.Text.RegularExpressions.Regex.IsMatch(settings.Token ?? "", @"\A[A-Za-z0-9._-]{1,128}\z"))
             throw new InvalidDataException("Kiểm tra token và chu kỳ 10–120 giây.");
+        if (settings.Pin == null || settings.Name == null ||
+            (settings.Pin.Length != 0 && Convert.FromBase64String(settings.Pin).Length != 48))
+            throw new InvalidDataException("Cấu hình quản lý không hợp lệ.");
         if (settings.Server == "auto") return settings;
         if (
             !Uri.TryCreate(settings.Server, UriKind.Absolute, out var url) ||

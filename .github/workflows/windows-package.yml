@@ -37,7 +37,7 @@ jobs:
           $package = Join-Path $env:RUNNER_TEMP 'timer-lock-package'
           New-Item -ItemType Directory -Path $package | Out-Null
           Copy-Item (Join-Path $publish 'timer-lock-windows.exe') -Destination $package
-          Copy-Item -Path @('windows/check-runtime.ps1', 'windows/autoupdate.bat', 'windows/update-client.ps1', 'windows/register-logon-task.ps1', 'windows/client.example.json', 'windows/README.md', 'docs/windows-mockup.html') -Destination $package
+          Copy-Item -Path @('windows/Start-Timer-Lock.cmd', 'windows/check-runtime.ps1', 'windows/autoupdate.bat', 'windows/update-client.ps1', 'windows/register-logon-task.ps1', 'windows/client.example.json', 'windows/README.md', 'docs/windows-mockup.html') -Destination $package
 
       - name: Sign and verify Windows executable
         shell: pwsh

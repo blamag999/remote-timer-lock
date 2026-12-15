@@ -359,6 +359,37 @@ class ControllerTest(unittest.TestCase):
         restored.load_webapp(config)
         self.assertIsNone(restored.relay)
 
+    def test_interface_change(self):
+        from server import current_address
+        with patch("server.lan_addresses") as addresses:
+            addresses.return_value = {"lan": "192.168.0.2"}
+            self.assertEqual(current_address("192.168.0.2", self.state), "192.168.0.2")
+            addresses.return_value = {"lan": "192.168.0.5", "vpn": "192.168.0.2"}
+            self.assertEqual(current_address("192.168.0.2", self.state), "192.168.0.5")
+            addresses.return_value = {"vpn": "192.168.0.2"}
+            self.assertIsNone(current_address("192.168.0.2", self.state))
+            self.assertEqual(current_address("127.0.0.1", self.state), "127.0.0.1")
+
+    def test_ticket_chain(self):
+        from devices import mac
+        registry = DeviceRegistry(self.state)
+        device = registry.create("One", "test-rotate")
+        raw = b"{}"
+        def sign(ticket):
+            return "Timer " + ticket + "." + mac("test-rotate", "request:" + ticket + ":/api/poll:{}")
+        ticket = registry.renew("test-rotate")
+        self.assertTrue(registry.authorize_ticket(sign(ticket), "/api/poll", raw))
+        self.assertIsNone(registry.authorize_ticket(sign(ticket), "/api/poll", raw))
+        with patch("devices.time.monotonic", return_value=0):
+            ticket = registry.renew("test-rotate")
+        with patch("devices.time.monotonic", return_value=301):
+            self.assertIsNone(registry.authorize_ticket(sign(ticket), "/api/poll", raw))
+        client = "d" * 32
+        registry.device_request("Bearer test-rotate", client, True, {})
+        registry.rename(device["id"], "Two")
+        response = registry.device_request("Bearer test-rotate", client, False, self.payload())[1]
+        self.assertEqual(response["device_name"], "Two")
+
     def test_http_routes(self):
         registry = DeviceRegistry(self.state, clock=lambda: self.now)
         first = registry.create("Fire phòng khách", "fire-home")

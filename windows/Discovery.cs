@@ -8,7 +8,8 @@ namespace TimerLock.Windows;
 
 internal sealed class Discovery(HttpClient http, ClientSettings settings)
 {
-    private string? cached;
+    private string? cached, successor;
+    private long expires;
     private string Mac(string text) => Convert.ToHexString(HMACSHA256.HashData(
         Encoding.UTF8.GetBytes(settings.Token), Encoding.UTF8.GetBytes(text))).ToLowerInvariant();
 
@@ -76,7 +77,9 @@ internal sealed class Discovery(HttpClient http, ClientSettings settings)
     internal async Task<HttpResponseMessage> Post(string path, HttpContent body, CancellationToken cancel)
     {
         if (settings.Server != "auto") return await http.PostAsync(path, body, cancel);
-        var (url, ticket) = await Resolve(cancel);
+        var (url, ticket) = cached != null && successor != null && Environment.TickCount64 < expires
+            ? (cached, successor) : await Resolve(cancel);
+        successor = null;
         string signature = Mac($"request:{ticket}:{path}:" + await body.ReadAsStringAsync(cancel));
         using var request = new HttpRequestMessage(HttpMethod.Post, url + path) { Content = body };
         request.Headers.Authorization = new("Timer", ticket + "." + signature);
@@ -86,6 +89,16 @@ internal sealed class Discovery(HttpClient http, ClientSettings settings)
             var expected = Mac($"reply:{ticket}:{(int)response.StatusCode}:" + await response.Content.ReadAsStringAsync(cancel));
             if (!response.Headers.TryGetValues("X-Timer-Proof", out var values) || !values.SequenceEqual([expected]))
                 throw new IOException("Phản hồi TX3 không hợp lệ.");
+            if (response.IsSuccessStatusCode && path == "/api/poll")
+            {
+                using var doc = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(cancel));
+                if (doc.RootElement.TryGetProperty("next_ticket", out var value) &&
+                    value.GetString() is { Length: 32 } next && next.All(char.IsAsciiHexDigit))
+                {
+                    successor = next;
+                    expires = Environment.TickCount64 + 270000;
+                }
+            }
             return response;
         }
         catch { response.Dispose(); throw; }

@@ -101,6 +101,12 @@ internal static class TimerRules {
         return System.Math.Max(0L, minutes * 60_000L - left);
     }
 
+    internal static long recovered(long left, long savedAt, long current, bool sameBoot) {
+        if (!sameBoot || left <= 0L || left > 86400000L || savedAt > current) return 0L;
+        if (savedAt < 0L) return left;
+        return System.Math.Max(0L, left - (current - savedAt));
+    }
+
     internal static long dailyDelta(long previous, long current, long sinceMidnight) {
         if (previous < 0L || current <= previous || sinceMidnight <= 0L) return 0L;
         if (current - previous > sinceMidnight) return sinceMidnight;

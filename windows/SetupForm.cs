@@ -19,18 +19,25 @@ internal sealed class SetupForm : Form
     private readonly FlowLayoutPanel page = new() { Dock = DockStyle.Fill, AutoScroll = true,
         FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(14) };
 
-    internal SetupForm(ClientSettings? current)
+    internal SetupForm(ClientSettings? current, bool authenticateOnly = false)
     {
         previous = current;
         Text = "Timer Lock · Thiết lập thiết bị";
         StartPosition = FormStartPosition.CenterScreen;
         TopMost = true;
-        ClientSize = new Size(450, Math.Min(650, SystemInformation.WorkingArea.Height - 70));
+        var area = SystemInformation.WorkingArea;
+        ClientSize = new Size(Math.Min(LogicalToDeviceUnits(480), area.Width - 32), Math.Min(LogicalToDeviceUnits(680), area.Height - 80));
+        page.Resize += (_, _) =>
+        {
+            int width = Math.Max(120, page.ClientSize.Width - page.Padding.Horizontal - 32);
+            token.Width = url.Width = pin.Width = width;
+            status.MaximumSize = new Size(width, 0);
+        };
         Controls.Add(page);
         interval.Value = current?.PollSeconds ?? 30;
         startup.Checked = current?.Startup ?? true;
         if (current != null && current.Server != "auto") url.Text = current.Server;
-        if (!string.IsNullOrEmpty(current?.Pin))
+        if (authenticateOnly && !string.IsNullOrEmpty(current?.Pin))
         {
             Add("Mã quản lý", pin);
             var unlock = new Button { Text = "Xác nhận", AutoSize = true };
@@ -42,9 +49,10 @@ internal sealed class SetupForm : Form
                 { status.Text = "Mã không đúng."; return; }
                 pin.Clear();
                 status.Text = "";
-                page.Controls.Clear();
-                Editor();
+                DialogResult = DialogResult.OK;
             };
+            AcceptButton = unlock;
+            ClientSize = new Size(ClientSize.Width, LogicalToDeviceUnits(230));
             Theme.Style(this, unlock);
         }
         else Editor();
@@ -69,6 +77,15 @@ internal sealed class SetupForm : Form
         page.Controls.Add(startup);
         Add("Mã quản lý mới · tùy chọn, 8–32 ký tự", pin);
         Add("Nâng cao · URL thủ công", url);
+        if (previous == null)
+        {
+            var toggle = new Button { Text = "Đồng hồ nổi ▾", AutoSize = true };
+            var options = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown,
+                WrapContents = false, Visible = false };
+            ClockStyle.AddEditor(options);
+            toggle.Click += (_, _) => options.Visible = !options.Visible;
+            page.Controls.AddRange([toggle, options]);
+        }
         var check = new Button { Text = "Kiểm tra kết nối", AutoSize = true };
         var save = new Button { Text = "Lưu và hoàn tất", AutoSize = true };
         page.Controls.AddRange([check, save, status]);
@@ -136,11 +153,12 @@ internal sealed class SetupForm : Form
     {
         var blob = Convert.ToBase64String(ProtectedData.Protect(JsonSerializer.SerializeToUtf8Bytes(settings),
             null, DataProtectionScope.CurrentUser));
-        if (!settings.Startup && previous?.Startup != true)
+        if (!settings.Startup && previous?.Startup != true && !File.Exists(ClientSettings.FileName))
         {
             try { ClientSettings.Write(blob); return; }
             catch (UnauthorizedAccessException) { /* Program Files: use the admin helper. */ }
         }
+        WindowsUpdate.RequireManagedDirectory();
         string script = Path.Combine(AppContext.BaseDirectory, "register-logon-task.ps1");
         if (!File.Exists(script) || !File.ReadAllText(script).Contains("$SettingsBlob"))
             throw new IOException("Cần giải nén bộ script mới từ ZIP Windows Lite.");
@@ -148,7 +166,7 @@ internal sealed class SetupForm : Form
         using var identity = WindowsIdentity.GetCurrent();
         var args = new List<string> { "-NoProfile", "-NonInteractive", "-File", script,
             "-User", identity.Name, "-Executable", Application.ExecutablePath, "-SettingsBlob", blob };
-        if (!settings.Startup) args.Add(previous?.Startup == true ? "-Remove" : "-SaveOnly");
+        if (!settings.Startup) args.Add(previous?.Startup == true || (previous == null && File.Exists(ClientSettings.FileName)) ? "-Remove" : "-SaveOnly");
         await RunAdmin(shell, args.ToArray());
     }
 }

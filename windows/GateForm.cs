@@ -22,6 +22,7 @@ internal sealed class GateForm : Form
         for (int i = 0; i < 5; i++) layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
 
+        title.MaximumSize = status.MaximumSize = new Size(Math.Max(240, monitor.Bounds.Width - 60), 0);
         title.Font = new Font("Segoe UI", 28, FontStyle.Bold);
         title.AutoSize = true;
         title.Anchor = AnchorStyles.None;
@@ -34,15 +35,15 @@ internal sealed class GateForm : Form
 
         start.Text = "Bắt đầu";
         start.Anchor = AnchorStyles.None;
-        start.Size = new Size(220, 50);
+        start.Size = LogicalToDeviceUnits(new Size(220, 50));
         start.Click += (_, _) => onStart();
         layout.Controls.Add(start, 0, 3);
 
-        var settings = new Button { Text = "Cài đặt", Size = new Size(220, 50), Anchor = AnchorStyles.None };
+        var settings = new Button { Text = "Cài đặt", Size = LogicalToDeviceUnits(new Size(220, 50)), Anchor = AnchorStyles.None };
         settings.Click += (_, _) => onSettings(this);
         layout.Controls.Add(settings, 0, 4);
 
-        var shutdown = new Button { Text = "Tắt máy", Size = new Size(220, 50), Anchor = AnchorStyles.None };
+        var shutdown = new Button { Text = "Tắt máy", Size = LogicalToDeviceUnits(new Size(220, 50)), Anchor = AnchorStyles.None };
         shutdown.Click += (_, _) =>
         {
             if (MessageBox.Show(this, "Tắt máy Windows?", "Remote Timer Lock",

@@ -72,6 +72,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", media)
         self.send_header("Content-Length", str(len(data)))
+        self.send_header("Connection", "close")
+        self.close_connection = True
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Security-Policy",
@@ -152,6 +154,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(status, {"error": "token_in_use"})
                 if status == 412:
                     return self.reply(status, {"error": "pairing_required"})
+                if getattr(self, "signed", None) and self.path == "/api/poll":
+                    result = dict(result, next_ticket=self.server.registry.renew(self.signed[0]))
                 return self.reply(200, result)
             if self.path == "/api/webapp":
                 status, result = self.server.registry.configure_webapp(body["action"], body.get("url", ""))
@@ -190,6 +194,73 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200, {"id": issued})
 
 
+def lan_addresses():
+    # TX3 runs Linux. Follow only the interface that owned device_bind.
+    import fcntl
+    result = {}
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        for _, interface in socket.if_nameindex():
+            try:
+                request = struct.pack("256s", interface.encode()[:15])
+                address = socket.inet_ntoa(fcntl.ioctl(sock.fileno(), 0x8915, request)[20:24])
+                if address != "127.0.0.1":
+                    result[interface] = validate_device_bind(address)
+            except (OSError, ValueError):
+                continue
+    return result
+
+
+def current_address(configured, state):
+    if configured == "127.0.0.1":
+        return configured
+    marker = state.with_name("device-interface.json")
+    try:
+        saved = json.loads(marker.read_text())
+    except (OSError, ValueError):
+        saved = {}
+    addresses = lan_addresses()
+    if isinstance(saved, dict) and saved.get("bind") == configured and isinstance(saved.get("nic"), str):
+        return addresses.get(saved["nic"])
+    for nic, ip in addresses.items():
+        if configured == ip:
+            temp = marker.with_suffix(".tmp")
+            temp.write_text(json.dumps(dict(bind=configured, nic=nic)))
+            temp.replace(marker)
+            break
+    return configured
+
+
+def serve_devices(bind, port, state, registry, stop):
+    while not stop.is_set():
+        try:
+            address = current_address(bind, state)
+            if not address:
+                stop.wait(15)
+                continue
+            with ThreadingHTTPServer((address, port), Handler) as api:
+                api.role, api.registry = "device", registry
+                listener = threading.Thread(target=api.serve_forever, daemon=True)
+                listener.start()
+                retiring = threading.Event()
+                responder = None
+                try:
+                    if address != "127.0.0.1":
+                        responder = threading.Thread(target=advertise, args=(address, port, retiring), daemon=True)
+                        responder.start()
+                    while not stop.wait(15):
+                        if current_address(bind, state) != address:
+                            break
+                finally:
+                    retiring.set()
+                    api.shutdown()
+                    listener.join()
+                    if responder:
+                        responder.join()
+        except OSError as exc:
+            print("Device API unavailable:", exc, flush=True)
+            stop.wait(15)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True, type=Path)
@@ -202,10 +273,9 @@ def main():
     registry = DeviceRegistry(args.state, config.get("device_token"))
     registry.load_webapp(config)
     stop = threading.Event()
-    with ThreadingHTTPServer(("127.0.0.1", admin_port), Handler) as server, \
-            ThreadingHTTPServer((device_bind, device_port), Handler) as device_server:
-        server.role, device_server.role = "admin", "device"
-        server.registry = device_server.registry = registry
+    with ThreadingHTTPServer(("127.0.0.1", admin_port), Handler) as server:
+        server.role = "admin"
+        server.registry = registry
         server.updates = Updates(args.state)
 
         def maintain():
@@ -217,17 +287,15 @@ def main():
                         print("State maintenance failed:", exc, flush=True)
 
         worker = threading.Thread(target=maintain, daemon=True)
-        listener = threading.Thread(target=device_server.serve_forever, daemon=True)
+        listener = threading.Thread(target=serve_devices,
+            args=(device_bind, device_port, args.state, registry, stop), daemon=True)
         worker.start()
         listener.start()
-        if device_bind != "127.0.0.1":
-            threading.Thread(target=advertise, args=(device_bind, device_port, stop), daemon=True).start()
         try:
             server.serve_forever()
         finally:
             stop.set()
             worker.join()
-            device_server.shutdown()
             listener.join()
 
 

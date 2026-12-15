@@ -126,14 +126,17 @@ class LockService : AccessibilityService() {
         if (screenOn && overlay == null) refresh()
     }
 
-    private fun savePause() {
+    private fun saveTimer() {
         val prefs = preferences()
-        if (timer.paused) {
-            prefs.edit().putLong("paused_ms", timer.millisLeft())
+        val at = SystemClock.elapsedRealtime()
+        val left = timer.millisLeft()
+        if (left > 0 && usageRun != null) {
+            prefs.edit().putLong("paused_ms", left)
+                .putLong("timer_at", if (timer.paused) -1L else at)
                 .putInt("paused_boot", Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT, -1))
                 .putInt("paused_minutes", initialMinutes).putString("paused_run", usageRun).apply()
         } else if (prefs.contains("paused_ms")) {
-            prefs.edit().remove("paused_ms").remove("paused_boot").remove("paused_minutes").apply()
+            prefs.edit().remove("paused_ms").remove("paused_boot").remove("paused_minutes").remove("timer_at").remove("paused_run").apply()
         }
     }
 
@@ -146,7 +149,7 @@ class LockService : AccessibilityService() {
                 else -> getSystemService(PowerManager::class.java).isInteractive
             }
             timer.setScreenOn(screenOn)
-            if (wasScreenOn != screenOn) savePause()
+            if (wasScreenOn != screenOn) saveTimer()
             handler.removeCallbacks(checkUnlock)
             wakeChecks = if (screenOn) 4 else 0
             if (screenOn) overlayRetryAt = 0L
@@ -228,9 +231,10 @@ class LockService : AccessibilityService() {
         usageRun = null
         lastUsageApp = null
         timer.prepare(0, prefs.getLong("source", 0L).coerceAtMost(applied))
-        val left = prefs.getLong("paused_ms", 0)
-        if (restore && left > 0 && prefs.getInt("paused_boot", -1) ==
-            Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT, -2)) {
+        val boot = Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT, -1)
+        val left = TimerRules.recovered(prefs.getLong("paused_ms", 0), prefs.getLong("timer_at", -1L),
+            SystemClock.elapsedRealtime(), boot >= 0 && prefs.getInt("paused_boot", -1) == boot)
+        if (restore && left > 0 && left <= prefs.getInt("paused_minutes", 0) * 60000L) {
             timer.restorePaused(left)
             if (timer.millisLeft() <= 0) recordError("timer_restore")
             initialMinutes = prefs.getInt("paused_minutes", 0)
@@ -238,7 +242,7 @@ class LockService : AccessibilityService() {
             usageSource = timer.source
             wakeChecks = if (screenOn) 4 else 0
         }
-        savePause()
+        saveTimer()
         pacing.reset()
         cancelScheduledPoll()
         endpoint = runCatching {
@@ -289,6 +293,7 @@ class LockService : AccessibilityService() {
         warningUntil = 0L
         usageRun = nonce()
         usageSource = timer.source
+        saveTimer()
         refresh()
         requestPoll()
     }
@@ -349,6 +354,8 @@ class LockService : AccessibilityService() {
                     return@post
                 }
                 result.getOrNull()?.errorAck?.takeIf { it.isNotEmpty() }?.let { nextError(it) }
+                result.getOrNull()?.name?.takeIf { it.isNotBlank() && it != preferences().getString("device_name", null) }
+                    ?.let { preferences().edit().putString("device_name", it).apply() }
                 connected = result.isSuccess
                 val issue = result.exceptionOrNull()
                 if (issue is PairingError && screenOn && report.interactive && pairingError.isNullOrEmpty()) recordError("pairing")
@@ -358,7 +365,7 @@ class LockService : AccessibilityService() {
                     if (timer.source != 0L) {
                         sampleUsage(end = true)
                         timer.lock("locked")
-                        savePause()
+                        saveTimer()
                         refresh()
                     }
                 } else if (issue != null) {
@@ -435,7 +442,7 @@ class LockService : AccessibilityService() {
         handler.removeCallbacks(displayTick)
         if (active !== this) return
         sampleUsage()
-        if (timer.expire()) requestPoll()
+        if (timer.expire()) { saveTimer(); requestPoll() }
         val remaining = timer.remaining()
         val open = remaining > 0
         if (wasOpen && !open && preferences().getBoolean("pause_media", false)) {
