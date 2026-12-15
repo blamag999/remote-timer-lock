@@ -199,6 +199,7 @@ try {
         exit 0
     }
     Assert-ReleaseSignature $release (Join-Path $InstallDirectory 'release-public.cer')
+    & (Join-Path $PSScriptRoot 'check-runtime.ps1')
     $expected = $release.Version
     $staging = Join-Path $InstallDirectory ('.rtl-update-' + [guid]::NewGuid().ToString('N') + '.exe')
     if ($Candidate) {

@@ -6,6 +6,7 @@ param(
     [Parameter(Mandatory)][string]$Executable
 )
 $ErrorActionPreference = 'Stop'
+& (Join-Path $PSScriptRoot 'check-runtime.ps1')
 $client = Get-Item -LiteralPath $Executable
 if ($client.PSIsContainer -or $client.Name -ine 'timer-lock-windows.exe') {
     throw 'Register the fixed client path ending in timer-lock-windows.exe.'

@@ -1,6 +1,16 @@
 # Timer Lock cho Windows
 
-Client WinForms .NET 8 dùng API thiết bị của server. Phiên bản nguồn là 1.1.0. Bản xem thử Windows x64 chạy từ ZIP, có runtime đi kèm, chưa ký Authenticode và chưa đưa lên GitHub Releases. [Mockup Windows](../docs/windows-mockup.html).
+Bản chính Windows Lite dùng WinForms .NET 8 x64. EXE chỉ chứa ứng dụng và dùng runtime cài chung trên máy. Bản này giữ giao diện Windows mới và lõi đồng hồ dùng chung với Android.
+
+### Chuẩn bị một lần cho mỗi PC
+
+Chạy `powershell -NoProfile -File .\check-runtime.ps1` trong thư mục đã giải nén. Nếu thiếu, cài [**.NET Desktop Runtime 8 x64**](https://dotnet.microsoft.com/download/dotnet/8.0) cho toàn máy hoặc chạy lệnh sau rồi kiểm tra lại.
+
+```powershell
+winget install --id Microsoft.DotNet.DesktopRuntime.8 -e --architecture x64
+```
+
+.NET Framework 4.8 hoặc .NET Runtime 8 cơ bản chưa đủ để chạy WinForms .NET 8. Khi chuyển từ bản kèm runtime, chuẩn bị runtime trước lần OTA đầu tiên và cập nhật bộ script từ ZIP gồm cả `check-runtime.ps1`. Trình cập nhật cũ chỉ thay EXE nên chưa kiểm tra điều kiện này. Giữ nguyên `client.json` của máy.
 
 Trong lượt đang chạy, bấm biểu tượng Timer Lock ở khay hệ thống để xem **Đang dùng** và **Hôm nay**. Đồng hồ nổi cho phép bấm xuyên. Khi máy bị khóa, vào **Cài đặt → Đồng hồ nổi** để chỉnh vị trí, cỡ và độ hiển thị. Tùy chọn và thống kê ngày gần nhất nằm ở `%LOCALAPPDATA%\TimerLock` của người dùng. Cấp giờ trên dashboard như trước.
 
@@ -25,6 +35,6 @@ Trong lượt đang chạy, bấm biểu tượng Timer Lock ở khay hệ thố
 
 Trong mã nguồn hiện tại, tắt màn hình hoặc khóa phiên Windows tạm dừng lượt. Khi quay lại, đồng hồ tiếp tục với thời lượng còn lại. Phần này dùng TimerState.g.cs sinh từ lõi Kotlin.
 
-## Windows Lite
+## Bản thử nghiệm cũ
 
-[Windows Lite](../windows-lite/README.md) là bản thử nghiệm .NET Framework 4.8 tại b794505. Bản này có bộ kiểm thử riêng, chưa có giao diện và lõi chung mới. Quy trình OTA chính vẫn dùng dự án .NET 8 trong thư mục này.
+Thư mục `windows-lite/` lưu thử nghiệm .NET Framework 4.8 trước đây. Chỉ dự án `windows/` được dùng để phát hành.
