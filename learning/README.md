@@ -59,4 +59,4 @@ Bộ thiếu nhi có 1.190 từ, B1 có 2.809 từ. 1.109 từ chung được t�
 ## Từ loại (`young-pos.json`)
 - [young-pos.json](young-pos.json): `từ → [mã từ loại Cambridge]` (n, v, adj, adv, prep, pron, det, conj, excl, int, poss, dis), phủ đủ `1.190` từ Starters/Movers/Flyers, một từ có thể nhiều từ loại (`154` từ). Tạo bằng `python3 learning/pos_tool.py young.pdf` (Poppler); `import_pdf.py` nạp lại thành trường `pos` của `cambridge.json`, tách khỏi `part_of_speech` (chỉ 4 giá trị cho từ có hình).
 - Server trả thêm `pos` (nhãn tiếng Việt) trong bài học và `review_pos` trong kết quả; Android hiện tại bỏ qua. Giao diện Android chưa làm, nghiệm thu chờ OTA.
-- Nghĩa trong `young-vi.json` chưa rà lại; từ nhiều từ loại cần đối chiếu nghĩa khi làm giao diện.
+- Nghĩa trong `young-vi.json` đã rà theo từ loại: từ nhiều nghĩa ghi các nghĩa phổ biến, cách nhau bằng `;` (ví dụ `bat`: con dơi; cây gậy). Đã sửa `229` mục; chưa đối chiếu với từ điển ngoài, cần người dùng soát tiếp khi phát hiện sai.
