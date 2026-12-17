@@ -1,3 +1,6 @@
+import csv
+import io
+import datetime
 import copy
 import random
 from urllib.parse import urlsplit
@@ -270,25 +273,37 @@ class Learning:
 
     def lesson(self, progress, now, name="young"):
         pool = self.bank(name)
+        day = int((now + 25200) // 86400)
+        for word, row in progress.items():
+            if word in self.words and (row["due"] <= day or row["level"] <= 0):
+                pool[word] = self.words[word]
+        if len(pool) < 10:
+            raise ValueError("Chưa có dữ liệu")
         illustrated = [w for w in pool if pool[w]]
         captions = {pool[w]: self.details[w] for w in illustrated if w in self.details}
-        if len(pool) < 10:
-            raise ValueError("Kho từ chưa sẵn sàng. TX3 cần ít nhất 10 từ.")
-        day = int((now + 25200) // 86400)
-        def priority(word):
-            state = progress.get(word)
-            return 1 if not state else (0 if state["due"] <= day else 2)
-        ordered = sorted(random.sample(list(pool), len(pool)), key=priority)
-        # Keep due words ahead of new ones, even when they have no artwork.
-        words = ordered[:10]
-        if len(illustrated) >= 4:
-            for candidate in (w for w in ordered[10:] if pool[w]):
-                if sum(bool(pool[w]) for w in words) >= 3 or priority(candidate) == 2:
+        candidates = random.sample(list(pool), len(pool))
+        new = [w for w in candidates if w not in progress]
+        weak = [w for w in candidates if w in progress and progress[w]["level"] <= 0]
+        due = [w for w in candidates if w in progress and progress[w]["level"] > 0
+               and progress[w]["due"] <= day]
+        for group in (weak, due):
+            group.sort(key=lambda w: progress[w]["due"])
+        if not progress and name == "young":
+            chosen = [w for level, n in (("starters", 3), ("movers", 4), ("flyers", 3))
+                      for w in [v for v in new if self.levels[v] == level][:n]]
+        else:
+            chosen = new[:4] + weak[:3] + due[:3]
+        words = list(dict.fromkeys(chosen + due + weak + new + candidates))[:10]
+        if not progress:
+            for w in candidates:
+                if sum(bool(pool[v]) for v in words) >= 3:
                     break
-                slot = next((i for i in reversed(range(10))
-                             if not pool[words[i]] and priority(words[i]) == priority(candidate)), None)
-                if slot is not None:
-                    words[slot] = candidate
+                if pool[w] and w not in words:
+                    slot = next((i for i, v in enumerate(words)
+                                 if not pool[v] and self.levels[v] == self.levels[w]), None)
+                    if slot is not None:
+                        words[slot] = w
+        words.sort(key=lambda w: progress.get(w, {}).get("level", -1))
         pictures = [w for w in words if pool[w]][:3] if len(illustrated) >= 4 else []
         tasks = list(zip(pictures, ("word_image", "image_word", "pairs")))
         text_kinds = ["missing", "letters", "recall"]
@@ -301,6 +316,8 @@ class Learning:
                     text_kinds = ["missing", "letters", "recall"]
                     random.shuffle(text_kinds)
                 kind = text_kinds.pop()
+            if progress.get(word, {}).get("level", -1) >= 2 and (pool[word] or self.details.get(word)):
+                kind = random.choice(("letters", "missing"))
             tasks.append((word, kind))
         random.shuffle(tasks)
         questions, answers = [], []
@@ -651,6 +668,41 @@ class DeviceRegistry:
     @staticmethod
     def study_enabled(state):
         return state.get("enabled", bool(state.get("units", [])))
+
+    @staticmethod
+    def apply_event(progress, event):
+        word = event["word_id"]
+        day = int((event["at"] + 25200) // 86400)
+        row = progress.setdefault(word, dict(level=0, due=day, seen=day, first_seen=event["at"]))
+        kind = event["kind"]
+        correct = event["correct"]
+        counter = "correct" if correct else "wrong"
+        row[counter] = row.get(counter, 0) + 1
+        if correct and kind != "recall":
+            skill = "spelling" if kind in ("letters", "missing") else "meaning"
+            row[skill] = row.get(skill, 0) + 1
+            if day >= row["due"] and row.get("promoted") != day:
+                cap = 5 if row.get("meaning") and row.get("spelling") else 4
+                row["level"] = min(cap, row["level"] + 1)
+                row["promoted"] = day
+                row["due"] = day + INTERVALS[row["level"]]
+        elif not correct:
+            row["level"] = max(0, row["level"]-1)
+            row["due"] = day+1
+        elif row["due"] <= day:
+            row["due"] = day+1
+        row.update(seen=day, last_review=event["at"])
+
+    def record(self, profile, lesson, answers, now, day):
+        score = 0
+        for q, (word, expected), value in zip(lesson["questions"], lesson["answers"], answers):
+            correct = expected.casefold() == value.strip().casefold()
+            event = dict(event_id=secrets.token_hex(16), round_id=lesson["id"], word_id=word,
+                         kind=q["kind"], correct=correct, at=int(now))
+            self.apply_event(profile["progress"], event)
+            profile["events"].append(event)
+            score += correct
+        return score
 
     def learner(self, key):
         return next((i for i, p in self.profiles.items() if key in p["devices"]), None)

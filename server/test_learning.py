@@ -36,10 +36,10 @@ class LearningTest(unittest.TestCase):
         self.assertEqual(study.details["children"], "những đứa trẻ")
         self.assertEqual({q["kind"] for q in study.lesson({}, 100000)["questions"]}, set(KINDS))
         due = [w for w in young if not young[w]][:10]
-        progress = {w: {"due": 0} for w in due}
+        progress = {w: {"due": 0, "level": 1} for w in due}
         lesson = study.lesson(progress, 100000)
-        self.assertEqual({w for w, _ in lesson["answers"]}, set(due))
-        self.assertEqual({q["kind"] for q in lesson["questions"]}, {"letters", "missing", "recall"})
+        self.assertGreaterEqual(len({w for w, _ in lesson["answers"]} & set(due)), 3)
+        self.assertEqual(len(lesson["questions"]), 10)
         self.assertNotIn("ability", study.bank("young"))
         self.assertIn("ability", study.bank("b1"))
 
@@ -122,6 +122,9 @@ class LearningTest(unittest.TestCase):
             self.assertIn("message", call(auth, client, False, {}, "start")[1])
             registry.set_learning(key, True)
             controller = registry.get(key)
+            controller.report = {"stage": "locked", "seen": now}
+            ident = registry.profile_request(dict(action="create", name="An"))["id"]
+            registry.profile_request(dict(action="assign", learner_id=ident, device=key))
             for run in range(7):
                 with controller.lock:
                     controller.pending = None
@@ -130,7 +133,7 @@ class LearningTest(unittest.TestCase):
                 self.assertEqual(len(lesson["questions"]), 10)
                 self.assertEqual(set(q["kind"] for q in lesson["questions"]), set(KINDS))
                 self.assertNotIn("answers", lesson)
-                answers = [pair[1] for pair in controller.learning["lesson"]["answers"]]
+                answers = [pair[1] for pair in registry.profiles[ident]["lesson"]["answers"]]
                 if run == 0:
                     answers[:2] = ["", ""]
                 body = dict(id=lesson["id"], answers=answers)
@@ -138,14 +141,17 @@ class LearningTest(unittest.TestCase):
                 self.assertEqual(result["reward"], 5 if run < 6 else 0)
                 self.assertEqual(len(result["review"]), 10)
                 self.assertEqual(call(auth, client, False, body, "submit")[1], result)
-                self.assertEqual(controller.sequence, min(run + 1, 6))
-            self.assertEqual(registry.get(key).learning["minutes"], 30)
+                self.assertEqual(controller.sequence, 0)
+            self.assertEqual(registry.funds(ident)["balance"], 30)
             saved = DeviceRegistry(path, clock=lambda: now)
-            self.assertEqual(saved.get(key).learning["minutes"], 30)
+            self.assertEqual(saved.funds(ident)["balance"], 30)
             now += 86400
             controller.report = {"stage": "locked", "seen": now}
             lesson = call(auth, client, False, {}, "start")[1]
             controller.issue(0)
-            body = dict(id=lesson["id"], answers=[p[1] for p in controller.learning["lesson"]["answers"]])
-            self.assertEqual(call(auth, client, False, body, "submit")[1]["reward"], 0)
+            body = dict(id=lesson["id"], answers=[p[1] for p in registry.profiles[ident]["lesson"]["answers"]])
+            self.assertEqual(registry.funds(ident)["balance"], 0)
+            self.assertEqual(call(auth, client, False, body, "submit")[1]["reward"], 5)
+            debit = dict(request_id="f"*32, minutes=5, learner_id=ident)
+            self.assertIn("message", call(auth, client, False, debit, "consume")[1])
             self.assertEqual(controller.pending["minutes"], 0)
