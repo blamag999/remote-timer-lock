@@ -1,5 +1,7 @@
 # Bàn giao triển khai Android Learning (tiếp nối `2b8d9bb`)
 
+> **Chuẩn nghiệp vụ đích:** [learning-control-decisions.md](learning-control-decisions.md). Các mô tả cũ về tiến độ riêng theo máy/bộ, cấp thưởng trực tiếp, tiêu toàn bộ ví, timeout lượt học hoặc giới hạn cấp phép khác 60 phút chỉ là hiện trạng/lịch sử, không dùng làm yêu cầu triển khai. EDU-06 và quy tắc UI đã duyệt áp dụng theo hồ sơ quyết định.
+
 Tài liệu lưu hiện trạng và kế hoạch để tiếp tục hoàn thiện giao diện Learning trên Android ở phiên sau. Giữ nguyên cơ chế thưởng, ôn tập, khóa máy, xác thực, theme chung và giao thức hiện có; không chạy GitHub Actions, không phát hành OTA/APK. Tham chiếu chuẩn: [android-ui.md](android-ui.md), [improvement-plan.md](improvement-plan.md), [learning/README.md](../learning/README.md).
 
 ## 1. Hiện trạng đã hoàn thành & push (HEAD `2b8d9bb`)

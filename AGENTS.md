@@ -28,7 +28,7 @@
 - Viết ngắn gọn; khi thêm/đổi vị trí tệp chính, cập nhật lại mục **Bản đồ mã nguồn**.
 
 ## Hồ sơ quyết định bắt buộc
-- Đọc `docs/learning-control-decisions.md` và `docs/ui-copy.md` trước mọi thay đổi Learning/UI. Quyết định mới tại đây ưu tiên hơn nội dung cũ mâu thuẫn. Không tự thêm/đổi text; xin duyệt trước. Các mục chưa xác nhận riêng phải xin duyệt trước triển khai.
+- Đọc `docs/learning-control-decisions.md` và `docs/ui-copy.md` trước mọi thay đổi Learning/UI. Quyết định mới tại đây ưu tiên hơn nội dung cũ mâu thuẫn. Không tự thêm/đổi text; xin duyệt trước. Các mục chưa xác nhận riêng phải xin duyệt trước triển khai. EDU-06 bắt buộc: schema học tập có phiên bản, lịch sử sự kiện, xuất JSON/CSV/TSV và nhập JSON an toàn; không nhập/xuất bí mật hoặc ví. Không tự đổi thuật toán, schema, API hay phạm vi đã chốt; migration và test hồi quy trước mọi thay đổi.
 
 ## Bản đồ mã nguồn (tránh dò file)
 - Phạm vi cải tiến đã chốt: `docs/improvement-plan.md`. Đọc trước khi triển khai; không mở rộng phạm vi hoặc sửa lõi đang hoạt động nếu không có bằng chứng lỗi hay yêu cầu thưởng bắt buộc.
