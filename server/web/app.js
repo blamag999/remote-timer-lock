@@ -586,3 +586,35 @@ updateInstall.addEventListener("click", () => {
 });
 refreshUpdate();
 setInterval(refreshUpdate, 3000);
+
+// Presentation only: keep existing nodes, handlers and polling intact.
+(() => {
+  const themes = ["blue", "indigo", "warm"], modes = ["system", "light", "dark"];
+  const theme = get("ui-theme"), mode = get("ui-mode");
+  function read(key, allowed, fallback) {
+    try { const value = localStorage.getItem(key); return allowed.includes(value) ? value : fallback; }
+    catch { return fallback; }
+  }
+  function apply() {
+    document.body.dataset.theme = theme.value;
+    document.body.dataset.mode = mode.value;
+    try { localStorage.setItem("rtl.theme", theme.value); localStorage.setItem("rtl.mode", mode.value); } catch {}
+  }
+  theme.value = read("rtl.theme", themes, "blue");
+  mode.value = read("rtl.mode", modes, "system");
+  theme.addEventListener("change", apply);
+  mode.addEventListener("change", apply);
+  apply();
+  const buttons = [...document.querySelectorAll("[data-page]")];
+  const panels = [...document.querySelectorAll("[data-panel]")];
+  function show(page) {
+    for (const button of buttons) {
+      if (button.dataset.page === page) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    }
+    for (const panel of panels) panel.classList.toggle("page-inactive", panel.dataset.panel !== page);
+    if (page !== "devices") hideToken();
+  }
+  buttons.forEach(button => button.addEventListener("click", () => show(button.dataset.page)));
+  show("overview");
+})();

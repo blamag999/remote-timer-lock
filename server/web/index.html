@@ -7,7 +7,14 @@
 <main class="shell">
   <header class="top"><strong>◷ &nbsp; Remote Timer Lock</strong></header>
   <div class="content">
-    <section class="grant" aria-labelledby="devices-title">
+    <nav class="dashboard-nav" aria-label="Điều hướng">
+      <button type="button" data-page="overview" aria-current="page">Tổng quan</button>
+      <button type="button" data-page="devices">Thiết bị</button>
+      <button type="button" data-page="learning">Học tập</button>
+      <button type="button" data-page="history">Lịch sử</button>
+      <button type="button" data-page="settings">Cài đặt</button>
+    </nav>
+    <section data-panel="devices" class="grant" aria-labelledby="devices-title">
       <h1 id="devices-title">Quản lý thiết bị</h1>
       <form id="add-device" class="compact">
         <label for="new-name">Tên thiết bị</label>
@@ -31,15 +38,15 @@
         <button type="button" id="reload" aria-label="Cập nhật danh sách thiết bị" title="Cập nhật danh sách thiết bị">↻</button>
       </div>
     </div>
-    <form id="rename-device" class="compact keep-space" hidden>
+    <form data-panel="devices" id="rename-device" class="compact keep-space" hidden>
       <label for="rename-name">Đổi tên thiết bị</label>
       <div class="form-row"><input id="rename-name" maxlength="32" required><button>Lưu tên</button></div>
     </form>
-    <div id="device-token-controls" class="device-actions keep-space" hidden>
+    <div data-panel="devices" id="device-token-controls" class="device-actions keep-space" hidden>
       <button type="button" id="view-token" aria-expanded="false" aria-controls="device-token">Xem token</button>
       <button type="button" class="danger" id="unpair">Gỡ kết nối</button>
     </div>
-    <details id="study-settings" hidden>
+    <details data-panel="learning" id="study-settings" open hidden>
       <summary>Học từ vựng</summary>
       <form id="study-form" class="compact">
         <label><input id="study-enabled" type="checkbox"> Bật học từ vựng cho máy đang chọn</label>
@@ -60,28 +67,28 @@
         <button type="button" id="unpair-accept" class="danger">Xác nhận gỡ</button>
       </div>
     </dialog>
-    <div class="status-slot">
+    <div data-panel="devices" class="status-slot">
       <p id="pair-feedback" role="status"></p>
       <output id="device-token" hidden></output>
     </div>
-    <section class="device" aria-label="Trạng thái máy tính bảng">
+    <section data-panel="overview" class="device" aria-label="Trạng thái máy tính bảng">
       <div><p id="device-name"></p><h2 id="device-state">Chưa có trạng thái</h2></div>
       <div class="device-actions">
         <span id="status" class="badge" role="status">Đang kết nối…</span>
         <button type="button" id="lock" class="danger">Khóa ngay</button>
       </div>
     </section>
-    <dl class="device-meta" aria-label="Thông tin thiết bị">
+    <dl data-panel="overview" class="device-meta" aria-label="Thông tin thiết bị">
       <div><dt>Bản client</dt><dd id="apk-version">—</dd></div>
       <div><dt>Chu kỳ</dt><dd id="poll-period">—</dd></div>
       <div><dt>Lần cuối</dt><dd id="last-contact">—</dd></div>
       <div><dt>Mã thiết bị</dt><dd id="diagnostic-device">—</dd></div>
     </dl>
-    <div class="status-slot">
+    <div data-panel="overview" class="status-slot">
       <p class="ack" id="ack" aria-live="polite"></p>
       <p id="error" role="alert"></p>
     </div>
-    <section class="grant" aria-labelledby="grant-title">
+    <section data-panel="overview" class="grant" aria-labelledby="grant-title">
       <h2 id="grant-title">Cấp thời gian</h2>
       <form id="grant-form">
         <div class="presets" role="group" aria-label="Thời lượng sử dụng">
@@ -92,7 +99,7 @@
         <button class="primary" id="send" disabled>Bắt đầu</button>
       </form>
     </section>
-    <section class="history" aria-labelledby="history-title">
+    <section data-panel="history" class="history" aria-labelledby="history-title">
       <div class="heading"><h2 id="history-title">Lịch sử lệnh</h2><p>30 ngày gần nhất</p></div>
       <label class="picker-row" for="history-filter">Lọc lịch sử
         <select id="history-filter"><option value="all">Tất cả thiết bị</option><option value="selected">Thiết bị đang chọn</option></select>
@@ -103,7 +110,7 @@
       </div>
       <button type="button" id="more" class="keep-space" hidden>Xem thêm</button>
     </section>
-    <section class="history" aria-labelledby="usage-title">
+    <section data-panel="history" class="history" aria-labelledby="usage-title">
       <div class="heading"><h2 id="usage-title">Ứng dụng đã dùng</h2><p>Thời lượng ước tính</p></div>
       <label for="usage-device">Thiết bị đang điều khiển và xem thống kê
         <select id="usage-device" disabled><option>Chưa có máy</option></select>
@@ -113,7 +120,15 @@
           <tbody id="usage-history"></tbody></table>
       </div>
     </section>
-    <details class="advanced">
+    <section data-panel="settings" class="appearance">
+      <h2>Giao diện</h2>
+      <label for="ui-theme">Chủ đề</label>
+      <select id="ui-theme"><option value="blue">Soft Blue</option><option value="indigo">Indigo</option><option value="warm">Warm Neutral</option></select>
+      <label for="ui-mode">Chế độ hiển thị</label>
+      <select id="ui-mode"><option value="system">Theo hệ thống</option><option value="light">Sáng</option><option value="dark">Tối</option></select>
+      <div class="theme-preview"><span class="badge">Xem trước</span><button type="button" class="primary">Nút chính</button></div>
+    </section>
+    <details data-panel="settings" class="advanced" open>
       <summary>Nâng cao <span>Google Sheets và cập nhật máy chủ</span></summary>
       <section class="history" aria-labelledby="webapp-title">
         <div class="heading">
