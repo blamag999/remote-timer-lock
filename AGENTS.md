@@ -27,6 +27,9 @@
 - Chỉ giữ kết quả kiểm thử phiên bản mới nhất trong `VERIFICATION.md`; chuyển bản cũ sang `docs/verification-archive.md` khi sang chu kỳ phát hành mới.
 - Viết ngắn gọn; khi thêm/đổi vị trí tệp chính, cập nhật lại mục **Bản đồ mã nguồn**.
 
+## Hồ sơ quyết định bắt buộc
+- Đọc `docs/learning-control-decisions.md` và `docs/ui-copy.md` trước mọi thay đổi Learning/UI. Quyết định mới tại đây ưu tiên hơn nội dung cũ mâu thuẫn. Không tự thêm/đổi text; xin duyệt trước. Các mục chưa xác nhận riêng phải xin duyệt trước triển khai.
+
 ## Bản đồ mã nguồn (tránh dò file)
 - Phạm vi cải tiến đã chốt: `docs/improvement-plan.md`. Đọc trước khi triển khai; không mở rộng phạm vi hoặc sửa lõi đang hoạt động nếu không có bằng chứng lỗi hay yêu cầu thưởng bắt buộc.
 - Trước khi sửa UI Android, Windows hoặc Server Web, đọc `docs/unified-ui.md` để đồng nhất Design System. Android tiếp tục tuân theo chuẩn chi tiết đã duyệt; phần Windows/Web và Design System chung đã được duyệt, dùng làm baseline triển khai.
