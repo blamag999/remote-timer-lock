@@ -14,7 +14,7 @@ internal sealed class SetupForm : Form
     private readonly TextBox url = new() { Width = 360, PlaceholderText = "Tự động tìm TX3 trong mạng LAN" };
     private readonly TextBox pin = new() { Width = 360, UseSystemPasswordChar = true, MaxLength = 32 };
     private readonly NumericUpDown interval = new() { Minimum = 10, Maximum = 120 };
-    private readonly CheckBox startup = new() { Text = "Tự chạy khi đăng nhập Windows", AutoSize = true };
+    private readonly CheckBox startup = new() { Text = "Khởi động cùng Windows", AutoSize = true };
     private readonly Label status = new() { AutoSize = true, MaximumSize = new Size(380,0), UseMnemonic = false };
     private readonly FlowLayoutPanel page = new() { Dock = DockStyle.Fill, AutoScroll = true,
         FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(14) };
@@ -46,7 +46,7 @@ internal sealed class SetupForm : Form
             {
                 var bytes = Convert.FromBase64String(current.Pin);
                 if (!CryptographicOperations.FixedTimeEquals(bytes[16..], Hash(pin.Text, bytes[..16])))
-                { status.Text = "Mã không đúng."; return; }
+                { status.Text = "Sai mã"; return; }
                 pin.Clear();
                 status.Text = "";
                 DialogResult = DialogResult.OK;
@@ -88,7 +88,7 @@ internal sealed class SetupForm : Form
             page.Controls.AddRange([toggle, options]);
         }
         var check = new Button { Text = "Kiểm tra kết nối", AutoSize = true };
-        var save = new Button { Text = "Lưu và hoàn tất", AutoSize = true };
+        var save = new Button { Text = "Hoàn tất", AutoSize = true };
         page.Controls.AddRange([check, save, status]);
         Theme.Style(this, save);
         check.Click += async (_, _) => await Submit(false);

@@ -72,6 +72,14 @@ internal static class Theme
     internal static void Style(Form form, Button? primary = null)
     {
         Forms[form] = primary;
+        form.Activated += (_, _) =>
+        {
+            if (choice % 3 != 0) return;
+            var next = Resolve();
+            if (colors.SequenceEqual(next)) return;
+            colors = next;
+            foreach (var (open, button) in Forms.ToArray()) Paint(open, button);
+        };
         form.Disposed += (_, _) => Forms.Remove(form);
         form.Font = new Font("Segoe UI", 12);
         Paint(form, primary);
@@ -96,6 +104,11 @@ internal static class Theme
                 if (child is TextBoxBase or NumericUpDown or ComboBox) {
                     child.BackColor = colors[1];
                     child.ForeColor = colors[2];
+                }
+                if (child is Label { Tag: "clock-preview" } preview)
+                {
+                    preview.BackColor = Panel;
+                    preview.ForeColor = Mint;
                 }
                 Visit(child);
             }
@@ -176,12 +189,12 @@ internal sealed class SessionForm : Form
 
     internal SessionForm()
     {
-        Text = "Timer Lock · Đang dùng";
+        Text = "Timer Lock · Đang sử dụng";
         StartPosition = FormStartPosition.CenterScreen;
         var area = SystemInformation.WorkingArea;
         Size = new Size(Math.Min(LogicalToDeviceUnits(550), area.Width), Math.Min(LogicalToDeviceUnits(740), area.Height));
         Padding = new Padding(18);
-        var resume = new Button { Text = "Tiếp tục sử dụng", Dock = DockStyle.Bottom, Height = 54 };
+        var resume = new Button { Text = "Tiếp tục", Dock = DockStyle.Bottom, Height = 54 };
         resume.Click += (_, _) => Close();
         Controls.AddRange([list, info, dial, resume]);
         Theme.Style(this, resume);
@@ -203,7 +216,7 @@ internal sealed class SessionForm : Form
         dial.Seconds = seconds;
         dial.Minutes = minutes;
         dial.Invalidate();
-        info.Text = $"Dự kiến hết lúc {DateTime.Now.AddSeconds(seconds):HH:mm}  ·  {(online ? "Đã kết nối" : "Đang kết nối")}\n" +
+        info.Text = $"Kết thúc lúc {DateTime.Now.AddSeconds(seconds):HH:mm}  ·  {(online ? "Đã kết nối" : "Đang kết nối")}\n" +
             $"Đã dùng {Duration(TimerRules.usageTime(minutes, seconds * 1000L))} / {minutes} phút";
         var apps = today.Current();
         if (revision == today.Revision) return;
@@ -212,7 +225,7 @@ internal sealed class SessionForm : Form
         while (list.Controls.Count > 0) list.Controls[0].Dispose();
         long total = apps.Values.Sum();
         list.Controls.Add(new Label { Text = "Hôm nay  ·  " + Duration(total), AutoSize = true, ForeColor = Theme.Mint });
-        if (total == 0) list.Controls.Add(new Label { Text = "Chưa ghi nhận ứng dụng nào.", AutoSize = true });
+        if (total == 0) list.Controls.Add(new Label { Text = "Chưa có dữ liệu", AutoSize = true });
         int width = Math.Max(1, list.ClientSize.Width - 32);
         foreach (var entry in apps.OrderByDescending(pair => pair.Value))
         {
@@ -272,7 +285,7 @@ internal sealed record ClockStyle(int Corner = 0, int Size = 15, int Percent = 8
         var opacity = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
         opacity.Items.AddRange(["55%", "80%", "100%"]);
         opacity.SelectedIndex = Array.IndexOf(levels, current.Percent);
-        var preview = new Label { Width = 220, Height = 78, BackColor = Theme.Panel, Text = "24:59" };
+        var preview = new Label { Width = 220, Height = 78, BackColor = Theme.Panel, Tag = "clock-preview", Text = "24:59" };
         panel.Controls.AddRange([corner, size, opacity, preview]);
         Font? font = null;
         preview.Disposed += (_, _) => font?.Dispose();
@@ -281,7 +294,7 @@ internal sealed record ClockStyle(int Corner = 0, int Size = 15, int Percent = 8
             current = new(corner.SelectedIndex, sizes[size.SelectedIndex], levels[opacity.SelectedIndex]);
             preview.TextAlign = current.Corner switch { 1 => ContentAlignment.TopLeft, 2 => ContentAlignment.BottomRight,
                 3 => ContentAlignment.BottomLeft, _ => ContentAlignment.TopRight };
-            preview.ForeColor = Color.FromArgb(current.Percent * 113 / 100, current.Percent * 227 / 100, current.Percent * 196 / 100);
+            preview.ForeColor = Theme.Mint;
             var old = font;
             preview.Font = font = new Font("Segoe UI", current.Size, FontStyle.Bold);
             old?.Dispose();
