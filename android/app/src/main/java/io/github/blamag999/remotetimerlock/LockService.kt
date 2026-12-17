@@ -48,6 +48,8 @@ class LockService : AccessibilityService() {
     private var essential = emptySet<String>()
     private var endpoint: Endpoint? = null
     private var session = nonce()
+    private var studyBalance = -1
+    private var studyEarned = 0
     private var applied = 0L
     private var inFlight = false
     private var reportAgain = false
@@ -421,7 +423,14 @@ class LockService : AccessibilityService() {
                     }
                 } else {
                     pairingError = null
-                    result.getOrNull()?.command?.let { apply(it) }
+                    result.getOrNull()?.let { response ->
+                        if (response.command != null) apply(response.command)
+                        else if (response.balance != studyBalance || response.earned != studyEarned) {
+                            studyBalance = response.balance
+                            studyEarned = response.earned
+                            refresh()
+                        }
+                    }
                 }
                 val sendAgain = reportAgain
                 reportAgain = false
@@ -446,7 +455,7 @@ class LockService : AccessibilityService() {
         sampleUsage(end = true)
         applied = command.id
         timer.command(command.minutes, command.id)
-        refresh()
+        if (command.reward) startUsage() else refresh()
         reportAgain = true
     }
 
@@ -518,8 +527,8 @@ class LockService : AccessibilityService() {
         val mode = when {
             open -> "running"
             timer.offered > 0 -> "waiting:${timer.offered}"
-            timer.outcome != "none" -> "ended"
-            else -> "locked"
+            timer.outcome != "none" -> "ended:$studyBalance:$studyEarned"
+            else -> "locked:$studyBalance:$studyEarned"
         }
         val now = SystemClock.uptimeMillis()
         val view = counter
@@ -632,8 +641,10 @@ class LockService : AccessibilityService() {
         panel.addView(actionButton(if (offered > 0) "Bắt đầu" else "Mở khóa", true) {
             if (timer.offered > 0) startUsage() else openParent(ParentActivity.GRANT)
         }, LinearLayout.LayoutParams(buttonWidth, buttonHeight).apply { topMargin = dp(16) })
-        if (offered == 0 && endpoint != null) {
-            panel.addView(actionButton("Học từ vựng") { openParent(ParentActivity.STUDY) },
+        if (offered == 0 && endpoint != null && studyBalance >= 0) {
+            panel.addView(textLabel("Hôm nay · $studyEarned/30 phút"))
+            panel.addView(textLabel("Khả dụng · $studyBalance phút"))
+            panel.addView(actionButton(if (studyBalance > 0) "Học tiếp" else "Học từ vựng", true) { openParent(ParentActivity.STUDY) },
                 LinearLayout.LayoutParams(-2, -2).apply {
                     gravity = Gravity.CENTER_HORIZONTAL
                     topMargin = dp(6)

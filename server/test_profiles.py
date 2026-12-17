@@ -116,3 +116,34 @@ class Profiles(unittest.TestCase):
         c.issue(30)
         with self.assertRaises(ValueError):
             self.admin("assign", device=self.keys[0])
+
+    def test_partial_feedback_is_immutable_and_unscored(self):
+        lesson = self.call(0, "start", feedback=True)
+        profile = self.r.profiles[self.ident]
+        answers = [v for w, v in profile["lesson"]["answers"]]
+        rid = lesson["id"]
+        for index, answer in enumerate(answers):
+            feedback = self.call(0, "answer", id=rid, index=index, value=answer)
+            self.assertTrue(feedback["correct"])
+            self.assertEqual(feedback, self.call(0, "answer", id=rid, index=index, value=""))
+            self.assertFalse(self.r.profiles[self.ident]["progress"])
+            if index == 4:
+                self.restart()
+                self.assertEqual(self.call(0, "start", feedback=True)["draft"], answers[:5])
+        self.assertEqual(self.call(0, "submit", id=rid, answers=answers)["score"], 10)
+        self.assertEqual(len(self.r.profiles[self.ident]["progress"]), 10)
+        self.poll(0)
+        self.spend(0, 5)
+        self.assertTrue(self.poll(0)["command"]["reward"])
+
+    def test_rank_requires_both_skills(self):
+        rows = {}
+        def answer(day, kind, correct=True):
+            self.r.apply_event(rows, dict(word_id="pen", at=day*86400, kind=kind, correct=correct))
+            return rows["pen"]["level"]
+        self.assertEqual(answer(0, "recall"), 0)
+        for i in range(1, 6):
+            self.assertEqual(answer(i*60, "image_word"), min(i, 4))
+        self.assertEqual(answer(300, "letters"), 4)
+        self.assertEqual(answer(360, "letters"), 5)
+        self.assertEqual(answer(361, "letters", False), 4)

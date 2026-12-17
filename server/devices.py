@@ -273,7 +273,7 @@ class Learning:
         return {word: image for word, image in self.words.items()
                 if (word in self.b1 if name == "b1" else self.levels.get(word) != "b1")}
 
-    def lesson(self, progress, now, name="young"):
+    def lesson(self, progress, now, name="young", interactive=False):
         pool = self.bank(name)
         day = int((now + 25200) // 86400)
         for word, row in progress.items():
@@ -281,6 +281,11 @@ class Learning:
                 pool[word] = self.words[word]
         if len(pool) < 10:
             raise ValueError("Chưa có dữ liệu")
+        if interactive:
+            pool = {w: image if image.startswith("art/") else "" for w, image in pool.items()
+                    if self.details.get(w) or image.startswith("art/")}
+            if len(pool) < 10:
+                raise ValueError("Chưa có dữ liệu")
         illustrated = [w for w in pool if pool[w]]
         captions = {pool[w]: self.details[w] for w in illustrated if w in self.details}
         candidates = random.sample(list(pool), len(pool))
@@ -298,7 +303,7 @@ class Learning:
         words = list(dict.fromkeys(chosen + due + weak + new + candidates))[:10]
         if not progress:
             for w in candidates:
-                if sum(bool(pool[v]) for v in words) >= 3:
+                if sum(bool(pool[v]) for v in words) >= (5 if interactive else 3):
                     break
                 if pool[w] and w not in words:
                     slot = next((i for i, v in enumerate(words)
@@ -308,6 +313,18 @@ class Learning:
         words.sort(key=lambda w: progress.get(w, {}).get("level", -1))
         pictures = [w for w in words if pool[w]][:3] if len(illustrated) >= 4 else []
         tasks = list(zip(pictures, ("word_image", "image_word", "pairs")))
+        matched = []
+        if interactive:
+            for w in words:
+                if pool[w] and not any(w in g and set(matched).intersection(g) for g in CONFUSION_GROUPS):
+                    matched.append(w)
+                if len(matched) == 3:
+                    break
+            if len(matched) < 3 or len(illustrated) < 4:
+                matched = []
+            singles = [w for w in words if pool[w] and w not in matched][:2] if len(illustrated) >= 4 else []
+            pictures = matched + singles
+            tasks = list(zip(singles, ("word_image", "image_word")))
         text_kinds = ["missing", "letters", "recall"]
         for word in words:
             if word in pictures:
@@ -323,6 +340,12 @@ class Learning:
             tasks.append((word, kind))
         random.shuffle(tasks)
         questions, answers = [], []
+        if matched:
+            choices = random.sample([pool[w] for w in matched], 3)
+            for word in matched:
+                questions.append(dict(kind="pairs", word=word, options=choices,
+                                      captions={v: captions.get(v, "") for v in choices}))
+                answers.append([word, pool[word]])
         for word, kind in tasks:
             image = pool[word]
             question = dict(kind=kind, image=image)
@@ -335,7 +358,17 @@ class Learning:
                 others = [w for w in illustrated if w not in excluded]
                 if len(others) < 3:
                     others = [w for w in illustrated if w != word]
-            if kind == "word_image":
+            if interactive and not image and kind == "recall" and word not in progress:
+                meaning = self.details[word]
+                options = sorted(set(self.details.values()) - {meaning})
+                if len(options) >= 3:
+                    kind = "meaning"
+                    question = dict(kind=kind, word=word, options=random.sample(
+                        [meaning] + random.sample(options, 3), 4))
+                    answer = meaning
+            if kind == "meaning":
+                pass
+            elif kind == "word_image":
                 question = dict(kind=kind, word=word, options=random.sample(
                     [image] + random.sample([pool[w] for w in others], 3), 4))
                 answer = image
@@ -654,6 +687,10 @@ class DeviceRegistry:
             if study:
                 return self.learning_request(key, study, body)
             result = self.controllers[key].poll(body)
+            if "command" in result:
+                entry_cmd = self.controllers[key].history_entry(result["command"]["id"])
+                if entry_cmd and entry_cmd.get("reason") == "vocabulary":
+                    result["command"]["reward"] = True
             if self.relay:
                 version = (body.get("platform", "android"), body.get("client_version") or body.get("apk_version"))
                 if self.versions.get(key) != version:
@@ -914,7 +951,7 @@ class DeviceRegistry:
         affected = set()
         for event in data["events"]:
             if (not isinstance(event, dict) or set(event) != {"event_id", "round_id", "word_id",
-                    "kind", "correct", "at"} or event["kind"] not in KINDS
+                    "kind", "correct", "at"} or event["kind"] not in KINDS + ("meaning",)
                     or any(not isinstance(event[k], str) or not NONCE.fullmatch(event[k])
                            for k in ("event_id", "round_id"))
                     or not isinstance(event["word_id"], str) or event["word_id"] not in words
@@ -952,13 +989,14 @@ class DeviceRegistry:
                 or amount not in range(5, 31, 5)):
             raise ValueError()
         for other in self.controllers.values():
+            other.check_storage()
             prior = other.learning.get("debits", {}).get(request)
             if prior:
                 if other is not c or prior["learner_id"] != ident or prior["minutes"] != amount:
                     raise ValueError()
                 return prior
         report = c.report or {}
-        if (c.pending or report.get("stage") != "locked" or c.clock()-report["seen"] > 240
+        if (c.pending or report.get("platform") == "windows" or report.get("stage") != "locked" or c.clock()-report["seen"] > 240
                 or amount > self.funds(ident)["balance"]):
             return dict(message="Không đủ thời gian", **self.wallet(key))
         receipt = dict(learner_id=ident, device=key, minutes=amount, day=self.day(),
@@ -987,13 +1025,19 @@ class DeviceRegistry:
             lesson = profile.get("lesson")
             now = c.clock()
             if action == "start":
-                if not lesson or lesson["device"] != key or body.get("new") is True:
+                interactive = body.get("feedback") is True
+                if (not lesson or lesson["device"] != key or body.get("new") is True
+                        or lesson.get("interactive", False) != interactive):
                     self.cancel(profile)
-                    lesson = self.study.lesson(profile["progress"], now, profile["bank"])
+                    try:
+                        lesson = self.study.lesson(profile["progress"], now, profile["bank"], interactive)
+                    except ValueError:
+                        return 200, dict(message="Chưa có dữ liệu")
+                    lesson.update(interactive=interactive, draft=[])
                     lesson.update(device=key, sequence=c.sequence)
                     profile["lesson"] = lesson
                     self.commit_profile(ident, profile)
-                return 200, dict(id=lesson["id"], questions=lesson["questions"], **wallet)
+                return 200, dict(id=lesson["id"], questions=lesson["questions"], draft=lesson.get("draft", []), **wallet)
             rid = body.get("id")
             if not isinstance(rid, str):
                 raise ValueError()
@@ -1002,7 +1046,22 @@ class DeviceRegistry:
                 return 200, prior["result"]
             if not lesson or rid != lesson["id"] or lesson["device"] != key:
                 return 200, dict(message="Chưa có dữ liệu")
+            if action == "answer":
+                index, value = body["index"], body["value"]
+                draft = lesson["draft"]
+                if (not lesson["interactive"] or type(index) is not int or not 0 <= index < 10
+                        or index > len(draft) or not isinstance(value, str) or len(value) > 128):
+                    raise ValueError()
+                if index == len(draft):
+                    draft.append(value)
+                    self.commit_profile(ident, profile)
+                word, expected = lesson["answers"][index]
+                return 200, dict(word=word, value=draft[index], meaning=lesson["meanings"].get(word, ""),
+                                 pos=lesson["pos"].get(word, ""),
+                                 correct=draft[index].strip().casefold() == expected.casefold())
             answers = body.get("answers")
+            if lesson.get("interactive") and lesson["draft"] != answers:
+                raise ValueError()
             if not isinstance(answers, list) or len(answers) != 10 or any(
                     not isinstance(value, str) or len(value) > 128 for value in answers):
                 raise ValueError("Invalid answers")

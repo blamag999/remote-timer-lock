@@ -12,9 +12,9 @@ import java.net.Proxy
 import java.net.URI
 import java.util.UUID
 
-internal data class PollResponse(val command: Command?, val usageAck: Long, val errorAck: String, val name: String)
+internal data class PollResponse(val command: Command?, val usageAck: Long, val errorAck: String, val name: String, val balance: Int = -1, val earned: Int = 0)
 
-internal data class Command(val id: Long, val minutes: Int, val validUntil: Long)
+internal data class Command(val id: Long, val minutes: Int, val validUntil: Long, val reward: Boolean = false)
 internal data class Report(val applied: Long, val remaining: Int, val offered: Int,
     val source: Long, val outcome: String, val version: String, val pollSeconds: Int, val paused: Boolean, val interactive: Boolean) {
     val stage: String
@@ -54,13 +54,14 @@ internal fun Context.poll(endpoint: Endpoint, client: String, session: String, r
     val name = response.optString("device_name")
     val errorAck = response.optString("diagnostic_ack")
     val usageAck = response.optLong("usage_ack", 0)
-    val command = response.optJSONObject("command") ?: return PollResponse(null, usageAck, errorAck, name)
+    val command = response.optJSONObject("command") ?: return PollResponse(null, usageAck, errorAck, name,
+        response.optInt("balance", -1), response.optInt("used"))
     val id = command.getLong("id")
     val minutes = command.getInt("minutes")
     val lifetime = if (minutes == 0) 0L else command.getLong("valid_ms")
     require(minutes <= 60 && TimerRules.accepts(id, report.applied, minutes, lifetime, 0L))
     if (minutes == 0) return PollResponse(Command(id, 0, Long.MAX_VALUE), usageAck, errorAck, name)
-    return PollResponse(Command(id, minutes, started + lifetime), usageAck, errorAck, name)
+    return PollResponse(Command(id, minutes, started + lifetime, command.optBoolean("reward")), usageAck, errorAck, name)
 }
 
 internal fun Context.vpnActive(): Boolean = runCatching {

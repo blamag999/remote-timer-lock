@@ -304,9 +304,9 @@ class ParentActivity : Activity() {
     }
 
     private fun showStudy() {
-        studyCall("start", org.json.JSONObject()) { result ->
+        studyCall("start", org.json.JSONObject().put("feedback", true)) { result ->
             if (result.has("questions")) {
-                studyAnswers = org.json.JSONArray()
+                studyAnswers = result.optJSONArray("draft") ?: org.json.JSONArray()
                 studyLesson = result
                 if (speech == null) speech = runCatching {
                     android.speech.tts.TextToSpeech(applicationContext) { status ->
@@ -314,7 +314,13 @@ class ParentActivity : Activity() {
                             speech?.language = java.util.Locale.US
                     }
                 }.getOrNull()
-                showStudyQuestion()
+                val draft = runCatching { org.json.JSONObject(prefs.getString("pending_answer", "").orEmpty()) }.getOrNull()
+                if (draft != null && draft.optString("id") == result.getString("id") &&
+                    draft.optInt("index") == studyAnswers.length()) sendAnswer(draft)
+                else {
+                    prefs.edit().remove("pending_answer").apply()
+                    showStudyQuestion()
+                }
             } else {
                 render("Học từ vựng", 400)
                 label(result.optString("message"))
@@ -366,7 +372,7 @@ class ParentActivity : Activity() {
             addView(picture, LinearLayout.LayoutParams(dp(160), dp(104)))
         }
         layout.addView(slot, LinearLayout.LayoutParams(-1, -2))
-        val control = actionButton("Đang tải hình…") { choose?.invoke() }
+        val control = actionButton("Đang tải…") { choose?.invoke() }
         control.isEnabled = false
         slot.addView(control, LinearLayout.LayoutParams(-2, -2))
         val page = layout
@@ -383,10 +389,32 @@ class ParentActivity : Activity() {
                     }
                 }.onFailure {
                     picture.visibility = View.GONE
-                    control.text = caption.ifBlank { "Chưa tải được hình" }
+                    control.text = caption.ifBlank { "Không tải được ảnh" }
                     control.isEnabled = caption.isNotBlank() && choose != null
                 }
             }
+        }
+    }
+
+    private fun sendAnswer(payload: org.json.JSONObject) {
+        studyCall("answer", payload) { result ->
+            prefs.edit().remove("pending_answer").apply()
+            if (!result.has("correct")) {
+                studyHome()
+                return@studyCall
+            }
+            studyAnswers.put(result.getString("value"))
+            val word = result.getString("word")
+            render(if (result.getBoolean("correct")) "Chính xác!" else "Chưa đúng", 420)
+            label(listOf(word, result.optString("pos"), result.optString("meaning"))
+                .filter { it.isNotBlank() }.joinToString(" · "), 22f, true)
+            val speaker = actionButton("▶") {
+                speech?.speak(word, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, word)
+            }
+            speaker.contentDescription = "Phát âm $word"
+            layout.addView(speaker)
+            button(if (studyAnswers.length() == 10) "Xem kết quả" else "Tiếp tục", true) { showStudyQuestion() }
+            button("Đóng") { finish() }
         }
     }
 
@@ -401,6 +429,11 @@ class ParentActivity : Activity() {
         val kind = question.getString("kind")
         render("Học từ vựng", 400)
         label("${index + 1}/10", 16f, true)
+        layout.addView(android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 10
+            progress = index + 1
+            progressTintList = android.content.res.ColorStateList.valueOf(accent)
+        })
         val image = question.optString("image")
         fun caption(path: String) = question.optJSONObject("captions")?.optString(path).orEmpty()
         fun showHint() {
@@ -413,8 +446,10 @@ class ParentActivity : Activity() {
         fun submit(value: String) {
             if (answered) return
             answered = true
-            studyAnswers.put(value)
-            showStudyQuestion()
+            val payload = org.json.JSONObject().put("id", lesson.getString("id"))
+                .put("index", index).put("value", value)
+            prefs.edit().putString("pending_answer", payload.toString()).apply()
+            sendAnswer(payload)
         }
         fun options(values: org.json.JSONArray, choose: (Int, String) -> Unit) {
             for (i in 0 until values.length()) {
@@ -480,38 +515,17 @@ class ParentActivity : Activity() {
                         controls.add(tile)
                     }
                 }
-                button("Xóa lựa chọn") {
+                button("Xóa") {
                     value.clear()
                     output.text = ""
                     controls.forEach { it.isEnabled = true }
                 }
                 button("Xác nhận", true) { if (value.length == letters.length) submit(value.toString()) }
             }
-            "pairs" -> {
-                label("Ghép cặp")
-                val words = question.getJSONArray("words")
-                val images = question.getJSONArray("options")
-                val matched = mutableListOf<String>()
-                val used = mutableSetOf<Int>()
-                val target = label(words.getString(0), 22f, true)
-                repeat(images.length()) { i ->
-                    lateinit var card: android.widget.Button
-                    card = actionButton("?") {
-                        if (card.text == "?") {
-                            val value = images.getString(i)
-                            if (StudyIllustrations.supports(value)) {
-                                studyImage(value, "Hình thẻ ${i + 1}", caption(value))
-                                card.text = "Ghép thẻ ${i + 1}"
-                            } else card.text = value
-                        } else if (used.add(i)) {
-                            matched.add(images.getString(i))
-                            card.isEnabled = false
-                            if (matched.size == words.length()) submit(matched.joinToString("|"))
-                            else target.text = words.getString(matched.size)
-                        }
-                    }
-                    layout.addView(card, LinearLayout.LayoutParams(dp(74), -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
-                }
+            "pairs", "meaning" -> {
+                label(if (kind == "pairs") "Ghép cặp" else "Chọn nghĩa")
+                label(question.getString("word"), 26f, true)
+                options(question.getJSONArray("options")) { _, value -> submit(value) }
             }
         }
         button("Chưa biết") { submit("") }
