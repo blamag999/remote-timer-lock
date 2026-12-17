@@ -16,14 +16,15 @@ TX3 là nguồn dữ liệu chính. learner_id ổn định, một bé nhiều t
 ## EDU-01 — Ví thưởng
 8/10 trở lên +5 phút, tối đa kiếm 30 phút/bé/ngày UTC+7. Lượt không đạt không mất số dư. Tích lũy và dùng từng phần trên bất kỳ thiết bị được gán, học máy A dùng máy B. Không cấp giờ ngay khi chấm. Server kiểm tra số dư, trừ và ghi lệnh cấp thời gian nguyên tử/bền vững, request ID chống trừ/cấp trùng; lỗi hoặc thiếu số dư không cấp, cập nhật trạng thái qua polling sẵn có. Không cấp từ ví offline. Parent cấp trực tiếp độc lập với ví và giới hạn. Đếm ngược độc lập theo máy, tiếp tục offline; không chuyển phiên đang chạy, không hoàn trả thời gian đã cấp.
 - Stepper thưởng: −/+ 5 phút, không nhập trực tiếp, min 5, max số dư, mặc định toàn bộ; bỏ nút chọn nhanh/Dùng tất cả. Số dư 0 ẩn stepper; số dư đổi thì clamp. Bắt đầu dùng đúng số đã chọn. Học tiếp ẩn khi đạt trần thưởng theo thiết kế hiện tại.
-- Hai quy tắc từng đề xuất, chưa được xác nhận riêng: hết ngày xóa số dư chưa dùng; cho phép nhiều thiết bị chạy đồng thời khi mỗi máy đã trừ ví riêng. Không tự chốt nếu cần quyết định nghiệp vụ; xin duyệt trước triển khai phần này.
+- Đã duyệt: 00:00 UTC+7 đặt lại số dư chưa dùng và tổng thưởng ngày; phiên đã cấp hợp lệ vẫn chạy đến hết.
+- Cho phép nhiều thiết bị chạy đồng thời từ ví chung. TX3 xác thực token, learner_id và device_id; kiểm tra thiết bị đủ điều kiện, số dư và lệnh đang chờ dưới cùng khóa/giao dịch bền vững. Mỗi khoản trừ gắn duy nhất với request ID, device ID, số phút và command ID; ghi khoản trừ và lệnh cấp nguyên tử trước khi trả thành công. Thiết bị chỉ bắt đầu theo lệnh hợp lệ dành cho chính nó, xác nhận nhận lệnh bằng cơ chế ACK hiện có; retry/replay trả lại giao dịch cũ, không cấp thêm hoặc khởi động lại đồng hồ. Không coi ACK mất do mạng là lý do tự hoàn tiền. Không tin số dư do client gửi. Không cho phép hai yêu cầu đồng thời mỗi yêu cầu 30 phút từ ví chỉ có 30 phút: tối đa một thành công; nếu hai yêu cầu 15 phút thì cả hai có thể thành công. Kiểm thử cạnh tranh, ACK mất/trùng, restart TX3, token sai, lệnh sai thiết bị, đổi ngày và parent priority.
 
 ## EDU-05 — Thống kê
 Theo hồ sơ: tổng từ, đã/chưa đánh giá, chưa thuộc, đang củng cố, đã thuộc, đến hạn ôn, phân theo cấp Cambridge; số dư và tổng thưởng hôm nay. Hai bộ Cambridge độc lập: Starters–Flyers và B1 Preliminary; không gộp tiến độ từ trùng giữa hai bộ.
 
 ## UI chung
 Ba theme Soft Blue mặc định, Indigo, Warm Neutral; Sáng/Tối/Theo hệ thống; token chung, tùy chọn cục bộ từng máy, không restart, WCAG AA. Android 4 nhóm Điều khiển/Học tập/Giao diện/Hệ thống; Web 5 tab Tổng quan/Thiết bị/Học tập/Lịch sử/Cài đặt; Windows giữ WinForms. Bỏ nhóm Khi máy khóa, đưa ứng dụng ngoại lệ và tạm dừng media vào Điều khiển.
-- Phụ huynh: Editable Stepper −/+15 phút, nhập số trực tiếp, min 1 max 1440, mặc định 30 phút (đề xuất chưa xác nhận riêng), clamp/validate, bàn phím số, giữ API và xác thực. Nhãn Cho phép sử dụng; Mã quản lý. Vùng chạm tối thiểu 48dp, nhãn trợ năng cho +/-.
+- Phụ huynh: Editable Stepper −/+15 phút, nhập số trực tiếp, min 1 max 1440, mặc định 30 phút (đã duyệt; chỉnh riêng bằng stepper hoặc nhập trực tiếp), clamp/validate, bàn phím số, giữ API và xác thực. Nhãn Cho phép sử dụng; Mã quản lý. Vùng chạm tối thiểu 48dp, nhãn trợ năng cho +/-.
 - Text bắt buộc theo docs/ui-copy.md; không tự thêm/đổi, chức năng mới đề xuất duyệt trước. Không rút gọn cảnh báo cần thiết.
 
 ## Thứ tự và QA
