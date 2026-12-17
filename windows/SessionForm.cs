@@ -5,15 +5,82 @@ namespace TimerLock.Windows;
 
 internal static class Theme
 {
-    internal static readonly Color Navy = Color.FromArgb(12, 24, 37);
-    internal static readonly Color Mint = Color.FromArgb(113, 227, 196);
-    internal static readonly Color Panel = Color.FromArgb(32, 54, 73);
+    private static readonly string[] Palettes = [
+    "#F5F7FB #FFFFFF #1E293B #475569 #64748B #2563EB #FFFFFF #E8EFFC #166534 #92400E #9B2539",
+    "#111827 #1F2937 #F1F5F9 #CBD5E1 #94A3B8 #93C5FD #172554 #243B63 #86EFAC #FCD34D #FFB9C2",
+    "#F7F7FC #FFFFFF #242438 #52526B #71718B #5145CD #FFFFFF #EEECFC #166534 #92400E #9B2539",
+    "#18182A #25253B #F5F3FF #D1D1E6 #A5A5BD #B9B4FF #25204D #39335F #86EFAC #FCD34D #FFB9C2",
+    "#FAF9F6 #FFFFFF #292D32 #525B56 #68766E #34665C #FFFFFF #E8EFEB #166534 #92400E #9B2539",
+    "#1B211F #29312E #F4F4F0 #C5D1CA #9CAEA4 #A2D5C5 #183B32 #304B42 #86EFAC #FCD34D #FFB9C2"
+    ];
+    private static readonly string FileName = Path.Combine(DailyUsage.Folder, "appearance.txt");
+    private static int choice = Read();
+    private static Color[] colors = Resolve();
+    internal static Color Navy => colors[0];
+    internal static Color Mint => colors[5];
+    internal static Color Panel => colors[7];
+    private static readonly Dictionary<Form, Button?> Forms = new();
+
+    private static int Read()
+    {
+        try { return int.TryParse(File.ReadAllText(FileName), out var n) && n is >= 0 and < 9 ? n : 0; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return 0; }
+    }
+
+    private static Color[] Resolve()
+    {
+        bool dark = choice % 3 == 2;
+        if (choice % 3 == 0)
+        {
+            try { dark = Microsoft.Win32.Registry.GetValue(
+                @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+                "AppsUseLightTheme", 1) is 0; }
+            catch (System.Security.SecurityException) { dark = false; }
+        }
+        return Palettes[choice / 3 * 2 + (dark ? 1 : 0)].Split(' ').Select(ColorTranslator.FromHtml).ToArray();
+    }
+
+    internal static void Editor(Control page)
+    {
+        var theme = new ComboBox { AccessibleName = "Chủ đề", DropDownStyle = ComboBoxStyle.DropDownList, Width = 210 };
+        var mode = new ComboBox { AccessibleName = "Chế độ", DropDownStyle = ComboBoxStyle.DropDownList, Width = 210 };
+        theme.Items.AddRange(["Soft Blue", "Indigo", "Warm Neutral"]);
+        mode.Items.AddRange(["Theo hệ thống", "Sáng", "Tối"]);
+        theme.SelectedIndex = choice / 3;
+        mode.SelectedIndex = choice % 3;
+        page.Controls.AddRange([new Label { Text = "Giao diện", AutoSize = true }, theme, mode]);
+        void Change(object? sender, EventArgs args)
+        {
+            var next = theme.SelectedIndex * 3 + mode.SelectedIndex;
+            try {
+                Directory.CreateDirectory(DailyUsage.Folder);
+                File.WriteAllText(FileName, next.ToString());
+            } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+                MessageBox.Show(page, "Không lưu được");
+                theme.SelectedIndex = choice / 3;
+                mode.SelectedIndex = choice % 3;
+                return;
+            }
+            choice = next;
+            colors = Resolve();
+            foreach (var (form, button) in Forms.ToArray()) Paint(form, button);
+        }
+        theme.SelectionChangeCommitted += Change;
+        mode.SelectionChangeCommitted += Change;
+    }
 
     internal static void Style(Form form, Button? primary = null)
     {
-        form.BackColor = Navy;
-        form.ForeColor = Color.WhiteSmoke;
+        Forms[form] = primary;
+        form.Disposed += (_, _) => Forms.Remove(form);
         form.Font = new Font("Segoe UI", 12);
+        Paint(form, primary);
+    }
+
+    private static void Paint(Form form, Button? primary)
+    {
+        form.BackColor = Navy;
+        form.ForeColor = colors[2];
         void Visit(Control parent)
         {
             foreach (Control child in parent.Controls)
@@ -23,8 +90,12 @@ internal static class Theme
                     button.FlatStyle = FlatStyle.Flat;
                     button.FlatAppearance.BorderSize = 0;
                     button.BackColor = button == primary ? Mint : Panel;
-                    button.ForeColor = button == primary ? Navy : Color.White;
+                    button.ForeColor = button == primary ? colors[6] : colors[2];
                     button.Padding = new Padding(6);
+                }
+                if (child is TextBoxBase or NumericUpDown or ComboBox) {
+                    child.BackColor = colors[1];
+                    child.ForeColor = colors[2];
                 }
                 Visit(child);
             }

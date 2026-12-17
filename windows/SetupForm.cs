@@ -77,6 +77,7 @@ internal sealed class SetupForm : Form
         page.Controls.Add(startup);
         Add("Mã quản lý mới · tùy chọn, 8–32 ký tự", pin);
         Add("Nâng cao · URL thủ công", url);
+        Theme.Editor(page);
         if (previous == null)
         {
             var toggle = new Button { Text = "Đồng hồ nổi ▾", AutoSize = true };

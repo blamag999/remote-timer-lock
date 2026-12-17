@@ -41,6 +41,7 @@ internal sealed class UpdateForm : Form
         };
         connection.Controls.Add(edit);
 
+        Theme.Editor(connection);
         connection.Controls.Add(Heading("Đồng hồ nổi"));
         ClockStyle.AddEditor(connection);
         var updates = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };

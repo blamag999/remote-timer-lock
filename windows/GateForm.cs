@@ -69,7 +69,7 @@ internal sealed class GateForm : Form
 
     internal void UpdateText(int offer, string outcome, string feedback)
     {
-        title.Text = offer > 0 ? $"Bạn được dùng trong {offer} phút" : outcome == "ended" ? "Hết thời gian" : "Máy đang khóa";
+        title.Text = offer > 0 ? $"Sẵn sàng · {offer} phút" : outcome == "ended" ? "Hết giờ" : "Đã khóa";
         status.Text = offer > 0 ? "Thời gian tính từ lúc bạn bấm Bắt đầu." :
             feedback.Length > 0 ? feedback : "Chờ cấp thời gian từ dashboard.";
         start.Visible = offer > 0;
