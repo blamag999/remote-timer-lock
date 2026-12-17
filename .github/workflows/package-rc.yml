@@ -1,4 +1,4 @@
-name: Package RTL 2.4.0-RC1
+name: Package RTL 2.3.90 (RC1)
 on:
   workflow_dispatch:
 permissions:
@@ -8,6 +8,7 @@ jobs:
     if: github.ref == 'refs/heads/task/RTL-UNIFIED-UI-FINALIZATION-01'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    environment: release-signing
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,40 +23,40 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build isolated RC APK for fresh device
-        run: |
-          set -euo pipefail
-          sed -i "s/versionCode 14/versionCode 15/; s/versionName '2.3.1'/versionName '2.4.0-rc1'/" android/app/build.gradle
-          gradle --no-daemon -p android :app:assembleDebug
-          mkdir -p rc
-          cp android/app/build/outputs/apk/debug/app-debug.apk rc/timer-lock-android-v2.4.0-rc1.apk
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs rc/*.apk
-          printf '%s\n' "$GITHUB_SHA" > rc/SOURCE-COMMIT
-          (cd rc && sha256sum *.apk SOURCE-COMMIT > SHA256SUMS)
+      - run: gradle --no-daemon -p android :app:assembleRelease
+      - name: Sign and verify APK
+        env:
+          ANDROID_SIGNING_P12_B64: ${{ secrets.ANDROID_SIGNING_P12_B64 }}
+          ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
+        run: bash scripts/prepare-release.sh android
+      - run: |
+          printf '%s\n' "$GITHUB_SHA" > delivery/SOURCE-COMMIT
+          (cd delivery && sha256sum *.apk SOURCE-COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: rtl-android-2.4.0-rc1
-          path: rc/
+          name: rtl-android-2.3.90-rc1
+          path: delivery/
           if-no-files-found: error
   server:
     if: github.ref == 'refs/heads/task/RTL-UNIFIED-UI-FINALIZATION-01'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    environment: release-signing
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Package manual RC bootstrap
+      - name: Sign and verify server package
+        env:
+          RELEASE_SIGNING_KEY_B64: ${{ secrets.RELEASE_SIGNING_KEY_B64 }}
+          RELEASE_SIGNING_PASSWORD: ${{ secrets.RELEASE_SIGNING_PASSWORD }}
         run: |
-          set -euo pipefail
-          mkdir -p rc stage/server
-          cp server/{VERSION,install.sh,uninstall.sh,server.py,controller.py,devices.py,updates.py,server-update.py,remote-timer-lock.service,remote-timer-lock-update.service,remote-timer-lock-update.path} stage/server/
-          cp -r server/web stage/server/
-          printf '%s\n' "$GITHUB_SHA" > stage/SOURCE-COMMIT
-          tar -C stage -czf rc/timer-lock-dashboard-v2.4.0-rc1.tar.gz .
-          (cd rc && sha256sum *.tar.gz > SHA256SUMS)
+          bash scripts/prepare-release.sh server
+          echo '34625c8f41979caf68cdd1d3eb9a66b8ca8b57000ecc7bc5f9c30a41c061b6ef  delivery/release-public.pem' | sha256sum -c -
+          printf '%s\n' "$GITHUB_SHA" > delivery/SOURCE-COMMIT
+          (cd delivery && sha256sum *.tar.gz SOURCE-COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: rtl-server-2.4.0-rc1
-          path: rc/
+          name: rtl-server-2.3.90-rc1
+          path: delivery/
           if-no-files-found: error
