@@ -382,7 +382,8 @@ class Learning:
                 others = [w for w in illustrated if w not in excluded]
                 if len(others) < 3:
                     others = [w for w in illustrated if w != word]
-            if interactive and not image and kind == "recall" and word not in progress:
+            if interactive and not image and (kind == "recall" and word not in progress
+                    or progress.get(word, {}).get("level", 0) >= 2 and not progress[word].get("meaning_correct")):
                 meaning = self.details[word]
                 options = sorted(set(self.details.values()) - {meaning})
                 if len(options) >= 3:
@@ -390,9 +391,7 @@ class Learning:
                     question = dict(kind=kind, word=word, options=random.sample(
                         [meaning] + random.sample(options, 3), 4))
                     answer = meaning
-            if kind == "meaning":
-                pass
-            elif kind == "word_image":
+            if kind == "word_image":
                 question = dict(kind=kind, word=word, options=random.sample(
                     [image] + random.sample([pool[w] for w in others], 3), 4))
                 answer = image
@@ -408,7 +407,7 @@ class Learning:
             elif kind == "letters":
                 shuffled = "".join(random.sample(list(word), len(word)))
                 question["word"] = shuffled if shuffled != word else word[1:] + word[:1]
-            else:
+            elif kind == "pairs":
                 pairs = [word]
                 pool_pairs = list(others)
                 random.shuffle(pool_pairs)
@@ -453,6 +452,15 @@ class DeviceRegistry:
     def __init__(self, previous_state, previous_token=None, clock=None):
         self.profile_path = previous_state.with_name("learners.json")
         self.profiles = json.loads(self.profile_path.read_text("utf8")) if self.profile_path.exists() else {}
+        for ident, profile in self.profiles.items():
+            if not NONCE.fullmatch(ident):
+                raise ValueError("Invalid learner ID")
+            lesson = profile.get("lesson")
+            path = self.draft_path(ident)
+            if lesson and path.exists():
+                saved = json.loads(path.read_text("utf8"))
+                if saved["id"] == lesson["id"]:
+                    lesson["draft"] = saved["draft"]
         self.study = Learning(previous_state.with_name("cambridge-vocabulary.json"))
         self.relay = None
         self.versions = {}
@@ -726,7 +734,8 @@ class DeviceRegistry:
                     name = None
                 self.relay.offer(key, body, result, name=name)
                 self.relay.offer_usage(key, body, self.controllers[key], name=name)
-            return 200, dict(result, device_name=entry["name"], **self.wallet(key))
+            wallet = {} if body.get("platform") == "windows" else self.wallet(key)
+            return 200, dict(result, device_name=entry["name"], **wallet)
 
     @staticmethod
     def study_enabled(state):
@@ -769,6 +778,9 @@ class DeviceRegistry:
 
     def learner(self, key):
         return next((i for i, p in self.profiles.items() if key in p["devices"]), None)
+
+    def draft_path(self, ident):
+        return self.profile_path.with_name("draft-" + ident + ".json")
 
     def commit_profile(self, ident, profile):
         updated = {**self.profiles, ident: profile}
@@ -865,7 +877,7 @@ class DeviceRegistry:
                 with c.lock:
                     c.check_storage()
                     report = c.report or {}
-                    if c.pending or report.get("stage") != "locked" or c.clock()-report["seen"] > 240:
+                    if c.pending or report.get("platform") == "windows" or report.get("stage") != "locked" or c.clock()-report["seen"] > 240:
                         raise ValueError()
                     if action == "assign":
                         updated = copy.deepcopy(self.profiles)
@@ -1077,7 +1089,7 @@ class DeviceRegistry:
         with c.lock:
             c.check_storage()
             ident = self.learner(key)
-            if not ident or not self.study_enabled(c.learning):
+            if not ident or not self.study_enabled(c.learning) or (c.report or {}).get("platform") == "windows":
                 return 200, dict(message="Chưa có dữ liệu")
             if action == "consume":
                 return 200, self.consume(c, key, ident, body)
@@ -1109,7 +1121,8 @@ class DeviceRegistry:
                     lesson.update(device=key, sequence=c.sequence)
                     profile["lesson"] = lesson
                     self.commit_profile(ident, profile)
-                return 200, dict(id=lesson["id"], questions=lesson["questions"], draft=lesson.get("draft", []), **wallet)
+                return 200, dict(id=lesson["id"], bank=profile["bank"], questions=lesson["questions"],
+                                 draft=lesson.get("draft", []), **wallet)
             rid = body.get("id")
             if not isinstance(rid, str):
                 raise ValueError()
@@ -1130,7 +1143,9 @@ class DeviceRegistry:
                     raise ValueError()
                 if index == len(draft):
                     draft.append(value)
-                    self.commit_profile(ident, profile)
+                    # Keep per-answer writes independent of accumulated learning history.
+                    write_atomic(self.draft_path(ident), dict(id=rid, draft=draft))
+                    self.profiles[ident] = profile
                 word, expected = lesson["answers"][index]
                 return 200, dict(word=word, value=draft[index], meaning=lesson["meanings"].get(word, ""),
                                  pos=lesson["pos"].get(word, ""),
