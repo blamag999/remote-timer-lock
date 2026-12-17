@@ -1,5 +1,7 @@
 # Timer Lock · Unified Design System
 
+> **Chuẩn nghiệp vụ đích:** [learning-control-decisions.md](learning-control-decisions.md). Các mô tả cũ về tiến độ riêng theo máy/bộ, cấp thưởng trực tiếp, tiêu toàn bộ ví, timeout lượt học hoặc giới hạn cấp phép khác 60 phút chỉ là hiện trạng/lịch sử, không dùng làm yêu cầu triển khai. EDU-06 và quy tắc UI đã duyệt áp dụng theo hồ sơ quyết định.
+
 Baseline thiết kế đa nền tảng, 17/12/2026. Android giữ chuẩn đã duyệt tại [android-ui.md](android-ui.md). Windows, Server Web và Design System chung đã được người dùng duyệt ngày 17/12/2026; chốt phạm vi thiết kế, sẵn sàng triển khai, chưa nghiệm thu mã nguồn. Khi khác biệt, giữ nghiệp vụ và bảo mật hiện hành; không thay thế chuẩn Android đã duyệt.
 
 Phạm vi triển khai và các thành phần đóng băng: [improvement-plan.md](improvement-plan.md).

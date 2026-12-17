@@ -1,5 +1,7 @@
 # Timer Lock Android · Chuẩn giao diện đã duyệt
 
+> **Chuẩn nghiệp vụ đích:** [learning-control-decisions.md](learning-control-decisions.md). Các mô tả cũ về tiến độ riêng theo máy/bộ, cấp thưởng trực tiếp, tiêu toàn bộ ví, timeout lượt học hoặc giới hạn cấp phép khác 60 phút chỉ là hiện trạng/lịch sử, không dùng làm yêu cầu triển khai. EDU-06 và quy tắc UI đã duyệt áp dụng theo hồ sơ quyết định.
+
 Phạm vi triển khai: [improvement-plan.md](improvement-plan.md); chuẩn chung: [unified-ui.md](unified-ui.md).
 
 Áp dụng cho điện thoại và máy tính bảng, gồm cả Learning. Đây là thiết kế đích. Một số luồng như cộng dồn thưởng còn cần triển khai trên TX3 và Android. Mẫu cũ chỉ dùng tham khảo. Khi người dùng duyệt thay đổi, cập nhật đúng mục tại đây.

@@ -28,13 +28,13 @@
 - Viết ngắn gọn; khi thêm/đổi vị trí tệp chính, cập nhật lại mục **Bản đồ mã nguồn**.
 
 ## Hồ sơ quyết định bắt buộc
-- Đọc `docs/learning-control-decisions.md` và `docs/ui-copy.md` trước mọi thay đổi Learning/UI. Quyết định mới tại đây ưu tiên hơn nội dung cũ mâu thuẫn. Không tự thêm/đổi text; xin duyệt trước. Các mục chưa xác nhận riêng phải xin duyệt trước triển khai.
+- Đọc `docs/learning-control-decisions.md` và `docs/ui-copy.md` trước mọi thay đổi Learning/UI. Quyết định mới tại đây ưu tiên hơn nội dung cũ mâu thuẫn. Không tự thêm/đổi text; xin duyệt trước. Các mục chưa xác nhận riêng phải xin duyệt trước triển khai. EDU-06 bắt buộc: schema học tập có phiên bản, lịch sử sự kiện, xuất JSON/CSV/TSV và nhập JSON an toàn; không nhập/xuất bí mật hoặc ví. Không tự đổi thuật toán, schema, API hay phạm vi đã chốt; migration và test hồi quy trước mọi thay đổi.
 
 ## Bản đồ mã nguồn (tránh dò file)
 - Phạm vi cải tiến đã chốt: `docs/improvement-plan.md`. Đọc trước khi triển khai; không mở rộng phạm vi hoặc sửa lõi đang hoạt động nếu không có bằng chứng lỗi hay yêu cầu thưởng bắt buộc.
 - Trước khi sửa UI Android, Windows hoặc Server Web, đọc `docs/unified-ui.md` để đồng nhất Design System. Android tiếp tục tuân theo chuẩn chi tiết đã duyệt; phần Windows/Web và Design System chung đã được duyệt, dùng làm baseline triển khai.
 - Trước khi sửa giao diện hoặc câu chữ Android, kể cả Learning, đọc và tuân theo `docs/android-ui.md`. Dùng chuẩn này thay cho mockup cũ. Khi người dùng duyệt thay đổi, cập nhật cùng tài liệu.
-- Trước khi sửa Learning, đọc `learning/README.md` để nắm định hướng và phần còn thiếu. `learning/import_pdf.py` tạo `learning/cambridge.json` từ hai PDF Cambridge.
+- Trước khi sửa Learning, đọc `learning/README.md` để nắm định hướng và phần còn thiếu. Tài liệu bàn giao phiên làm tiếp Android Learning: `docs/learning-android-handoff.md`. `learning/import_pdf.py` tạo `learning/cambridge.json` từ hai PDF Cambridge và tự giữ ánh xạ từ `learning/illustrations.json`; `learning/young-pos.json` + `learning/young-sense.json` + `learning/pos_tool.py` (từ loại Cambridge), `learning/art_tool.py`, `learning/word_groups.json`, `learning/ATTRIBUTIONS.md` phục vụ rà soát và ghi công hình minh họa trong `learning/art/`.
 - `google/`: `Code.gs` (Web App nhận báo cáo), `test.cjs` (mô phỏng).
 - `server/`: `server.py` (HTTP), `controller.py` (lượt/thống kê), `devices.py` (thiết bị/token), `updates.py` & `server-update.py` (OTA), `web/` (`index.html`, `app.js`, `style.css`), `test_server.py`, `test_updates.py`.
 - `android/app/src/main/java/.../remotetimerlock/`: `ParentActivity.kt`, `TimerUi.kt`, `Today.kt`, `LockService.kt`, `WakeRecovery.kt`, `Protocol.kt`, `Discovery.kt`, `TimerState.kt`, `PollPacing.kt`, `UsageOutbox.kt`, `Diagnostics.kt`, `ApkUpdate.kt`, `Endpoint.kt`; test: `android/app/src/testStandalone/`.
@@ -46,9 +46,6 @@
 - Server: `python3 -m unittest discover -s server -v`
 - Android: `gradle -p android :app:assembleDebug` (hoặc `android/build-offline.ps1` trên Windows)
 - Windows: `dotnet build windows/TimerLock.Windows.csproj`
-
-## EDU-06
-Áp dụng schema học tập có phiên bản, lịch sử sự kiện, xuất JSON/CSV/TSV và nhập JSON an toàn theo docs/learning-control-decisions.md. Không nhập/xuất bí mật hoặc ví; không tự đổi thuật toán, schema, API hay phạm vi đã chốt.
 
 ## Design Freeze cuối cùng
 R05–R10, L01–L12 và nhãn EDU-06 đã duyệt; không hỏi lại các quyết định đã chốt. Chỉ xin duyệt thay đổi mới ngoài hợp đồng. Không tự merge/release/OTA/Actions.
