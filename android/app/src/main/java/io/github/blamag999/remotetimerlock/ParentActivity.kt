@@ -384,7 +384,7 @@ class ParentActivity : Activity() {
             }
             "recall" -> {
                 label("Nhìn và ghi nhớ từ")
-                studyImage(image, "Hình gợi ý")
+                if (image.isNotEmpty()) studyImage(image, "Hình gợi ý")
                 val word = label(question.getString("word"), 26f, true)
                 val page = layout
                 studyHandler.postDelayed({

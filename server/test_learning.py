@@ -7,6 +7,23 @@ from devices import DeviceRegistry, KINDS, Learning, advance
 
 
 class LearningTest(unittest.TestCase):
+    def test_cambridge(self):
+        study = Learning(Path(__file__).parents[1] / "learning/cambridge.json")
+        for bank, count in (("young", 1190), ("b1", 2809)):
+            words = study.bank(bank)
+            self.assertEqual(len(words), count)
+            self.assertTrue({"zoo", "apple", "dinosaur"} <= words.keys())
+            for _ in range(10):
+                lesson = study.lesson({}, 100000, bank)
+                self.assertEqual(len(set(w for w, _ in lesson["answers"])), 10)
+                for q, (word, _) in zip(lesson["questions"], lesson["answers"]):
+                    self.assertIn(word, words)
+                    if not words[word]:
+                        self.assertEqual(q["kind"], "recall")
+                    self.assertNotIn("", q.get("options", []))
+        self.assertNotIn("ability", study.bank("young"))
+        self.assertIn("ability", study.bank("b1"))
+
     def test_shared_catalog(self):
         raw = (Path(__file__).parents[1] / "learning/catalog.json").read_bytes()
         with tempfile.TemporaryDirectory() as folder:

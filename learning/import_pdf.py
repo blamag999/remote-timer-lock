@@ -1,0 +1,59 @@
+"""Run with the Cambridge Young Learners 2025 and B1 August 2025 PDFs, in that order."""
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).parent
+
+
+def extract(path, start, end, marker):
+    text = subprocess.check_output(["pdftotext", "-raw", "-f", str(start), "-l", str(end),
+                                    path, "-"], encoding="utf8")
+    if marker not in text:
+        raise ValueError("Unexpected PDF edition or page range")
+    return text
+
+
+def catalog(young, preliminary):
+    levels = dict(S="starters", M="movers", F="flyers")
+    rows = {}
+    young = re.sub(r"(?<= [SMF]) ", "\n", young)
+    young = young.replace("businessman/woman", "businessman/businesswoman")
+    young = young.replace("blond(e)", "blond/blonde").replace("stair(s)", "stair/stairs").replace("sweet(s)", "sweet/sweets")
+    young = re.sub(r"\([^()]*\)", "", young)
+    young = young.replace("dear \nadj F", "dear adj F").replace("left  adj +\nn F", "left adj + n F")
+    for line in young.splitlines():
+        match = re.fullmatch(r"([a-zA-Z/]+) +(n|v|adj|adv|det|dis|int|poss|prep|pron|conj|excl)\b.* ([SMF])", line)
+        if match:
+            head, _, code = match.groups()
+            for word in head.split("/"):
+                if not re.fullmatch("[a-z]{2,24}", word):
+                    continue
+                level = levels[code]
+                if word not in rows or list(levels.values()).index(level) < list(levels.values()).index(rows[word]["level"]):
+                    rows[word] = dict(word=word, level=level)
+    preliminary = preliminary.replace("dinner (n) dinosaur", "dinner (n)\ndinosaur")
+    preliminary = preliminary.replace("\n(n) ", " (n)\n")
+    for line in preliminary.splitlines():
+        if " (" not in line:
+            continue
+        head = line.split(" (", 1)[0]
+        for token in head.split("/"):
+            for word in (re.sub(r"\([a-z]+\)", "", token), token.replace("(", "").replace(")", "")):
+                if re.fullmatch("[a-z]{2,24}", word):
+                    rows.setdefault(word, dict(word=word, level="b1"))["b1"] = True
+    for item in json.loads((ROOT / "catalog.json").read_text()):
+        if item["word"] in rows:
+            rows[item["word"]].update({k: item[k] for k in ("meaning", "image", "part_of_speech")})
+    if len(rows) < 2500 or sum(r["level"] != "b1" for r in rows.values()) < 800:
+        raise ValueError("Incomplete extraction")
+    return [rows[w] for w in sorted(rows)]
+
+
+if __name__ == "__main__":
+    rows = catalog(extract(sys.argv[1], 23, 30, "A2 Flyers alphabetic vocabulary list"),
+                   extract(sys.argv[2], 4, 40, "B1 Preliminary"))
+    (ROOT / "cambridge.json").write_text("[\n" + ",\n".join(json.dumps(row, ensure_ascii=False)
+                                        for row in rows) + "\n]\n")

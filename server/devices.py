@@ -42,6 +42,7 @@ class Learning:
         self.words = {}
         self.details = {}
         self.levels = {}
+        self.b1 = set()
         if cache.exists():
             try:
                 self.load(cache.read_bytes())
@@ -56,7 +57,13 @@ class Learning:
         words = {}
         images = set()
         for item in data:
-            word, image = (item[k] for k in ("word", "image"))
+            word = item["word"]
+            image = item.get("image", "")
+            if not image and item.get("level") in ("starters", "movers", "flyers", "b1"):
+                if image != "" or not re.fullmatch("[a-z]{2,24}", word) or word in words:
+                    raise ValueError("Invalid text entry")
+                words[word] = ""
+                continue
             art = re.fullmatch(r"art/[0-9]{3,5}\.png", image)
             legacy = 1 <= len(image) <= 16 and not image.isascii() and image.isprintable()
             if not re.fullmatch("[a-z]{2,24}", word) or not (art or legacy):
@@ -75,6 +82,7 @@ class Learning:
         words = self.parse(raw)
         details = {row["word"]: row["meaning"] for row in json.loads(raw) if "meaning" in row}
         levels = {row["word"]: row.get("level", "starters") for row in json.loads(raw)}
+        self.b1 = {row["word"] for row in json.loads(raw) if row.get("b1") or row.get("level") == "b1"}
         self.words, self.details, self.levels = words, details, levels
 
     def update(self, url):
@@ -95,23 +103,32 @@ class Learning:
 
     def bank(self, name):
         return {word: image for word, image in self.words.items()
-                if (self.levels.get(word) == "b1") == (name == "b1")}
+                if (word in self.b1 if name == "b1" else self.levels.get(word) != "b1")}
 
     def lesson(self, progress, now, name="young"):
         pool = self.bank(name)
-        unique_images = list(dict.fromkeys(pool.values()))
-        if len(pool) < 10 or len(unique_images) < 4:
-            raise ValueError("Kho từ chưa sẵn sàng. TX3 cần ít nhất 10 từ có hình minh họa.")
+        illustrated = [w for w in pool if pool[w]]
+        unique_images = [pool[w] for w in illustrated]
+        if len(pool) < 10:
+            raise ValueError("Kho từ chưa sẵn sàng. TX3 cần ít nhất 10 từ.")
         day = int((now + 25200) // 86400)
         def priority(word):
             state = progress.get(word)
             return 1 if not state else (0 if state["due"] <= day else 2)
-        words = sorted(random.sample(list(pool), len(pool)), key=priority)[:10]
-        random.shuffle(words)
-        kinds = list(KINDS) + random.choices(KINDS, k=4)
-        random.shuffle(kinds)
+        ordered = sorted(random.sample(list(pool), len(pool)), key=priority)
+        # Only use illustrated prompts while there are new or due illustrated words.
+        pictures = [w for w in ordered if pool[w] and (priority(w) < 2 or len(illustrated) == len(pool))][:3] if len(illustrated) >= 4 else []
+        words = (pictures + [w for w in ordered if w not in pictures])[:10]
+        kinds = ["word_image", "image_word", "pairs"][:len(pictures)]
+        kinds += ["missing", "letters", "recall"] + random.choices(KINDS, k=7-len(pictures))
+        if len(illustrated) < 4:
+            kinds = ["recall"] * 10
+        tasks = list(zip(words, kinds))
+        random.shuffle(tasks)
         questions, answers = [], []
-        for word, kind in zip(words, kinds):
+        for word, kind in tasks:
+            if not pool[word]:
+                kind = "recall"
             image = pool[word]
             question = dict(kind=kind, image=image)
             answer = word
@@ -121,7 +138,7 @@ class Learning:
                 answer = image
             elif kind == "image_word":
                 question["options"] = random.sample([word] + random.sample(
-                    [w for w in pool if pool[w] != image], 3), 4)
+                    [w for w in illustrated if pool[w] != image], 3), 4)
             elif kind == "missing":
                 pos = random.randrange(len(word))
                 question["word"] = word[:pos] + "_" + word[pos + 1:]
@@ -133,7 +150,7 @@ class Learning:
             else:
                 others = []
                 used = {image}
-                for candidate in random.sample(list(pool), len(pool)):
+                for candidate in random.sample(illustrated, len(illustrated)):
                     if pool[candidate] not in used:
                         used.add(pool[candidate])
                         others.append(candidate)

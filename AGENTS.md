@@ -21,6 +21,7 @@
 - Viết ngắn gọn; khi thêm/đổi vị trí tệp chính, cập nhật lại mục **Bản đồ mã nguồn**.
 
 ## Bản đồ mã nguồn (tránh dò file)
+- Trước khi sửa Learning, đọc `learning/README.md` để nắm định hướng và phần còn thiếu. `learning/import_pdf.py` tạo `learning/cambridge.json` từ hai PDF Cambridge.
 - `google/`: `Code.gs` (Web App nhận báo cáo), `test.cjs` (mô phỏng).
 - `server/`: `server.py` (HTTP), `controller.py` (lượt/thống kê), `devices.py` (thiết bị/token), `updates.py` & `server-update.py` (OTA), `web/` (`index.html`, `app.js`, `style.css`), `test_server.py`, `test_updates.py`.
 - `android/app/src/main/java/.../remotetimerlock/`: `ParentActivity.kt`, `TimerUi.kt`, `Today.kt`, `LockService.kt`, `WakeRecovery.kt`, `Protocol.kt`, `Discovery.kt`, `TimerState.kt`, `PollPacing.kt`, `UsageOutbox.kt`, `Diagnostics.kt`, `ApkUpdate.kt`, `Endpoint.kt`; test: `android/app/src/testStandalone/`.
