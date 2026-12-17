@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Remote Timer Lock</title>
+<style>body {color-scheme:light dark;--canvas:light-dark(#edf3ef,#15201c);--paper:light-dark(#fff,#1d2a25);--ink:light-dark(#172c23,#f2f8f3);--subtle:light-dark(#52665b,#b7c8bd);--line:light-dark(#cddbd2,#435b4f);--accent:light-dark(#1b5a40,#a5e7bc);--on:light-dark(#fff,#122f21);--tint:light-dark(#e3f0e8,#263f33);--danger:light-dark(#9b2539,#ffb9c2);--danger-bg:light-dark(#fff0f2,#3c232b);font:16px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink)}
+.shell * {box-sizing:border-box}
+.shell [hidden]:not(.keep-space), .shell dialog:not([open]) {display:none!important}
+.shell .keep-space[hidden] {visibility:hidden}
+.shell {border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+.shell .top,.shell .heading {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.shell .top {min-height:66px;padding:8px clamp(14px,4vw,30px);border-bottom:1px solid var(--line)}
+.shell .brand {font-weight:650}
+.shell svg {width:17px;height:17px}
+.shell .content {padding:clamp(15px,4vw,30px);display:grid;gap:16px}
+.shell .content > .heading {margin-bottom:2px}
+.shell h1,.shell h2,.shell p {margin:0}
+.shell h1 {font-size:clamp(25px,4vw,36px);line-height:1.14;letter-spacing:-.033em}
+.shell h2 {font-size:20px;line-height:1.2}
+.shell p {color:var(--subtle)}
+.shell button,.shell input {font:inherit;min-height:44px;border-radius:9px;border:1px solid var(--line);padding:7px 12px;background:var(--paper);color:var(--ink)}
+.shell input {width:100%;min-width:0}
+.shell button {justify-content:center;font-weight:600}
+.shell button:disabled {opacity:.55}
+.shell .primary {background:var(--accent);color:var(--on);border-color:transparent}
+.shell .danger {color:var(--danger);background:var(--danger-bg);border-color:transparent}
+.shell .badge {background:var(--tint);color:var(--accent);border-radius:999px;padding:5px 10px;font-size:14px;font-weight:650}
+.shell .badge.offline {background:var(--canvas);color:var(--subtle)}
+.shell .device {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:17px;background:var(--canvas);border-radius:13px}
+.shell .device p {font-size:14px;margin-bottom:5px}
+.shell .device h2 {font-size:clamp(22px,4vw,29px);font-variant-numeric:tabular-nums}
+.shell .ack {font-size:14px;min-height:21px}
+.shell .grant,.shell .history,.shell form {display:grid;gap:9px}
+.shell .presets {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.shell .presets button[aria-pressed="true"],.shell .presets input.selected {background:var(--tint);color:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.shell .grant .primary {justify-self:start;min-width:132px}
+.shell .history {border-top:1px solid var(--line);padding-top:16px}
+.shell .history .heading p,.shell table {font-size:14px}
+.shell table {width:100%;border-collapse:collapse;text-align:left}
+.shell th,.shell td {padding:9px 6px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.shell td:first-child,.shell th:first-child {padding-inline-start:0}
+.shell tbody tr:last-child td {border-bottom:0}
+.shell .presets button {padding-inline:5px}
+.shell .presets input {padding-inline:7px}
+
+body {margin:0;padding:clamp(10px,3vw,28px);background:var(--canvas)}
+.shell {max-width:810px;margin:auto}
+.shell button {display:flex;align-items:center;gap:8px}
+#error {color:var(--danger)}
+#more {justify-self:start}
+.shell select {font:inherit;width:100%;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);padding:7px 12px}
+.shell .device-picker {display:grid;gap:6px}
+.shell .device-picker span,.shell #device-feedback {font-size:14px;color:var(--subtle)}
+.shell .advanced {min-width:0;border-top:1px solid var(--line)}
+.shell .advanced summary {cursor:pointer;padding-block:14px;font-size:18px;font-weight:700}
+.shell .advanced summary span {display:block;margin:3px 0 0 1.4rem;color:var(--subtle);font-size:14px;font-weight:400}
+.shell .advanced .history {border:0;padding:0 0 16px}
+.shell .compact {max-width:420px}
+.shell .compact > button {justify-self:start}
+.shell .form-row {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.shell .picker-row,.shell .device-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.shell .picker-row {flex-wrap:nowrap}
+.shell .command-header {border-top:1px solid var(--line);padding-top:14px;display:grid;gap:7px;justify-items:start}
+.shell #device-picker {width:fit-content;max-width:calc(100% - 86px);min-width:0}
+.shell #history-filter {width:auto;max-width:100%}
+.shell #reload {width:44px;padding:0;font-size:22px;flex:none}
+.shell #pair-state {display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:7px;background:var(--tint);color:var(--accent)}
+.shell #pair-state.unpaired {background:var(--danger-bg);color:var(--danger)}
+.shell #pair-state svg {width:15px;height:15px}
+.shell .device-actions .badge {min-width:92px;text-align:center}
+.shell .device-actions output {font:14px ui-monospace,monospace;overflow-wrap:anywhere;background:var(--canvas);padding:7px;border-radius:8px}
+.shell .confirm {display:grid;gap:8px;border:1px solid var(--line);border-radius:9px;padding:12px}
+.shell .presets {display:flex;flex-wrap:wrap;justify-self:start;width:fit-content;max-width:100%}
+.shell .presets button {min-width:76px;padding-inline:8px}
+.shell .presets input {width:100px;padding-inline:8px}
+
+.shell .content, .shell .content > *, .shell .picker-row { min-width: 0; }
+.shell .command-header .picker-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 26px 44px;
+  width: min(100%, 320px);
+}
+.shell #device-picker { width: 100%; max-width: none; text-overflow: ellipsis; }
+.shell #history-filter { width: min(100%, 180px); }
+.shell #toggle-token { inline-size: 64px; }
+.shell #view-token { inline-size: 112px; padding-inline: 8px; white-space: nowrap; }
+.shell #unpair { inline-size: 124px; }
+.shell .status-slot {
+  position: relative; block-size: 2lh; min-width: 0; margin: 0;
+  font-size: 14px;
+}
+.shell .status-slot > * {
+  position: absolute; inset: 0; margin: 0; padding: 0;
+  overflow: auto; overflow-wrap: anywhere;
+}
+.shell .status-slot > :empty { visibility: hidden; }
+.shell .status-slot:has(#error:not(:empty)) #ack,
+.shell .status-slot:has(#device-token:not([hidden])) #pair-feedback { visibility: hidden; }
+.shell #ack { min-height: 0; font-size: inherit; }
+.shell #device-token { font: 14px/1.45 ui-monospace, monospace; }
+.shell .device {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center; justify-content: stretch;
+}
+.shell .device > div { min-width: 0; }
+.shell .device > .device-actions { display: grid; grid-template-columns: minmax(0, 116px) minmax(0, 112px); }
+.shell .device .badge, .shell #device-name, .shell #device-state {
+  white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
+}
+.shell .device .badge { min-width: 0; }
+.shell #device-name, .shell #device-state { min-height: 1lh; }
+.shell .device-meta {
+  margin: 0; display: grid; grid-template-columns: .8fr 1fr 1.35fr;
+  gap: 10px; font-size: 14px; color: var(--subtle);
+}
+.shell .device-meta div { min-width: 0; }
+.shell .device-meta div:last-child { grid-column: 1 / -1; display: flex; gap: 8px; }
+.shell #diagnostic-device { block-size: auto; user-select: all; }
+.shell .device-meta dt { block-size: 1lh; }
+.shell .device-meta dd {
+  block-size: 2lh; margin: 0; font-weight: 600; color: var(--ink);
+  overflow: auto; overflow-wrap: anywhere;
+}
+.shell .history-scroll { block-size: 11rem; overflow: auto; scrollbar-gutter: stable; }
+.shell .history table { table-layout: fixed; }
+.shell .history td > span { display: block; block-size: 2lh; overflow: auto; }
+.shell .server-update { display: grid; gap: 9px; border-top: 1px solid var(--line); padding-top: 16px; }
+.shell .server-update button { justify-self: start; }
+.shell .update-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.shell #server-version { display: inline-block; min-width: 6ch; font-variant-numeric: tabular-nums; }
+.shell .confirm {
+  width: min(calc(100% - 32px), 420px); max-height: calc(100% - 32px);
+  margin: auto; background: var(--paper); color: var(--ink);
+}
+.shell dialog::backdrop { background: rgb(0 0 0 / .38); }
+@media (max-width: 590px) {
+  .shell .device { grid-template-columns: minmax(0, 1fr); }
+}
+.shell #usage-device {display:block;margin-top:5px;max-width:320px}
+.shell .usage-group {font-weight:650;background:var(--tint);padding:9px}
+.shell #usage-history td > span {block-size:auto}
+
+/* Unified UI — local appearance; no network or timer changes. */
+body {--canvas:light-dark(#F5F7FB,#111827);--paper:light-dark(#FFFFFF,#1F2937);--ink:light-dark(#1E293B,#F1F5F9);--subtle:light-dark(#475569,#CBD5E1);--line:light-dark(#64748B,#94A3B8);--accent:light-dark(#2563EB,#93C5FD);--on:light-dark(#FFFFFF,#172554);--tint:light-dark(#E8EFFC,#243B63)}
+body[data-theme="indigo"] {--canvas:light-dark(#F7F7FC,#18182A);--paper:light-dark(#FFFFFF,#25253B);--ink:light-dark(#242438,#F5F3FF);--subtle:light-dark(#52526B,#D1D1E6);--line:light-dark(#71718B,#A5A5BD);--accent:light-dark(#5145CD,#B9B4FF);--on:light-dark(#FFFFFF,#25204D);--tint:light-dark(#EEECFC,#39335F)}
+body[data-theme="warm"] {--canvas:light-dark(#FAF9F6,#1B211F);--paper:light-dark(#FFFFFF,#29312E);--ink:light-dark(#292D32,#F4F4F0);--subtle:light-dark(#525B56,#C5D1CA);--line:light-dark(#68766E,#9CAEA4);--accent:light-dark(#34665C,#A2D5C5);--on:light-dark(#FFFFFF,#183B32);--tint:light-dark(#E8EFEB,#304B42)}
+body[data-mode="light"] {color-scheme:light}
+body[data-mode="dark"] {color-scheme:dark}
+.shell [data-panel].page-inactive {display:none!important}
+.shell .dashboard-nav {display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.shell .dashboard-nav button[aria-current="page"] {background:var(--accent);color:var(--on)}
+.shell .appearance {display:grid;gap:12px;max-width:420px}
+.shell .theme-preview {display:flex;align-items:center;gap:12px;padding:16px;background:var(--canvas);border-radius:16px}
+.shell button,.shell select,.shell input:not([type="checkbox"]) {min-height:48px;border-radius:14px}
+.shell :focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+.shell {max-width:1100px}
+@media(min-width:900px){.shell .content {grid-template-columns:180px minmax(0,1fr)}.shell .dashboard-nav {grid-column:1;grid-row:1/span 20;flex-direction:column;align-self:start;border-bottom:0;border-right:1px solid var(--line);padding-right:12px}.shell .content > :not(.dashboard-nav){grid-column:2}}
+.shell .content > * {min-width:0}
+.shell .stats {overflow:auto}
+.shell .stats table {width:100%;text-align:right;border-collapse:collapse}
+.shell .stats :is(th,td) {padding:8px;border-bottom:1px solid var(--line);min-width:85px}
+.shell .stats td:first-child {text-align:left}
+.shell #grant-form .presets {display:grid;grid-template-columns: 52px minmax(72px,140px) 52px}
+.shell #minutes {text-align:center;width:100%}
+.shell .form-row {flex-wrap:wrap}
+.shell .compact :is(select,input) {max-width:100%;min-width:0}
+.shell .keep-space[hidden] {display:none!important}
+body {--success:light-dark(#166534,#86EFAC);--warning:light-dark(#92400E,#FCD34D);--focus:var(--accent)}
+.shell #status:not(.offline) {color:var(--success)}
+.shell #grant-form .presets button {min-width:0;width:52px}
+.shell .compact[data-panel] {display:grid;gap:10px}
+.shell .compact[data-panel="learning"] {max-width:100%;grid-template-columns:minmax(0,1fr)}
+.shell .compact[data-panel="learning"] > :not(.stats) {max-width:480px}
+.shell .compact[data-panel="learning"] .form-row {display:flex;flex-wrap:wrap}
+.shell .compact[data-panel="learning"] .form-row :is(select,input) {flex:1 1 120px}
+.shell .compact[data-panel="learning"] .form-row button {flex:auto}
+.shell .content {align-content:start}
+.shell .dashboard-nav {grid-row:1}
+@media(min-width:900px){
+  .shell .dashboard-nav {position:sticky;top:12px}
+  .shell .content > :not(.dashboard-nav) {grid-column:2}
+}
+.shell .badge,.shell .presets input.selected {color:var(--ink)}
+.shell .theme-preview .primary {padding:8px 12px;border-radius:14px}
+</style>
+<main class="shell"><div style="padding:8px;text-align:center;font-size:13px;border-bottom:1px solid currentColor">RC2 · Dữ liệu giả lập · Tải lại trang để đặt lại</div>
+  <header class="top"><strong>◷ &nbsp; Remote Timer Lock</strong></header>
+  <div class="content">
+    <nav class="dashboard-nav" aria-label="Điều hướng">
+      <button type="button" data-page="overview" aria-current="page">Tổng quan</button>
+      <button type="button" data-page="devices">Thiết bị</button>
+      <button type="button" data-page="learning">Học tập</button>
+      <button type="button" data-page="history">Lịch sử</button>
+      <button type="button" data-page="settings">Cài đặt</button>
+    </nav>
+    <div class="command-header">
+      <label for="device-picker">Chọn thiết bị</label>
+      <div class="picker-row">
+        <select id="device-picker" disabled><option>Chưa có máy</option></select>
+        <span id="pair-state" class="keep-space" role="img" aria-label="Token chưa dùng" title="Token chưa dùng" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2m2 6a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg>
+        </span>
+        <button type="button" id="reload" aria-label="Cập nhật danh sách thiết bị" title="Cập nhật danh sách thiết bị">↻</button>
+      </div>
+    </div>
+    <form data-panel="devices" id="rename-device" class="compact keep-space" hidden>
+      <h2>Thông tin</h2><p id="device-detail"></p><label for="rename-name">Đổi tên thiết bị</label>
+      <div class="form-row"><input id="rename-name" maxlength="32" required><button>Lưu</button></div>
+    </form>
+    <div data-panel="devices" id="device-token-controls" class="device-actions keep-space" hidden>
+      <h2>Ghép nối</h2><button type="button" id="view-token" aria-expanded="false" aria-controls="device-token">Xem token</button>
+      <button type="button" class="danger" id="unpair">Hủy ghép nối</button>
+    </div>
+    <section data-panel="devices" class="compact">
+      <h2>Hồ sơ học tập</h2><p id="current-profile"></p><label for="assignment">Hồ sơ</label>
+      <select id="assignment"></select>
+      <button id="assign">Gán thiết bị</button>
+      <details><summary>Nhập dữ liệu</summary><button id="migrate">Nhập dữ liệu từ thiết bị</button></details>
+      <p role="status" id="assigned"></p>
+    </section>
+    <details data-panel="devices" class="grant">
+      <summary>Thêm thiết bị</summary>
+      <form id="add-device" class="compact">
+        <label for="new-name">Tên thiết bị</label>
+        <input id="new-name" maxlength="32" placeholder="Nhập tên thiết bị" required>
+        <label for="new-token">Token</label>
+        <div class="form-row">
+          <input id="new-token" type="password" maxlength="128" pattern="[A-Za-z0-9._\-]+" placeholder="Nhập token tự đặt" autocomplete="off" required>
+          <button type="button" id="toggle-token" aria-pressed="false">Hiện</button>
+        </div>
+        <button class="primary">Thêm thiết bị</button>
+      </form>
+      <div class="status-slot"><p id="device-feedback" role="status"></p></div>
+    </details>
+    <section data-panel="learning" class="compact">
+      <label for="learner">Hồ sơ</label>
+      <select id="learner"></select>
+      <div class="form-row"><input id="learner-name" aria-label="Hồ sơ" maxlength="32">
+        <button id="create">Thêm hồ sơ</button><button id="rename">Đổi tên</button></div>
+      <h2>Thiết bị</h2><p id="profile-devices"></p><h2>Bộ từ</h2><div class="form-row"><select id="profile-bank" aria-label="Bộ từ"><option value="young">Starters – Flyers</option><option value="b1">B1 Preliminary</option></select><button id="save-bank">Lưu</button></div><p id="wallet"></p>
+      <div class="stats"><table><caption>Tiến độ</caption>
+        <thead><tr><th>Bộ từ</th><th>Tổng số từ</th><th>Đã đánh giá</th><th>Chưa đánh giá</th>
+        <th>Chưa thuộc</th><th>Đang củng cố</th><th>Đã thuộc</th><th>Đến hạn ôn</th></tr></thead>
+        <tbody id="stats"></tbody></table></div>
+      <div class="form-row">
+        <select id="format" aria-label="Định dạng"><option>JSON</option><option>CSV</option><option>TSV</option></select>
+        <select id="scope" aria-label="Tiến độ"><option value="all">Toàn bộ</option><option value="mastered">Đã thuộc</option><option value="due">Cần ôn</option></select>
+        <button id="export">Xuất dữ liệu</button>
+      </div>
+      <input type="file" id="file" accept=".json" aria-label="JSON">
+      <button id="import">Nhập dữ liệu</button><p id="profile-status" role="status"></p>
+    </section>
+    <details data-panel="devices" id="study-settings" open hidden>
+      <summary>Học từ vựng</summary>
+      <form id="study-form" class="compact">
+        <label><input id="study-enabled" type="checkbox"> Bật</label>
+        <label for="study-bank" hidden>Bộ từ</label>
+        <select id="study-bank" hidden>
+          <option value="young">Starters – Flyers</option>
+          <option value="b1">B1 Preliminary</option>
+        </select>
+        <p id="study-progress" hidden></p>
+        <button>Lưu</button>
+        <p id="study-feedback" role="status"></p>
+      </form>
+    </details>
+    <dialog id="unpair-confirm" class="confirm" aria-label="Hủy ghép nối">
+      <p>Hủy ghép nối? Lệnh chờ sẽ bị hủy. Có thể dùng lại token.</p>
+      <div class="device-actions">
+        <button type="button" id="unpair-cancel">Quay lại</button>
+        <button type="button" id="unpair-accept" class="danger">Xác nhận gỡ</button>
+      </div>
+    </dialog>
+    <div data-panel="devices" class="status-slot">
+      <p id="pair-feedback" role="status"></p>
+      <output id="device-token" hidden></output>
+    </div>
+    <section data-panel="overview" class="device" aria-label="Trạng thái máy tính bảng">
+      <div><p id="device-name"></p><h2 id="device-state">Chưa có dữ liệu</h2></div>
+      <div class="device-actions">
+        <span id="status" class="badge" role="status">Đang kết nối…</span>
+        <button type="button" id="lock" class="danger">Khóa</button>
+      </div>
+    </section>
+    <dl data-panel="overview" class="device-meta" aria-label="Thông tin thiết bị">
+      <div><dt>Phiên bản</dt><dd id="apk-version">—</dd></div>
+      <div><dt>Chu kỳ</dt><dd id="poll-period">—</dd></div>
+      <div><dt>Kết nối cuối</dt><dd id="last-contact">—</dd></div>
+      <div><dt>Mã thiết bị</dt><dd id="diagnostic-device">—</dd></div>
+    </dl>
+    <div data-panel="overview" class="status-slot">
+      <p class="ack" id="ack" aria-live="polite"></p>
+      <p id="error" role="alert"></p>
+    </div>
+    <section data-panel="overview" class="grant" aria-labelledby="grant-title">
+      <h2 id="grant-title">Thời gian sử dụng</h2>
+      <form id="grant-form">
+        <div class="presets" role="group" aria-label="Thời lượng sử dụng">
+          <button type="button" id="minus" aria-label="−15 phút">−</button>
+          <input type="number" id="minutes" inputmode="numeric" aria-label="Thời gian sử dụng" min="1" max="60" value="30" required>
+          <button type="button" id="plus" aria-label="+15 phút">+</button>
+        </div>
+        <button class="primary" id="send" disabled>Cho phép sử dụng</button>
+      </form>
+    </section>
+    <section data-panel="history" class="history" aria-labelledby="history-title">
+      <div class="heading"><h2 id="history-title">Lịch sử lệnh</h2><p>30 ngày</p></div>
+      <label class="picker-row" for="history-filter">Lọc lịch sử
+        <select id="history-filter"><option value="all">Tất cả</option><option value="selected">Thiết bị hiện tại</option></select>
+      </label>
+      <div class="history-scroll" tabindex="0" aria-label="Danh sách lệnh">
+        <table><thead><tr><th scope="col">Thời điểm</th><th scope="col">Thiết bị</th><th scope="col">Lệnh</th><th scope="col">Kết quả</th></tr></thead>
+        <tbody id="history"></tbody></table>
+      </div>
+      <button type="button" id="more" class="keep-space" hidden>Xem thêm</button>
+    </section>
+    <section data-panel="history" class="history" aria-labelledby="usage-title">
+      <div class="heading"><h2 id="usage-title">Ứng dụng đã dùng</h2><p>Thời lượng ước tính</p></div>
+      <label for="usage-device">Thiết bị đang điều khiển và xem thống kê
+        <select id="usage-device" disabled><option>Chưa có máy</option></select>
+      </label>
+      <div class="history-scroll" tabindex="0" aria-label="Thống kê ứng dụng">
+        <table><thead><tr><th scope="col">Thiết bị · Lượt</th><th scope="col">Ứng dụng</th><th scope="col">Thời lượng</th></tr></thead>
+          <tbody id="usage-history"></tbody></table>
+      </div>
+    </section>
+    <section data-panel="settings" class="appearance">
+      <h2>Giao diện</h2>
+      <label for="ui-theme">Chủ đề</label>
+      <select id="ui-theme"><option value="blue">Soft Blue</option><option value="indigo">Indigo</option><option value="warm">Warm Neutral</option></select>
+      <label for="ui-mode">Chế độ</label>
+      <select id="ui-mode"><option value="system">Theo hệ thống</option><option value="light">Sáng</option><option value="dark">Tối</option></select>
+      <div class="theme-preview"><span class="badge">Xem trước</span><span class="primary">Bắt đầu</span></div>
+    </section>
+    <details data-panel="settings" class="advanced" open>
+      <summary>Nâng cao <span>Google Sheets và cập nhật máy chủ</span></summary>
+      <section class="history" aria-labelledby="webapp-title">
+        <div class="heading">
+          <h2 id="webapp-title">Báo cáo Google Sheets</h2>
+          <p id="webapp-state">Đang kiểm tra…</p>
+        </div>
+        <p id="webapp-last"></p>
+        <p id="sync-progress" role="status"></p>
+        <form id="webapp-form" autocomplete="off">
+          <label for="webapp-url">URL Timer Lock Receiver · Khi lưu, TX3 tự gửi tên máy và lịch sử sử dụng còn lưu</label>
+          <input id="webapp-url" type="url" autocomplete="off" autocapitalize="none" spellcheck="false"
+            required maxlength="512" placeholder="https://script.google.com/macros/s/…/exec">
+          <p>Dán URL nhận của bạn. Mỗi lần thử tạo một dòng TEST trong Errors. Chỉ lưu sau khi Google xác nhận. URL mới dùng chế độ không khóa.</p>
+          <div class="device-actions">
+            <button class="primary" type="submit">Gửi thử và lưu</button>
+            <button type="button" id="webapp-sync" disabled>Đồng bộ thiết bị ngay</button>
+            <button type="button" id="webapp-history" disabled>Đồng bộ lại lịch sử</button>
+            <button type="button" id="webapp-test" disabled>Thử URL đã lưu</button>
+            <button type="button" id="webapp-disable" class="danger" disabled>Tắt gửi</button>
+          </div>
+          <p id="webapp-feedback" role="status"></p>
+        </form>
+      </section>
+      <section class="server-update" aria-labelledby="server-update-title">
+        <div class="heading">
+          <h2 id="server-update-title">Cập nhật máy chủ</h2>
+          <p>Phiên bản: <strong id="server-version">Đang kiểm tra…</strong></p>
+        </div>
+        <button type="button" id="check-server-update">Kiểm tra cập nhật</button>
+        <div class="status-slot"><p id="server-update-status" role="status"></p></div>
+        <button class="primary keep-space" type="button" id="prepare-server-update" hidden>Tải và cài đặt</button>
+        <dialog class="confirm" id="confirm-server-update" aria-label="Cập nhật máy chủ">
+          <p>Máy chủ sẽ khởi động lại. Cài đặt và lịch sử được giữ.</p>
+          <div class="update-actions">
+            <button type="button" id="cancel-server-update">Quay lại</button>
+            <button class="primary" type="button" id="install-server-update">Xác nhận cập nhật</button>
+          </div>
+        </dialog>
+      </section>
+    </details>
+  </div>
+</main>
+<script>
+(() => {
+const now=()=>Math.floor(Date.now()/1000);
+const mk=(id,name,platform,online,stage)=>({id,name,platform,online,stage,paired:true,study_enabled:platform==="android",study_bank:"young",study_progress:{young:{total:1190,seen:120,mastered:32},b1:{total:2809,seen:110,mastered:28}},apk_version:platform==="windows"?"2.3.0":"2.3.90",poll_seconds:15,last_seen:now(),remaining:1240,offered:30,state:"applied",token:"demo-"+id});
+let ds=[mk("fire","Fire HD10","android",true,"running"),mk("lenovo","Lenovo Xiaoxin","android",false,"locked"),mk("poco","Poco X3","android",true,"locked"),mk("pc","Máy tính Windows","windows",true,"locked")];
+let ps=[{id:"a",name:"Bé lớn",bank:"young",devices:["fire"],balance:15,used:20},{id:"b",name:"Bé nhỏ",bank:"young",devices:["lenovo"],balance:5,used:10}];
+let history=[{id:1,device:"fire",name:"Fire HD10",created:now()-600,minutes:30,state:"running"},{id:2,device:"poco",name:"Poco X3",created:now()-3600,minutes:0,state:"locked"}],webapp={enabled:false},update={version:"2.3.91",state:"idle",message:""};
+let seq=10;
+const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json"}});
+const stats=(total,seen)=>({total,seen,unseen:total-seen,weak:Math.floor(seen/4),learning:Math.floor(seen/2),mastered:seen-Math.floor(seen/4)-Math.floor(seen/2),due:Math.floor(seen/5)});
+window.fetch=async (input,opt={})=>{
+const u=new URL(String(input), "https://demo.invalid"), b=JSON.parse(opt.body||"{}"), d=ds.find(x=>x.id===(b.device||u.searchParams.get("device"))), p=ps.find(x=>x.id===b.learner_id);
+const bad=(error="invalid_request")=>reply({error},400);
+switch(u.pathname){
+case "/api/devices": if(opt.method==="POST"){if(!b.name||!b.token||ds.some(x=>x.token===b.token))return bad();const n=mk("demo"+(++seq),b.name,"android",false,"locked");n.paired=false;n.token=b.token;ds.push(n);return reply(n,201);}return reply({devices:ds.map(x=>({...x,learner_id:ps.find(p=>p.devices.includes(x.id))?.id||"",study_bank:ps.find(p=>p.devices.includes(x.id))?.bank||x.study_bank})),webapp});
+case "/api/status":return d?reply({...d,usage:d.id==="fire"?[{source:1,seen:now(),apps:{"YouTube":480000,"Chrome":120000}}]:[],history:history.filter(x=>x.device===d.id)}):bad();
+case "/api/history":return reply({history});
+case "/api/command":if(!d)return bad();d.stage=b.minutes?"waiting":"locked";d.offered=b.minutes;d.state=d.online?"applied":"pending";history.unshift({id:++seq,device:d.id,name:d.name,created:now(),minutes:b.minutes,state:d.online?d.stage:"pending"});return reply({id:seq});
+case "/api/device-name":if(!d||!b.name)return bad();d.name=b.name;return reply(d);
+case "/api/device-token":return d?reply({token:d.token}):bad();
+case "/api/device-unpair":if(!d)return bad();d.paired=false;return reply(d);
+case "/api/study-config":if(!d)return bad();d.study_enabled=b.enabled;return reply(d);
+case "/api/profiles":
+switch(b.action){
+case "list":return reply(ps);
+case "create":if(!b.name?.trim())return bad();const n={id:"p"+(++seq),name:b.name.trim(),bank:"young",devices:[],balance:0,used:0};ps.push(n);return reply({id:n.id});
+case "rename":if(!p||!b.name?.trim())return bad();p.name=b.name.trim();return reply({id:p.id});
+case "assign":if(!d||d.platform==="windows"||(!p&&b.learner_id))return bad();for(const q of ps)q.devices=q.devices.filter(x=>x!==d.id);if(p)p.devices.push(d.id);return reply({id:p?.id||""});
+case "bank":if(!p)return bad();p.bank=b.bank;return reply({id:p.id});
+case "stats":if(!p)return bad();const k=p.id==="a"?1:p.id==="b"?0.5:0;return reply({young:stats(1190,Math.floor(120*k)),b1:stats(2809,Math.floor(110*k)),all:stats(2890,Math.floor(120*k)),starters:stats(442,Math.floor(60*k)),movers:stats(319,Math.floor(35*k)),flyers:stats(429,Math.floor(25*k))});
+case "migrate":if(!d?.online)return bad("device_offline");if(d.stage!=="locked")return bad("device_locked_required");return reply({id:p?.id});
+case "export":return reply(b.format==="JSON"?{schema_version:1,learner:p,events:[]}:{text:"word,meaning\nbook,sách\n"});
+case "preview":return reply({words:2});
+case "import":return reply({id:p?.id});
+default:return bad();}
+case "/api/webapp":webapp={enabled:b.action!=="disable",suffix:"DEMO",tested:now()};return reply(webapp);
+case "/api/update":return reply(update);
+case "/api/update-check":update={version:"2.3.91",state:"available",message:"Bản mô phỏng 2.3.92"};return reply(update);
+case "/api/update-install":update={version:"2.3.92",state:"idle",message:"Đã cập nhật giả lập"};return reply(update);
+default:return bad();}
+};
+})();
+</script><script>"use strict";
+const get = id => document.getElementById(id);
+const custom = get("minutes");
+const send = get("send");
+const lock = get("lock");
+const picker = get("device-picker");
+const filter = get("history-filter");
+const format = new Intl.DateTimeFormat("vi-VN", {
+  day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+});
+const states = {
+  pending: "Chờ kết nối", waiting: "Sẵn sàng",
+  running: "Đang sử dụng", ended: "Hết giờ", locked: "Đã khóa",
+  closed: "Đã kết thúc", replaced: "Đã thay thế",
+  cancelled: "Hủy do khóa", expired: "Hết hạn",
+  unpaired: "Hủy do ngắt ghép"
+};
+let busy = false;
+let connected = false;
+let refreshInProgress = false;
+let revision = 0;
+let history = [];
+let historyLimit = 10;
+let devices = [];
+let deviceId = "";
+let usageSnapshot = null;
+
+function minutesSelected() {
+  return custom.valueAsNumber;
+}
+
+function updateControls() {
+  const value = minutesSelected();
+  custom.classList.add("selected");
+  send.disabled = busy || !connected || !deviceId || !Number.isInteger(value) || value < 1 || value > 60;
+  lock.disabled = busy || !connected || !deviceId;
+  picker.disabled = busy || !devices.length;
+  get("usage-device").disabled = picker.disabled;
+  get("rename-device").hidden = !deviceId;
+  get("device-token-controls").hidden = !deviceId;
+  get("unpair").disabled = busy || !devices.find(device => device.id === deviceId)?.paired;
+  get("unpair-accept").disabled = busy;
+}
+
+function chooseDevice(id) {
+  if (deviceId === id) return;
+  deviceId = id;
+  get("assignment").value = devices.find(d => d.id === id)?.learner_id || "";
+  get("device-detail").textContent = "";
+  get("diagnostic-device").textContent = id || "—";
+  historyLimit = 10;
+  showHistory();
+  hideToken();
+  get("unpair-confirm").close();
+  get("pair-feedback").textContent = "";
+  custom.value = "30";
+  get("status").textContent = "Đang kết nối…";
+  get("device-state").textContent = "Chưa có dữ liệu";
+  get("ack").textContent = "";
+  showUsage([]);
+  for (const id of ["apk-version", "poll-period", "last-contact"]) get(id).textContent = "—";
+  get("rename-name").value = devices.find(device => device.id === id)?.name || "";
+  renderStudySettings(devices.find(device => device.id === id));
+  get("study-feedback").textContent = "";
+}
+
+function renderStudySettings(device) {
+  get("study-enabled").checked = Boolean(device?.study_enabled);
+  const banks = Object.keys(device?.study_progress || {young: {}, b1: {}});
+  get("study-bank").replaceChildren(...banks.map(id => new Option(
+    ({young:"Starters – Flyers", b1:"B1 Preliminary"})[id] || id, id)));
+  get("study-bank").value = device?.study_bank || "young";
+}
+
+function renderStudyProgress(device) {
+  const progress = device?.study_progress;
+  get("study-progress").textContent = ["young", "b1"].map((key, index) => {
+    const stats = progress?.[key];
+    return stats?.total
+      ? "Bộ " + (index + 1) + " · Đã đánh giá " + stats.seen + "/" + stats.total + " · Đã thuộc " + stats.mastered
+      : "Bộ " + (index + 1) + " · Chưa có dữ liệu";
+  }).join(" | ");
+}
+
+function showDevices(next) {
+  if (JSON.stringify(devices) !== JSON.stringify(next)) {
+    const previous = devices.find(device => device.id === deviceId);
+    const studyChanged = device => device?.id !== previous?.id ||
+      device?.study_bank !== previous?.study_bank || device?.study_enabled !== previous?.study_enabled;
+    devices = next;
+    const chosen = next.find(device => device.id === deviceId) || next[0];
+    chooseDevice(chosen?.id || "");
+    picker.replaceChildren();
+    for (const device of devices) picker.add(new Option(device.name, device.id));
+    if (!devices.length) picker.add(new Option("Chưa có thiết bị", ""));
+    picker.value = deviceId;
+    get("usage-device").replaceChildren(...Array.from(picker.options, option => option.cloneNode(true)));
+    get("rename-name").value = chosen?.name || "";
+    if (studyChanged(chosen)) renderStudySettings(chosen);
+  }
+  get("usage-device").value = deviceId;
+  const device = devices.find(row => row.id === deviceId);
+  get("device-name").textContent = device?.name || "";
+  get("device-name").title = device?.name || "";
+  const indicator = get("pair-state");
+  if (!device) {
+    get("study-settings").hidden = true;
+    get("assignment").closest("section").hidden = true;
+  }
+  renderStudyProgress(device);
+  indicator.hidden = !device;
+  indicator.classList.toggle("unpaired", !device?.paired);
+  const label = device?.paired ? "Token đã dùng" : "Token chưa dùng";
+  indicator.setAttribute("aria-label", label);
+  indicator.title = label;
+
+}
+
+function showHistory() {
+  const body = get("history");
+  const entries = filter.value === "selected" ? history.filter(entry => entry.device === deviceId) : history;
+  body.replaceChildren();
+  for (const entry of entries.slice(0, historyLimit)) {
+    const row = body.insertRow();
+    for (const value of [format.format(entry.created * 1000), entry.name,
+      entry.reason === "vocabulary" ? "Thưởng học từ vựng · " + entry.minutes + " phút" :
+        entry.minutes ? "Cho phép " + entry.minutes + " phút" : "Khóa ngay", states[entry.state]]) {
+      const text = document.createElement("span");
+      text.textContent = value;
+      row.insertCell().append(text);
+    }
+  }
+  if (!entries.length) {
+    const cell = body.insertRow().insertCell();
+    cell.colSpan = 4;
+    cell.textContent = "Chưa có lệnh.";
+  }
+  get("more").hidden = entries.length <= historyLimit;
+}
+
+function showUsage(entries, commands = []) {
+  const limits = new Map(commands.map(c => [c.id, c.minutes]));
+  const deviceName = devices.find(d => d.id === deviceId)?.name || "";
+  const snapshot = JSON.stringify([deviceId, deviceName, entries.map(e => [e, limits.get(e.source)])]);
+  if (snapshot === usageSnapshot) return;
+  usageSnapshot = snapshot;
+  const rows = get("usage-history");
+  rows.replaceChildren();
+  for (const entry of entries) {
+    const total = Object.values(entry.apps).reduce((sum, ms) => sum + ms, 0);
+    if (!total) continue;
+    const minutes = limits.get(entry.source);
+    const title = rows.insertRow().insertCell();
+    title.colSpan = 3;
+    const runLabel = deviceName + " · " + (entry.source ? "Lượt #" + entry.source : "Cấp tại máy");
+    title.className = "usage-group";
+    title.textContent = runLabel + " · " +
+      format.format(entry.seen * 1000) + " · Tổng " + Math.floor(total / 60000) + " phút " +
+      Math.floor(total / 1000) % 60 + " giây" + (minutes ? " / " + minutes + " phút được cấp" : "") +
+      (minutes && total > minutes * 60000 ? " · Vượt thời gian cấp, cần kiểm tra" : "");
+    for (const [name, duration] of Object.entries(entry.apps).sort((a, b) => b[1] - a[1])) {
+      const row = rows.insertRow();
+      const seconds = Math.floor(duration / 1000);
+      for (const value of [runLabel,
+        name, Math.floor(seconds / 60) + " phút " + seconds % 60 + " giây"]) {
+        const cell = row.insertCell();
+        const text = document.createElement("span");
+        text.textContent = value;
+        cell.append(text);
+      }
+    }
+  }
+  if (!rows.rows.length) {
+    const cell = rows.insertRow().insertCell();
+    cell.colSpan = 3;
+    cell.textContent = "Chưa có thống kê.";
+  }
+}
+
+function showStatus(status) {
+  const platform = status.platform === "windows" ? "Windows" : "Android";
+  get("study-settings").hidden = !deviceId || platform === "Windows";
+  get("assignment").closest("section").hidden = !deviceId || platform === "Windows";
+  get("apk-version").textContent = status.apk_version ? platform + " " + status.apk_version : "—";
+  showUsage(status.usage || [], status.history);
+  get("poll-period").textContent = status.poll_seconds ? status.poll_seconds + " giây" : "Chưa có dữ liệu";
+  get("last-contact").textContent = status.last_seen != null ? format.format(status.last_seen * 1000) : "Chưa có dữ liệu";
+  get("status").textContent = status.interactive === false
+    ? (status.online ? "Đang nghỉ" : "Lần cuối đang nghỉ")
+    : status.online ? "Trực tuyến" : status.check_connection ? "Cần kiểm tra kết nối"
+    : status.last_seen != null ? "Mất kết nối" : "Chưa có dữ liệu";
+  get("status").classList.toggle("offline", !status.online);
+  let state = "Đã khóa";
+  if (!status.online) state = "Chưa có dữ liệu";
+  else if (status.stage === "waiting") state = status.offered + " phút · Sẵn sàng";
+  else if (status.stage === "running" && status.remaining > 0) {
+    state = Math.floor(status.remaining / 60) + ":" + String(status.remaining % 60).padStart(2, "0") + " còn lại";
+    if (status.paused) state += " · Tạm dừng";
+  }
+  get("device-state").textContent = state;
+  get("device-state").title = state;
+  get("device-detail").textContent = [platform, status.apk_version, get("status").textContent, state].filter(Boolean).join(" · ");
+  const ack = {
+    none: "", pending: "Chờ máy nhận lệnh.", applied: "Máy đã nhận lệnh.",
+    expired: "Đã hủy lệnh sau 30 phút."
+  };
+  const text = ack[status.state] || "";
+  if (get("ack").textContent !== text) get("ack").textContent = text;
+}
+
+const webappForm = get("webapp-form");
+const webappUrl = get("webapp-url");
+const webappFeedback = get("webapp-feedback");
+let webappBusy = false;
+let webappEnabled = false;
+let syncing = false;
+
+function webappError(code) {
+  if (code === "busy") return "Một lần gửi thử đang chạy. Vui lòng đợi.";
+  if (code === "storage_unavailable") return "Không lưu được cấu hình trên TX3.";
+  if (code === "invalid_request") return "Cần URL triển khai Google Apps Script kết thúc bằng /exec.";
+  if (code === "network") return "TX3 không kết nối được Google. Kiểm tra Internet và DNS.";
+  if (code === "rejected") return "Google không xác nhận ghi. Kiểm tra SHEET_ID, ERROR_SECRET, giờ TX3 và phiên bản triển khai.";
+  if (code === "http_404") return "Không tìm thấy Web App. Kiểm tra lại URL triển khai.";
+  if (code.startsWith("http_")) return "Google trả về HTTP " + code.slice(5) + ".";
+  return "Kiểm tra URL của Timer Lock Receiver và quyền truy cập Anyone.";
+}
+
+function webappButtons() {
+  webappForm.querySelectorAll("button,input").forEach(el => { el.disabled = webappBusy; });
+  get("webapp-sync").disabled = get("webapp-history").disabled = syncing || webappBusy || !webappEnabled;
+  get("webapp-test").disabled = get("webapp-disable").disabled = webappBusy || !webappEnabled;
+}
+
+function showWebapp(info) {
+  if (!info) return;
+  webappEnabled = info.enabled;
+  const sync = info.sync;
+  syncing = Boolean(sync?.active);
+  get("sync-progress").textContent = !sync ? "" : [
+    syncing ? "Đang đồng bộ" : sync.skipped ? "Đồng bộ chưa đủ" : "Đã đồng bộ",
+    sync.skipped ? "Chưa gửi được " + sync.skipped + " lượt" : "",
+    "Thiết bị " + sync.devices + "/" + sync.total,
+    "Lượt đã đối chiếu " + sync.runs + "/" + sync.available,
+    sync.completed ? "Lần hoàn tất " + format.format(sync.completed * 1000) : "",
+    sync.error ? "Sẽ thử lại. " + webappError(sync.error) : ""
+  ].filter(Boolean).join(" · ");
+  webappButtons();
+  get("webapp-state").textContent = info.enabled
+    ? "Đang bật · …" + info.suffix + "/exec" + (info.signed ? " · HMAC" : "")
+    : info.invalid ? "Cấu hình cũ không hợp lệ" : "Chưa bật";
+  const lines = [];
+  if (info.tested) lines.push("Gửi thử thành công lúc " + format.format(info.tested * 1000));
+  if (info.last) {
+    const type = info.last.kind === "usage" ? "Thời lượng" : "Báo cáo lỗi";
+    lines.push(type + " · " + format.format(info.last.at * 1000) + " · " +
+      (info.last.error ? webappError(info.last.error) : "Google đã xác nhận"));
+  } else if (info.enabled) lines.push("Chưa gửi báo cáo thật từ khi bật hoặc khởi động lại.");
+  if (info.pending) lines.push("Đang gửi hoặc chờ thử lại.");
+  get("webapp-last").textContent = lines.join(" ");
+}
+
+async function configureWebapp(action) {
+  if (webappBusy) return;
+  if (action === "disable" && !confirm("Ngừng chuyển tiếp và xóa URL đã lưu trên dashboard?")) return;
+  const manual = action === "sync" || action === "history";
+  const url = action === "save" ? webappUrl.value.trim() : "";
+  webappBusy = true;
+  webappButtons();
+  webappFeedback.textContent = manual ? "Đang yêu cầu đồng bộ…" : action === "disable" ? "Đang tắt…" : "Đang gửi thử đến Google…";
+  try {
+    const response = await fetch("/api/webapp", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({action, url}), signal:AbortSignal.timeout(30000)
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      webappFeedback.textContent = webappError(result.error || "response");
+      return;
+    }
+    showWebapp(result);
+    if (manual) {
+      webappFeedback.textContent = "Đã yêu cầu đồng bộ nền. Có thể đóng trang.";
+      return;
+    }
+    if (action !== "test") webappUrl.value = "";
+    webappFeedback.textContent = action === "disable" ? "Đã tắt chuyển tiếp." :
+      action === "save" ? "Đã ghi dòng TEST và lưu URL. Không cần khởi động lại." :
+      "Google đã xác nhận. Xem dòng TEST trong trang Errors.";
+  } catch {
+    webappFeedback.textContent = "Chưa nhận được phản hồi từ TX3. Kiểm tra lại trạng thái.";
+  } finally {
+    webappBusy = false;
+    webappButtons();
+  }
+}
+webappForm.onsubmit = event => { event.preventDefault(); configureWebapp("save"); };
+get("webapp-sync").onclick = () => configureWebapp("sync");
+get("webapp-history").onclick = () => configureWebapp("history");
+get("webapp-test").onclick = () => configureWebapp("test");
+get("webapp-disable").onclick = () => configureWebapp("disable");
+
+async function refresh() {
+  if (busy || refreshInProgress) return;
+  refreshInProgress = true;
+  const version = revision;
+  try {
+    const options = { cache: "no-store", signal: AbortSignal.timeout(4000) };
+    const list = await fetch("/api/devices", options);
+    if (!list.ok) throw new Error();
+    const result = await list.json();
+    if (version !== revision) return;
+    showDevices(result.devices);
+    if (!webappBusy) showWebapp(result.webapp);
+    const wasConnected = connected;
+    connected = true;
+    if (!wasConnected) get("error").textContent = "";
+    if (!deviceId) {
+      get("status").textContent = "Chưa có thiết bị";
+      return;
+    }
+    const [response, log] = await Promise.all([
+      fetch("/api/status?device=" + encodeURIComponent(deviceId), options),
+      fetch("/api/history", options)
+    ]);
+    if (!response.ok) throw new Error();
+    const status = await response.json();
+    if (version === revision) showStatus(status);
+    if (log.ok) {
+      const result = await log.json();
+      if (version === revision && JSON.stringify(history) !== JSON.stringify(result.history)) {
+        history = result.history;
+        showHistory();
+      }
+    }
+  } catch {
+    if (version !== revision) return;
+    connected = false;
+    get("status").textContent = "Mất kết nối";
+    get("status").classList.add("offline");
+    get("device-state").textContent = "Chưa có dữ liệu";
+  } finally {
+    refreshInProgress = false;
+    updateControls();
+  }
+}
+
+async function command(minutes) {
+  if (busy || !connected || !deviceId) return;
+  busy = true;
+  revision++;
+  updateControls();
+  get("error").textContent = "";
+  try {
+    const response = await fetch("/api/command", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ minutes, device: deviceId }), signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) throw new Error();
+    get("ack").textContent = "Chờ máy nhận lệnh.";
+  } catch {
+    get("error").textContent = "Chưa rõ lệnh đã lưu. Kiểm tra trước khi gửi lại.";
+  } finally {
+    busy = false;
+    updateControls();
+    refresh();
+  }
+}
+
+async function manage(path, body, creating) {
+  if (busy) return;
+  busy = true;
+  revision++;
+  updateControls();
+  const feedback = get("device-feedback");
+  try {
+    const response = await fetch(path, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body), signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) {
+      feedback.textContent = response.status === 400
+        ? "Tên hoặc token sai hay đã dùng."
+        : "Chưa lưu được thay đổi.";
+      return;
+    }
+    const device = await response.json();
+    if (creating) {
+      showDevices([...devices, device]);
+      chooseDevice(device.id);
+      picker.value = deviceId;
+      get("usage-device").value = deviceId;
+      get("add-device").reset();
+      setInputVisible(false);
+      feedback.textContent = "Đã tạo máy. Nhập token vào Timer Lock trên thiết bị.";
+    } else {
+      showDevices(devices.map(row => row.id === device.id ? device : row));
+      feedback.textContent = "Đã lưu tên.";
+    }
+  } catch {
+    feedback.textContent = "Chưa có xác nhận lưu.";
+  } finally {
+    busy = false;
+    updateControls();
+    refresh();
+  }
+}
+
+function hideToken() {
+  get("device-token").textContent = "";
+  get("device-token").hidden = true;
+  get("view-token").textContent = "Xem token";
+  get("view-token").setAttribute("aria-expanded", "false");
+}
+
+function setInputVisible(visible) {
+  get("new-token").type = visible ? "text" : "password";
+  get("toggle-token").textContent = visible ? "Ẩn" : "Hiện";
+  get("toggle-token").setAttribute("aria-pressed", String(visible));
+}
+
+get("toggle-token").addEventListener("click", () => setInputVisible(get("new-token").type === "password"));
+get("reload").addEventListener("click", refresh);
+filter.addEventListener("change", () => { historyLimit = 10; showHistory(); });
+get("view-token").addEventListener("click", async () => {
+  if (!get("device-token").hidden) { hideToken(); return; }
+  const target = deviceId;
+  if (!target) return;
+  try {
+    const response = await fetch("/api/device-token", {method: "POST",
+      headers: {"Content-Type": "application/json"}, body: JSON.stringify({device: target})});
+    if (!response.ok) throw new Error();
+    const result = await response.json();
+    if (target !== deviceId) return;
+    get("device-token").textContent = result.token;
+    get("device-token").hidden = false;
+    get("view-token").textContent = "Ẩn token";
+    get("view-token").setAttribute("aria-expanded", "true");
+  } catch {
+    if (target === deviceId) get("pair-feedback").textContent = "Không lấy được token.";
+  }
+});
+get("unpair").addEventListener("click", () => { get("unpair-confirm").showModal(); });
+get("unpair-cancel").addEventListener("click", () => { get("unpair-confirm").close(); });
+get("unpair-accept").addEventListener("click", async () => {
+  if (busy || !deviceId) return;
+  busy = true;
+  revision++;
+  updateControls();
+  try {
+    const response = await fetch("/api/device-unpair", {method: "POST",
+      headers: {"Content-Type": "application/json"}, body: JSON.stringify({device: deviceId}),
+      signal: AbortSignal.timeout(8000)});
+    if (!response.ok) throw new Error();
+    const device = await response.json();
+    showDevices(devices.map(row => row.id === device.id ? device : row));
+    get("unpair-confirm").close();
+    get("pair-feedback").textContent = "Đã gỡ kết nối. Token dùng lại được.";
+  } catch {
+    get("pair-feedback").textContent = "Chưa xác nhận gỡ kết nối.";
+  } finally {
+    busy = false;
+    updateControls();
+    refresh();
+  }
+});
+
+get("usage-device").addEventListener("change", event => {
+  picker.value = event.target.value;
+  picker.dispatchEvent(new Event("change"));
+});
+get("study-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!deviceId || busy) return;
+  const device = deviceId;
+  const enabled = get("study-enabled").checked;
+  const bank = get("study-bank").value;
+  const feedback = get("study-feedback");
+  busy = true;
+  try {
+    const response = await fetch("/api/study-config", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({device, enabled, bank}), signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) throw new Error();
+    feedback.textContent = "Đã lưu";
+  } catch {
+    feedback.textContent = "Không lưu được";
+  } finally {
+    busy = false;
+    refresh();
+  }
+});
+picker.addEventListener("change", () => {
+  revision++;
+  chooseDevice(picker.value);
+  renderAssignment();
+  showDevices(devices);
+  updateControls();
+  refresh();
+});
+get("add-device").addEventListener("submit", event => {
+  event.preventDefault();
+  manage("/api/devices", {name: get("new-name").value, token: get("new-token").value}, true);
+});
+get("rename-device").addEventListener("submit", event => {
+  event.preventDefault();
+  if (deviceId) manage("/api/device-name", {device: deviceId, name: get("rename-name").value}, false);
+});
+
+for (const [id, step] of [["minus", -15], ["plus", 15]]) {
+  get(id).onclick = () => {
+    custom.value = Math.max(1, Math.min(60, (Number.isInteger(custom.valueAsNumber) ? custom.valueAsNumber : 30) + step));
+    updateControls();
+  };
+}
+custom.addEventListener("input", updateControls);
+get("grant-form").addEventListener("submit", event => {
+  event.preventDefault();
+  if (!send.disabled) command(minutesSelected());
+});
+lock.addEventListener("click", () => command(0));
+get("more").addEventListener("click", () => { historyLimit += 10; showHistory(); });
+showHistory();
+updateControls();
+refresh();
+setInterval(refresh, 3000);
+
+const updateCheck = get("check-server-update");
+const updatePrepare = get("prepare-server-update");
+const updateDialog = get("confirm-server-update");
+const updateInstall = get("install-server-update");
+const updateStatus = get("server-update-status");
+let updateBusy = false;
+let updateRequest = false;
+
+function showUpdate(result) {
+  get("server-version").textContent = result.version || "—";
+  updateBusy = result.state === "working";
+  updateCheck.disabled = updateBusy || result.state === "disabled";
+  updatePrepare.hidden = result.state !== "available";
+  updateStatus.textContent = result.state === "disabled"
+    ? "Chưa cấu hình khóa xác minh cập nhật."
+    : (result.message || "");
+}
+
+async function refreshUpdate() {
+  if (updateRequest) return;
+  updateRequest = true;
+  try {
+    const response = await fetch("/api/update", { cache: "no-store", signal: AbortSignal.timeout(4000) });
+    if (!response.ok) throw new Error();
+    showUpdate(await response.json());
+  } catch {
+    get("server-version").textContent = "Chưa xác định";
+    updateStatus.textContent = updateBusy ? "Đang chờ máy chủ khởi động lại…" : "Chưa đọc được trạng thái cập nhật.";
+  } finally {
+    updateRequest = false;
+  }
+}
+
+async function submitUpdate(action) {
+  if (updateBusy || updateRequest) return;
+  updateRequest = true;
+  updateCheck.disabled = true;
+  updatePrepare.hidden = true;
+  updateStatus.textContent = "Đang gửi yêu cầu…";
+  try {
+    const response = await fetch("/api/update-" + action, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: "{}", signal: AbortSignal.timeout(4000)
+    });
+    const result = await response.json();
+    if (!result.state) throw new Error();
+    showUpdate(result);
+  } catch {
+    updateStatus.textContent = "Chưa xác nhận yêu cầu cập nhật.";
+    updateCheck.disabled = false;
+  } finally {
+    updateRequest = false;
+  }
+}
+
+updateCheck.addEventListener("click", () => submitUpdate("check"));
+updatePrepare.addEventListener("click", () => updateDialog.showModal());
+get("cancel-server-update").addEventListener("click", () => updateDialog.close());
+updateInstall.addEventListener("click", () => {
+  updateDialog.close();
+  submitUpdate("install");
+});
+refreshUpdate();
+setInterval(refreshUpdate, 3000);
+
+// Presentation only: keep existing nodes, handlers and polling intact.
+(() => {
+  const themes = ["blue", "indigo", "warm"], modes = ["system", "light", "dark"];
+  const theme = get("ui-theme"), mode = get("ui-mode");
+  function read(key, allowed, fallback) {
+    try { const value = localStorage.getItem(key); return allowed.includes(value) ? value : fallback; }
+    catch { return fallback; }
+  }
+  function apply() {
+    document.body.dataset.theme = theme.value;
+    document.body.dataset.mode = mode.value;
+    try { localStorage.setItem("rtl.theme", theme.value); localStorage.setItem("rtl.mode", mode.value); } catch {}
+  }
+  theme.value = read("rtl.theme", themes, "blue");
+  mode.value = read("rtl.mode", modes, "system");
+  theme.addEventListener("change", apply);
+  mode.addEventListener("change", apply);
+  apply();
+  const buttons = [...document.querySelectorAll("[data-page]")];
+  const panels = [...document.querySelectorAll("[data-panel]")];
+  function show(page) {
+    for (const button of buttons) {
+      if (button.dataset.page === page) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    }
+    for (const panel of panels) panel.classList.toggle("page-inactive", panel.dataset.panel !== page);
+    if (page !== "devices") hideToken();
+    document.querySelector(".command-header").hidden = page === "settings" || page === "history" || page === "learning";
+    if (page === "devices" || page === "learning") loadProfiles().catch(() => {
+      get(page === "devices" ? "assigned" : "profile-status").textContent = "Mất kết nối";
+    });
+  }
+  buttons.forEach(button => button.addEventListener("click", () => show(button.dataset.page)));
+  show("overview");
+})();
+
+const learner = get("learner"), assignment = get("assignment");
+let profiles = [];
+let profileRevision = 0;
+async function profileRequest(action, fields = {}) {
+  const response = await fetch("/api/profiles", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({action, ...fields}), signal: AbortSignal.timeout(15000)
+  });
+  const result = await response.json();
+  if (!response.ok) throw Error(result.error || "invalid_request");
+  return result;
+}
+
+async function renderProfile() {
+  const p = profiles.find(row => row.id === learner.value);
+  get("stats").replaceChildren();
+  get("wallet").textContent = p ? [
+    "Khả dụng " + p.balance + " phút", "Hôm nay " + p.used + "/30 phút"
+  ].join(" · ") : "Chưa có dữ liệu";
+  get("profile-devices").textContent = p?.devices.map(id => devices.find(d => d.id === id)?.name || id).join(" · ") || "Chưa có thiết bị";
+  get("profile-bank").disabled = get("save-bank").disabled = !p;
+  get("profile-bank").value = p?.bank || "young";
+  if (!p) return;
+  const stats = await profileRequest("stats", {learner_id:p.id});
+  if (p.id !== learner.value) return;
+  const labels = {all:"Toàn bộ", young:"Starters – Flyers", b1:"B1 Preliminary",
+    starters:"Starters", movers:"Movers", flyers:"Flyers"};
+  get("stats").replaceChildren();
+  for (const [key, row] of Object.entries(stats)) {
+    const tr = get("stats").insertRow();
+    tr.insertCell().textContent = labels[key] || key;
+    for (const field of ["total","seen","unseen","weak","learning","mastered","due"])
+      tr.insertCell().textContent = row[field];
+  }
+}
+
+async function loadProfiles(preferred) {
+  const request = ++profileRevision;
+  assignment.disabled = learner.disabled = true;
+  let rows;
+  try {
+    rows = await profileRequest("list");
+  } finally {
+    if (request === profileRevision) {
+      learner.disabled = false;
+      assignment.disabled = false;
+    }
+  }
+  if (request !== profileRevision) return;
+  profiles = rows;
+  const selected = learner.value;
+  const current = profiles.find(p => p.devices.includes(deviceId))?.id;
+  for (const node of [assignment, learner]) {
+    node.replaceChildren(...profiles.map(p => new Option(p.name, p.id)));
+    node.value = node === learner ? (profiles.some(p => p.id === preferred) ? preferred : profiles.some(p => p.id === selected) ? selected : profiles[0]?.id || "") : current || "";
+  }
+  assignment.add(new Option("Chưa có dữ liệu", ""), 0);
+  assignment.value = current || "";
+  renderAssignment();
+  await renderProfile();
+}
+learner.onchange = () => renderProfile().catch(() => get("profile-status").textContent = "Mất kết nối");
+for (const action of ["create","rename","assign","migrate","export","import"]) {
+  const button = get(action);
+  button.onclick = async () => {
+    const deviceAction = ["assign","migrate"].includes(action);
+    if (deviceAction ? assignment.disabled : learner.disabled) return;
+    const feedback = get(deviceAction ? "assigned" : "profile-status");
+    const learner_id = (deviceAction ? assignment : learner).value;
+    const target = profiles.find(p => p.id === learner_id)?.name;
+    const fields = {learner_id, device:deviceId, name:get("learner-name").value};
+    button.disabled = true;
+    feedback.textContent = "";
+    try {
+      if (action === "export") {
+        const format = get("format").value;
+        const result = await profileRequest(action, {...fields, format, scope:get("scope").value});
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([format === "JSON" ? JSON.stringify(result) : result.text]));
+        link.download = "learning." + format.toLowerCase();
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        return;
+      }
+      if (action === "import") {
+        const file = get("file").files[0];
+        if (!file || file.size > 8380000) throw Error();
+        fields.data = JSON.parse(await file.text());
+        const preview = await profileRequest("preview", fields);
+        if (!confirm("Nhập dữ liệu · " + target + "\nTổng số từ · " + preview.words)) return;
+        fields.confirm = true;
+      }
+      if (action === "assign" && !confirm("Gán thiết bị · " + picker.selectedOptions[0].text + " → " +
+          (target || "Chưa có dữ liệu"))) return;
+      if (action === "migrate") {
+        if (!confirm("Nhập dữ liệu · " + picker.selectedOptions[0].text + " → " + target)) return;
+        fields.confirm = true;
+      }
+      const result = await profileRequest(action, fields);
+      if (action === "assign") await refresh();
+      await loadProfiles(deviceAction ? undefined : result.id || learner_id);
+      feedback.textContent = "Đã lưu";
+    } catch (error) {
+      feedback.textContent = ({device_pending:"Chờ máy nhận lệnh",device_locked_required:"Cần khóa thiết bị",device_offline:"Mất kết nối",storage_unavailable:"Không lưu được dữ liệu",device_not_found:"Chưa có thiết bị"})[error.message] || "Không lưu được";
+    } finally {
+      button.disabled = false;
+    }
+  };
+}
+
+function renderAssignment() {
+  const p = profiles.find(row => row.devices.includes(deviceId));
+  get("current-profile").textContent = "Hồ sơ hiện tại: " + (p?.name || "Chưa có dữ liệu");
+}
+get("save-bank").onclick = async () => {
+  const id = learner.value, button = get("save-bank");
+  button.disabled = true;
+  try {
+    await profileRequest("bank", {learner_id:id, bank:get("profile-bank").value});
+    await loadProfiles(id);
+    get("profile-status").textContent = "Đã lưu";
+  } catch { get("profile-status").textContent = "Không lưu được"; }
+  finally { button.disabled = !learner.value; }
+};
+</script>
