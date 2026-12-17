@@ -5,7 +5,7 @@ permissions:
   contents: write
 jobs:
   android:
-    if: github.ref == 'refs/heads/task/RTL-UNIFIED-UI-FINALIZATION-01'
+    if: github.ref == 'refs/heads/rc'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: release-signing
@@ -43,7 +43,7 @@ jobs:
         run: |
           gh release create android-v2.3.90 delivery/timer-lock-android-v2.3.90.apk delivery/android-signing-public.pem --target "$GITHUB_SHA" --latest=false --title "Android 2.3.90 (RC1)" --notes "Bản thử nghiệm RC1. Chỉ cập nhật thủ công trên thiết bị thử nghiệm."
   server:
-    if: github.ref == 'refs/heads/task/RTL-UNIFIED-UI-FINALIZATION-01'
+    if: github.ref == 'refs/heads/rc'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: release-signing
