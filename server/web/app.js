@@ -9,8 +9,8 @@ const format = new Intl.DateTimeFormat("vi-VN", {
   day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
 });
 const states = {
-  pending: "Chờ kết nối", waiting: "Chờ bắt đầu",
-  running: "Đang dùng", ended: "Đã hết giờ", locked: "Đã khóa",
+  pending: "Chờ kết nối", waiting: "Sẵn sàng",
+  running: "Đang sử dụng", ended: "Hết giờ", locked: "Đã khóa",
   closed: "Đã kết thúc", replaced: "Đã thay thế",
   cancelled: "Hủy do khóa", expired: "Hết hạn",
   unpaired: "Hủy do ngắt ghép"
@@ -54,7 +54,7 @@ function chooseDevice(id) {
   get("pair-feedback").textContent = "";
   custom.value = "30";
   get("status").textContent = "Đang kết nối…";
-  get("device-state").textContent = "Chưa có trạng thái";
+  get("device-state").textContent = "Chưa có dữ liệu";
   get("ack").textContent = "";
   showUsage([]);
   for (const id of ["apk-version", "poll-period", "last-contact"]) get(id).textContent = "—";
@@ -76,7 +76,7 @@ function renderStudyProgress(device) {
   get("study-progress").textContent = ["young", "b1"].map((key, index) => {
     const stats = progress?.[key];
     return stats?.total
-      ? "Bộ " + (index + 1) + " · Đã học " + stats.seen + "/" + stats.total + " · Nhớ tốt " + stats.mastered
+      ? "Bộ " + (index + 1) + " · Đã đánh giá " + stats.seen + "/" + stats.total + " · Đã thuộc " + stats.mastered
       : "Bộ " + (index + 1) + " · Chưa có dữ liệu";
   }).join(" | ");
 }
@@ -91,7 +91,7 @@ function showDevices(next) {
     chooseDevice(chosen?.id || "");
     picker.replaceChildren();
     for (const device of devices) picker.add(new Option(device.name, device.id));
-    if (!devices.length) picker.add(new Option("Chưa có máy", ""));
+    if (!devices.length) picker.add(new Option("Chưa có thiết bị", ""));
     picker.value = deviceId;
     get("usage-device").replaceChildren(...Array.from(picker.options, option => option.cloneNode(true)));
     get("rename-name").value = chosen?.name || "";
@@ -102,7 +102,10 @@ function showDevices(next) {
   get("device-name").textContent = device?.name || "";
   get("device-name").title = device?.name || "";
   const indicator = get("pair-state");
-  get("study-settings").hidden = !device;
+  if (!device) {
+    get("study-settings").hidden = true;
+    get("assignment").closest("section").hidden = true;
+  }
   renderStudyProgress(device);
   indicator.hidden = !device;
   indicator.classList.toggle("unpaired", !device?.paired);
@@ -175,18 +178,20 @@ function showUsage(entries, commands = []) {
 
 function showStatus(status) {
   const platform = status.platform === "windows" ? "Windows" : "Android";
+  get("study-settings").hidden = !deviceId || platform === "Windows";
+  get("assignment").closest("section").hidden = !deviceId || platform === "Windows";
   get("apk-version").textContent = status.apk_version ? platform + " " + status.apk_version : "—";
   showUsage(status.usage || [], status.history);
-  get("poll-period").textContent = status.poll_seconds ? status.poll_seconds + " giây" : "Chưa báo cáo";
-  get("last-contact").textContent = status.last_seen != null ? format.format(status.last_seen * 1000) : "Chưa liên lạc";
+  get("poll-period").textContent = status.poll_seconds ? status.poll_seconds + " giây" : "Chưa có dữ liệu";
+  get("last-contact").textContent = status.last_seen != null ? format.format(status.last_seen * 1000) : "Chưa có dữ liệu";
   get("status").textContent = status.interactive === false
     ? (status.online ? "Đang nghỉ" : "Lần cuối đang nghỉ")
-    : status.online ? "Đang kết nối" : status.check_connection ? "Cần kiểm tra kết nối"
-    : status.last_seen != null ? "Mất liên lạc" : "Chưa liên lạc";
+    : status.online ? "Trực tuyến" : status.check_connection ? "Cần kiểm tra kết nối"
+    : status.last_seen != null ? "Mất kết nối" : "Chưa có dữ liệu";
   get("status").classList.toggle("offline", !status.online);
-  let state = "Máy đang khóa";
-  if (!status.online) state = "Chưa có trạng thái";
-  else if (status.stage === "waiting") state = status.offered + " phút · Chờ bắt đầu";
+  let state = "Đã khóa";
+  if (!status.online) state = "Chưa có dữ liệu";
+  else if (status.stage === "waiting") state = status.offered + " phút · Sẵn sàng";
   else if (status.stage === "running" && status.remaining > 0) {
     state = Math.floor(status.remaining / 60) + ":" + String(status.remaining % 60).padStart(2, "0") + " còn lại";
     if (status.paused) state += " · Tạm dừng";
@@ -331,7 +336,7 @@ async function refresh() {
     connected = false;
     get("status").textContent = "Mất kết nối";
     get("status").classList.add("offline");
-    get("device-state").textContent = "Chưa có trạng thái";
+    get("device-state").textContent = "Chưa có dữ liệu";
   } finally {
     refreshInProgress = false;
     updateControls();
@@ -626,6 +631,7 @@ setInterval(refreshUpdate, 3000);
 
 const learner = get("learner"), assignment = get("assignment");
 let profiles = [];
+let profileRevision = 0;
 async function profileRequest(action, fields = {}) {
   const response = await fetch("/api/profiles", {
     method: "POST", headers: {"Content-Type": "application/json"},
@@ -657,7 +663,19 @@ async function renderProfile() {
 }
 
 async function loadProfiles(preferred) {
-  profiles = await profileRequest("list");
+  const request = ++profileRevision;
+  assignment.disabled = learner.disabled = true;
+  let rows;
+  try {
+    rows = await profileRequest("list");
+  } finally {
+    if (request === profileRevision) {
+      learner.disabled = false;
+      assignment.disabled = false;
+    }
+  }
+  if (request !== profileRevision) return;
+  profiles = rows;
   const current = profiles.find(p => p.devices.includes(deviceId))?.id;
   for (const node of [assignment, learner]) {
     node.replaceChildren(...profiles.map(p => new Option(p.name, p.id)));
@@ -672,6 +690,7 @@ for (const action of ["create","rename","assign","migrate","export","import"]) {
   const button = get(action);
   button.onclick = async () => {
     const deviceAction = ["assign","migrate"].includes(action);
+    if (deviceAction ? assignment.disabled : learner.disabled) return;
     const feedback = get(deviceAction ? "assigned" : "profile-status");
     const learner_id = (deviceAction ? assignment : learner).value;
     const target = profiles.find(p => p.id === learner_id)?.name;
