@@ -84,7 +84,7 @@ class ParentActivity : Activity() {
         while (parent is View && parent !is ScrollView) parent = (parent as View).parent
         (parent as? ScrollView)?.scrollTo(0, 0)
     }
-    private val presetsMinutes = listOf(5, 15, 30, 60)
+
     private lateinit var sessionInfo: TextView
     private lateinit var ring: android.widget.ProgressBar
     private lateinit var daily: LinearLayout
@@ -227,7 +227,7 @@ class ParentActivity : Activity() {
         window.navigationBarColor = surface
         destination = intent.getStringExtra(DESTINATION).takeIf { it == GRANT || it == STUDY } ?: SETTINGS
         if (destination == STUDY) {
-            showStudy()
+            studyHome()
             return
         }
         if (!intent.hasExtra(DESTINATION) && (LockService.active?.countdownMillis() ?: 0L) > 0L)
@@ -235,13 +235,13 @@ class ParentActivity : Activity() {
         else authenticate()
     }
 
-    private val studyAnswers = org.json.JSONArray()
+    private var studyAnswers = org.json.JSONArray()
     private var studyLesson: org.json.JSONObject? = null
     private val studyHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
     private fun studyCall(action: String, payload: org.json.JSONObject, done: (org.json.JSONObject) -> Unit) {
         render("Học từ vựng", 400)
-        label("Đang liên lạc với TX3…")
+        label("Đang tải…")
         button("Quay lại") { finish() }
         worker.execute {
             val result = runCatching { studyRequest(action, payload) }
@@ -257,10 +257,63 @@ class ParentActivity : Activity() {
         }
     }
 
+    private var speech: android.speech.tts.TextToSpeech? = null
+
+    private fun studyHome() {
+        studyCall("wallet", org.json.JSONObject()) { data ->
+            render("Học từ vựng", 420)
+            if (data.has("learner_id")) {
+                walletControls(data)
+                button("Học từ vựng", true) { showStudy() }
+            } else label(data.optString("message"))
+            button("Quay lại") { finish() }
+        }
+    }
+
+    private fun walletControls(data: org.json.JSONObject) {
+        val maximum = data.optInt("balance")
+        label("Hôm nay · ${data.optInt("used")}/30 phút")
+        label("Khả dụng · $maximum phút")
+        if (maximum < 5) return
+        var minutes = maximum
+        val row = LinearLayout(this).apply { gravity = Gravity.CENTER }
+        layout.addView(row)
+        val amount = textLabel("$minutes phút", 20f, true).apply { gravity = Gravity.CENTER }
+        fun step(delta: Int) = actionButton(if (delta < 0) "−" else "+") {
+            minutes = (minutes + delta).coerceIn(5, maximum)
+            amount.text = "$minutes phút"
+        }.apply { contentDescription = if (delta < 0) "−5 phút" else "+5 phút" }
+        row.addView(step(-5), dp(60), dp(54))
+        row.addView(amount, LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(step(5), dp(60), dp(54))
+        button("Bắt đầu", true) {
+            val payload = org.json.JSONObject().put("minutes", minutes)
+                .put("learner_id", data.getString("learner_id"))
+                .put("request_id", java.util.UUID.randomUUID().toString().replace("-", ""))
+            studyCall("consume", payload) { result ->
+                if (result.has("command_id")) {
+                    LockService.active?.requestPoll()
+                    finish()
+                } else {
+                    render("Học từ vựng", 420)
+                    label(result.optString("message"))
+                    button("Thử lại") { studyHome() }
+                }
+            }
+        }
+    }
+
     private fun showStudy() {
         studyCall("start", org.json.JSONObject()) { result ->
             if (result.has("questions")) {
+                studyAnswers = org.json.JSONArray()
                 studyLesson = result
+                if (speech == null) speech = runCatching {
+                    android.speech.tts.TextToSpeech(applicationContext) { status ->
+                        if (status == android.speech.tts.TextToSpeech.SUCCESS)
+                            speech?.language = java.util.Locale.US
+                    }
+                }.getOrNull()
                 showStudyQuestion()
             } else {
                 render("Học từ vựng", 400)
@@ -276,24 +329,24 @@ class ParentActivity : Activity() {
         studyCall("submit", payload) { result ->
             render("Kết quả", 400)
             if (result.has("score")) {
-                label("Đúng ${result.getInt("score")}/10 câu", 24f, true)
+                label("${result.getInt("score")}/10", 26f, true)
                 val reward = result.getInt("reward")
-                label("Đã nhận ${result.getInt("used")}/30 phút hôm nay")
-                if (reward > 0) {
-                    label("Bạn nhận được $reward phút. Bấm Bắt đầu khi máy nhận lượt.")
-                    LockService.active?.requestPoll()
-                } else if (result.getInt("used") >= 30) {
-                    label("Đã đạt hạn mức hôm nay.")
-                }
+                if (reward > 0) label("+$reward phút", 22f, true)
+                else label(if (result.getInt("used") >= 30) "Đạt giới hạn ngày" else "Cần 8/10")
+                walletControls(result)
+                button("Học tiếp") { showStudy() }
             }
             if (result.has("message")) label(result.getString("message"))
             result.optJSONObject("review")?.let { review ->
-                if (review.length() > 0) label("Nghĩa tiếng Việt", 18f, true)
+                if (review.length() > 0) label("Nghĩa", 18f, true)
                 review.keys().asSequence().sorted().forEach { word ->
-                    label("$word · ${review.getString(word)}")
+                    val pos = result.optJSONObject("pos")?.optString(word).orEmpty()
+                    button(listOf(word, pos, review.getString(word)).filter { it.isNotBlank() }.joinToString(" · ")) {
+                        speech?.speak(word, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, word)
+                    }
                 }
             }
-            button("Về màn hình khóa", true) { finish() }
+            button("Đóng", true) { finish() }
         }
     }
 
@@ -347,7 +400,7 @@ class ParentActivity : Activity() {
         val question = lesson.getJSONArray("questions").getJSONObject(index)
         val kind = question.getString("kind")
         render("Học từ vựng", 400)
-        label("Câu ${index + 1}/10", 16f, true)
+        label("${index + 1}/10", 16f, true)
         val image = question.optString("image")
         fun caption(path: String) = question.optJSONObject("captions")?.optString(path).orEmpty()
         fun showHint() {
@@ -383,31 +436,31 @@ class ParentActivity : Activity() {
         }
         when (kind) {
             "word_image", "image_word" -> {
-                label(if (kind == "word_image") "Chọn hình đúng" else "Chọn từ đúng")
+                label(if (kind == "word_image") "Chọn hình" else "Chọn từ")
                 if (kind == "word_image") label(question.getString("word"), 34f, true).gravity = Gravity.CENTER
                 else studyImage(image, "Hình cần chọn từ", caption(image))
                 options(question.getJSONArray("options")) { _, value -> submit(value) }
             }
             "missing" -> {
-                label("Điền chữ còn thiếu")
+                label("Điền chữ")
                 showHint()
                 label(question.getString("word"), 32f, true).gravity = Gravity.CENTER
                 input(1)
             }
             "recall" -> {
-                label("Nhìn và ghi nhớ từ")
+                label("Ghi nhớ")
                 showHint()
                 val word = label(question.getString("word"), 26f, true)
                 val page = layout
                 studyHandler.postDelayed({
                     if (!isFinishing && !isDestroyed && layout === page && !answered) {
-                        word.text = "Gõ lại từ vừa xem"
+                        word.text = "Nhập từ"
                         input(24)
                     }
                 }, 3500L)
             }
             "letters" -> {
-                label("Xếp các chữ thành từ")
+                label("Xếp chữ")
                 showHint()
                 val output = label("", 22f, true)
                 val letters = question.getString("word")
@@ -435,7 +488,7 @@ class ParentActivity : Activity() {
                 button("Xác nhận", true) { if (value.length == letters.length) submit(value.toString()) }
             }
             "pairs" -> {
-                label("Lật thẻ rồi ghép từng từ với hình")
+                label("Ghép cặp")
                 val words = question.getJSONArray("words")
                 val images = question.getJSONArray("options")
                 val matched = mutableListOf<String>()
@@ -461,8 +514,8 @@ class ParentActivity : Activity() {
                 }
             }
         }
-        button("Bỏ qua câu") { submit("") }
-        button("Về màn hình khóa") { finish() }
+        button("Chưa biết") { submit("") }
+        button("Đóng") { finish() }
     }
 
     override fun onResume() {
@@ -500,6 +553,9 @@ class ParentActivity : Activity() {
     }
 
     override fun onDestroy() {
+        studyHandler.removeCallbacksAndMessages(null)
+        speech?.shutdown()
+        speech = null
         authDialog?.dismiss()
         authDialog = null
         worker.shutdownNow()
@@ -644,7 +700,7 @@ class ParentActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             addView(appLogoView(52))
-            addView(textLabel("Mã xác nhận", 28f, true).apply {
+            addView(textLabel("Mã quản lý", 28f, true).apply {
                 setPadding(dp(12), 0, 0, 0)
             })
         }
@@ -720,7 +776,7 @@ class ParentActivity : Activity() {
                         }
                     } else {
                         retryAt = SystemClock.elapsedRealtime() + 30_000L
-                        status.text = "Mã xác nhận sai. Chờ 30 giây để thử lại."
+                        status.text = "Mã quản lý sai. Chờ 30 giây để thử lại."
                         credential.requestFocus()
                     }
                 }
@@ -796,48 +852,29 @@ class ParentActivity : Activity() {
     }
 
     private fun showGrant(fromSettings: Boolean = false) {
-        render("Cài đặt thời gian sử dụng", 420)
-        val row = LinearLayout(this)
+        render("Cho phép sử dụng", 420)
+        val row = LinearLayout(this).apply { gravity = Gravity.CENTER }
         layout.addView(row)
         val number = textInput(InputType.TYPE_CLASS_NUMBER).apply {
-            hint = "Tùy chỉnh"
-            contentDescription = "Số phút tùy chỉnh"
+            contentDescription = "Thời gian sử dụng"
             gravity = Gravity.CENTER
-            setPadding(dp(3), 0, dp(3), 0)
-            filters = arrayOf(InputFilter.LengthFilter(4))
+            setText("30")
         }
-        var selected: Int? = 30
-        val presets = presetsMinutes.associateWith { minutes ->
-            actionButton("$minutes phút") {
-                number.clearFocus()
-                number.text.clear()
-                selected = minutes
-                updatePresets(row, number, selected)
-            }.apply {
-                setPadding(dp(2), 0, dp(2), 0)
-                setSingleLine()
-                setAutoSizeTextTypeUniformWithConfiguration(11, 19, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
-            }
-        }
-        for (control in presets.values) row.addView(control,
-            LinearLayout.LayoutParams(0, dp(54), 1f).apply { marginEnd = dp(4) })
-        layout.addView(number, LinearLayout.LayoutParams(dp(160), -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
-        updatePresets(row, number, selected)
-        number.setOnFocusChangeListener { _, focused ->
-            if (focused) {
-                selected = null
-                updatePresets(row, number, selected)
-            }
-        }
-        label("Tùy chỉnh: 1–1440 phút.", 14f)
+        fun step(delta: Int) = actionButton(if (delta < 0) "−" else "+") {
+            val value = number.text.toString().toIntOrNull()?.coerceIn(1, 60) ?: 30
+            number.setText((value + delta).coerceIn(1, 60).toString())
+        }.apply { contentDescription = if (delta < 0) "−15 phút" else "+15 phút" }
+        row.addView(step(-15), dp(60), dp(54))
+        row.addView(number, LinearLayout.LayoutParams(0, dp(54), 1f))
+        row.addView(step(15), dp(60), dp(54))
         if (fromSettings) label("Xác nhận sẽ thay lượt hiện tại. Thời gian đếm từ khi bấm Bắt đầu.", 14f)
         val status = compactStatus()
         button("Xác nhận", true) {
             if (!authorized) return@button
-            val minutes = selected ?: number.text.toString().toIntOrNull()
+            val minutes = number.text.toString().toIntOrNull()
             val service = LockService.active
-            if (minutes == null || minutes !in 1..1440) {
-                status.text = if (number.text.isEmpty()) "Nhập số phút tùy chỉnh." else "Nhập từ 1 đến 1440 phút."
+            if (minutes == null || minutes !in 1..60) {
+                status.text = "1–60 phút"
             } else if (service == null) {
                 status.text = serviceState()
             } else {
@@ -853,18 +890,6 @@ class ParentActivity : Activity() {
         }
         layout.isFocusableInTouchMode = true
         layout.requestFocus()
-    }
-
-    private fun updatePresets(row: LinearLayout, number: EditText, selected: Int?) {
-        presetsMinutes.forEachIndexed { index, minutes ->
-            val button = row.getChildAt(index) as android.widget.Button
-            button.isSelected = selected == minutes
-            button.backgroundTintList = android.content.res.ColorStateList.valueOf(if (button.isSelected) accent else tint)
-            button.setTextColor(if (button.isSelected) surface else ink)
-        }
-        number.background = rounded(tint, 8).apply {
-            if (selected == null) setStroke(dp(2), accent)
-        }
     }
 
     private fun serviceState(): String {
@@ -932,7 +957,7 @@ class ParentActivity : Activity() {
 
     private fun section(title: String, open: Boolean = false): LinearLayout {
         val group = when (title) {
-            "Đồng hồ nổi", "Điều khiển", "Mã xác nhận và bảo vệ" -> "Điều khiển"
+            "Đồng hồ nổi", "Điều khiển", "Bảo mật" -> "Điều khiển"
             "Giao diện", "Học tập" -> title
             else -> "Hệ thống"
         }
@@ -1047,7 +1072,7 @@ class ParentActivity : Activity() {
         }
         layout = section("Điều khiển")
         layout = section("Học tập")
-        button("Học từ vựng") { if (authorized) showStudy() }
+        button("Học từ vựng") { if (authorized) studyHome() }
         layout = section("Giao diện")
         fun choice(key: String, title: String, names: List<String>) {
             val current = prefs.getInt(key, 0)
@@ -1158,7 +1183,7 @@ class ParentActivity : Activity() {
         intervalRow.addView(actionButton("Lưu") { saveInterval() })
 
         layout = page
-        val protection = section("Mã xác nhận và bảo vệ", !isConfigured())
+        val protection = section("Bảo mật", !isConfigured())
         layout = protection
         showDeviceAdmin()
         val hasCredential = prefs.contains("pin")

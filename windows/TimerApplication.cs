@@ -138,7 +138,7 @@ internal sealed class TimerApplication : ApplicationContext
 
     private void Apply(JsonElementCommand command, long sent)
     {
-        if (!TimerRules.accepts(command.Id, client.Applied, command.Minutes, command.ValidMs, Now - sent))
+        if (command.Minutes > 60 || !TimerRules.accepts(command.Id, client.Applied, command.Minutes, command.ValidMs, Now - sent))
             return;
         client.SetApplied(command.Id);
         SampleUsage(end: true);

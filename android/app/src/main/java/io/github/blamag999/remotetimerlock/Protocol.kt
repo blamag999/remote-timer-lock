@@ -58,7 +58,7 @@ internal fun Context.poll(endpoint: Endpoint, client: String, session: String, r
     val id = command.getLong("id")
     val minutes = command.getInt("minutes")
     val lifetime = if (minutes == 0) 0L else command.getLong("valid_ms")
-    require(TimerRules.accepts(id, report.applied, minutes, lifetime, 0L))
+    require(minutes <= 60 && TimerRules.accepts(id, report.applied, minutes, lifetime, 0L))
     if (minutes == 0) return PollResponse(Command(id, 0, Long.MAX_VALUE), usageAck, errorAck, name)
     return PollResponse(Command(id, minutes, started + lifetime), usageAck, errorAck, name)
 }
