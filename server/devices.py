@@ -186,6 +186,7 @@ class Learning:
         self.cache = cache
         self.words = {}
         self.details = {}
+        self.pos = {}
         self.levels = {}
         self.b1 = set()
         if cache.exists():
@@ -203,6 +204,9 @@ class Learning:
         images = set()
         for item in data:
             word = item["word"]
+            if "pos" in item and (not isinstance(item["pos"], list) or len(item["pos"]) > 6
+                                  or any(c not in Learning.POS_LABELS for c in item["pos"])):
+                raise ValueError("Invalid vocabulary part of speech")
             if "meaning" in item and (not isinstance(item["meaning"], str)
                                       or not 1 <= len(item["meaning"].strip()) <= 120):
                 raise ValueError("Invalid vocabulary meaning")
@@ -226,12 +230,22 @@ class Learning:
             images.add(image)
         return words
 
+    POS_LABELS = {"n": "danh từ", "v": "động từ", "adj": "tính từ", "adv": "trạng từ", "prep": "giới từ",
+                  "pron": "đại từ", "det": "từ hạn định", "conj": "liên từ", "excl": "thán từ",
+                  "int": "từ để hỏi", "poss": "từ sở hữu", "dis": "từ nối lời nói"}
+
+    @classmethod
+    def pos_label(cls, codes):
+        return ", ".join(cls.POS_LABELS[c] for c in codes if c in cls.POS_LABELS)
+
     def load(self, raw):
         words = self.parse(raw)
         details = {row["word"]: row["meaning"] for row in json.loads(raw) if "meaning" in row}
         levels = {row["word"]: row.get("level", "starters") for row in json.loads(raw)}
         self.b1 = {row["word"] for row in json.loads(raw) if row.get("b1") or row.get("level") == "b1"}
         self.words, self.details, self.levels = words, details, levels
+        self.pos = {row["word"]: self.pos_label(row["pos"]) for row in json.loads(raw)
+                    if isinstance(row.get("pos"), list) and row["pos"]}
 
     def update(self, url):
         if not url:
@@ -340,7 +354,8 @@ class Learning:
             questions.append(question)
             answers.append([word, answer])
         return dict(id=secrets.token_hex(16), questions=questions, answers=answers, created=now,
-                    meanings={word: self.details[word] for word in words if word in self.details})
+                    meanings={word: self.details[word] for word in words if word in self.details},
+                    pos={word: self.pos[word] for word in words if self.pos.get(word)})
 
 
 def advance(progress, answers, submitted, day):
@@ -707,7 +722,7 @@ class DeviceRegistry:
             reward = 5 if score >= 8 and used < 30 and can_grant else 0
             state.update(day=day, minutes=used + reward)
             result = dict(score=score, reward=reward, used=used + reward,
-                          review=lesson.get("meanings", {}))
+                          review=lesson.get("meanings", {}), review_pos=lesson.get("pos", {}))
             if score >= 8 and not reward and used < 30:
                 result["message"] = "Máy chưa báo đang khóa hoặc đang có lệnh từ phụ huynh."
             lesson["result"] = result

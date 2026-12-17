@@ -1,0 +1,3744 @@
+{
+  "about": [
+    "prep"
+  ],
+  "above": [
+    "prep"
+  ],
+  "across": [
+    "prep"
+  ],
+  "act": [
+    "v"
+  ],
+  "actor": [
+    "n"
+  ],
+  "actually": [
+    "adv"
+  ],
+  "add": [
+    "v"
+  ],
+  "address": [
+    "n"
+  ],
+  "adventure": [
+    "n"
+  ],
+  "afraid": [
+    "adj"
+  ],
+  "after": [
+    "prep",
+    "adv",
+    "conj"
+  ],
+  "afternoon": [
+    "n"
+  ],
+  "again": [
+    "adv"
+  ],
+  "age": [
+    "n"
+  ],
+  "ago": [
+    "adv"
+  ],
+  "agree": [
+    "v"
+  ],
+  "air": [
+    "n"
+  ],
+  "airport": [
+    "n"
+  ],
+  "alien": [
+    "n"
+  ],
+  "all": [
+    "adj",
+    "adv",
+    "det",
+    "pron"
+  ],
+  "alone": [
+    "adj"
+  ],
+  "along": [
+    "prep"
+  ],
+  "alphabet": [
+    "n"
+  ],
+  "already": [
+    "adv"
+  ],
+  "also": [
+    "adv"
+  ],
+  "always": [
+    "adv"
+  ],
+  "amazing": [
+    "adj",
+    "excl"
+  ],
+  "ambulance": [
+    "n"
+  ],
+  "an": [
+    "det"
+  ],
+  "and": [
+    "conj"
+  ],
+  "angry": [
+    "adj"
+  ],
+  "animal": [
+    "n"
+  ],
+  "another": [
+    "det",
+    "pron"
+  ],
+  "answer": [
+    "n",
+    "v"
+  ],
+  "any": [
+    "det",
+    "pron"
+  ],
+  "anyone": [
+    "pron"
+  ],
+  "anything": [
+    "pron"
+  ],
+  "anywhere": [
+    "adv"
+  ],
+  "apartment": [
+    "n"
+  ],
+  "app": [
+    "n"
+  ],
+  "appear": [
+    "v"
+  ],
+  "apple": [
+    "n"
+  ],
+  "arm": [
+    "n"
+  ],
+  "armchair": [
+    "n"
+  ],
+  "around": [
+    "prep"
+  ],
+  "arrive": [
+    "v"
+  ],
+  "art": [
+    "n"
+  ],
+  "artist": [
+    "n"
+  ],
+  "as": [
+    "adv"
+  ],
+  "ask": [
+    "v"
+  ],
+  "asleep": [
+    "adj"
+  ],
+  "astronaut": [
+    "n"
+  ],
+  "at": [
+    "prep"
+  ],
+  "aunt": [
+    "n"
+  ],
+  "autumn": [
+    "n"
+  ],
+  "awake": [
+    "adj"
+  ],
+  "away": [
+    "adv"
+  ],
+  "baby": [
+    "n"
+  ],
+  "back": [
+    "adj",
+    "adv",
+    "n"
+  ],
+  "bad": [
+    "adj"
+  ],
+  "badly": [
+    "adv"
+  ],
+  "badminton": [
+    "n"
+  ],
+  "bag": [
+    "n"
+  ],
+  "balcony": [
+    "n"
+  ],
+  "ball": [
+    "n"
+  ],
+  "balloon": [
+    "n"
+  ],
+  "banana": [
+    "n"
+  ],
+  "band": [
+    "n"
+  ],
+  "bandage": [
+    "n"
+  ],
+  "bank": [
+    "n"
+  ],
+  "baseball": [
+    "n"
+  ],
+  "basement": [
+    "n"
+  ],
+  "basketball": [
+    "n"
+  ],
+  "bat": [
+    "n"
+  ],
+  "bath": [
+    "n"
+  ],
+  "bathroom": [
+    "n"
+  ],
+  "be": [
+    "v"
+  ],
+  "beach": [
+    "n"
+  ],
+  "bean": [
+    "n"
+  ],
+  "bear": [
+    "n"
+  ],
+  "beard": [
+    "n"
+  ],
+  "beautiful": [
+    "adj"
+  ],
+  "because": [
+    "conj"
+  ],
+  "bed": [
+    "n"
+  ],
+  "bedroom": [
+    "n"
+  ],
+  "bee": [
+    "n"
+  ],
+  "beetle": [
+    "n"
+  ],
+  "before": [
+    "prep",
+    "adv",
+    "conj"
+  ],
+  "begin": [
+    "v"
+  ],
+  "behind": [
+    "prep"
+  ],
+  "believe": [
+    "v"
+  ],
+  "below": [
+    "prep"
+  ],
+  "belt": [
+    "n"
+  ],
+  "best": [
+    "adj",
+    "adv"
+  ],
+  "better": [
+    "adj",
+    "adv"
+  ],
+  "between": [
+    "prep"
+  ],
+  "bicycle": [
+    "n"
+  ],
+  "big": [
+    "adj"
+  ],
+  "bike": [
+    "n"
+  ],
+  "bin": [
+    "n"
+  ],
+  "bird": [
+    "n"
+  ],
+  "birthday": [
+    "n"
+  ],
+  "biscuit": [
+    "n"
+  ],
+  "bit": [
+    "n"
+  ],
+  "black": [
+    "adj"
+  ],
+  "blanket": [
+    "n"
+  ],
+  "blond": [
+    "adj"
+  ],
+  "blonde": [
+    "adj"
+  ],
+  "blue": [
+    "adj"
+  ],
+  "board": [
+    "n"
+  ],
+  "boat": [
+    "n"
+  ],
+  "body": [
+    "n"
+  ],
+  "book": [
+    "n"
+  ],
+  "bookcase": [
+    "n"
+  ],
+  "bookshop": [
+    "n"
+  ],
+  "boots": [
+    "n"
+  ],
+  "bored": [
+    "adj"
+  ],
+  "boring": [
+    "adj"
+  ],
+  "borrow": [
+    "v"
+  ],
+  "both": [
+    "det",
+    "pron"
+  ],
+  "bottle": [
+    "n"
+  ],
+  "bottom": [
+    "adj",
+    "n"
+  ],
+  "bounce": [
+    "v"
+  ],
+  "bowl": [
+    "n"
+  ],
+  "box": [
+    "n"
+  ],
+  "boy": [
+    "n"
+  ],
+  "bracelet": [
+    "n"
+  ],
+  "brave": [
+    "adj"
+  ],
+  "bread": [
+    "n"
+  ],
+  "break": [
+    "n",
+    "v"
+  ],
+  "breakfast": [
+    "n"
+  ],
+  "bridge": [
+    "n"
+  ],
+  "brilliant": [
+    "adj",
+    "excl"
+  ],
+  "bring": [
+    "v"
+  ],
+  "broken": [
+    "adj"
+  ],
+  "brother": [
+    "n"
+  ],
+  "brown": [
+    "adj"
+  ],
+  "brush": [
+    "n",
+    "v"
+  ],
+  "build": [
+    "v"
+  ],
+  "building": [
+    "n"
+  ],
+  "burger": [
+    "n"
+  ],
+  "burn": [
+    "v"
+  ],
+  "bus": [
+    "n"
+  ],
+  "business": [
+    "n"
+  ],
+  "businessman": [
+    "n"
+  ],
+  "businesswoman": [
+    "n"
+  ],
+  "busy": [
+    "adj"
+  ],
+  "but": [
+    "conj"
+  ],
+  "butter": [
+    "n"
+  ],
+  "butterfly": [
+    "n"
+  ],
+  "buy": [
+    "v"
+  ],
+  "by": [
+    "prep"
+  ],
+  "bye": [
+    "excl"
+  ],
+  "cage": [
+    "n"
+  ],
+  "cake": [
+    "n"
+  ],
+  "calendar": [
+    "n"
+  ],
+  "call": [
+    "v"
+  ],
+  "camel": [
+    "n"
+  ],
+  "camera": [
+    "n"
+  ],
+  "camp": [
+    "v"
+  ],
+  "can": [
+    "v"
+  ],
+  "candy": [
+    "n"
+  ],
+  "car": [
+    "n"
+  ],
+  "card": [
+    "n"
+  ],
+  "careful": [
+    "adj"
+  ],
+  "carefully": [
+    "adv"
+  ],
+  "carrot": [
+    "n"
+  ],
+  "carry": [
+    "v"
+  ],
+  "cartoon": [
+    "n"
+  ],
+  "castle": [
+    "n"
+  ],
+  "cat": [
+    "n"
+  ],
+  "catch": [
+    "v"
+  ],
+  "cave": [
+    "n"
+  ],
+  "centre": [
+    "n"
+  ],
+  "century": [
+    "n"
+  ],
+  "cereal": [
+    "n"
+  ],
+  "chair": [
+    "n"
+  ],
+  "change": [
+    "v"
+  ],
+  "channel": [
+    "n"
+  ],
+  "chat": [
+    "v"
+  ],
+  "cheap": [
+    "adj"
+  ],
+  "cheese": [
+    "n"
+  ],
+  "chemist": [
+    "n"
+  ],
+  "chess": [
+    "n"
+  ],
+  "chicken": [
+    "n"
+  ],
+  "child": [
+    "n"
+  ],
+  "children": [
+    "n"
+  ],
+  "chips": [
+    "n"
+  ],
+  "chocolate": [
+    "n"
+  ],
+  "choose": [
+    "v"
+  ],
+  "chopsticks": [
+    "n"
+  ],
+  "cinema": [
+    "n"
+  ],
+  "circle": [
+    "n"
+  ],
+  "circus": [
+    "n"
+  ],
+  "city": [
+    "n"
+  ],
+  "clap": [
+    "v"
+  ],
+  "class": [
+    "n"
+  ],
+  "classmate": [
+    "n"
+  ],
+  "classroom": [
+    "n"
+  ],
+  "clean": [
+    "adj",
+    "v"
+  ],
+  "clever": [
+    "adj"
+  ],
+  "climb": [
+    "v"
+  ],
+  "clock": [
+    "n"
+  ],
+  "close": [
+    "v"
+  ],
+  "closed": [
+    "adj"
+  ],
+  "clothes": [
+    "n"
+  ],
+  "cloud": [
+    "n"
+  ],
+  "cloudy": [
+    "adj"
+  ],
+  "clown": [
+    "n"
+  ],
+  "club": [
+    "n"
+  ],
+  "coat": [
+    "n"
+  ],
+  "coconut": [
+    "n"
+  ],
+  "coffee": [
+    "n"
+  ],
+  "cold": [
+    "adj",
+    "n"
+  ],
+  "collect": [
+    "v"
+  ],
+  "college": [
+    "n"
+  ],
+  "colour": [
+    "n",
+    "v"
+  ],
+  "comb": [
+    "n",
+    "v"
+  ],
+  "come": [
+    "v"
+  ],
+  "comic": [
+    "n"
+  ],
+  "competition": [
+    "n"
+  ],
+  "complete": [
+    "v"
+  ],
+  "computer": [
+    "n"
+  ],
+  "concert": [
+    "n"
+  ],
+  "conversation": [
+    "n"
+  ],
+  "cook": [
+    "n",
+    "v"
+  ],
+  "cooker": [
+    "n"
+  ],
+  "cookie": [
+    "n"
+  ],
+  "cool": [
+    "adj",
+    "excl"
+  ],
+  "corner": [
+    "n"
+  ],
+  "correct": [
+    "adj"
+  ],
+  "costume": [
+    "n"
+  ],
+  "cough": [
+    "n"
+  ],
+  "could": [
+    "v"
+  ],
+  "count": [
+    "v"
+  ],
+  "country": [
+    "n"
+  ],
+  "countryside": [
+    "n"
+  ],
+  "cousin": [
+    "n"
+  ],
+  "cow": [
+    "n"
+  ],
+  "crayon": [
+    "n"
+  ],
+  "creature": [
+    "n"
+  ],
+  "crocodile": [
+    "n"
+  ],
+  "cross": [
+    "n",
+    "v"
+  ],
+  "crown": [
+    "n"
+  ],
+  "cry": [
+    "v"
+  ],
+  "cup": [
+    "n"
+  ],
+  "cupboard": [
+    "n"
+  ],
+  "curly": [
+    "adj"
+  ],
+  "cushion": [
+    "n"
+  ],
+  "cut": [
+    "v"
+  ],
+  "cycle": [
+    "v"
+  ],
+  "dad": [
+    "n"
+  ],
+  "dance": [
+    "n",
+    "v"
+  ],
+  "dangerous": [
+    "adj"
+  ],
+  "dark": [
+    "adj"
+  ],
+  "date": [
+    "n"
+  ],
+  "daughter": [
+    "n"
+  ],
+  "day": [
+    "n"
+  ],
+  "dear": [
+    "adj"
+  ],
+  "decide": [
+    "v"
+  ],
+  "deep": [
+    "adj"
+  ],
+  "delicious": [
+    "adj"
+  ],
+  "dentist": [
+    "n"
+  ],
+  "desert": [
+    "n"
+  ],
+  "design": [
+    "n",
+    "v"
+  ],
+  "designer": [
+    "n"
+  ],
+  "desk": [
+    "n"
+  ],
+  "diary": [
+    "n"
+  ],
+  "dictionary": [
+    "n"
+  ],
+  "difference": [
+    "n"
+  ],
+  "different": [
+    "adj"
+  ],
+  "difficult": [
+    "adj"
+  ],
+  "dinner": [
+    "n"
+  ],
+  "dinosaur": [
+    "n"
+  ],
+  "dirty": [
+    "adj"
+  ],
+  "disappear": [
+    "v"
+  ],
+  "do": [
+    "v"
+  ],
+  "doctor": [
+    "n"
+  ],
+  "dog": [
+    "n"
+  ],
+  "doll": [
+    "n"
+  ],
+  "dolphin": [
+    "n"
+  ],
+  "donkey": [
+    "n"
+  ],
+  "door": [
+    "n"
+  ],
+  "double": [
+    "adj"
+  ],
+  "down": [
+    "adv",
+    "prep"
+  ],
+  "downstairs": [
+    "adv",
+    "n"
+  ],
+  "draw": [
+    "v"
+  ],
+  "drawing": [
+    "n"
+  ],
+  "dream": [
+    "n",
+    "v"
+  ],
+  "dress": [
+    "n"
+  ],
+  "drink": [
+    "n",
+    "v"
+  ],
+  "drive": [
+    "v",
+    "n"
+  ],
+  "driver": [
+    "n"
+  ],
+  "drop": [
+    "v"
+  ],
+  "drum": [
+    "n"
+  ],
+  "dry": [
+    "adj",
+    "v"
+  ],
+  "duck": [
+    "n"
+  ],
+  "during": [
+    "prep"
+  ],
+  "each": [
+    "det",
+    "pron"
+  ],
+  "eagle": [
+    "n"
+  ],
+  "ear": [
+    "n"
+  ],
+  "earache": [
+    "n"
+  ],
+  "early": [
+    "adj",
+    "adv"
+  ],
+  "east": [
+    "n"
+  ],
+  "easy": [
+    "adj"
+  ],
+  "eat": [
+    "v"
+  ],
+  "egg": [
+    "n"
+  ],
+  "elbow": [
+    "n"
+  ],
+  "elephant": [
+    "n"
+  ],
+  "elevator": [
+    "n"
+  ],
+  "else": [
+    "adv"
+  ],
+  "email": [
+    "n",
+    "v"
+  ],
+  "empty": [
+    "adj"
+  ],
+  "end": [
+    "n",
+    "v"
+  ],
+  "engine": [
+    "n"
+  ],
+  "engineer": [
+    "n"
+  ],
+  "enjoy": [
+    "v"
+  ],
+  "enormous": [
+    "adj"
+  ],
+  "enough": [
+    "adj",
+    "pron"
+  ],
+  "enter": [
+    "v"
+  ],
+  "entrance": [
+    "n"
+  ],
+  "envelope": [
+    "n"
+  ],
+  "environment": [
+    "n"
+  ],
+  "eraser": [
+    "n"
+  ],
+  "evening": [
+    "n"
+  ],
+  "ever": [
+    "adv"
+  ],
+  "every": [
+    "det"
+  ],
+  "everyone": [
+    "pron"
+  ],
+  "everything": [
+    "pron"
+  ],
+  "everywhere": [
+    "adv"
+  ],
+  "example": [
+    "n"
+  ],
+  "excellent": [
+    "adj",
+    "excl"
+  ],
+  "excited": [
+    "adj"
+  ],
+  "exciting": [
+    "adj"
+  ],
+  "exit": [
+    "n"
+  ],
+  "expensive": [
+    "adj"
+  ],
+  "explain": [
+    "v"
+  ],
+  "explore": [
+    "v"
+  ],
+  "extinct": [
+    "adj"
+  ],
+  "eye": [
+    "n"
+  ],
+  "face": [
+    "n"
+  ],
+  "factory": [
+    "n"
+  ],
+  "fair": [
+    "adj"
+  ],
+  "fall": [
+    "v",
+    "n"
+  ],
+  "family": [
+    "n"
+  ],
+  "famous": [
+    "adj"
+  ],
+  "fantastic": [
+    "adj",
+    "excl"
+  ],
+  "far": [
+    "adj",
+    "adv"
+  ],
+  "farm": [
+    "n"
+  ],
+  "farmer": [
+    "n"
+  ],
+  "fast": [
+    "adj",
+    "adv"
+  ],
+  "fat": [
+    "adj"
+  ],
+  "father": [
+    "n"
+  ],
+  "favourite": [
+    "adj"
+  ],
+  "feed": [
+    "v"
+  ],
+  "feel": [
+    "v"
+  ],
+  "feet": [
+    "n"
+  ],
+  "festival": [
+    "n"
+  ],
+  "fetch": [
+    "v"
+  ],
+  "field": [
+    "n"
+  ],
+  "file": [
+    "n"
+  ],
+  "film": [
+    "n",
+    "v"
+  ],
+  "find": [
+    "v"
+  ],
+  "fine": [
+    "adj",
+    "excl"
+  ],
+  "finger": [
+    "n"
+  ],
+  "finish": [
+    "v"
+  ],
+  "fire": [
+    "n"
+  ],
+  "first": [
+    "adj",
+    "adv"
+  ],
+  "fish": [
+    "n",
+    "v"
+  ],
+  "fishing": [
+    "n"
+  ],
+  "fix": [
+    "v"
+  ],
+  "flag": [
+    "n"
+  ],
+  "flashlight": [
+    "n"
+  ],
+  "flat": [
+    "n"
+  ],
+  "floor": [
+    "n"
+  ],
+  "flour": [
+    "n"
+  ],
+  "flower": [
+    "n"
+  ],
+  "fly": [
+    "v",
+    "n"
+  ],
+  "fog": [
+    "n"
+  ],
+  "foggy": [
+    "adj"
+  ],
+  "follow": [
+    "v"
+  ],
+  "food": [
+    "n"
+  ],
+  "foot": [
+    "n"
+  ],
+  "football": [
+    "n"
+  ],
+  "for": [
+    "prep"
+  ],
+  "forest": [
+    "n"
+  ],
+  "forget": [
+    "v"
+  ],
+  "fork": [
+    "n"
+  ],
+  "fridge": [
+    "n"
+  ],
+  "friend": [
+    "n"
+  ],
+  "friendly": [
+    "adj"
+  ],
+  "fries": [
+    "n"
+  ],
+  "frightened": [
+    "adj"
+  ],
+  "frightening": [
+    "adj"
+  ],
+  "frog": [
+    "n"
+  ],
+  "from": [
+    "prep"
+  ],
+  "front": [
+    "adj",
+    "n"
+  ],
+  "fruit": [
+    "n"
+  ],
+  "full": [
+    "adj"
+  ],
+  "fun": [
+    "adj",
+    "n"
+  ],
+  "funfair": [
+    "n"
+  ],
+  "funny": [
+    "adj"
+  ],
+  "fur": [
+    "n"
+  ],
+  "furry": [
+    "adj"
+  ],
+  "future": [
+    "n"
+  ],
+  "game": [
+    "n"
+  ],
+  "garden": [
+    "n"
+  ],
+  "gate": [
+    "n"
+  ],
+  "geography": [
+    "n"
+  ],
+  "get": [
+    "v"
+  ],
+  "giraffe": [
+    "n"
+  ],
+  "girl": [
+    "n"
+  ],
+  "give": [
+    "v"
+  ],
+  "glass": [
+    "adj",
+    "n"
+  ],
+  "glasses": [
+    "n"
+  ],
+  "glove": [
+    "n"
+  ],
+  "glue": [
+    "n",
+    "v"
+  ],
+  "go": [
+    "v"
+  ],
+  "goal": [
+    "n"
+  ],
+  "goat": [
+    "n"
+  ],
+  "gold": [
+    "adj",
+    "n"
+  ],
+  "golf": [
+    "n"
+  ],
+  "good": [
+    "adj"
+  ],
+  "goodbye": [
+    "excl"
+  ],
+  "granddaughter": [
+    "n"
+  ],
+  "grandfather": [
+    "n"
+  ],
+  "grandma": [
+    "n"
+  ],
+  "grandmother": [
+    "n"
+  ],
+  "grandpa": [
+    "n"
+  ],
+  "grandparent": [
+    "n"
+  ],
+  "grandson": [
+    "n"
+  ],
+  "grape": [
+    "n"
+  ],
+  "grass": [
+    "n"
+  ],
+  "gray": [
+    "adj"
+  ],
+  "great": [
+    "adj",
+    "excl"
+  ],
+  "green": [
+    "adj"
+  ],
+  "grey": [
+    "adj"
+  ],
+  "ground": [
+    "n"
+  ],
+  "group": [
+    "n"
+  ],
+  "grow": [
+    "v"
+  ],
+  "guess": [
+    "n",
+    "v"
+  ],
+  "guitar": [
+    "n"
+  ],
+  "gym": [
+    "n"
+  ],
+  "hair": [
+    "n"
+  ],
+  "half": [
+    "adj",
+    "n"
+  ],
+  "hall": [
+    "n"
+  ],
+  "hand": [
+    "n"
+  ],
+  "handbag": [
+    "n"
+  ],
+  "happen": [
+    "v"
+  ],
+  "happy": [
+    "adj"
+  ],
+  "hard": [
+    "adj",
+    "adv"
+  ],
+  "hat": [
+    "n"
+  ],
+  "hate": [
+    "v"
+  ],
+  "have": [
+    "v"
+  ],
+  "he": [
+    "pron"
+  ],
+  "head": [
+    "n"
+  ],
+  "headache": [
+    "n"
+  ],
+  "hear": [
+    "v"
+  ],
+  "heavy": [
+    "adj"
+  ],
+  "helicopter": [
+    "n"
+  ],
+  "hello": [
+    "excl"
+  ],
+  "helmet": [
+    "n"
+  ],
+  "help": [
+    "v"
+  ],
+  "her": [
+    "poss",
+    "adj",
+    "pron"
+  ],
+  "here": [
+    "adv"
+  ],
+  "hers": [
+    "pron"
+  ],
+  "hi": [
+    "excl"
+  ],
+  "hide": [
+    "v"
+  ],
+  "high": [
+    "adj"
+  ],
+  "hill": [
+    "n"
+  ],
+  "him": [
+    "pron"
+  ],
+  "hippo": [
+    "n"
+  ],
+  "his": [
+    "poss",
+    "adj",
+    "pron"
+  ],
+  "history": [
+    "n"
+  ],
+  "hit": [
+    "v"
+  ],
+  "hobby": [
+    "n"
+  ],
+  "hockey": [
+    "n"
+  ],
+  "hold": [
+    "v"
+  ],
+  "hole": [
+    "n"
+  ],
+  "holiday": [
+    "n"
+  ],
+  "home": [
+    "n",
+    "adv"
+  ],
+  "homework": [
+    "n"
+  ],
+  "honey": [
+    "n"
+  ],
+  "hooray": [
+    "excl"
+  ],
+  "hop": [
+    "v"
+  ],
+  "hope": [
+    "v"
+  ],
+  "horrible": [
+    "adj"
+  ],
+  "horse": [
+    "n"
+  ],
+  "hospital": [
+    "n"
+  ],
+  "hot": [
+    "adj"
+  ],
+  "hotel": [
+    "n"
+  ],
+  "hour": [
+    "n"
+  ],
+  "house": [
+    "n"
+  ],
+  "how": [
+    "int",
+    "adv"
+  ],
+  "huge": [
+    "adj"
+  ],
+  "hundred": [
+    "n"
+  ],
+  "hungry": [
+    "adj"
+  ],
+  "hurry": [
+    "v"
+  ],
+  "hurt": [
+    "v"
+  ],
+  "husband": [
+    "n"
+  ],
+  "ice": [
+    "n"
+  ],
+  "idea": [
+    "n"
+  ],
+  "if": [
+    "conj"
+  ],
+  "ill": [
+    "adj"
+  ],
+  "important": [
+    "adj"
+  ],
+  "improve": [
+    "v"
+  ],
+  "in": [
+    "prep"
+  ],
+  "information": [
+    "n"
+  ],
+  "insect": [
+    "n"
+  ],
+  "inside": [
+    "adv",
+    "n",
+    "prep"
+  ],
+  "instead": [
+    "adv"
+  ],
+  "instrument": [
+    "n"
+  ],
+  "interested": [
+    "adj"
+  ],
+  "interesting": [
+    "adj"
+  ],
+  "internet": [
+    "n"
+  ],
+  "into": [
+    "prep"
+  ],
+  "invent": [
+    "v"
+  ],
+  "invitation": [
+    "n"
+  ],
+  "invite": [
+    "v"
+  ],
+  "island": [
+    "n"
+  ],
+  "it": [
+    "pron"
+  ],
+  "its": [
+    "poss",
+    "adj",
+    "pron"
+  ],
+  "jacket": [
+    "n"
+  ],
+  "jam": [
+    "n"
+  ],
+  "jeans": [
+    "n"
+  ],
+  "jellyfish": [
+    "n"
+  ],
+  "job": [
+    "n"
+  ],
+  "join": [
+    "v"
+  ],
+  "journalist": [
+    "n"
+  ],
+  "journey": [
+    "n"
+  ],
+  "juice": [
+    "n"
+  ],
+  "jump": [
+    "v"
+  ],
+  "jungle": [
+    "n"
+  ],
+  "just": [
+    "adv"
+  ],
+  "kangaroo": [
+    "n"
+  ],
+  "keep": [
+    "v"
+  ],
+  "key": [
+    "n"
+  ],
+  "keyboard": [
+    "n"
+  ],
+  "kick": [
+    "v",
+    "n"
+  ],
+  "kid": [
+    "n"
+  ],
+  "kilometre": [
+    "n"
+  ],
+  "kind": [
+    "n",
+    "adj"
+  ],
+  "king": [
+    "n"
+  ],
+  "kitchen": [
+    "n"
+  ],
+  "kite": [
+    "n"
+  ],
+  "kitten": [
+    "n"
+  ],
+  "kiwi": [
+    "n"
+  ],
+  "knee": [
+    "n"
+  ],
+  "knife": [
+    "n"
+  ],
+  "know": [
+    "v"
+  ],
+  "lake": [
+    "n"
+  ],
+  "lamp": [
+    "n"
+  ],
+  "land": [
+    "v"
+  ],
+  "language": [
+    "n"
+  ],
+  "laptop": [
+    "n"
+  ],
+  "large": [
+    "adj"
+  ],
+  "last": [
+    "adj",
+    "adv"
+  ],
+  "late": [
+    "adj",
+    "adv"
+  ],
+  "later": [
+    "adv"
+  ],
+  "laugh": [
+    "n",
+    "v"
+  ],
+  "lazy": [
+    "adj"
+  ],
+  "leaf": [
+    "n"
+  ],
+  "learn": [
+    "v"
+  ],
+  "leave": [
+    "v"
+  ],
+  "leaves": [
+    "n"
+  ],
+  "left": [
+    "adj",
+    "n"
+  ],
+  "leg": [
+    "n"
+  ],
+  "lemon": [
+    "n"
+  ],
+  "lemonade": [
+    "n"
+  ],
+  "lesson": [
+    "n"
+  ],
+  "let": [
+    "v"
+  ],
+  "letter": [
+    "n"
+  ],
+  "library": [
+    "n"
+  ],
+  "lie": [
+    "v"
+  ],
+  "lift": [
+    "n",
+    "v"
+  ],
+  "light": [
+    "adj",
+    "n"
+  ],
+  "like": [
+    "prep",
+    "v"
+  ],
+  "lime": [
+    "n"
+  ],
+  "line": [
+    "n"
+  ],
+  "lion": [
+    "n"
+  ],
+  "listen": [
+    "v"
+  ],
+  "little": [
+    "adj"
+  ],
+  "live": [
+    "v"
+  ],
+  "lizard": [
+    "n"
+  ],
+  "long": [
+    "adj"
+  ],
+  "look": [
+    "v"
+  ],
+  "lorry": [
+    "n"
+  ],
+  "lose": [
+    "v"
+  ],
+  "lots": [
+    "adv",
+    "pron"
+  ],
+  "loud": [
+    "adj"
+  ],
+  "loudly": [
+    "adv"
+  ],
+  "love": [
+    "v"
+  ],
+  "lovely": [
+    "adj"
+  ],
+  "low": [
+    "adj"
+  ],
+  "lucky": [
+    "adj"
+  ],
+  "lunch": [
+    "n"
+  ],
+  "machine": [
+    "n"
+  ],
+  "magazine": [
+    "n"
+  ],
+  "make": [
+    "v"
+  ],
+  "man": [
+    "n"
+  ],
+  "manager": [
+    "n"
+  ],
+  "mango": [
+    "n"
+  ],
+  "many": [
+    "det"
+  ],
+  "map": [
+    "n"
+  ],
+  "market": [
+    "n"
+  ],
+  "married": [
+    "adj"
+  ],
+  "mat": [
+    "n"
+  ],
+  "match": [
+    "n"
+  ],
+  "maths": [
+    "n"
+  ],
+  "matter": [
+    "n"
+  ],
+  "may": [
+    "v"
+  ],
+  "me": [
+    "pron"
+  ],
+  "meal": [
+    "n"
+  ],
+  "mean": [
+    "v"
+  ],
+  "meat": [
+    "n"
+  ],
+  "meatballs": [
+    "n"
+  ],
+  "mechanic": [
+    "n"
+  ],
+  "medicine": [
+    "n"
+  ],
+  "meet": [
+    "v"
+  ],
+  "meeting": [
+    "n"
+  ],
+  "member": [
+    "n"
+  ],
+  "men": [
+    "n"
+  ],
+  "message": [
+    "n"
+  ],
+  "metal": [
+    "adj",
+    "n"
+  ],
+  "mice": [
+    "n"
+  ],
+  "midday": [
+    "n"
+  ],
+  "middle": [
+    "n",
+    "adj"
+  ],
+  "midnight": [
+    "n"
+  ],
+  "might": [
+    "v"
+  ],
+  "milk": [
+    "n"
+  ],
+  "milkshake": [
+    "n"
+  ],
+  "million": [
+    "n"
+  ],
+  "mind": [
+    "v"
+  ],
+  "mine": [
+    "pron"
+  ],
+  "minute": [
+    "n"
+  ],
+  "mirror": [
+    "n"
+  ],
+  "missing": [
+    "adj"
+  ],
+  "mistake": [
+    "n"
+  ],
+  "mix": [
+    "v"
+  ],
+  "model": [
+    "n"
+  ],
+  "money": [
+    "n"
+  ],
+  "monkey": [
+    "n"
+  ],
+  "monster": [
+    "n"
+  ],
+  "month": [
+    "n"
+  ],
+  "moon": [
+    "n"
+  ],
+  "more": [
+    "adv",
+    "det",
+    "pron"
+  ],
+  "morning": [
+    "n"
+  ],
+  "most": [
+    "adv",
+    "det",
+    "pron"
+  ],
+  "mother": [
+    "n"
+  ],
+  "motorbike": [
+    "n"
+  ],
+  "motorway": [
+    "n"
+  ],
+  "mountain": [
+    "n"
+  ],
+  "mouse": [
+    "n"
+  ],
+  "moustache": [
+    "n"
+  ],
+  "mouth": [
+    "n"
+  ],
+  "move": [
+    "v"
+  ],
+  "movie": [
+    "n"
+  ],
+  "much": [
+    "adv",
+    "det",
+    "pron"
+  ],
+  "mum": [
+    "n"
+  ],
+  "museum": [
+    "n"
+  ],
+  "music": [
+    "n"
+  ],
+  "must": [
+    "v"
+  ],
+  "my": [
+    "poss",
+    "adj"
+  ],
+  "name": [
+    "n"
+  ],
+  "naughty": [
+    "adj"
+  ],
+  "near": [
+    "adv",
+    "prep"
+  ],
+  "neck": [
+    "n"
+  ],
+  "necklace": [
+    "n"
+  ],
+  "need": [
+    "v"
+  ],
+  "nest": [
+    "n"
+  ],
+  "net": [
+    "n"
+  ],
+  "never": [
+    "adv"
+  ],
+  "new": [
+    "adj"
+  ],
+  "news": [
+    "n"
+  ],
+  "newspaper": [
+    "n"
+  ],
+  "next": [
+    "adj",
+    "adv"
+  ],
+  "nice": [
+    "adj"
+  ],
+  "night": [
+    "n"
+  ],
+  "no": [
+    "adv",
+    "det"
+  ],
+  "noise": [
+    "n"
+  ],
+  "noisy": [
+    "adj"
+  ],
+  "noodles": [
+    "n"
+  ],
+  "north": [
+    "n"
+  ],
+  "nose": [
+    "n"
+  ],
+  "not": [
+    "adv"
+  ],
+  "nothing": [
+    "pron"
+  ],
+  "now": [
+    "adv"
+  ],
+  "nowhere": [
+    "adv"
+  ],
+  "number": [
+    "n"
+  ],
+  "nurse": [
+    "n"
+  ],
+  "ocean": [
+    "n"
+  ],
+  "octopus": [
+    "n"
+  ],
+  "of": [
+    "prep"
+  ],
+  "off": [
+    "adv",
+    "prep"
+  ],
+  "office": [
+    "n"
+  ],
+  "often": [
+    "adv"
+  ],
+  "oh": [
+    "dis"
+  ],
+  "old": [
+    "adj"
+  ],
+  "olives": [
+    "n"
+  ],
+  "on": [
+    "prep",
+    "adv"
+  ],
+  "once": [
+    "adv"
+  ],
+  "one": [
+    "det",
+    "pron"
+  ],
+  "onion": [
+    "n"
+  ],
+  "online": [
+    "adj"
+  ],
+  "only": [
+    "adv"
+  ],
+  "open": [
+    "adj",
+    "v"
+  ],
+  "opposite": [
+    "prep"
+  ],
+  "or": [
+    "conj"
+  ],
+  "orange": [
+    "adj",
+    "n"
+  ],
+  "other": [
+    "det",
+    "pron"
+  ],
+  "our": [
+    "poss",
+    "adj"
+  ],
+  "ours": [
+    "pron"
+  ],
+  "out": [
+    "adv"
+  ],
+  "outside": [
+    "adv",
+    "n",
+    "prep"
+  ],
+  "oven": [
+    "n"
+  ],
+  "over": [
+    "adv",
+    "prep"
+  ],
+  "page": [
+    "n"
+  ],
+  "paint": [
+    "n",
+    "v"
+  ],
+  "painting": [
+    "n"
+  ],
+  "pair": [
+    "n"
+  ],
+  "pajamas": [
+    "n"
+  ],
+  "pancake": [
+    "n"
+  ],
+  "panda": [
+    "n"
+  ],
+  "paper": [
+    "adj",
+    "n"
+  ],
+  "pardon": [
+    "int"
+  ],
+  "parent": [
+    "n"
+  ],
+  "park": [
+    "n"
+  ],
+  "parrot": [
+    "n"
+  ],
+  "part": [
+    "n"
+  ],
+  "party": [
+    "n"
+  ],
+  "passenger": [
+    "n"
+  ],
+  "past": [
+    "n",
+    "prep"
+  ],
+  "pasta": [
+    "n"
+  ],
+  "path": [
+    "n"
+  ],
+  "pea": [
+    "n"
+  ],
+  "pear": [
+    "n"
+  ],
+  "pen": [
+    "n"
+  ],
+  "pencil": [
+    "n"
+  ],
+  "penguin": [
+    "n"
+  ],
+  "people": [
+    "n"
+  ],
+  "pepper": [
+    "n"
+  ],
+  "perhaps": [
+    "adv"
+  ],
+  "person": [
+    "n"
+  ],
+  "pet": [
+    "n"
+  ],
+  "phone": [
+    "n",
+    "v"
+  ],
+  "photo": [
+    "n"
+  ],
+  "photographer": [
+    "n"
+  ],
+  "piano": [
+    "n"
+  ],
+  "picnic": [
+    "n"
+  ],
+  "picture": [
+    "n"
+  ],
+  "pie": [
+    "n"
+  ],
+  "piece": [
+    "n"
+  ],
+  "pilot": [
+    "n"
+  ],
+  "pineapple": [
+    "n"
+  ],
+  "pink": [
+    "adj"
+  ],
+  "pirate": [
+    "n"
+  ],
+  "pizza": [
+    "n"
+  ],
+  "place": [
+    "n"
+  ],
+  "plane": [
+    "n"
+  ],
+  "planet": [
+    "n"
+  ],
+  "plant": [
+    "n",
+    "v"
+  ],
+  "plastic": [
+    "adj",
+    "n"
+  ],
+  "plate": [
+    "n"
+  ],
+  "platform": [
+    "n"
+  ],
+  "play": [
+    "v"
+  ],
+  "player": [
+    "n"
+  ],
+  "playground": [
+    "n"
+  ],
+  "please": [
+    "dis"
+  ],
+  "pleased": [
+    "adj"
+  ],
+  "pocket": [
+    "n"
+  ],
+  "point": [
+    "v"
+  ],
+  "pond": [
+    "n"
+  ],
+  "pool": [
+    "n"
+  ],
+  "poor": [
+    "adj"
+  ],
+  "popular": [
+    "adj"
+  ],
+  "post": [
+    "v"
+  ],
+  "postcard": [
+    "n"
+  ],
+  "poster": [
+    "n"
+  ],
+  "potato": [
+    "n"
+  ],
+  "practice": [
+    "n"
+  ],
+  "practise": [
+    "v"
+  ],
+  "prefer": [
+    "v"
+  ],
+  "prepare": [
+    "v"
+  ],
+  "present": [
+    "n"
+  ],
+  "pretty": [
+    "adj"
+  ],
+  "prize": [
+    "n"
+  ],
+  "problem": [
+    "n"
+  ],
+  "project": [
+    "n"
+  ],
+  "pull": [
+    "v"
+  ],
+  "puppy": [
+    "n"
+  ],
+  "purple": [
+    "adj"
+  ],
+  "push": [
+    "v"
+  ],
+  "put": [
+    "v"
+  ],
+  "puzzle": [
+    "n"
+  ],
+  "pyjamas": [
+    "n"
+  ],
+  "pyramid": [
+    "n"
+  ],
+  "quarter": [
+    "n"
+  ],
+  "queen": [
+    "n"
+  ],
+  "question": [
+    "n"
+  ],
+  "quick": [
+    "adj"
+  ],
+  "quickly": [
+    "adv"
+  ],
+  "quiet": [
+    "adj"
+  ],
+  "quietly": [
+    "adv"
+  ],
+  "quite": [
+    "adv"
+  ],
+  "quiz": [
+    "n"
+  ],
+  "rabbit": [
+    "n"
+  ],
+  "race": [
+    "n",
+    "v"
+  ],
+  "racing": [
+    "adj"
+  ],
+  "radio": [
+    "n"
+  ],
+  "railway": [
+    "n"
+  ],
+  "rain": [
+    "n",
+    "v"
+  ],
+  "rainbow": [
+    "n"
+  ],
+  "read": [
+    "v"
+  ],
+  "ready": [
+    "adj"
+  ],
+  "really": [
+    "adv"
+  ],
+  "red": [
+    "adj"
+  ],
+  "remember": [
+    "v"
+  ],
+  "repair": [
+    "v"
+  ],
+  "repeat": [
+    "v"
+  ],
+  "restaurant": [
+    "n"
+  ],
+  "rice": [
+    "n"
+  ],
+  "rich": [
+    "adj"
+  ],
+  "ride": [
+    "v",
+    "n"
+  ],
+  "right": [
+    "dis",
+    "adj",
+    "n"
+  ],
+  "ring": [
+    "n"
+  ],
+  "river": [
+    "n"
+  ],
+  "road": [
+    "n"
+  ],
+  "robot": [
+    "n"
+  ],
+  "rock": [
+    "n"
+  ],
+  "rocket": [
+    "n"
+  ],
+  "roof": [
+    "n"
+  ],
+  "room": [
+    "n"
+  ],
+  "round": [
+    "adj",
+    "adv",
+    "prep"
+  ],
+  "rubber": [
+    "n"
+  ],
+  "rug": [
+    "n"
+  ],
+  "ruler": [
+    "n"
+  ],
+  "run": [
+    "v"
+  ],
+  "sad": [
+    "adj"
+  ],
+  "safe": [
+    "adj"
+  ],
+  "sail": [
+    "n",
+    "v"
+  ],
+  "salad": [
+    "n"
+  ],
+  "salt": [
+    "n"
+  ],
+  "same": [
+    "adj"
+  ],
+  "sand": [
+    "n"
+  ],
+  "sandwich": [
+    "n"
+  ],
+  "sauce": [
+    "n"
+  ],
+  "sausage": [
+    "n"
+  ],
+  "save": [
+    "v"
+  ],
+  "say": [
+    "v"
+  ],
+  "scarf": [
+    "n"
+  ],
+  "scary": [
+    "adj"
+  ],
+  "school": [
+    "n"
+  ],
+  "science": [
+    "n"
+  ],
+  "scissors": [
+    "n"
+  ],
+  "score": [
+    "n",
+    "v"
+  ],
+  "screen": [
+    "n"
+  ],
+  "sea": [
+    "n"
+  ],
+  "search": [
+    "n",
+    "v"
+  ],
+  "seat": [
+    "n"
+  ],
+  "second": [
+    "adj",
+    "adv"
+  ],
+  "secret": [
+    "n"
+  ],
+  "see": [
+    "v"
+  ],
+  "sell": [
+    "v"
+  ],
+  "send": [
+    "v"
+  ],
+  "sentence": [
+    "n"
+  ],
+  "several": [
+    "adj"
+  ],
+  "shall": [
+    "v"
+  ],
+  "shampoo": [
+    "n"
+  ],
+  "shape": [
+    "n"
+  ],
+  "shark": [
+    "n"
+  ],
+  "she": [
+    "pron"
+  ],
+  "sheep": [
+    "n"
+  ],
+  "shelf": [
+    "n"
+  ],
+  "shell": [
+    "n"
+  ],
+  "ship": [
+    "n"
+  ],
+  "shirt": [
+    "n"
+  ],
+  "shoe": [
+    "n"
+  ],
+  "shop": [
+    "n",
+    "v"
+  ],
+  "shopping": [
+    "n"
+  ],
+  "short": [
+    "adj"
+  ],
+  "shorts": [
+    "n"
+  ],
+  "should": [
+    "v"
+  ],
+  "shoulder": [
+    "n"
+  ],
+  "shout": [
+    "v"
+  ],
+  "show": [
+    "v"
+  ],
+  "shower": [
+    "n"
+  ],
+  "sick": [
+    "adj"
+  ],
+  "silly": [
+    "adj"
+  ],
+  "silver": [
+    "adj",
+    "n"
+  ],
+  "since": [
+    "prep"
+  ],
+  "sing": [
+    "v"
+  ],
+  "singer": [
+    "n"
+  ],
+  "sister": [
+    "n"
+  ],
+  "sit": [
+    "v"
+  ],
+  "skate": [
+    "n",
+    "v"
+  ],
+  "skateboard": [
+    "n"
+  ],
+  "skateboarding": [
+    "n"
+  ],
+  "ski": [
+    "n",
+    "v"
+  ],
+  "skip": [
+    "v"
+  ],
+  "skirt": [
+    "n"
+  ],
+  "sky": [
+    "n"
+  ],
+  "skyscraper": [
+    "n"
+  ],
+  "sledge": [
+    "n",
+    "v"
+  ],
+  "sleep": [
+    "v"
+  ],
+  "slow": [
+    "adj"
+  ],
+  "slowly": [
+    "adv"
+  ],
+  "small": [
+    "adj"
+  ],
+  "smell": [
+    "n",
+    "v"
+  ],
+  "smile": [
+    "n",
+    "v"
+  ],
+  "snack": [
+    "n"
+  ],
+  "snail": [
+    "n"
+  ],
+  "snake": [
+    "n"
+  ],
+  "snow": [
+    "n",
+    "v"
+  ],
+  "snowball": [
+    "n"
+  ],
+  "snowboard": [
+    "n"
+  ],
+  "snowboarding": [
+    "n"
+  ],
+  "snowman": [
+    "n"
+  ],
+  "so": [
+    "dis",
+    "adv",
+    "conj"
+  ],
+  "soap": [
+    "n"
+  ],
+  "soccer": [
+    "n"
+  ],
+  "sock": [
+    "n"
+  ],
+  "sofa": [
+    "n"
+  ],
+  "soft": [
+    "adj"
+  ],
+  "some": [
+    "det"
+  ],
+  "someone": [
+    "pron"
+  ],
+  "something": [
+    "pron"
+  ],
+  "sometimes": [
+    "adv"
+  ],
+  "somewhere": [
+    "adv"
+  ],
+  "son": [
+    "n"
+  ],
+  "song": [
+    "n"
+  ],
+  "soon": [
+    "adv"
+  ],
+  "sore": [
+    "adj"
+  ],
+  "sorry": [
+    "adj",
+    "int"
+  ],
+  "sound": [
+    "n",
+    "v"
+  ],
+  "soup": [
+    "n"
+  ],
+  "south": [
+    "n"
+  ],
+  "space": [
+    "n"
+  ],
+  "spaceship": [
+    "n"
+  ],
+  "speak": [
+    "v"
+  ],
+  "special": [
+    "adj"
+  ],
+  "spell": [
+    "v"
+  ],
+  "spend": [
+    "v"
+  ],
+  "spider": [
+    "n"
+  ],
+  "spoon": [
+    "n"
+  ],
+  "sport": [
+    "n"
+  ],
+  "spot": [
+    "n"
+  ],
+  "spotted": [
+    "adj"
+  ],
+  "spring": [
+    "n"
+  ],
+  "square": [
+    "adj",
+    "n"
+  ],
+  "stadium": [
+    "n"
+  ],
+  "stage": [
+    "n"
+  ],
+  "stair": [
+    "n"
+  ],
+  "stairs": [
+    "n"
+  ],
+  "stamp": [
+    "n"
+  ],
+  "stand": [
+    "v"
+  ],
+  "star": [
+    "n"
+  ],
+  "start": [
+    "v"
+  ],
+  "station": [
+    "n"
+  ],
+  "stay": [
+    "v"
+  ],
+  "step": [
+    "n"
+  ],
+  "still": [
+    "adv"
+  ],
+  "stomach": [
+    "n"
+  ],
+  "stone": [
+    "n"
+  ],
+  "stop": [
+    "v"
+  ],
+  "store": [
+    "n"
+  ],
+  "storm": [
+    "n"
+  ],
+  "story": [
+    "n"
+  ],
+  "straight": [
+    "adj"
+  ],
+  "strange": [
+    "adj"
+  ],
+  "strawberry": [
+    "n"
+  ],
+  "stream": [
+    "n"
+  ],
+  "street": [
+    "n"
+  ],
+  "stripe": [
+    "n"
+  ],
+  "striped": [
+    "adj"
+  ],
+  "strong": [
+    "adj"
+  ],
+  "student": [
+    "n"
+  ],
+  "study": [
+    "v"
+  ],
+  "subject": [
+    "n"
+  ],
+  "such": [
+    "det"
+  ],
+  "suddenly": [
+    "adv"
+  ],
+  "sugar": [
+    "n"
+  ],
+  "suitcase": [
+    "n"
+  ],
+  "summer": [
+    "n"
+  ],
+  "sun": [
+    "n"
+  ],
+  "sunglasses": [
+    "n"
+  ],
+  "sunny": [
+    "adj"
+  ],
+  "supermarket": [
+    "n"
+  ],
+  "sure": [
+    "adj"
+  ],
+  "surname": [
+    "n"
+  ],
+  "surprise": [
+    "n"
+  ],
+  "surprised": [
+    "adj"
+  ],
+  "swan": [
+    "n"
+  ],
+  "sweater": [
+    "n"
+  ],
+  "sweet": [
+    "n",
+    "adj"
+  ],
+  "sweets": [
+    "n"
+  ],
+  "swim": [
+    "v",
+    "n"
+  ],
+  "swimsuit": [
+    "n"
+  ],
+  "swing": [
+    "n",
+    "v"
+  ],
+  "table": [
+    "n"
+  ],
+  "tablet": [
+    "n"
+  ],
+  "tail": [
+    "n"
+  ],
+  "take": [
+    "v"
+  ],
+  "talk": [
+    "v"
+  ],
+  "tall": [
+    "adj"
+  ],
+  "taste": [
+    "n",
+    "v"
+  ],
+  "taxi": [
+    "n"
+  ],
+  "tea": [
+    "n"
+  ],
+  "teach": [
+    "v"
+  ],
+  "teacher": [
+    "n"
+  ],
+  "team": [
+    "n"
+  ],
+  "teddy": [
+    "n"
+  ],
+  "teeth": [
+    "n"
+  ],
+  "telephone": [
+    "n"
+  ],
+  "television": [
+    "n"
+  ],
+  "tell": [
+    "v"
+  ],
+  "temperature": [
+    "n"
+  ],
+  "tennis": [
+    "n"
+  ],
+  "tent": [
+    "n"
+  ],
+  "terrible": [
+    "adj"
+  ],
+  "text": [
+    "n",
+    "v"
+  ],
+  "than": [
+    "conj",
+    "prep"
+  ],
+  "thank": [
+    "v"
+  ],
+  "thanks": [
+    "dis"
+  ],
+  "that": [
+    "det",
+    "pron"
+  ],
+  "the": [
+    "det"
+  ],
+  "theatre": [
+    "n"
+  ],
+  "their": [
+    "poss",
+    "adj"
+  ],
+  "theirs": [
+    "pron"
+  ],
+  "them": [
+    "pron"
+  ],
+  "then": [
+    "dis",
+    "adv"
+  ],
+  "there": [
+    "adv"
+  ],
+  "these": [
+    "det",
+    "pron"
+  ],
+  "they": [
+    "pron"
+  ],
+  "thin": [
+    "adj"
+  ],
+  "thing": [
+    "n"
+  ],
+  "think": [
+    "v"
+  ],
+  "third": [
+    "adj",
+    "adv"
+  ],
+  "thirsty": [
+    "adj"
+  ],
+  "this": [
+    "det",
+    "pron"
+  ],
+  "those": [
+    "det",
+    "pron"
+  ],
+  "thousand": [
+    "n"
+  ],
+  "through": [
+    "prep"
+  ],
+  "throw": [
+    "v"
+  ],
+  "tick": [
+    "n",
+    "v"
+  ],
+  "ticket": [
+    "n"
+  ],
+  "tidy": [
+    "adj",
+    "v"
+  ],
+  "tiger": [
+    "n"
+  ],
+  "time": [
+    "n"
+  ],
+  "timetable": [
+    "n"
+  ],
+  "tired": [
+    "adj"
+  ],
+  "to": [
+    "prep"
+  ],
+  "today": [
+    "adv",
+    "n"
+  ],
+  "toe": [
+    "n"
+  ],
+  "together": [
+    "adv"
+  ],
+  "tomato": [
+    "n"
+  ],
+  "tomorrow": [
+    "adv",
+    "n"
+  ],
+  "tonight": [
+    "adv",
+    "n"
+  ],
+  "too": [
+    "adv"
+  ],
+  "tooth": [
+    "n"
+  ],
+  "toothache": [
+    "n"
+  ],
+  "toothbrush": [
+    "n"
+  ],
+  "toothpaste": [
+    "n"
+  ],
+  "top": [
+    "adj",
+    "n"
+  ],
+  "torch": [
+    "n"
+  ],
+  "tortoise": [
+    "n"
+  ],
+  "touch": [
+    "v"
+  ],
+  "tour": [
+    "n"
+  ],
+  "towel": [
+    "n"
+  ],
+  "town": [
+    "n"
+  ],
+  "toy": [
+    "n"
+  ],
+  "tractor": [
+    "n"
+  ],
+  "traffic": [
+    "n"
+  ],
+  "train": [
+    "n"
+  ],
+  "trainers": [
+    "n"
+  ],
+  "travel": [
+    "v"
+  ],
+  "treasure": [
+    "n"
+  ],
+  "tree": [
+    "n"
+  ],
+  "trip": [
+    "n"
+  ],
+  "trousers": [
+    "n"
+  ],
+  "truck": [
+    "n"
+  ],
+  "try": [
+    "n",
+    "v"
+  ],
+  "tune": [
+    "n"
+  ],
+  "turn": [
+    "v"
+  ],
+  "twice": [
+    "adv"
+  ],
+  "tyre": [
+    "n"
+  ],
+  "ugly": [
+    "adj"
+  ],
+  "umbrella": [
+    "n"
+  ],
+  "uncle": [
+    "n"
+  ],
+  "under": [
+    "prep"
+  ],
+  "understand": [
+    "v"
+  ],
+  "unfriendly": [
+    "adj"
+  ],
+  "unhappy": [
+    "adj"
+  ],
+  "uniform": [
+    "n"
+  ],
+  "university": [
+    "n"
+  ],
+  "unkind": [
+    "adj"
+  ],
+  "untidy": [
+    "adj"
+  ],
+  "until": [
+    "prep"
+  ],
+  "unusual": [
+    "adj"
+  ],
+  "up": [
+    "adv",
+    "prep"
+  ],
+  "upstairs": [
+    "adv",
+    "n"
+  ],
+  "us": [
+    "pron"
+  ],
+  "use": [
+    "v"
+  ],
+  "usually": [
+    "adv"
+  ],
+  "vegetable": [
+    "n"
+  ],
+  "very": [
+    "adv"
+  ],
+  "video": [
+    "n",
+    "v"
+  ],
+  "view": [
+    "n"
+  ],
+  "village": [
+    "n"
+  ],
+  "violin": [
+    "n"
+  ],
+  "visit": [
+    "v"
+  ],
+  "volleyball": [
+    "n"
+  ],
+  "wait": [
+    "v"
+  ],
+  "waiter": [
+    "n"
+  ],
+  "wake": [
+    "v"
+  ],
+  "walk": [
+    "v",
+    "n"
+  ],
+  "wall": [
+    "n"
+  ],
+  "want": [
+    "v"
+  ],
+  "warm": [
+    "adj"
+  ],
+  "wash": [
+    "n",
+    "v"
+  ],
+  "watch": [
+    "n",
+    "v"
+  ],
+  "water": [
+    "n",
+    "v"
+  ],
+  "waterfall": [
+    "n"
+  ],
+  "watermelon": [
+    "n"
+  ],
+  "wave": [
+    "v",
+    "n"
+  ],
+  "way": [
+    "n"
+  ],
+  "we": [
+    "pron"
+  ],
+  "weak": [
+    "adj"
+  ],
+  "wear": [
+    "v"
+  ],
+  "weather": [
+    "n"
+  ],
+  "website": [
+    "n"
+  ],
+  "week": [
+    "n"
+  ],
+  "weekend": [
+    "n"
+  ],
+  "well": [
+    "dis",
+    "adj",
+    "adv"
+  ],
+  "west": [
+    "n"
+  ],
+  "wet": [
+    "adj"
+  ],
+  "whale": [
+    "n"
+  ],
+  "what": [
+    "int"
+  ],
+  "wheel": [
+    "n"
+  ],
+  "when": [
+    "adv",
+    "conj",
+    "int"
+  ],
+  "where": [
+    "int",
+    "pron"
+  ],
+  "which": [
+    "int",
+    "pron"
+  ],
+  "while": [
+    "conj"
+  ],
+  "whisper": [
+    "v"
+  ],
+  "whistle": [
+    "v"
+  ],
+  "white": [
+    "adj"
+  ],
+  "who": [
+    "int",
+    "pron"
+  ],
+  "whose": [
+    "int"
+  ],
+  "why": [
+    "int"
+  ],
+  "wife": [
+    "n"
+  ],
+  "wifi": [
+    "n"
+  ],
+  "wild": [
+    "adj"
+  ],
+  "will": [
+    "v"
+  ],
+  "win": [
+    "v"
+  ],
+  "wind": [
+    "n"
+  ],
+  "window": [
+    "n"
+  ],
+  "windy": [
+    "adj"
+  ],
+  "wing": [
+    "n"
+  ],
+  "winner": [
+    "n"
+  ],
+  "winter": [
+    "n"
+  ],
+  "wish": [
+    "n",
+    "v"
+  ],
+  "with": [
+    "prep"
+  ],
+  "without": [
+    "prep"
+  ],
+  "woman": [
+    "n"
+  ],
+  "women": [
+    "n"
+  ],
+  "wonderful": [
+    "adj"
+  ],
+  "wood": [
+    "n"
+  ],
+  "wool": [
+    "n"
+  ],
+  "word": [
+    "n"
+  ],
+  "work": [
+    "n",
+    "v"
+  ],
+  "world": [
+    "n"
+  ],
+  "worried": [
+    "adj"
+  ],
+  "worse": [
+    "adj",
+    "adv"
+  ],
+  "worst": [
+    "adj",
+    "adv"
+  ],
+  "would": [
+    "v"
+  ],
+  "wow": [
+    "excl"
+  ],
+  "write": [
+    "v"
+  ],
+  "wrong": [
+    "adj"
+  ],
+  "year": [
+    "n"
+  ],
+  "yellow": [
+    "adj"
+  ],
+  "yes": [
+    "adv"
+  ],
+  "yesterday": [
+    "adv",
+    "n"
+  ],
+  "yet": [
+    "adv"
+  ],
+  "yoghurt": [
+    "n"
+  ],
+  "you": [
+    "pron"
+  ],
+  "young": [
+    "adj"
+  ],
+  "your": [
+    "poss",
+    "adj"
+  ],
+  "yours": [
+    "pron"
+  ],
+  "zebra": [
+    "n"
+  ],
+  "zero": [
+    "n"
+  ],
+  "zoo": [
+    "n"
+  ]
+}

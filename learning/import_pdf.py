@@ -16,14 +16,35 @@ def extract(path, start, end, marker):
     return text
 
 
-def catalog(young, preliminary):
-    levels = dict(S="starters", M="movers", F="flyers")
-    rows = {}
+CODES = "n|v|adj|adv|det|dis|int|poss|prep|pron|conj|excl"
+
+
+def clean_young(young):
     young = re.sub(r"(?<= [SMF]) ", "\n", young)
     young = young.replace("businessman/woman", "businessman/businesswoman")
     young = young.replace("blond(e)", "blond/blonde").replace("stair(s)", "stair/stairs").replace("sweet(s)", "sweet/sweets")
     young = re.sub(r"\([^()]*\)", "", young)
-    young = young.replace("dear \nadj F", "dear adj F").replace("left  adj +\nn F", "left adj + n F")
+    return young.replace("dear \nadj F", "dear adj F").replace("left  adj +\nn F", "left adj + n F")
+
+
+def young_pos(young):
+    """word -> danh sách mã từ loại chính thức của Cambridge (giữ thứ tự, không trùng)."""
+    pos = {}
+    for line in clean_young(young).splitlines():
+        match = re.fullmatch(r"([a-zA-Z/]+) +((?:%s)\b.*) ([SMF])" % CODES, line)
+        if match:
+            codes = re.findall(r"\b(%s)\b" % CODES, match.group(2))
+            for word in match.group(1).split("/"):
+                if re.fullmatch("[a-z]{2,24}", word):
+                    merged = pos.setdefault(word, [])
+                    merged.extend(c for c in codes if c not in merged)
+    return pos
+
+
+def catalog(young, preliminary):
+    levels = dict(S="starters", M="movers", F="flyers")
+    rows = {}
+    young = clean_young(young)
     for line in young.splitlines():
         match = re.fullmatch(r"([a-zA-Z/]+) +(n|v|adj|adv|det|dis|int|poss|prep|pron|conj|excl)\b.* ([SMF])", line)
         if match:
@@ -52,6 +73,11 @@ def catalog(young, preliminary):
         raise ValueError("Young Learners vocabulary changed. Review young-vi.json.")
     for word, meaning in meanings.items():
         rows[word]["meaning"] = meaning
+    pos = json.loads((ROOT / "young-pos.json").read_text(encoding="utf8"))
+    if set(pos) != set(meanings):
+        raise ValueError("young-pos.json must cover the same words as young-vi.json")
+    for word, codes in pos.items():
+        rows[word]["pos"] = codes
     icons = json.loads((ROOT / "fluent.json").read_text())
     for word, image in icons.items():
         rows[word].update(image=image, part_of_speech={"correct": "adjective", "down": "adverb",

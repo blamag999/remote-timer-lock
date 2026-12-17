@@ -318,3 +318,19 @@ class LearningTest(unittest.TestCase):
         finally:
             random.setstate(state)
 
+
+
+class PartOfSpeechTests(unittest.TestCase):
+    def test_young_pos_covers_catalog_and_reaches_lesson(self):
+        root = Path(__file__).resolve().parent.parent / "learning"
+        rows = json.loads((root / "cambridge.json").read_text(encoding="utf8"))
+        pos = json.loads((root / "young-pos.json").read_text(encoding="utf8"))
+        vi = json.loads((root / "young-vi.json").read_text(encoding="utf8"))
+        self.assertEqual(set(pos), set(vi))
+        self.assertEqual({r["word"]: r["pos"] for r in rows if "pos" in r}, pos)
+        learning = Learning(Path(tempfile.mkdtemp()))
+        learning.load(json.dumps(rows))
+        self.assertEqual(learning.pos["about"], "giới từ")
+        self.assertEqual(learning.pos["cross"], "danh từ, động từ")
+        with self.assertRaises(ValueError):
+            Learning.parse(json.dumps([{"word": "about", "level": "starters", "pos": ["xyz"]}]))

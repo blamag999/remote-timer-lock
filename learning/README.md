@@ -55,3 +55,8 @@ Bộ thiếu nhi có 1.190 từ, B1 có 2.809 từ. 1.109 từ chung được t�
 - **Nguồn chính để đối chiếu từ và cấp độ** — [Starters, Movers và Flyers Word List 2025](https://www.cambridgeenglish.org/Images/739104-starters-movers-flyers-word-list-2025.pdf).
 - **Tài liệu tham khảo để đối chiếu nghĩa theo chủ đề** — [Movers Picture Book](https://www.cambridgeenglish.org/images/199238-young-learners-movers-word-list-picture-book.pdf), [Movers Picture Book 2018](https://www.cambridgeenglish.org/images/396159-yle-movers-word-list-picture-book-2018.pdf) và [Flyers Picture Book](https://www.cambridgeenglish.org/images/245852-yle-flyers-word-list-picture-book.pdf). Dùng ảnh tự tạo hoặc ảnh có giấy phép phù hợp và lưu nguồn ảnh.
 - **Nguồn bộ 2** — [B1 Preliminary Vocabulary List](https://www.cambridgeenglish.org/Images/506887-b1-preliminary-vocabulary-list.pdf).
+
+## Từ loại (`young-pos.json`)
+- [young-pos.json](young-pos.json): `từ → [mã từ loại Cambridge]` (n, v, adj, adv, prep, pron, det, conj, excl, int, poss, dis), phủ đủ `1.190` từ Starters/Movers/Flyers, một từ có thể nhiều từ loại (`154` từ). Tạo bằng `python3 learning/pos_tool.py young.pdf` (Poppler); `import_pdf.py` nạp lại thành trường `pos` của `cambridge.json`, tách khỏi `part_of_speech` (chỉ 4 giá trị cho từ có hình).
+- Server trả thêm `pos` (nhãn tiếng Việt) trong bài học và `review_pos` trong kết quả; Android hiện tại bỏ qua. Giao diện Android chưa làm, nghiệm thu chờ OTA.
+- Nghĩa trong `young-vi.json` chưa rà lại; từ nhiều từ loại cần đối chiếu nghĩa khi làm giao diện.
