@@ -46,3 +46,6 @@
 - Server: `python3 -m unittest discover -s server -v`
 - Android: `gradle -p android :app:assembleDebug` (hoặc `android/build-offline.ps1` trên Windows)
 - Windows: `dotnet build windows/TimerLock.Windows.csproj`
+
+## EDU-06
+Áp dụng schema học tập có phiên bản, lịch sử sự kiện, xuất JSON/CSV/TSV và nhập JSON an toàn theo docs/learning-control-decisions.md. Không nhập/xuất bí mật hoặc ví; không tự đổi thuật toán, schema, API hay phạm vi đã chốt.

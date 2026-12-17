@@ -220,3 +220,6 @@ Danh mục bắt buộc; mã ổn định, X là giá trị động. Mục [Bỏ
 | N32 | Lịch sử |
 | N33 | Giao diện |
 | N34 | Hệ thống |
+
+## EDU-06 — Nhãn đề xuất, chờ duyệt
+Xuất dữ liệu; Nhập dữ liệu; Định dạng; Toàn bộ; Đã thuộc (N10); Cần ôn. Chưa thêm vào danh mục đã duyệt; không tự triển khai text mới.
