@@ -20,3 +20,17 @@ Read AGENTS.md, docs/improvement-plan.md, docs/unified-ui.md, docs/android-ui.md
 - QA-01 run baseline and regression tests locally; Python server unittest, Android Gradle build, Windows dotnet build, JS syntax and browser checks, real device checks and resource measurements. Record actual results in VERIFICATION.md.
 
 No test/build has been run for this change. No workflow, release, OTA or merge authorized. Do not label implementation complete until all remaining development is done. Independent QA follows development.
+
+## Progress against approved plan — 17/12/2026
+| ID | Status | Evidence / next action |
+|---|---|---|
+| UI-01 | PARTIAL | Web candidate palettes only; finalize shared tokens, Android/Windows integration |
+| UI-02 | NOT STARTED | TimerUi.kt inspected; implement approved Android UI |
+| UI-03 | NOT STARTED | GateForm.cs inspected; extend existing Theme |
+| UI-04 | PARTIAL | 7c47db9: navigation, theme/mode, local preferences; review and complete |
+| EDU-01 | NOT STARTED | Implement persisted reward balance and idempotent consumption |
+| EDU-02 | EXCLUDED | Another contributor owns vocabulary; do not edit learning/ |
+| QA-01 | NOT RUN | No build, tests or device measurements for this branch |
+
+## Next session assignment
+Complete all remaining Development on this existing branch, not a new branch. Read approved plan and design docs first; inspect current main and branch diff for concurrent changes. Preserve vocabulary contributor changes. Work through UI-01, UI-02, UI-03, UI-04 and EDU-01 without stopping for routine status reports. Add regression tests and run available local checks; record exact commands/results and blockers. Update this progress table after each completed module. Commit changes by module. When all implementation is complete, mark IMPLEMENTED — PENDING INDEPENDENT QA and provide exact HEAD, changed files, test results and remaining device checks. Do not merge main, run Actions, release or OTA without explicit authorization.
