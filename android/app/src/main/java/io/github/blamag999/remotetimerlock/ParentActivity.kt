@@ -286,7 +286,49 @@ class ParentActivity : Activity() {
                 }
             }
             if (result.has("message")) label(result.getString("message"))
+            result.optJSONObject("review")?.let { review ->
+                if (review.length() > 0) label("Nghĩa tiếng Việt", 18f, true)
+                review.keys().asSequence().sorted().forEach { word ->
+                    label("$word · ${review.getString(word)}")
+                }
+            }
             button("Về màn hình khóa", true) { finish() }
+        }
+    }
+
+    private fun studyImage(value: String, description: String, choose: (() -> Unit)? = null) {
+        if (!StudyIllustrations.supports(value)) {
+            if (choose == null) label(value, 38f).gravity = Gravity.CENTER
+            else button(value) { choose() }
+            return
+        }
+        val picture = android.widget.ImageView(this).apply {
+            contentDescription = description
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+        }
+        val slot = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            addView(picture, LinearLayout.LayoutParams(dp(160), dp(104)))
+        }
+        layout.addView(slot, LinearLayout.LayoutParams(-1, -2))
+        val control = actionButton("Đang tải hình…") { choose?.invoke() }
+        control.isEnabled = false
+        slot.addView(control, LinearLayout.LayoutParams(-2, -2))
+        val page = layout
+        worker.execute {
+            val result = runCatching { StudyIllustrations.get(applicationContext, value) }
+            runOnUiThread {
+                if (isFinishing || isDestroyed || layout !== page) return@runOnUiThread
+                result.onSuccess {
+                    picture.setImageBitmap(it)
+                    if (choose == null) control.visibility = View.GONE
+                    else {
+                        control.text = description
+                        control.isEnabled = true
+                    }
+                }.onFailure { control.text = "Chưa tải được hình" }
+            }
         }
     }
 
@@ -312,7 +354,7 @@ class ParentActivity : Activity() {
         fun options(values: org.json.JSONArray, choose: (Int, String) -> Unit) {
             for (i in 0 until values.length()) {
                 val value = values.getString(i)
-                button(value) { choose(i, value) }
+                studyImage(value, "Chọn hình ${i + 1}") { choose(i, value) }
             }
         }
         fun input(letterCount: Int) {
@@ -330,17 +372,19 @@ class ParentActivity : Activity() {
         when (kind) {
             "word_image", "image_word" -> {
                 label(if (kind == "word_image") "Chọn hình đúng" else "Chọn từ đúng")
-                label(question.optString(if (kind == "word_image") "word" else "image"), 34f, true).gravity = Gravity.CENTER
+                if (kind == "word_image") label(question.getString("word"), 34f, true).gravity = Gravity.CENTER
+                else studyImage(image, "Hình cần chọn từ")
                 options(question.getJSONArray("options")) { _, value -> submit(value) }
             }
             "missing" -> {
                 label("Điền chữ còn thiếu")
-                label("$image  ${question.getString("word")}", 32f, true).gravity = Gravity.CENTER
+                studyImage(image, "Hình gợi ý")
+                label(question.getString("word"), 32f, true).gravity = Gravity.CENTER
                 input(1)
             }
             "recall" -> {
                 label("Nhìn và ghi nhớ từ")
-                label(image, 38f).gravity = Gravity.CENTER
+                studyImage(image, "Hình gợi ý")
                 val word = label(question.getString("word"), 26f, true)
                 val page = layout
                 studyHandler.postDelayed({
@@ -352,7 +396,7 @@ class ParentActivity : Activity() {
             }
             "letters" -> {
                 label("Xếp các chữ thành từ")
-                label(image, 38f).gravity = Gravity.CENTER
+                studyImage(image, "Hình gợi ý")
                 val output = label("", 22f, true)
                 val letters = question.getString("word")
                 val controls = mutableListOf<android.widget.Button>()
@@ -389,7 +433,11 @@ class ParentActivity : Activity() {
                     lateinit var card: android.widget.Button
                     card = actionButton("?") {
                         if (card.text == "?") {
-                            card.text = images.getString(i)
+                            val value = images.getString(i)
+                            if (StudyIllustrations.supports(value)) {
+                                studyImage(value, "Hình thẻ ${i + 1}")
+                                card.text = "Ghép thẻ ${i + 1}"
+                            } else card.text = value
                         } else if (used.add(i)) {
                             matched.add(images.getString(i))
                             card.isEnabled = false

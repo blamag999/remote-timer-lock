@@ -40,9 +40,10 @@ class Learning:
     def __init__(self, cache):
         self.cache = cache
         self.words = {}
+        self.details = {}
         if cache.exists():
             try:
-                self.words = self.parse(cache.read_bytes())
+                self.load(cache.read_bytes())
             except (OSError, ValueError, TypeError, KeyError):
                 logging.warning("Vocabulary cache could not be read")
 
@@ -55,14 +56,24 @@ class Learning:
         images = set()
         for item in data:
             word, image = (item[k] for k in ("word", "image"))
-            if (not re.fullmatch("[a-z]{2,24}", word)
-                    or not 1 <= len(image) <= 16 or image.isascii() or not image.isprintable()):
+            art = re.fullmatch(r"art/[0-9]{3,5}\.png", image)
+            legacy = 1 <= len(image) <= 16 and not image.isascii() and image.isprintable()
+            if not re.fullmatch("[a-z]{2,24}", word) or not (art or legacy):
                 raise ValueError("Invalid vocabulary entry")
+            if art and (item.get("level") not in ("starters", "movers", "flyers")
+                        or item.get("part_of_speech") not in ("noun", "verb", "adjective", "adverb")
+                        or not isinstance(item.get("meaning"), str) or not 1 <= len(item["meaning"]) <= 120):
+                raise ValueError("Invalid vocabulary metadata")
             if (word in words and words[word] != image) or (image in images and word not in words):
                 raise ValueError("Ambiguous vocabulary illustration")
             words[word] = image
             images.add(image)
         return words
+
+    def load(self, raw):
+        words = self.parse(raw)
+        details = {row["word"]: row["meaning"] for row in json.loads(raw) if "meaning" in row}
+        self.words, self.details = words, details
 
     def update(self, url):
         if not url:
@@ -76,9 +87,9 @@ class Learning:
             raw = response.read(524289)
         if len(raw) > 524288:
             raise ValueError("Vocabulary catalog too large")
-        words = self.parse(raw)
+        self.parse(raw)
         write_atomic(self.cache, json.loads(raw))
-        self.words = words
+        self.load(raw)
 
     def lesson(self, progress, now):
         pool = self.words
@@ -129,7 +140,8 @@ class Learning:
                 answer = "|".join(pool[w] for w in pairs)
             questions.append(question)
             answers.append([word, answer])
-        return dict(id=secrets.token_hex(16), questions=questions, answers=answers, created=now)
+        return dict(id=secrets.token_hex(16), questions=questions, answers=answers, created=now,
+                    meanings={word: self.details[word] for word in words if word in self.details})
 
 
 def advance(progress, answers, submitted, day):
@@ -479,7 +491,8 @@ class DeviceRegistry:
                          and now - report.get("seen", 0) <= 240)
             reward = 5 if score >= 8 and used < 30 and can_grant else 0
             state.update(day=day, minutes=used + reward)
-            result = dict(score=score, reward=reward, used=used + reward)
+            result = dict(score=score, reward=reward, used=used + reward,
+                          review=lesson.get("meanings", {}))
             if score >= 8 and not reward and used < 30:
                 result["message"] = "Máy chưa báo đang khóa hoặc đang có lệnh từ phụ huynh."
             lesson["result"] = result

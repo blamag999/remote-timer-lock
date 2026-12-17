@@ -11,8 +11,15 @@ class LearningTest(unittest.TestCase):
         raw = (Path(__file__).parents[1] / "learning/catalog.json").read_bytes()
         with tempfile.TemporaryDirectory() as folder:
             learning = Learning(Path(folder) / "vocabulary.json")
-            learning.words = learning.parse(raw)
-            self.assertGreaterEqual(len(learning.words), 100)
+            learning.load(raw)
+            rows = json.loads(raw)
+            self.assertEqual({row["level"] for row in rows}, {"starters", "movers", "flyers"})
+            self.assertEqual({row["part_of_speech"] for row in rows}, {"noun", "verb", "adjective"})
+            self.assertEqual(learning.details.keys(), learning.words.keys())
+            for row in rows:
+                image = Path(__file__).parents[1] / "learning" / row["image"]
+                self.assertLess(image.stat().st_size, 65536)
+                self.assertTrue(image.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
             self.assertEqual(len(set(learning.words.values())), len(learning.words))
             # Old cached catalogs may still contain a unit field.
             self.assertEqual(learning.parse('[{"word":"pen","unit":"3-8","image":"🖊️"}]'), {"pen": "🖊️"})
@@ -27,7 +34,8 @@ class LearningTest(unittest.TestCase):
                                     for q in lesson["questions"] if "options" in q))
                 self.assertLess(len(json.dumps(lesson["questions"])), 16384)
                 seen.update(word for word, _ in lesson["answers"])
-            self.assertGreater(len(seen), 30)
+            for level in ("starters", "movers", "flyers"):
+                self.assertTrue(any(row["word"] in seen for row in rows if row["level"] == level))
 
     def test_spaced_review(self):
         progress = {}
@@ -46,7 +54,7 @@ class LearningTest(unittest.TestCase):
             path = Path(folder) / "state.json"
             now = 100000
             registry = DeviceRegistry(path, clock=lambda: now)
-            registry.study.words = registry.study.parse(
+            registry.study.load(
                 (Path(__file__).parents[1] / "learning/catalog.json").read_bytes())
             key = registry.create("Tablet", "test-token")["id"]
             client = "a" * 32
@@ -70,6 +78,7 @@ class LearningTest(unittest.TestCase):
                 body = dict(id=lesson["id"], answers=answers)
                 result = call(auth, client, False, body, "submit")[1]
                 self.assertEqual(result["reward"], 5 if run < 6 else 0)
+                self.assertEqual(len(result["review"]), 10)
                 self.assertEqual(call(auth, client, False, body, "submit")[1], result)
                 self.assertEqual(controller.sequence, min(run + 1, 6))
             self.assertEqual(registry.get(key).learning["minutes"], 30)
