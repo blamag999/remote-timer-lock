@@ -189,3 +189,34 @@ class Profiles(unittest.TestCase):
         self.r.profile_request(dict(action="assign", device=self.keys[1], learner_id=""))
         self.assertIn("message", self.call(1, "start"))
         self.assertIn("message", self.spend(1, 5))
+
+    def test_cancel_draft_not_restored_and_no_reward(self):
+        start = self.call(0, "start", feedback=True)
+        self.call(0, "answer", id=start["id"], index=0, value="")
+        self.call(0, "cancel", id=start["id"])
+        self.restart()
+        again = self.call(0, "start", feedback=True)
+        self.assertNotEqual(again["id"], start["id"])
+        self.assertEqual(again["draft"], [])
+        self.assertIn("message", self.call(0, "submit", id=start["id"], answers=[""]*10))
+        self.assertEqual(self.r.funds(self.ident)["used"], 0)
+
+    def test_day_change_keeps_issued_command_and_expires_unused_funds(self):
+        self.complete()
+        self.complete()
+        receipt = self.spend(0, 5)
+        self.now += 1
+        self.assertEqual(self.r.funds(self.ident), {"balance": 0, "used": 0})
+        self.assertEqual(self.poll(0)["command"]["id"], receipt["command_id"])
+        self.assertIn("message", self.spend(1, 5))
+
+    def test_unicode_tsv_and_formula_escape(self):
+        self.complete()
+        word = next(iter(self.r.profiles[self.ident]["progress"]))
+        self.r.study.details[word] = "=1+1"
+        for fmt in ("CSV", "TSV"):
+            text = self.admin("export", format=fmt, scope="all")["text"]
+            self.assertIn("'=1+1", text)
+            self.assertTrue(any(ord(ch) > 127 for ch in text))
+            if fmt == "TSV":
+                self.assertTrue(all(len(row.split("\t")) == 2 for row in text.splitlines()))

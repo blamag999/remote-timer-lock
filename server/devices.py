@@ -362,6 +362,8 @@ class Learning:
             if progress.get(word, {}).get("level", -1) >= 2 and (pool[word] or self.details.get(word)):
                 kind = random.choice(("letters", "missing"))
             tasks.append((word, kind))
+        if interactive and not progress and not any(kind == "recall" for _, kind in tasks):
+            tasks[-1] = (tasks[-1][0], "recall")
         random.shuffle(tasks)
         questions, answers = [], []
         if matched:
@@ -370,6 +372,7 @@ class Learning:
                 questions.append(dict(kind="pairs", word=word, options=choices,
                                       captions={v: captions.get(v, "") for v in choices}))
                 answers.append([word, pool[word]])
+        reinforced = False
         for word, kind in tasks:
             image = pool[word]
             question = dict(kind=kind, image=image)
@@ -382,7 +385,7 @@ class Learning:
                 others = [w for w in illustrated if w not in excluded]
                 if len(others) < 3:
                     others = [w for w in illustrated if w != word]
-            if interactive and not image and (kind == "recall" and word not in progress
+            if interactive and not image and (kind == "recall" and word not in progress and reinforced
                     or progress.get(word, {}).get("level", 0) >= 2 and not progress[word].get("meaning_correct")):
                 meaning = self.details[word]
                 options = sorted(set(self.details.values()) - {meaning})
@@ -403,6 +406,7 @@ class Learning:
                 question["word"] = word[:pos] + "_" + word[pos + 1:]
                 answer = word[pos]
             elif kind == "recall":
+                reinforced = True
                 question["word"] = word
             elif kind == "letters":
                 shuffled = "".join(random.sample(list(word), len(word)))
