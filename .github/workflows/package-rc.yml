@@ -2,7 +2,7 @@ name: Package RTL 2.3.90 (RC1)
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   android:
     if: github.ref == 'refs/heads/task/RTL-UNIFIED-UI-FINALIZATION-01'
@@ -37,6 +37,11 @@ jobs:
           name: rtl-android-2.3.90-rc1
           path: delivery/
           if-no-files-found: error
+      - name: Publish Android RC OTA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create android-v2.3.90 delivery/timer-lock-android-v2.3.90.apk delivery/android-signing-public.pem --target "$GITHUB_SHA" --latest=false --title "Android 2.3.90 (RC1)" --notes "Bản thử nghiệm RC1. Chỉ cập nhật thủ công trên thiết bị thử nghiệm."
   server:
     if: github.ref == 'refs/heads/task/RTL-UNIFIED-UI-FINALIZATION-01'
     runs-on: ubuntu-latest
@@ -60,3 +65,8 @@ jobs:
           name: rtl-server-2.3.90-rc1
           path: delivery/
           if-no-files-found: error
+      - name: Publish server RC OTA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create server-v2.3.90 delivery/timer-lock-dashboard-v2.3.90.tar.gz delivery/timer-lock-dashboard-bootstrap-v2.3.90.tar.gz delivery/rtl-server.json delivery/rtl-server.json.sig delivery/release-public.pem --target "$GITHUB_SHA" --latest=false --title "Server 2.3.90 (RC1)" --notes "Bản thử nghiệm RC1. Sao lưu toàn bộ trạng thái trước khi cập nhật thủ công."
