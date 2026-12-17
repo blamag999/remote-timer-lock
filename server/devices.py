@@ -868,6 +868,13 @@ class DeviceRegistry:
                 if not isinstance(name, str) or not 1 <= len(name.strip()) <= 32:
                     raise ValueError()
                 profile["name"] = name.strip()
+            elif action == "bank":
+                bank = body.get("bank")
+                if not isinstance(bank, str) or bank not in self.study.banks:
+                    raise ValueError()
+                if profile["bank"] != bank:
+                    self.cancel(profile)
+                    profile["bank"] = bank
             elif action == "stats":
                 groups = {**self.study.banks, "all": self.study.words.keys() | profile["progress"].keys()}
                 for level in set(self.study.levels.values()):
@@ -881,8 +888,12 @@ class DeviceRegistry:
                 with c.lock:
                     c.check_storage()
                     report = c.report or {}
-                    if c.pending or report.get("platform") == "windows" or report.get("stage") != "locked" or c.clock()-report["seen"] > 240:
-                        raise ValueError()
+                    if c.pending:
+                        raise ValueError("device_pending")
+                    if not report or c.clock()-report["seen"] > 240:
+                        raise ValueError("device_offline")
+                    if report.get("platform") == "windows" or report.get("stage") != "locked":
+                        raise ValueError("device_locked_required")
                     if action == "assign":
                         updated = copy.deepcopy(self.profiles)
                         for item in updated.values():

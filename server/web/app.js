@@ -46,6 +46,7 @@ function chooseDevice(id) {
   if (deviceId === id) return;
   deviceId = id;
   get("assignment").value = devices.find(d => d.id === id)?.learner_id || "";
+  get("device-detail").textContent = "";
   get("diagnostic-device").textContent = id || "—";
   historyLimit = 10;
   showHistory();
@@ -198,6 +199,7 @@ function showStatus(status) {
   }
   get("device-state").textContent = state;
   get("device-state").title = state;
+  get("device-detail").textContent = [platform, status.apk_version, get("status").textContent, state].filter(Boolean).join(" · ");
   const ack = {
     none: "", pending: "Chờ máy nhận lệnh.", applied: "Máy đã nhận lệnh.",
     expired: "Đã hủy lệnh sau 30 phút."
@@ -492,11 +494,7 @@ get("study-form").addEventListener("submit", async event => {
 picker.addEventListener("change", () => {
   revision++;
   chooseDevice(picker.value);
-  const assigned = profiles.find(p => p.devices.includes(deviceId));
-  if (assigned) {
-    learner.value = assigned.id;
-    renderProfile().catch(() => get("profile-status").textContent = "Mất kết nối");
-  }
+  renderAssignment();
   showDevices(devices);
   updateControls();
   refresh();
@@ -620,7 +618,7 @@ setInterval(refreshUpdate, 3000);
     }
     for (const panel of panels) panel.classList.toggle("page-inactive", panel.dataset.panel !== page);
     if (page !== "devices") hideToken();
-    document.querySelector(".command-header").hidden = page === "settings" || page === "history";
+    document.querySelector(".command-header").hidden = page === "settings" || page === "history" || page === "learning";
     if (page === "devices" || page === "learning") loadProfiles().catch(() => {
       get(page === "devices" ? "assigned" : "profile-status").textContent = "Mất kết nối";
     });
@@ -637,17 +635,20 @@ async function profileRequest(action, fields = {}) {
     method: "POST", headers: {"Content-Type": "application/json"},
     body: JSON.stringify({action, ...fields}), signal: AbortSignal.timeout(15000)
   });
-  if (!response.ok) throw Error();
-  return response.json();
+  const result = await response.json();
+  if (!response.ok) throw Error(result.error || "invalid_request");
+  return result;
 }
 
 async function renderProfile() {
   const p = profiles.find(row => row.id === learner.value);
   get("stats").replaceChildren();
   get("wallet").textContent = p ? [
-    ...devices.filter(d => p.devices.includes(d.id)).map(d => d.name),
     "Khả dụng " + p.balance + " phút", "Hôm nay " + p.used + "/30 phút"
   ].join(" · ") : "Chưa có dữ liệu";
+  get("profile-devices").textContent = p?.devices.map(id => devices.find(d => d.id === id)?.name || id).join(" · ") || "Chưa có thiết bị";
+  get("profile-bank").disabled = get("save-bank").disabled = !p;
+  get("profile-bank").value = p?.bank || "young";
   if (!p) return;
   const stats = await profileRequest("stats", {learner_id:p.id});
   if (p.id !== learner.value) return;
@@ -676,13 +677,15 @@ async function loadProfiles(preferred) {
   }
   if (request !== profileRevision) return;
   profiles = rows;
+  const selected = learner.value;
   const current = profiles.find(p => p.devices.includes(deviceId))?.id;
   for (const node of [assignment, learner]) {
     node.replaceChildren(...profiles.map(p => new Option(p.name, p.id)));
-    node.value = (node === learner && preferred) || current || profiles[0]?.id || "";
+    node.value = node === learner ? (profiles.some(p => p.id === preferred) ? preferred : profiles.some(p => p.id === selected) ? selected : profiles[0]?.id || "") : current || "";
   }
   assignment.add(new Option("Chưa có dữ liệu", ""), 0);
   assignment.value = current || "";
+  renderAssignment();
   await renderProfile();
 }
 learner.onchange = () => renderProfile().catch(() => get("profile-status").textContent = "Mất kết nối");
@@ -724,12 +727,27 @@ for (const action of ["create","rename","assign","migrate","export","import"]) {
       }
       const result = await profileRequest(action, fields);
       if (action === "assign") await refresh();
-      await loadProfiles(result.id || learner_id);
+      await loadProfiles(deviceAction ? undefined : result.id || learner_id);
       feedback.textContent = "Đã lưu";
-    } catch {
-      feedback.textContent = "Không lưu được";
+    } catch (error) {
+      feedback.textContent = ({device_pending:"Chờ máy nhận lệnh",device_locked_required:"Cần khóa thiết bị",device_offline:"Mất kết nối",storage_unavailable:"Không lưu được dữ liệu",device_not_found:"Chưa có thiết bị"})[error.message] || "Không lưu được";
     } finally {
       button.disabled = false;
     }
   };
 }
+
+function renderAssignment() {
+  const p = profiles.find(row => row.devices.includes(deviceId));
+  get("current-profile").textContent = "Hồ sơ hiện tại: " + (p?.name || "Chưa có dữ liệu");
+}
+get("save-bank").onclick = async () => {
+  const id = learner.value, button = get("save-bank");
+  button.disabled = true;
+  try {
+    await profileRequest("bank", {learner_id:id, bank:get("profile-bank").value});
+    await loadProfiles(id);
+    get("profile-status").textContent = "Đã lưu";
+  } catch { get("profile-status").textContent = "Không lưu được"; }
+  finally { button.disabled = !learner.value; }
+};

@@ -193,8 +193,9 @@ class Handler(BaseHTTPRequestHandler):
             if type(minutes) is not int or not 0 <= minutes <= 60:
                 raise ValueError("Invalid minutes")
             issued = controller.issue(minutes)
-        except (ValueError, KeyError, TimeoutError):
-            return self.reply(400, {"error": "invalid_request"})
+        except (ValueError, KeyError, TimeoutError) as error:
+            code = str(error) if self.path == "/api/profiles" and str(error) in ("device_pending", "device_offline", "device_locked_required") else "invalid_request"
+            return self.reply(400, {"error": code})
         except OSError:
             return self.reply(503, {"error": "storage_unavailable"})
         self.reply(200, {"id": issued})
