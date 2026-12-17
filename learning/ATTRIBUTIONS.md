@@ -1,6 +1,6 @@
 # Nguồn hình ảnh & Giấy phép — Timer Lock Learning
 
-Tài liệu này ghi nhận đầy đủ nguồn, tác giả và giấy phép cho toàn bộ hình minh họa bổ sung vào `learning/art/` (từ mã `art/201.png` trở đi).
+Tài liệu này ghi nhận đầy đủ nguồn, tác giả và giấy phép cho toàn bộ hình minh họa từ nguồn mở trong `learning/art/` (`art/001.png`–`art/030.png` nâng cấp từ danh mục gốc và `art/201.png`–`art/824.png` bổ sung; nhóm `art/101.png`–`art/135.png` dùng từ `LICENSE-Fluent.txt`).
 
 ## Quy định kiểm duyệt nguồn
 - **Từ chối ARASAAC**: Toàn bộ kho ARASAAC sử dụng giấy phép **CC BY-NC-SA 4.0** (cấm sử dụng thương mại). Để giữ kho từ vựng sạch về bản quyền, dự án không sử dụng hình từ ARASAAC.
@@ -11,15 +11,15 @@ Tài liệu này ghi nhận đầy đủ nguồn, tác giả và giấy phép ch
 
 | Nguồn | Giấy phép | Số ảnh | Liên kết |
 | --- | --- | ---: | --- |
-| `art4apps-gcompris` | CC BY-SA 3.0 | 355 | https://invent.kde.org/education/gcompris-data/-/tree/master/words/words-webp |
-| `mulberry` | CC BY-SA 4.0 | 123 | https://github.com/mulberrysymbols/mulberry-symbols |
-| `openclipart` | CC0 1.0 | 74 | https://openclipart.org |
-| `wikimedia` | CC0 / Public Domain / CC BY / CC BY-SA (per-file verified) | 39 | https://commons.wikimedia.org |
+| `art4apps-gcompris` | CC BY-SA 3.0 | 376 | https://invent.kde.org/education/gcompris-data/-/tree/master/words/words-webp |
+| `mulberry` | CC BY-SA 4.0 | 128 | https://github.com/mulberrysymbols/mulberry-symbols |
+| `openclipart` | CC0 1.0 | 75 | https://openclipart.org |
+| `wikimedia` | CC0 / Public Domain / CC BY / CC BY-SA (per-file verified) | 40 | https://commons.wikimedia.org |
 | `streamline-color` | CC BY 4.0 | 11 | https://www.streamlinehq.com |
 | `streamline-kameleon-color` | CC BY 4.0 | 6 | https://www.streamlinehq.com |
+| `flat-color-icons` | MIT | 5 | https://github.com/icons8/flat-color-icons |
 | `streamline-ultimate-color` | CC BY 4.0 | 5 | https://www.streamlinehq.com |
-| `flat-color-icons` | MIT | 4 | https://github.com/icons8/flat-color-icons |
-| `streamline-plump-color` | CC BY 4.0 | 3 | https://www.streamlinehq.com |
+| `streamline-plump-color` | CC BY 4.0 | 4 | https://www.streamlinehq.com |
 | `fluent-color` | MIT | 2 | https://github.com/microsoft/fluentui-system-icons |
 | `meteocons` | MIT | 2 | https://github.com/basmilius/weather-icons |
 
@@ -27,6 +27,36 @@ Tài liệu này ghi nhận đầy đủ nguồn, tác giả và giấy phép ch
 
 | Mã ảnh | Từ | Chủ đề | Nguồn | Tác giả | Giấy phép | URL nguồn |
 | --- | --- | --- | --- | --- | --- | --- |
+| `art/001.png` | `apple` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/apple.webp |
+| `art/002.png` | `banana` | `10_verbs_adj_other` | `mulberry` | Steve Lee (Mulberry Symbols) | CC BY-SA 4.0 | https://github.com/mulberrysymbols/mulberry-symbols/blob/master/EN/banana.svg |
+| `art/003.png` | `ball` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/ball.webp |
+| `art/004.png` | `book` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/book.webp |
+| `art/005.png` | `chair` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/chair.webp |
+| `art/006.png` | `house` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/house.webp |
+| `art/007.png` | `umbrella` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/umbrella.webp |
+| `art/008.png` | `run` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/run.webp |
+| `art/009.png` | `jump` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/jump.webp |
+| `art/010.png` | `sleep` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/sleep.webp |
+| `art/011.png` | `hospital` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/hospital.webp |
+| `art/012.png` | `waterfall` | `10_verbs_adj_other` | `wikimedia` | Jakub Hałun | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Sk%C3%B3gafoss_Waterfall,_Iceland,_20240720_1318_2975.jpg |
+| `art/013.png` | `island` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/island.webp |
+| `art/014.png` | `whale` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/whale.webp |
+| `art/015.png` | `kangaroo` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/kangaroo.webp |
+| `art/016.png` | `climb` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/climb.webp |
+| `art/017.png` | `carry` | `10_verbs_adj_other` | `mulberry` | Steve Lee (Mulberry Symbols) | CC BY-SA 4.0 | https://github.com/mulberrysymbols/mulberry-symbols/blob/master/EN/carry_%2C_to.svg |
+| `art/018.png` | `skate` | `10_verbs_adj_other` | `mulberry` | Steve Lee (Mulberry Symbols) | CC BY-SA 4.0 | https://github.com/mulberrysymbols/mulberry-symbols/blob/master/EN/rollerskate_%2C_to.svg |
+| `art/019.png` | `dirty` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/dirty.webp |
+| `art/020.png` | `hungry` | `10_verbs_adj_other` | `mulberry` | Steve Lee (Mulberry Symbols) | CC BY-SA 4.0 | https://github.com/mulberrysymbols/mulberry-symbols/blob/master/EN/hungry.svg |
+| `art/021.png` | `bridge` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/bridge.webp |
+| `art/022.png` | `factory` | `10_verbs_adj_other` | `flat-color-icons` | Icons8 | MIT | https://github.com/icons8/flat-color-icons |
+| `art/023.png` | `envelope` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/mail.webp |
+| `art/024.png` | `violin` | `10_verbs_adj_other` | `openclipart` | @Valladares (Openclipart) | CC0 1.0 | https://openclipart.org/detail/4802/violin |
+| `art/025.png` | `microscope` | `04_school` | `streamline-plump-color` | Streamline (Webalys) | CC BY 4.0 | https://www.streamlinehq.com |
+| `art/026.png` | `whisper` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/whisper.webp |
+| `art/027.png` | `pour` | `10_verbs_adj_other` | `mulberry` | Steve Lee (Mulberry Symbols) | CC BY-SA 4.0 | https://github.com/mulberrysymbols/mulberry-symbols/blob/master/EN/pour_%2C_to.svg |
+| `art/028.png` | `measure` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/tape_measure.webp |
+| `art/029.png` | `empty` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/empty.webp |
+| `art/030.png` | `striped` | `10_verbs_adj_other` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/stripe.webp |
 | `art/201.png` | `animal` | `01_animals` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/animal.webp |
 | `art/202.png` | `bat` | `01_animals` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/bat.webp |
 | `art/203.png` | `bear` | `01_animals` | `art4apps-gcompris` | Art4Apps Project / KDE GCompris | CC BY-SA 3.0 | https://invent.kde.org/education/gcompris-data/-/raw/master/words/words-webp/bear.webp |

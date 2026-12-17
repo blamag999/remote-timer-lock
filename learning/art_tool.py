@@ -1433,14 +1433,16 @@ def cmd_sync(_args: argparse.Namespace) -> None:
     print(f"Synced {CAMBRIDGE_PATH} ({len(out_text.encode('utf8'))} bytes)")
 
     # Write ATTRIBUTIONS.md
+    cat_attrs = ill.get("catalog_attributions", {})
+    all_attrs = list(cat_attrs.items()) + list(ill["entries"].items())
     by_src: dict[str, int] = {}
-    for meta in ill["entries"].values():
+    for _, meta in all_attrs:
         by_src[meta["source"]] = by_src.get(meta["source"], 0) + 1
 
     lines = [
         "# Nguồn hình ảnh & Giấy phép — Timer Lock Learning",
         "",
-        "Tài liệu này ghi nhận đầy đủ nguồn, tác giả và giấy phép cho toàn bộ hình minh họa bổ sung vào `learning/art/` (từ mã `art/201.png` trở đi).",
+        "Tài liệu này ghi nhận đầy đủ nguồn, tác giả và giấy phép cho toàn bộ hình minh họa từ nguồn mở trong `learning/art/` (`art/001.png`–`art/030.png` nâng cấp từ danh mục gốc và `art/201.png`–`art/824.png` bổ sung; nhóm `art/101.png`–`art/135.png` dùng từ `LICENSE-Fluent.txt`).",
         "",
         "## Quy định kiểm duyệt nguồn",
         "- **Từ chối ARASAAC**: Toàn bộ kho ARASAAC sử dụng giấy phép **CC BY-NC-SA 4.0** (cấm sử dụng thương mại). Để giữ kho từ vựng sạch về bản quyền, dự án không sử dụng hình từ ARASAAC.",
@@ -1463,13 +1465,13 @@ def cmd_sync(_args: argparse.Namespace) -> None:
         "| Mã ảnh | Từ | Chủ đề | Nguồn | Tác giả | Giấy phép | URL nguồn |",
         "| --- | --- | --- | --- | --- | --- | --- |",
     ])
-    for w, meta in sorted(ill["entries"].items(), key=lambda kv: kv[1]["image"]):
+    for w, meta in sorted(all_attrs, key=lambda kv: kv[1]["image"]):
         author = meta["author"].replace("|", "/")
         lines.append(
             f"| `{meta['image']}` | `{w}` | `{meta['group']}` | `{meta['source']}` | {author} | {meta['license']} | {meta['source_url']} |"
         )
     ATTRIBUTIONS_PATH.write_text("\n".join(lines) + "\n", encoding="utf8")
-    print(f"Updated {ATTRIBUTIONS_PATH} ({len(ill['entries'])} entries)")
+    print(f"Updated {ATTRIBUTIONS_PATH} ({len(all_attrs)} entries: {len(cat_attrs)} catalog + {len(ill['entries'])} added)")
 
 
 def cmd_status(_args: argparse.Namespace) -> None:
@@ -1558,12 +1560,28 @@ def cmd_audit(_args: argparse.Namespace) -> None:
     if missing_acct:
         errors.append(f"{len(missing_acct)} young words unaccounted for: {sorted(missing_acct)[:10]}")
 
-    # 4. Check every entry in illustrations.json & cambridge.json PNGs
+    # 4. Check all art/*.png files, cambridge.json images, and illustrations.json metadata
     sha_seen: dict[str, str] = {}
+    file_hashes: dict[str, str] = {}
     dh_list: list[tuple[str, str]] = []
     total_bytes = 0
     for p in sorted(ART_DIR.glob("*.png")):
-        total_bytes += p.stat().st_size
+        b = p.read_bytes()
+        total_bytes += len(b)
+        if not b.startswith(b"\x89PNG\r\n\x1a\n"):
+            errors.append(f"Bad PNG signature art/{p.name}")
+        code = int(p.stem)
+        limit = MAX_BYTES if (code <= 30 or code >= 201) else 65_536
+        if not (1 <= len(b) <= limit):
+            errors.append(f"Size out of range art/{p.name}: {len(b)} bytes (limit {limit})")
+        sha = hashlib.sha256(b).hexdigest()
+        if sha in sha_seen:
+            errors.append(f"Duplicate SHA256: art/{p.name} == {sha_seen[sha]}")
+        sha_seen[sha] = f"art/{p.name}"
+        file_hashes[f"art/{p.name}"] = sha
+        with Image.open(p) as im:
+            if not (1 <= im.width <= MAX_DIM and 1 <= im.height <= MAX_DIM):
+                errors.append(f"Dimension out of range art/{p.name}: {im.size}")
 
     for row in rows:
         img = row.get("image")
@@ -1577,31 +1595,31 @@ def cmd_audit(_args: argparse.Namespace) -> None:
         if not p.exists():
             errors.append(f"Missing PNG {w}: {img}")
             continue
-        b = p.read_bytes()
-        if not b.startswith(b"\x89PNG\r\n\x1a\n"):
-            errors.append(f"Bad PNG signature {img}")
-        if not (1 <= len(b) <= MAX_BYTES):
-            errors.append(f"Size out of range {img}: {len(b)} bytes")
-        sha = hashlib.sha256(b).hexdigest()
-        if sha in sha_seen:
-            errors.append(f"Duplicate SHA256: {w} ({img}) == {sha_seen[sha]}")
-        sha_seen[sha] = f"{w} ({img})"
         with Image.open(p) as im:
-            if not (1 <= im.width <= MAX_DIM and 1 <= im.height <= MAX_DIM):
-                errors.append(f"Dimension out of range {img}: {im.size}")
             dh_list.append((w, compute_dhash(im)))
 
-    for w, meta in ill["entries"].items():
-        if not meta.get("reviewed"):
-            errors.append(f"Unreviewed entry: {w}")
-        if not all(meta.get(k) for k in ("image", "part_of_speech", "source", "author", "license", "source_url")):
-            errors.append(f"Incomplete metadata: {w}")
-        if not normalize_license(meta.get("license", "")):
-            errors.append(f"Disallowed license for {w}: {meta.get('license')}")
-        if is_forbidden_text(meta.get("source", ""), meta.get("author", ""), meta.get("source_url", "")):
-            errors.append(f"Forbidden marker in {w}")
-        if parsed.get(w) != meta.get("image"):
-            errors.append(f"Out of sync with cambridge.json: {w}")
+    cat_items = {item["word"]: item for item in load_json(CATALOG_PATH, [])}
+    cat_attrs = ill.get("catalog_attributions", {})
+    if set(cat_attrs.keys()) != set(cat_items.keys()):
+        errors.append(f"catalog_attributions key mismatch: {len(cat_attrs)} vs {len(cat_items)}")
+
+    for label, mapping in (("catalog", cat_attrs), ("entries", ill["entries"])):
+        for w, meta in mapping.items():
+            if not meta.get("reviewed"):
+                errors.append(f"Unreviewed {label} entry: {w}")
+            if not all(meta.get(k) for k in ("image", "part_of_speech", "source", "author", "license", "source_url")):
+                errors.append(f"Incomplete {label} metadata: {w}")
+            if not normalize_license(meta.get("license", "")):
+                errors.append(f"Disallowed license for {label}:{w}: {meta.get('license')}")
+            if is_forbidden_text(meta.get("source", ""), meta.get("author", ""), meta.get("source_url", "")):
+                errors.append(f"Forbidden marker in {label}:{w}")
+            if label == "entries" and parsed.get(w) != meta.get("image"):
+                errors.append(f"Out of sync with cambridge.json: {w}")
+            if label == "catalog":
+                if w in cat_items and meta.get("image") != cat_items[w]["image"]:
+                    errors.append(f"Catalog image mismatch for {w}: {meta.get('image')} vs {cat_items[w]['image']}")
+                if meta.get("sha256") != file_hashes.get(meta.get("image", "")):
+                    errors.append(f"Catalog SHA256 mismatch for {w} ({meta.get('image')})")
 
     near_dups = []
     for i in range(len(dh_list)):
@@ -1610,13 +1628,13 @@ def cmd_audit(_args: argparse.Namespace) -> None:
                 near_dups.append((dh_list[i][0], dh_list[j][0]))
 
     by_src: dict[str, int] = {}
-    for meta in ill["entries"].values():
+    for meta in list(cat_attrs.values()) + list(ill["entries"].values()):
         by_src[meta["source"]] = by_src.get(meta["source"], 0) + 1
 
     print(f"cambridge.json size: {len(raw):,} B / 524,288 B")
     print(f"Total PNG files in art/: {len(list(ART_DIR.glob('*.png')))} | Total size: {total_bytes:,} B ({total_bytes / (1024*1024):.2f} MB)")
     print(f"Young baseline: {len(base_young)} | Added: {len(entries_set)} | Illustrated young total: {len(base_young) + len(entries_set)} | Excluded: {len(excluded_set)}")
-    print("Sources breakdown:", json.dumps(by_src, indent=2))
+    print("Sources breakdown (001-030 + 201-824):", json.dumps(by_src, indent=2))
     print(f"Near perceptual duplicates (hamming <= 4): {len(near_dups)} {near_dups[:15]}")
     if errors:
         print(f"AUDIT FAILED with {len(errors)} errors:")

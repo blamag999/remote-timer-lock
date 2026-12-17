@@ -170,7 +170,6 @@ class LearningTest(unittest.TestCase):
                 self.assertEqual(by_word[word].get("image"), img)
 
         seen_paths = set()
-        seen_hashes = {}
         for row in rows:
             img = row.get("image")
             if not img:
@@ -178,8 +177,12 @@ class LearningTest(unittest.TestCase):
             self.assertRegex(img, r"^art/[0-9]{3,5}\.png$")
             self.assertNotIn(img, seen_paths)
             seen_paths.add(img)
-            path = root / img
-            self.assertTrue(path.exists(), f"Missing {path}")
+            self.assertTrue((root / img).exists(), f"Missing {root / img}")
+
+        seen_hashes = {}
+        art_files = sorted((root / "art").glob("*.png"))
+        self.assertGreaterEqual(len(art_files), 689)
+        for path in art_files:
             data = path.read_bytes()
             self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"))
             self.assertTrue(data[12:16] == b"IHDR")
@@ -191,11 +194,11 @@ class LearningTest(unittest.TestCase):
             self.assertGreaterEqual(len(data), 1)
             self.assertLessEqual(len(data), 65_536)
             code = int(path.stem)
-            if code >= 201:
+            if code <= 30 or code >= 201:
                 self.assertLessEqual(len(data), 64_000)
             digest = hashlib.sha256(data).hexdigest()
-            self.assertNotIn(digest, seen_hashes, f"Duplicate PNG bytes for {row['word']} and {seen_hashes.get(digest)}")
-            seen_hashes[digest] = row["word"]
+            self.assertNotIn(digest, seen_hashes, f"Duplicate PNG bytes for {path.name} and {seen_hashes.get(digest)}")
+            seen_hashes[digest] = path.name
 
     def test_illustrations_metadata_and_reimport(self):
         root = Path(__file__).parents[1] / "learning"
@@ -203,8 +206,8 @@ class LearningTest(unittest.TestCase):
         by_word = {row["word"]: row for row in rows}
         young = {w for w, row in by_word.items() if row["level"] != "b1"}
 
-        baseline = {item["word"] for item in json.loads((root / "catalog.json").read_bytes())}
-        baseline.update(json.loads((root / "fluent.json").read_bytes()))
+        cat_items = {item["word"]: item for item in json.loads((root / "catalog.json").read_bytes())}
+        baseline = set(cat_items) | set(json.loads((root / "fluent.json").read_bytes()))
         baseline_young = baseline & young
         self.assertEqual(len(baseline_young), 62)
 
@@ -223,17 +226,25 @@ class LearningTest(unittest.TestCase):
             "fluent emoji", "watermark", "shutterstock", "istock", "dreamstime",
             "123rf", "alamy", "getty",
         )
-        for word, meta in entries.items():
-            self.assertTrue(meta.get("reviewed"), f"Unreviewed entry: {word}")
-            for field in ("image", "part_of_speech", "source", "author", "license", "source_url"):
-                self.assertTrue(meta.get(field), f"Missing {field} for {word}")
-            self.assertIn(meta["part_of_speech"], ("noun", "verb", "adjective", "adverb"))
-            lic_low = meta["license"].lower()
-            self.assertFalse(any(bad in lic_low for bad in ("non-commercial", "noncommercial", "-nc", "by-nc", "-nd", "by-nd")))
-            joined = f"{meta['source']} {meta['author']} {meta['source_url']}".lower()
-            self.assertFalse(any(term in joined for term in forbidden), f"Forbidden marker in {word}: {joined}")
-            self.assertEqual(by_word[word].get("image"), meta["image"])
-            self.assertEqual(by_word[word].get("part_of_speech"), meta["part_of_speech"])
+        cat_attrs = ill.get("catalog_attributions", {})
+        self.assertEqual(set(cat_attrs), set(cat_items))
+        for label, mapping in (("catalog", cat_attrs), ("entries", entries)):
+            for word, meta in mapping.items():
+                self.assertTrue(meta.get("reviewed"), f"Unreviewed {label} entry: {word}")
+                for field in ("image", "part_of_speech", "source", "author", "license", "source_url"):
+                    self.assertTrue(meta.get(field), f"Missing {field} for {label}:{word}")
+                self.assertIn(meta["part_of_speech"], ("noun", "verb", "adjective", "adverb"))
+                lic_low = meta["license"].lower()
+                self.assertFalse(any(bad in lic_low for bad in ("non-commercial", "noncommercial", "-nc", "by-nc", "-nd", "by-nd")))
+                joined = f"{meta['source']} {meta['author']} {meta['source_url']}".lower()
+                self.assertFalse(any(term in joined for term in forbidden), f"Forbidden marker in {label}:{word}: {joined}")
+                if label == "entries":
+                    self.assertEqual(by_word[word].get("image"), meta["image"])
+                    self.assertEqual(by_word[word].get("part_of_speech"), meta["part_of_speech"])
+                else:
+                    self.assertEqual(cat_items[word]["image"], meta["image"])
+                    disk_sha = hashlib.sha256((root / meta["image"]).read_bytes()).hexdigest()
+                    self.assertEqual(meta.get("sha256"), disk_sha)
 
         spec = importlib.util.spec_from_file_location("import_pdf", root / "import_pdf.py")
         import_pdf = importlib.util.module_from_spec(spec)
