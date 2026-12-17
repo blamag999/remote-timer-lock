@@ -29,6 +29,151 @@ def digest(token):
 
 KINDS = ("word_image", "image_word", "missing", "recall", "letters", "pairs")
 INTERVALS = (1, 3, 7, 14, 30, 60)
+CONFUSION_GROUPS = (
+    # Original baseline groups
+    {"email", "envelope", "letter", "stamp", "postcard"},
+    {"building", "house", "factory", "hospital", "apartment", "flat", "hotel", "office",
+     "school", "castle", "skyscraper", "city", "town", "village", "bank", "library",
+     "museum", "police", "station", "restaurant", "cafe", "cinema", "theatre",
+     "shop", "supermarket", "market"},
+    {"planet", "world", "earth"},
+    {"food", "apple", "banana", "fruit"},
+    # Animals
+    {"cat", "kitten"},
+    {"dog", "puppy"},
+    {"mouse", "mice"},
+    {"duck", "swan", "bird", "chicken", "hen"},
+    {"goat", "sheep"},
+    {"bee", "fly", "beetle", "insect"},
+    {"snail", "slow"},
+    {"bat", "bird"},
+    {"shark", "whale", "dolphin", "fish"},
+    {"frog", "lizard", "crocodile"},
+    {"horse", "donkey", "zebra"},
+    {"lion", "tiger", "leopard", "cat"},
+    # Food & drink
+    {"bread", "sandwich", "toast"},
+    {"cake", "biscuit", "pie", "birthday", "cookie"},
+    {"tea", "coffee", "cup"},
+    {"lemon", "lime", "lemonade", "orange"},
+    {"noodles", "pasta", "spaghetti"},
+    {"milk", "water", "juice", "drink", "glass"},
+    {"carrot", "vegetable", "onion", "potato"},
+    {"meat", "chicken", "sausage", "burger"},
+    {"butter", "cheese"},
+    {"sugar", "salt", "flour"},
+    {"jam", "honey"},
+    {"sweet", "sweets", "candy", "chocolate"},
+    # Household & furniture
+    {"sofa", "armchair", "chair", "seat"},
+    {"cup", "glass", "bowl", "plate", "mug"},
+    {"mat", "rug", "carpet"},
+    {"bed", "bedroom"},
+    {"bath", "bathroom", "shower"},
+    {"cooker", "oven", "kitchen", "stove"},
+    {"fridge", "cupboard", "shelf"},
+    {"lamp", "light", "torch"},
+    {"fork", "knife", "spoon"},
+    {"door", "close", "closed", "open"},
+    {"stairs", "step"},
+    {"clock", "watch", "time"},
+    {"mirror", "window"},
+    # Transport & roads
+    {"boat", "ship", "sail", "sailing"},
+    {"car", "taxi", "van"},
+    {"bus", "truck", "lorry", "ambulance", "fire"},
+    {"bike", "bicycle", "motorbike"},
+    {"road", "street", "path", "motorway", "bridge"},
+    {"plane", "airplane", "helicopter", "airport"},
+    {"train", "station", "railway"},
+    # Clothes & body
+    {"coat", "jacket", "sweater", "shirt", "tshirt", "clothes"},
+    {"hat", "cap", "helmet", "crown"},
+    {"shoe", "boots", "trainers", "sock"},
+    {"jeans", "trousers", "shorts"},
+    {"dress", "skirt"},
+    {"glasses", "sunglasses"},
+    {"tooth", "teeth"},
+    {"foot", "feet", "step"},
+    {"hand", "finger", "point", "push", "pull", "wave"},
+    {"head", "face", "hair", "beard", "moustache"},
+    {"eye", "see", "look"},
+    {"ear", "hear", "listen"},
+    {"mouth", "smile", "laugh", "shout", "speak", "talk", "eat"},
+    # People & jobs
+    {"man", "boy", "father", "dad", "husband", "grandfather", "old"},
+    {"woman", "girl", "mother", "mum", "wife", "grandmother"},
+    {"child", "children", "baby", "brother", "sister", "son", "daughter"},
+    {"doctor", "nurse", "dentist", "hospital"},
+    {"teacher", "teach", "school", "classroom", "board"},
+    {"farmer", "farm"},
+    {"cook", "chef", "kitchen"},
+    {"driver", "bus", "taxi"},
+    {"photographer", "photo", "camera", "picture"},
+    {"singer", "sing", "band", "concert", "music"},
+    # Places & entertainment overlaps
+    {"cinema", "film", "movie", "theatre"},
+    {"restaurant", "cafe", "kitchen"},
+    {"shop", "shopping", "supermarket", "market"},
+    # Nature & weather
+    {"river", "stream", "waterfall"},
+    {"pond", "lake", "pool", "sea", "ocean", "beach"},
+    {"forest", "jungle", "wood", "tree"},
+    {"hill", "mountain", "volcano"},
+    {"rock", "stone"},
+    {"leaf", "leaves", "plant", "grass", "flower"},
+    {"snow", "snowball", "snowman", "ice", "winter", "cold"},
+    {"rain", "storm", "cloud", "weather", "wet", "drop", "water"},
+    {"sun", "sunny", "hot", "warm", "fire", "summer"},
+    {"wind", "windy", "cloud"},
+    {"moon", "star", "sky", "night"},
+    # School & media
+    {"book", "magazine", "newspaper", "comic", "diary", "dictionary", "notebook"},
+    {"pen", "pencil", "crayon", "brush"},
+    {"phone", "mobile", "tablet", "computer", "laptop", "screen", "television"},
+    {"draw", "drawing", "paint", "painting", "picture", "photo"},
+    # Sports & music
+    {"skateboard", "skateboarding", "snowboard", "snowboarding"},
+    {"ski", "skiing"},
+    {"skate", "skating"},
+    {"swim", "swimming", "pool"},
+    {"fish", "fishing"},
+    {"ball", "football", "basketball", "volleyball", "tennis", "baseball", "golf"},
+    {"band", "concert", "instrument", "music", "guitar", "drum", "piano", "violin"},
+    # Directions & prepositions
+    {"above", "over", "top", "up"},
+    {"below", "under", "bottom", "down"},
+    {"in", "inside"},
+    {"out", "outside"},
+    {"behind", "front", "between", "middle", "opposite"},
+    {"left", "right"},
+    {"north", "south", "east", "west"},
+    # Colors, shapes & materials
+    {"blue", "green", "red", "yellow", "pink", "purple", "black", "white",
+     "brown", "grey", "orange", "colour"},
+    {"gold", "silver", "ring", "necklace", "bracelet"},
+    {"shape", "circle", "square", "triangle", "star", "round"},
+    {"paper", "card", "wood", "glass", "metal", "plastic"},
+    # Adjectives, states & actions
+    {"happy", "smile", "laugh", "excited"},
+    {"sad", "cry", "unhappy"},
+    {"frightened", "scary", "monster"},
+    {"big", "huge", "large", "tall"},
+    {"small", "little", "short", "thin"},
+    {"walk", "run", "hop", "jump", "fast", "race"},
+    {"wake", "awake"},
+    {"sleep", "asleep", "tired", "bed"},
+    {"sick", "ill", "headache", "toothache", "temperature"},
+    {"break", "broken"},
+    {"speak", "talk", "chat", "shout", "call", "message", "text"},
+    {"give", "present", "gift", "birthday"},
+    {"clean", "wash", "soap", "dirty"},
+    {"heavy", "light"},
+    {"empty", "full"},
+    {"new", "old"},
+    {"rich", "money", "bank"},
+)
+
 
 
 class CatalogRedirect(urllib.request.HTTPRedirectHandler):
@@ -41,6 +186,7 @@ class Learning:
         self.cache = cache
         self.words = {}
         self.details = {}
+        self.pos = {}
         self.levels = {}
         self.b1 = set()
         if cache.exists():
@@ -58,6 +204,9 @@ class Learning:
         images = set()
         for item in data:
             word = item["word"]
+            if "pos" in item and (not isinstance(item["pos"], list) or len(item["pos"]) > 6
+                                  or any(c not in Learning.POS_LABELS for c in item["pos"])):
+                raise ValueError("Invalid vocabulary part of speech")
             if "meaning" in item and (not isinstance(item["meaning"], str)
                                       or not 1 <= len(item["meaning"].strip()) <= 120):
                 raise ValueError("Invalid vocabulary meaning")
@@ -81,12 +230,22 @@ class Learning:
             images.add(image)
         return words
 
+    POS_LABELS = {"n": "danh từ", "v": "động từ", "adj": "tính từ", "adv": "trạng từ", "prep": "giới từ",
+                  "pron": "đại từ", "det": "từ hạn định", "conj": "liên từ", "excl": "thán từ",
+                  "int": "từ để hỏi", "poss": "từ sở hữu", "dis": "từ nối lời nói"}
+
+    @classmethod
+    def pos_label(cls, codes):
+        return ", ".join(cls.POS_LABELS[c] for c in codes if c in cls.POS_LABELS)
+
     def load(self, raw):
         words = self.parse(raw)
         details = {row["word"]: row["meaning"] for row in json.loads(raw) if "meaning" in row}
         levels = {row["word"]: row.get("level", "starters") for row in json.loads(raw)}
         self.b1 = {row["word"] for row in json.loads(raw) if row.get("b1") or row.get("level") == "b1"}
         self.words, self.details, self.levels = words, details, levels
+        self.pos = {row["word"]: self.pos_label(row["pos"]) for row in json.loads(raw)
+                    if isinstance(row.get("pos"), list) and row["pos"]}
 
     def update(self, url):
         if not url:
@@ -152,9 +311,7 @@ class Learning:
             answer = word
             if kind in ("word_image", "image_word", "pairs"):
                 # Similar pictures can make more than one choice defensible.
-                groups = ({"email", "envelope"}, {"building", "house", "factory", "hospital"},
-                          {"planet", "world"}, {"food", "apple", "banana"})
-                excluded = next((g for g in groups if word in g), {word})
+                excluded = {word}.union(*(g for g in CONFUSION_GROUPS if word in g))
                 others = [w for w in illustrated if w not in excluded]
                 if len(others) < 3:
                     others = [w for w in illustrated if w != word]
@@ -175,7 +332,17 @@ class Learning:
                 shuffled = "".join(random.sample(list(word), len(word)))
                 question["word"] = shuffled if shuffled != word else word[1:] + word[:1]
             else:
-                pairs = [word] + random.sample(others, 2)
+                pairs = [word]
+                pool_pairs = list(others)
+                random.shuffle(pool_pairs)
+                for cand in pool_pairs:
+                    if len(pairs) == 3:
+                        break
+                    cand_excl = {cand}.union(*(g for g in CONFUSION_GROUPS if cand in g))
+                    if not any(p in cand_excl for p in pairs):
+                        pairs.append(cand)
+                if len(pairs) < 3:
+                    pairs += [w for w in others if w not in pairs][:3 - len(pairs)]
                 images = [pool[w] for w in pairs]
                 random.shuffle(images)
                 question = dict(kind=kind, words=pairs, options=images)
@@ -187,7 +354,8 @@ class Learning:
             questions.append(question)
             answers.append([word, answer])
         return dict(id=secrets.token_hex(16), questions=questions, answers=answers, created=now,
-                    meanings={word: self.details[word] for word in words if word in self.details})
+                    meanings={word: self.details[word] for word in words if word in self.details},
+                    pos={word: self.pos[word] for word in words if self.pos.get(word)})
 
 
 def advance(progress, answers, submitted, day):
@@ -554,7 +722,7 @@ class DeviceRegistry:
             reward = 5 if score >= 8 and used < 30 and can_grant else 0
             state.update(day=day, minutes=used + reward)
             result = dict(score=score, reward=reward, used=used + reward,
-                          review=lesson.get("meanings", {}))
+                          review=lesson.get("meanings", {}), review_pos=lesson.get("pos", {}))
             if score >= 8 and not reward and used < 30:
                 result["message"] = "Máy chưa báo đang khóa hoặc đang có lệnh từ phụ huynh."
             lesson["result"] = result
