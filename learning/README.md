@@ -1,5 +1,7 @@
 # Kho từ vựng dùng chung
 
+[Chuẩn giao diện Android đã duyệt](../docs/android-ui.md) quy định bố cục, câu chữ và luồng tích lũy thưởng cần triển khai.
+
 Trong dashboard, chọn thiết bị, mở **Học từ vựng**, bật và lưu. Khi máy khóa, chọn **Học từ vựng** để mở bài.
 
 **Bộ 1** gộp Starters, Movers và Flyers. **Bộ 2** dùng B1 Preliminary. Chọn bộ trên dashboard theo từng máy. Báo cáo hiện số từ đã gặp và số từ **Nhớ tốt** cho từng bộ. Nhớ tốt nghĩa là đã đạt bậc ôn với khoảng cách nhắc lại từ 30 ngày.

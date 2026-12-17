@@ -21,6 +21,7 @@
 - Viết ngắn gọn; khi thêm/đổi vị trí tệp chính, cập nhật lại mục **Bản đồ mã nguồn**.
 
 ## Bản đồ mã nguồn (tránh dò file)
+- Trước khi sửa giao diện hoặc câu chữ Android, kể cả Learning, đọc và tuân theo `docs/android-ui.md`. Dùng chuẩn này thay cho mockup cũ. Khi người dùng duyệt thay đổi, cập nhật cùng tài liệu.
 - Trước khi sửa Learning, đọc `learning/README.md` để nắm định hướng và phần còn thiếu. `learning/import_pdf.py` tạo `learning/cambridge.json` từ hai PDF Cambridge.
 - `google/`: `Code.gs` (Web App nhận báo cáo), `test.cjs` (mô phỏng).
 - `server/`: `server.py` (HTTP), `controller.py` (lượt/thống kê), `devices.py` (thiết bị/token), `updates.py` & `server-update.py` (OTA), `web/` (`index.html`, `app.js`, `style.css`), `test_server.py`, `test_updates.py`.

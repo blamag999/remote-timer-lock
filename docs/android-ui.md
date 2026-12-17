@@ -1,0 +1,94 @@
+# Timer Lock Android · Chuẩn giao diện đã duyệt
+
+Áp dụng cho điện thoại và máy tính bảng, gồm cả Learning. Đây là thiết kế đích. Một số luồng như cộng dồn thưởng còn cần triển khai trên TX3 và Android. Mẫu cũ chỉ dùng tham khảo. Khi người dùng duyệt thay đổi, cập nhật đúng mục tại đây.
+
+## Bố cục và màu
+
+Mỗi màn hình có một nhiệm vụ chính. Tiêu đề ngắn, nút ưu tiên 1–3 từ. Chỉ hiện hướng dẫn khi cần. Dùng biểu tượng có nhãn trợ năng cho Cài đặt, Quay lại, Đóng và Phát âm. Tránh emoji và thông tin lặp. Đưa chi tiết kỹ thuật vào Chẩn đoán.
+
+| Thành phần | Màu |
+|---|---|
+| Nền | `#0C1926` |
+| Thẻ | `#152A3B` |
+| Nút chính | `#70DFC4` với chữ nền tối |
+| Chữ chính / phụ | `#F5F8FC` / `#A5B8CB` |
+| Cảnh báo / lỗi | `#FFB454` / `#FF7777` |
+
+| Thành phần | Điện thoại | Máy tính bảng |
+|---|---|---|
+| Tiêu đề | 20–24sp | 24–28sp |
+| Nội dung | 15–16sp | 16–18sp |
+| Chữ nút | 16sp | 18sp |
+| Đồng hồ chính | 48–60sp | 64–80sp |
+| Từ vựng | 28–34sp | 36–44sp |
+| Chiều cao nút | 48–52dp | 52–56dp |
+| Bo góc | 14dp | 16dp |
+
+Căn giữa cụm nội dung, giới hạn chiều rộng. Nút chính rộng khoảng 70–80% vùng nội dung. Nút phụ viền mint. Điều chỉnh theo vùng hiển thị, cỡ chữ hệ thống và hướng xoay. Chừa chỗ cho thanh hệ thống và bàn phím. Cho phép cuộn khi thiếu chỗ.
+
+## Khóa và sử dụng
+
+Thứ tự trong mỗi dòng là từ trên xuống. Cài đặt ở góc trên phải trên màn hình khóa, đang dùng, bài học và kết quả. Cài đặt và mở khóa thủ công đều yêu cầu xác thực phụ huynh.
+
+| Trạng thái | Nội dung và thao tác |
+|---|---|
+| Chưa có giờ | Timer Lock → Đã khóa → **Học từ vựng** → Mở khóa → 8/10 câu · +5 phút → Hôm nay 10/30 phút và thanh tiến độ |
+| Còn thưởng chưa dùng | Sẵn sàng → 15:00 → **Bắt đầu** → Học tiếp → Mở khóa bằng mã → Hôm nay 15/30 phút |
+| Phụ huynh cấp giờ | Sẵn sàng → thời lượng → **Bắt đầu**. Giữ lối vào Cài đặt |
+| Đang dùng | Còn lại → 24:35 → thanh tiến độ → **Tiếp tục** → Hôm nay, tổng thời gian và danh sách ứng dụng kèm thời lượng |
+
+Ẩn phần học và thưởng khi Learning tắt. Ẩn Học tiếp khi đủ hạn mức ngày. Khi đồng hồ chạy, mở app vào thẳng màn hình đang dùng, không hỏi mã. Hôm nay nằm cùng trang. Đồng hồ nổi chỉ hiện mm:ss. Dưới một phút, tăng độ rõ, chuyển cam và nháy nhẹ mỗi 4–5 giây.
+
+## Học từ vựng
+
+Thanh trên có Đóng bên trái, tiến độ 3/10 ở giữa, Cài đặt bên phải. Bên dưới là thanh tiến độ, yêu cầu, nội dung, đáp án và Bỏ qua. Đóng về màn hình khóa. Dùng biểu tượng loa để nghe từ.
+
+| Nhãn | Trình bày |
+|---|---|
+| Chọn hình | Một từ, bốn ảnh 2×2 |
+| Chọn từ | Một ảnh, bốn từ |
+| Điền chữ | Các ô chữ, chọn chữ còn thiếu |
+| Ghi nhớ → Nhập từ | Hiện từ khoảng 3 giây, ẩn rồi cho nhập |
+| Xếp chữ | Chạm lần lượt, có Xóa và Xác nhận |
+| Ghép cặp | Ghép ba từ với ba ảnh |
+
+Chỉ dùng hình học từ nguồn trực tuyến có quyền sử dụng, không dùng ảnh AI hoặc emoji. Thiếu hình thì dùng nghĩa tiếng Việt phù hợp. Sau mỗi câu hiện Chính xác! hoặc Chưa đúng, đáp án dạng Apple · Quả táo, loa và **Tiếp**. Câu cuối dùng **Kết quả**.
+
+### Kết quả và thưởng
+
+| Trạng thái | Nội dung và thứ tự nút |
+|---|---|
+| Đạt | Hoàn thành → 9/10 → +5 phút → thẻ Tích lũy và thanh tiến độ → Học tiếp → **Bắt đầu** → Xem lại |
+| Đủ 30 phút trong ngày | Hiện Đã đủ thưởng hôm nay. Ẩn Học tiếp, giữ **Bắt đầu** ở cùng vị trí và liên kết Xem lại |
+| Chưa đạt | Thử lại nhé! → 6/10 → Cần 8 câu đúng → **Học lại** → Xem lại. Nếu còn phút đã tích lũy, thêm Bắt đầu |
+
+Từ 8/10 cộng 5 phút mỗi lượt hợp lệ. Học tiếp giữ máy khóa. Chỉ Bắt đầu mới dùng toàn bộ số phút đang có và chạy đồng hồ. Lượt không đạt không làm mất phút đã tích lũy. TX3 lưu số dư qua thoát app và khởi động lại. Tách **Tích lũy** (phút chưa dùng) khỏi **Hôm nay** (tổng đã nhận, tối đa 30 phút mỗi máy mỗi ngày UTC+7). Ví dụ đã nhận 20 phút và dùng 15 phút thì còn 5 phút để bắt đầu, hạn mức hiển thị 20/30 phút. Giữ ưu tiên lệnh phụ huynh.
+
+## Phụ huynh
+
+- **Xác thực** → Mã phụ huynh → Xác nhận. Báo sai bằng Mã không đúng.
+- **Cấp giờ** → 5, 15, 30, 60 phút trên một hàng, bốn ô bằng nhau, lựa chọn tô mint → Tùy chỉnh (phút) → Xác nhận. Khi có lượt, hiện Thay thế lượt hiện tại. Chỉ báo giới hạn 1–1.440 phút khi nhập sai.
+- **Cài đặt** → tên thiết bị và trạng thái kết nối → Cấp giờ → ba nhóm dưới đây. Màn hình hẹp mở trang riêng cho từng mục. Màn hình rộng chia hai cột, danh mục trái và nội dung phải, đánh dấu mục đang chọn. Giữ đầy đủ chức năng hiện có.
+
+| Nhóm | Mục | Nội dung |
+|---|---|---|
+| Điều khiển | Đồng hồ | Xem trước, Cỡ chữ, Độ hiển thị (thanh trượt), Vị trí |
+| | Khi khóa | Ứng dụng ngoại lệ, Dừng phát media |
+| | Kết nối | Thiết bị, Máy chủ, Token, Tự động tìm, Wi-Fi trực tiếp, Chu kỳ đồng bộ. Để URL thủ công, chu kỳ và cảnh báo liên quan trong phần nâng cao |
+| Bảo mật | Mã phụ huynh | Mã mới, Xác nhận mã, Lưu |
+| | Bảo vệ ứng dụng | Chống gỡ cài đặt, Bật bảo vệ, Chuẩn bị gỡ |
+| | Quyền truy cập | Trợ năng, Hiển thị nổi, Điều khiển media |
+| Hệ thống | Chẩn đoán | Trạng thái, Kết nối, Lỗi gần nhất, Lần dừng gần nhất |
+| | Cập nhật | Phiên bản, Kiểm tra, Tải xuống, Cài đặt |
+
+## Thông báo
+
+- Kết nối — Đang kết nối… / Đã kết nối / Mất kết nối / Token không hợp lệ
+- Lưu — Đã lưu / Lưu thất bại
+- Cập nhật — Đang kiểm tra… / Đã cập nhật
+- Trạng thái — Chưa có dữ liệu / Đã đủ thưởng / Hết giờ / Trợ năng gián đoạn
+- Khi cần xử lý, thêm Thử lại, Cấp quyền hoặc Kiểm tra theo ngữ cảnh.
+
+## Đối chiếu khi sửa
+
+Kiểm tra nhãn, thứ tự nút, lối vào của phụ huynh, trạng thái có và không có thưởng, giới hạn ngày và Learning tắt. Kiểm tra màn hình hẹp, máy tính bảng, xoay ngang, chữ lớn và thanh điều hướng. Ghi rõ phần đã kiểm tra thực tế và phần còn thiếu.
