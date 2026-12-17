@@ -28,3 +28,7 @@ Chia UI Android, Windows, Web, EDU-01, EDU-02 và QA thành nhóm kiểm thử �
 
 ## Nguồn tài liệu
 Tài liệu này quyết định phạm vi; unified-ui.md quyết định chuẩn chung; android-ui.md quyết định chi tiết Android; learning/README.md quyết định nghiệp vụ/dữ liệu Learning và phân biệt hiện trạng với đích. README hướng dẫn bản đang sử dụng; mockup HTML là lịch sử, không dùng làm chuẩn. Không sửa kết quả kiểm thử lịch sử để phản ánh thiết kế chưa triển khai.
+
+
+## Bổ sung quyết định 17/12/2026
+Áp dụng `docs/learning-control-decisions.md` và `docs/ui-copy.md` làm chuẩn ưu tiên cho Learning, ví thưởng, hồ sơ, stepper và câu chữ. EDU-03/04/05 bổ sung phạm vi; EDU-02 vẫn ngoài nhiệm vụ triển khai hiện tại. Không coi tài liệu là kết quả triển khai.
