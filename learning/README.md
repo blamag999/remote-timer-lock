@@ -31,24 +31,24 @@ Dùng hình minh họa sinh động, đúng nghĩa, tránh emoji và đáp án m
 
 ## Hiện trạng và thứ tự làm tiếp
 
-Đã có luồng Android và TX3, chọn bộ, thống kê riêng, ôn tập và thưởng cấp lượt trực tiếp trong mã nguồn. Tích lũy số dư theo thiết kế đích chưa triển khai. Chưa phát hành Learning. Số từ dưới đây là kết quả lọc tự động, chưa đối chiếu thủ công toàn bộ.
+Đã có luồng Android và TX3, chọn bộ, thống kê riêng, ôn tập và thưởng cấp lượt trực tiếp trong mã nguồn; tích lũy số dư theo thiết kế đích chưa triển khai. Chưa phát hành Learning. Đã hoàn thiện kho hình minh họa cho bộ Cambridge thiếu nhi (`686/1.190` từ có hình PNG chuẩn hóa; `504` từ trừu tượng, ngữ pháp, số đếm hoặc trùng nghĩa giữ bài tập dạng chữ; toàn bộ 1.190 từ đều đã rà soát). Chưa phát hành OTA hay kiểm tra thực tế trên thiết bị thật.
 
-1. Rà soát các mục PDF xuống dòng, biến thể Anh–Mỹ và từ bị lọc. Dùng ba sách tranh để đối chiếu chủ đề. Giữ Cambridge làm nguồn danh mục, không quay lại kho mẫu.
-2. Mở rộng ảnh có giấy phép cho từ cụ thể, ưu tiên các chủ đề ít ảnh. Xem lại nghĩa đa nghĩa theo ngữ cảnh Cambridge. B1 còn thiếu nghĩa cho các từ riêng.
-3. Với từ có hình, ưu tiên ba dạng chọn và ghép nếu không lấn lượt từ đến hạn. Không ép đủ sáu dạng bằng cách hỏi lại từ chưa đến hạn khi còn từ mới. Với từ chỉ có nghĩa, luân phiên điền chữ, xếp chữ và gõ lại. Khi tải ảnh thất bại, Android hiện nghĩa thay thế.
-4. Kiểm tra trên TX3 và Android thật khi mất mạng, ảnh lỗi, đổi bộ giữa lượt, gửi lại kết quả, có lệnh khóa mới và qua nửa đêm. Xác minh tổng thưởng và thống kê theo từng máy trước khi phát hành.
+1. Rà soát các mục PDF xuống dòng, biến thể Anh–Mỹ và nghĩa đa nghĩa theo ba sách tranh Cambridge khi cần. B1 còn thiếu nghĩa cho các từ riêng.
+2. Khi tải ảnh thất bại trên Android, giữ hiển thị nghĩa thay thế và kiểm tra bố cục trên màn hình thật.
+3. Kiểm tra trên TX3 và Android thật khi mất mạng, ảnh lỗi, đổi bộ giữa lượt, gửi lại kết quả, có lệnh khóa mới và qua nửa đêm. Xác minh tổng thưởng và thống kê theo từng máy trước khi phát hành.
 
-Mã chính nằm ở `server/devices.py` (Learning, advance, DeviceRegistry), `server/server.py` (đồng bộ, API), `server/web/` (quản lý) và `ParentActivity.kt` (bài học). Chạy `python3 -m unittest discover -s server` sau khi sửa.
+Mã chính nằm ở `server/devices.py` (Learning, `CONFUSION_GROUPS`, advance, DeviceRegistry), `server/server.py` (đồng bộ, API), `server/web/` (quản lý) và `ParentActivity.kt` (bài học). Chạy `python3 -m unittest discover -s server -v` và `python3 learning/art_tool.py audit` sau khi sửa.
 
-## Tạo lại kho từ
+## Tạo lại kho từ và hình minh họa
 
-Danh mục [cambridge.json](cambridge.json) là nguồn TX3 đồng bộ mỗi 6 giờ. Chạy `python3 learning/import_pdf.py young.pdf b1.pdf` với Poppler để tạo lại từ trang 23–30 của danh sách 2025 và trang 4–40 của B1 tháng 8/2025. Chỉ nhập từ đơn viết thường a–z dài 2–24 ký tự. Cụm từ, tên riêng và một số biến thể chưa được nhập.
+Danh mục [cambridge.json](cambridge.json) (`208.335 B`) là nguồn TX3 đồng bộ mỗi 6 giờ. Chạy `python3 learning/import_pdf.py young.pdf b1.pdf` với Poppler để tạo lại từ trang 23–30 của danh sách 2025 và trang 4–40 của B1 tháng 8/2025. Chỉ nhập từ đơn viết thường a–z dài 2–24 ký tự.
 
 Bộ thiếu nhi có 1.190 từ, B1 có 2.809 từ. 1.109 từ chung được tính tiến độ riêng.
 
-- `young-vi.json` lưu nghĩa tiếng Việt biên soạn riêng cho 1.190 từ thiếu nhi. Sửa ở đây trước khi tạo lại kho. Trình nhập sẽ báo nếu danh sách từ khác danh sách nghĩa.
-- 64 từ có hình. `catalog.json` cung cấp 29 hình khớp và dữ liệu kiểm thử. `fluent.json` ánh xạ 35 hình PNG 101–135 từ [Microsoft Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) qua `@iconify-json/fluent-color` 1.2.21, [giấy phép MIT](LICENSE-Fluent.txt). Giữ nguyên mã ảnh cũ vì Android lưu đệm theo tên tệp.
-- Hình và nghĩa được TX3/Android tải từ kho đã biên soạn. Chưa có dịch vụ tự tìm hình hoặc dịch từ mới.
+- `young-vi.json` lưu nghĩa tiếng Việt biên soạn riêng cho 1.190 từ thiếu nhi. Sửa ở đây trước khi tạo lại kho.
+- **Ảnh nền tảng (giữ nguyên mã cũ)**: Trước bổ sung có **62** từ thiếu nhi có hình (`27` từ `catalog.json` khớp young + `35` từ `fluent.json` mã `101–135`, [giấy phép MIT](LICENSE-Fluent.txt)); `catalog.json` còn ánh xạ 2 từ chỉ có ở B1 (`measure`, `pour`) và 1 tệp chưa dùng trong `cambridge.json` (`microscope`, `art/025.png`), tổng 65 tệp PNG gốc. Không thay đổi mã ảnh đã sử dụng vì Android lưu đệm theo tên tệp.
+- **Ảnh bổ sung (`624` ảnh mới, `art/201.png`–`art/824.png`)**: lưu ánh xạ, từ loại và siêu dữ liệu nguồn/tác giả/giấy phép tại [illustrations.json](illustrations.json), phân nhóm tại [word_groups.json](word_groups.json) và bảng ghi công tại [ATTRIBUTIONS.md](ATTRIBUTIONS.md). `import_pdf.py` tự nạp [illustrations.json](illustrations.json) sau `fluent.json` nên tạo lại kho không mất hình đã bổ sung. Tổng kho hiện có **686** từ thiếu nhi có hình (**688** mục trong `cambridge.json`, **689** tệp PNG trong `learning/art/`, tổng **11.896.549 B** / **11,35 MB**).
+- **Chính sách bản quyền & công cụ**: dùng [art_tool.py](art_tool.py) để tìm, tải, chuẩn hóa PNG (`<= 640×640`, `<= 60 KB` thực tế `< 64 KB`), khử trùng lặp và xuất bảng tiếp xúc duyệt trực quan trước khi duyệt. Chỉ nhận nguồn mở cho phép thương mại (`CC0`, `Public Domain`, `MIT`, `CC BY`, `CC BY-SA`); **loại trừ ARASAAC** vì giấy phép `CC BY-NC-SA 4.0` (cấm thương mại), và chặn nghiêm ngặt hình AI tạo, emoji (Twemoji/OpenMoji/Noto/Fluent Emoji) và ảnh có watermark.
 
 ## Nguồn Cambridge và bàn giao
 

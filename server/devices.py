@@ -29,6 +29,151 @@ def digest(token):
 
 KINDS = ("word_image", "image_word", "missing", "recall", "letters", "pairs")
 INTERVALS = (1, 3, 7, 14, 30, 60)
+CONFUSION_GROUPS = (
+    # Original baseline groups
+    {"email", "envelope", "letter", "stamp", "postcard"},
+    {"building", "house", "factory", "hospital", "apartment", "flat", "hotel", "office",
+     "school", "castle", "skyscraper", "city", "town", "village", "bank", "library",
+     "museum", "police", "station", "restaurant", "cafe", "cinema", "theatre",
+     "shop", "supermarket", "market"},
+    {"planet", "world", "earth"},
+    {"food", "apple", "banana", "fruit"},
+    # Animals
+    {"cat", "kitten"},
+    {"dog", "puppy"},
+    {"mouse", "mice"},
+    {"duck", "swan", "bird", "chicken", "hen"},
+    {"goat", "sheep"},
+    {"bee", "fly", "beetle", "insect"},
+    {"snail", "slow"},
+    {"bat", "bird"},
+    {"shark", "whale", "dolphin", "fish"},
+    {"frog", "lizard", "crocodile"},
+    {"horse", "donkey", "zebra"},
+    {"lion", "tiger", "leopard", "cat"},
+    # Food & drink
+    {"bread", "sandwich", "toast"},
+    {"cake", "biscuit", "pie", "birthday", "cookie"},
+    {"tea", "coffee", "cup"},
+    {"lemon", "lime", "lemonade", "orange"},
+    {"noodles", "pasta", "spaghetti"},
+    {"milk", "water", "juice", "drink", "glass"},
+    {"carrot", "vegetable", "onion", "potato"},
+    {"meat", "chicken", "sausage", "burger"},
+    {"butter", "cheese"},
+    {"sugar", "salt", "flour"},
+    {"jam", "honey"},
+    {"sweet", "sweets", "candy", "chocolate"},
+    # Household & furniture
+    {"sofa", "armchair", "chair", "seat"},
+    {"cup", "glass", "bowl", "plate", "mug"},
+    {"mat", "rug", "carpet"},
+    {"bed", "bedroom"},
+    {"bath", "bathroom", "shower"},
+    {"cooker", "oven", "kitchen", "stove"},
+    {"fridge", "cupboard", "shelf"},
+    {"lamp", "light", "torch"},
+    {"fork", "knife", "spoon"},
+    {"door", "close", "closed", "open"},
+    {"stairs", "step"},
+    {"clock", "watch", "time"},
+    {"mirror", "window"},
+    # Transport & roads
+    {"boat", "ship", "sail", "sailing"},
+    {"car", "taxi", "van"},
+    {"bus", "truck", "lorry", "ambulance", "fire"},
+    {"bike", "bicycle", "motorbike"},
+    {"road", "street", "path", "motorway", "bridge"},
+    {"plane", "airplane", "helicopter", "airport"},
+    {"train", "station", "railway"},
+    # Clothes & body
+    {"coat", "jacket", "sweater", "shirt", "tshirt", "clothes"},
+    {"hat", "cap", "helmet", "crown"},
+    {"shoe", "boots", "trainers", "sock"},
+    {"jeans", "trousers", "shorts"},
+    {"dress", "skirt"},
+    {"glasses", "sunglasses"},
+    {"tooth", "teeth"},
+    {"foot", "feet", "step"},
+    {"hand", "finger", "point", "push", "pull", "wave"},
+    {"head", "face", "hair", "beard", "moustache"},
+    {"eye", "see", "look"},
+    {"ear", "hear", "listen"},
+    {"mouth", "smile", "laugh", "shout", "speak", "talk", "eat"},
+    # People & jobs
+    {"man", "boy", "father", "dad", "husband", "grandfather", "old"},
+    {"woman", "girl", "mother", "mum", "wife", "grandmother"},
+    {"child", "children", "baby", "brother", "sister", "son", "daughter"},
+    {"doctor", "nurse", "dentist", "hospital"},
+    {"teacher", "teach", "school", "classroom", "board"},
+    {"farmer", "farm"},
+    {"cook", "chef", "kitchen"},
+    {"driver", "bus", "taxi"},
+    {"photographer", "photo", "camera", "picture"},
+    {"singer", "sing", "band", "concert", "music"},
+    # Places & entertainment overlaps
+    {"cinema", "film", "movie", "theatre"},
+    {"restaurant", "cafe", "kitchen"},
+    {"shop", "shopping", "supermarket", "market"},
+    # Nature & weather
+    {"river", "stream", "waterfall"},
+    {"pond", "lake", "pool", "sea", "ocean", "beach"},
+    {"forest", "jungle", "wood", "tree"},
+    {"hill", "mountain", "volcano"},
+    {"rock", "stone"},
+    {"leaf", "leaves", "plant", "grass", "flower"},
+    {"snow", "snowball", "snowman", "ice", "winter", "cold"},
+    {"rain", "storm", "cloud", "weather", "wet", "drop", "water"},
+    {"sun", "sunny", "hot", "warm", "fire", "summer"},
+    {"wind", "windy", "cloud"},
+    {"moon", "star", "sky", "night"},
+    # School & media
+    {"book", "magazine", "newspaper", "comic", "diary", "dictionary", "notebook"},
+    {"pen", "pencil", "crayon", "brush"},
+    {"phone", "mobile", "tablet", "computer", "laptop", "screen", "television"},
+    {"draw", "drawing", "paint", "painting", "picture", "photo"},
+    # Sports & music
+    {"skateboard", "skateboarding", "snowboard", "snowboarding"},
+    {"ski", "skiing"},
+    {"skate", "skating"},
+    {"swim", "swimming", "pool"},
+    {"fish", "fishing"},
+    {"ball", "football", "basketball", "volleyball", "tennis", "baseball", "golf"},
+    {"band", "concert", "instrument", "music", "guitar", "drum", "piano", "violin"},
+    # Directions & prepositions
+    {"above", "over", "top", "up"},
+    {"below", "under", "bottom", "down"},
+    {"in", "inside"},
+    {"out", "outside"},
+    {"behind", "front", "between", "middle", "opposite"},
+    {"left", "right"},
+    {"north", "south", "east", "west"},
+    # Colors, shapes & materials
+    {"blue", "green", "red", "yellow", "pink", "purple", "black", "white",
+     "brown", "grey", "orange", "colour"},
+    {"gold", "silver", "ring", "necklace", "bracelet"},
+    {"shape", "circle", "square", "triangle", "star", "round"},
+    {"paper", "card", "wood", "glass", "metal", "plastic"},
+    # Adjectives, states & actions
+    {"happy", "smile", "laugh", "excited"},
+    {"sad", "cry", "unhappy"},
+    {"frightened", "scary", "monster"},
+    {"big", "huge", "large", "tall"},
+    {"small", "little", "short", "thin"},
+    {"walk", "run", "hop", "jump", "fast", "race"},
+    {"wake", "awake"},
+    {"sleep", "asleep", "tired", "bed"},
+    {"sick", "ill", "headache", "toothache", "temperature"},
+    {"break", "broken"},
+    {"speak", "talk", "chat", "shout", "call", "message", "text"},
+    {"give", "present", "gift", "birthday"},
+    {"clean", "wash", "soap", "dirty"},
+    {"heavy", "light"},
+    {"empty", "full"},
+    {"new", "old"},
+    {"rich", "money", "bank"},
+)
+
 
 
 class CatalogRedirect(urllib.request.HTTPRedirectHandler):
@@ -152,9 +297,7 @@ class Learning:
             answer = word
             if kind in ("word_image", "image_word", "pairs"):
                 # Similar pictures can make more than one choice defensible.
-                groups = ({"email", "envelope"}, {"building", "house", "factory", "hospital"},
-                          {"planet", "world"}, {"food", "apple", "banana"})
-                excluded = next((g for g in groups if word in g), {word})
+                excluded = {word}.union(*(g for g in CONFUSION_GROUPS if word in g))
                 others = [w for w in illustrated if w not in excluded]
                 if len(others) < 3:
                     others = [w for w in illustrated if w != word]
@@ -175,7 +318,17 @@ class Learning:
                 shuffled = "".join(random.sample(list(word), len(word)))
                 question["word"] = shuffled if shuffled != word else word[1:] + word[:1]
             else:
-                pairs = [word] + random.sample(others, 2)
+                pairs = [word]
+                pool_pairs = list(others)
+                random.shuffle(pool_pairs)
+                for cand in pool_pairs:
+                    if len(pairs) == 3:
+                        break
+                    cand_excl = {cand}.union(*(g for g in CONFUSION_GROUPS if cand in g))
+                    if not any(p in cand_excl for p in pairs):
+                        pairs.append(cand)
+                if len(pairs) < 3:
+                    pairs += [w for w in others if w not in pairs][:3 - len(pairs)]
                 images = [pool[w] for w in pairs]
                 random.shuffle(images)
                 question = dict(kind=kind, words=pairs, options=images)

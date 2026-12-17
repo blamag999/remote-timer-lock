@@ -56,6 +56,15 @@ def catalog(young, preliminary):
     for word, image in icons.items():
         rows[word].update(image=image, part_of_speech={"correct": "adjective", "down": "adverb",
                                                       "love": "verb"}.get(word, "noun"))
+    ill_path = ROOT / "illustrations.json"
+    if ill_path.exists():
+        ill = json.loads(ill_path.read_text(encoding="utf8"))
+        for word, meta in ill.get("entries", {}).items():
+            if word in rows and meta.get("reviewed"):
+                existing_img = rows[word].get("image")
+                if existing_img and existing_img != meta["image"]:
+                    raise ValueError(f"Illustration collision for {word}: {existing_img} vs {meta['image']}")
+                rows[word].update(image=meta["image"], part_of_speech=meta["part_of_speech"])
     if len(rows) < 2500 or sum(r["level"] != "b1" for r in rows.values()) < 800:
         raise ValueError("Incomplete extraction")
     return [rows[w] for w in sorted(rows)]

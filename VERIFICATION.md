@@ -8,3 +8,6 @@
 
 - Learning Cambridge · 30 kiểm thử server đạt. Mô phỏng trả lời đúng 119 lượt cùng ngày với random.seed(1) đã gặp đủ 1.190 từ khác nhau, có cả sáu dạng trong toàn bộ lượt. Chạy trực tiếp Learning.lesson và advance, không mô phỏng cấp giờ trong phép đo này.
 - AAPT2 và Kotlin với Android SDK 34 đạt sau thay đổi gợi ý, còn cảnh báo SOFT_INPUT_ADJUST_RESIZE. Chưa thử trên TX3 hoặc Android thật, chưa kiểm tra thủ công từng nghĩa.
+- Kho hình minh họa Learning: `python3 learning/art_tool.py audit` đạt (0 lỗi) cho 1.190 từ thiếu nhi (`62` gốc + `624` bổ sung `art/201–824` = `686` từ có hình, `504` từ trừu tượng/ngữ pháp/trùng nghĩa giữ chữ; `689` tệp PNG trong `learning/art/`, `11.896.549 B` / `11,35 MB`; `cambridge.json` `208.335 B`). Toàn bộ PNG đạt kích thước `1..640`, dung lượng `<= 64 KB`, duy nhất SHA-256, đủ tác giả/nguồn/giấy phép thương mại (`CC0`, `PD`, `MIT`, `CC BY`, `CC BY-SA`, loại trừ `ARASAAC CC BY-NC-SA 4.0`).
+- `python3 -m unittest discover -s server -v` đạt **33** kiểm thử (gồm kiểm tra toàn vẹn PNG/IHDR/SHA-256, bảo toàn khi chạy `learning/import_pdf.catalog` tổng hợp, 200 lượt sinh đề không trùng nhóm nhầm lẫn `CONFUSION_GROUPS` và cả 6 dạng bài, 119 lượt bao phủ đủ 1.190 từ với `advance`). Chưa kiểm tra hiển thị thực tế và tải/cache ảnh trên TX3 và Android thật.
+

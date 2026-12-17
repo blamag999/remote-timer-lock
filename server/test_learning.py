@@ -1,9 +1,14 @@
+import hashlib
+import importlib.util
 import json
 from pathlib import Path
+import random
+import re
+import struct
 import tempfile
 import unittest
 
-from devices import DeviceRegistry, KINDS, Learning, advance
+from devices import CONFUSION_GROUPS, DeviceRegistry, KINDS, Learning, advance
 
 
 class LearningTest(unittest.TestCase):
@@ -149,3 +154,156 @@ class LearningTest(unittest.TestCase):
             body = dict(id=lesson["id"], answers=[p[1] for p in controller.learning["lesson"]["answers"]])
             self.assertEqual(call(auth, client, False, body, "submit")[1]["reward"], 0)
             self.assertEqual(controller.pending["minutes"], 0)
+
+    def test_illustrated_assets_integrity(self):
+        root = Path(__file__).parents[1] / "learning"
+        raw = (root / "cambridge.json").read_bytes()
+        self.assertLessEqual(len(raw), 524_288)
+        rows = json.loads(raw)
+        by_word = {row["word"]: row for row in rows}
+
+        baseline = {item["word"]: item["image"] for item in json.loads((root / "catalog.json").read_bytes())}
+        baseline.update(json.loads((root / "fluent.json").read_bytes()))
+        self.assertTrue((root / "art/025.png").exists())
+        for word, img in baseline.items():
+            if word in by_word:
+                self.assertEqual(by_word[word].get("image"), img)
+
+        seen_paths = set()
+        seen_hashes = {}
+        for row in rows:
+            img = row.get("image")
+            if not img:
+                continue
+            self.assertRegex(img, r"^art/[0-9]{3,5}\.png$")
+            self.assertNotIn(img, seen_paths)
+            seen_paths.add(img)
+            path = root / img
+            self.assertTrue(path.exists(), f"Missing {path}")
+            data = path.read_bytes()
+            self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"))
+            self.assertTrue(data[12:16] == b"IHDR")
+            width, height = struct.unpack(">II", data[16:24])
+            self.assertGreaterEqual(width, 1)
+            self.assertGreaterEqual(height, 1)
+            self.assertLessEqual(width, 640)
+            self.assertLessEqual(height, 640)
+            self.assertGreaterEqual(len(data), 1)
+            self.assertLessEqual(len(data), 65_536)
+            code = int(path.stem)
+            if code >= 201:
+                self.assertLessEqual(len(data), 64_000)
+            digest = hashlib.sha256(data).hexdigest()
+            self.assertNotIn(digest, seen_hashes, f"Duplicate PNG bytes for {row['word']} and {seen_hashes.get(digest)}")
+            seen_hashes[digest] = row["word"]
+
+    def test_illustrations_metadata_and_reimport(self):
+        root = Path(__file__).parents[1] / "learning"
+        rows = json.loads((root / "cambridge.json").read_bytes())
+        by_word = {row["word"]: row for row in rows}
+        young = {w for w, row in by_word.items() if row["level"] != "b1"}
+
+        baseline = {item["word"] for item in json.loads((root / "catalog.json").read_bytes())}
+        baseline.update(json.loads((root / "fluent.json").read_bytes()))
+        baseline_young = baseline & young
+        self.assertEqual(len(baseline_young), 62)
+
+        ill = json.loads((root / "illustrations.json").read_bytes())
+        entries = ill["entries"]
+        excluded = ill["excluded"]
+        self.assertFalse(baseline_young & set(entries))
+        self.assertFalse(baseline_young & set(excluded))
+        self.assertFalse(set(entries) & set(excluded))
+        self.assertEqual(baseline_young | set(entries) | set(excluded), young)
+        self.assertEqual(len(baseline_young) + len(entries) + len(excluded), 1190)
+
+        forbidden = (
+            "arasaac", "ai-generated", "ai generated", "midjourney", "dall-e",
+            "stable diffusion", "emoji", "twemoji", "openmoji", "noto emoji",
+            "fluent emoji", "watermark", "shutterstock", "istock", "dreamstime",
+            "123rf", "alamy", "getty",
+        )
+        for word, meta in entries.items():
+            self.assertTrue(meta.get("reviewed"), f"Unreviewed entry: {word}")
+            for field in ("image", "part_of_speech", "source", "author", "license", "source_url"):
+                self.assertTrue(meta.get(field), f"Missing {field} for {word}")
+            self.assertIn(meta["part_of_speech"], ("noun", "verb", "adjective", "adverb"))
+            lic_low = meta["license"].lower()
+            self.assertFalse(any(bad in lic_low for bad in ("non-commercial", "noncommercial", "-nc", "by-nc", "-nd", "by-nd")))
+            joined = f"{meta['source']} {meta['author']} {meta['source_url']}".lower()
+            self.assertFalse(any(term in joined for term in forbidden), f"Forbidden marker in {word}: {joined}")
+            self.assertEqual(by_word[word].get("image"), meta["image"])
+            self.assertEqual(by_word[word].get("part_of_speech"), meta["part_of_speech"])
+
+        spec = importlib.util.spec_from_file_location("import_pdf", root / "import_pdf.py")
+        import_pdf = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(import_pdf)
+        level_code = {"starters": "S", "movers": "M", "flyers": "F"}
+        young_txt = "\n".join(
+            f"{row['word']} n {level_code[row['level']]}"
+            for row in rows if row["level"] != "b1"
+        )
+        b1_txt = "\n".join(
+            f"{row['word']} (n)"
+            for row in rows if row["level"] == "b1" or row.get("b1")
+        )
+        reimported = {row["word"]: row for row in import_pdf.catalog(young_txt, b1_txt)}
+        self.assertEqual(len(reimported), len(by_word))
+        for word in young:
+            self.assertEqual(reimported[word].get("image"), by_word[word].get("image"))
+            self.assertEqual(reimported[word].get("part_of_speech"), by_word[word].get("part_of_speech"))
+
+    def test_cambridge_lesson_stress_and_confusion_groups(self):
+        root = Path(__file__).parents[1] / "learning"
+        study = Learning(root / "cambridge.json")
+        young = study.bank("young")
+        img_to_word = {img: word for word, img in young.items() if img}
+
+        state = random.getstate()
+        try:
+            random.seed(42)
+            seen_kinds = set()
+            for _ in range(200):
+                lesson = study.lesson({}, 100000, "young")
+                self.assertEqual(len(lesson["questions"]), 10)
+                self.assertLess(len(json.dumps(lesson["questions"])), 16_384)
+                for q, (word, _) in zip(lesson["questions"], lesson["answers"]):
+                    seen_kinds.add(q["kind"])
+                    for path in q.get("options", []) + [q.get("image", "")]:
+                        if path.startswith("art/"):
+                            self.assertTrue(q["captions"][path])
+                    if "options" in q:
+                        self.assertEqual(len(set(q["options"])), len(q["options"]))
+                    if q["kind"] in ("word_image", "image_word"):
+                        excl = {word}.union(*(g for g in CONFUSION_GROUPS if word in g))
+                        opt_words = (
+                            [img_to_word[opt] for opt in q["options"]]
+                            if q["kind"] == "word_image" else q["options"]
+                        )
+                        for other in opt_words:
+                            if other != word:
+                                self.assertNotIn(other, excl)
+                    elif q["kind"] == "pairs":
+                        pair_words = q["words"]
+                        for i, wi in enumerate(pair_words):
+                            excl = {wi}.union(*(g for g in CONFUSION_GROUPS if wi in g))
+                            for j, wj in enumerate(pair_words):
+                                if i != j:
+                                    self.assertNotIn(wj, excl)
+            self.assertEqual(seen_kinds, set(KINDS))
+
+            random.seed(1)
+            progress = {}
+            covered = set()
+            run_kinds = set()
+            for _ in range(119):
+                lesson = study.lesson(progress, 100000, "young")
+                covered.update(w for w, _ in lesson["answers"])
+                run_kinds.update(q["kind"] for q in lesson["questions"])
+                answers = [exp for _, exp in lesson["answers"]]
+                advance(progress, lesson["answers"], answers, 100000)
+            self.assertEqual(covered, set(young))
+            self.assertEqual(run_kinds, set(KINDS))
+        finally:
+            random.setstate(state)
+
