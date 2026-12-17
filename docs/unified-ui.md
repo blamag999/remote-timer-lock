@@ -1,6 +1,6 @@
 # Timer Lock · Unified Design System
 
-Baseline thiết kế đa nền tảng, 17/12/2026. Android giữ chuẩn đã duyệt tại [android-ui.md](android-ui.md). Windows và Server Web: tiêu chuẩn thiết kế đề xuất để người dùng rà soát, chưa triển khai. Khi khác biệt, giữ nghiệp vụ và bảo mật hiện hành; không thay thế chuẩn Android đã duyệt.
+Baseline thiết kế đa nền tảng, 17/12/2026. Android giữ chuẩn đã duyệt tại [android-ui.md](android-ui.md). Windows, Server Web và Design System chung đã được người dùng duyệt ngày 17/12/2026; chốt phạm vi thiết kế, sẵn sàng triển khai, chưa nghiệm thu mã nguồn. Khi khác biệt, giữ nghiệp vụ và bảo mật hiện hành; không thay thế chuẩn Android đã duyệt.
 
 ## Nhận diện chung
 - Minimal EdTech (Android), Minimal Desktop (Windows), Minimal Dashboard (Web). Chung token, biểu tượng, nhãn trạng thái và thứ bậc thao tác; bố cục theo nền tảng.
