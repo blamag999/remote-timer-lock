@@ -36,3 +36,6 @@ Tài liệu này quyết định phạm vi; unified-ui.md quyết định chuẩ
 
 ## Bổ sung quyết định 17/12/2026
 Áp dụng `docs/learning-control-decisions.md` và `docs/ui-copy.md` làm chuẩn ưu tiên cho Learning, ví thưởng, hồ sơ, stepper và câu chữ. EDU-03/04/05/06 bổ sung phạm vi; EDU-02 thực hiện độc lập (B1 nghĩa/POS, ảnh phiên sau). Không coi tài liệu là kết quả triển khai.
+
+## Design Freeze cuối cùng — 17/12/2026
+R05–R10, L01–L12 và nhãn EDU-06 đã được duyệt. Thực hiện theo learning-control-decisions.md và ui-copy.md; không mở rộng phạm vi. Chưa nghiệm thu runtime.

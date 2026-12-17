@@ -49,3 +49,6 @@
 
 ## EDU-06
 Áp dụng schema học tập có phiên bản, lịch sử sự kiện, xuất JSON/CSV/TSV và nhập JSON an toàn theo docs/learning-control-decisions.md. Không nhập/xuất bí mật hoặc ví; không tự đổi thuật toán, schema, API hay phạm vi đã chốt.
+
+## Design Freeze cuối cùng
+R05–R10, L01–L12 và nhãn EDU-06 đã duyệt; không hỏi lại các quyết định đã chốt. Chỉ xin duyệt thay đổi mới ngoài hợp đồng. Không tự merge/release/OTA/Actions.
