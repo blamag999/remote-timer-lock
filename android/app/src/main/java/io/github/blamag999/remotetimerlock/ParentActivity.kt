@@ -227,7 +227,7 @@ class ParentActivity : Activity() {
         window.navigationBarColor = surface
         destination = intent.getStringExtra(DESTINATION).takeIf { it == GRANT || it == STUDY } ?: SETTINGS
         if (destination == STUDY) {
-            studyHome()
+            showStudy()
             return
         }
         if (!intent.hasExtra(DESTINATION) && (LockService.active?.countdownMillis() ?: 0L) > 0L)
@@ -276,18 +276,7 @@ class ParentActivity : Activity() {
         label("Hôm nay · ${data.optInt("used")}/30 phút")
         label("Khả dụng · $maximum phút")
         if (maximum < 5) return
-        var minutes = maximum
-        val row = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        layout.addView(row)
-        val amount = textLabel("$minutes phút", 20f, true).apply { gravity = Gravity.CENTER }
-        fun step(delta: Int) = actionButton(if (delta < 0) "−" else "+") {
-            minutes = (minutes + delta).coerceIn(5, maximum)
-            amount.text = "$minutes phút"
-        }.apply { contentDescription = if (delta < 0) "−5 phút" else "+5 phút" }
-        row.addView(step(-5), dp(60), dp(54))
-        row.addView(amount, LinearLayout.LayoutParams(0, -2, 1f))
-        row.addView(step(5), dp(60), dp(54))
-        button("Bắt đầu", true) {
+        rewardStepper(layout, maximum) { minutes ->
             val payload = org.json.JSONObject().put("minutes", minutes)
                 .put("learner_id", data.getString("learner_id"))
                 .put("request_id", java.util.UUID.randomUUID().toString().replace("-", ""))
@@ -1022,7 +1011,7 @@ class ParentActivity : Activity() {
 
     private fun floatingSettings() {
         val preview = label("24:59", bold = true).apply {
-            setTextColor(accent)
+            setTextColor(ink)
             background = rounded(tint)
         }
         fun refreshPreview() {
@@ -1108,7 +1097,7 @@ class ParentActivity : Activity() {
                 showGrant(fromSettings = true)
             }
         }
-        layout = section("Điều khiển")
+        section("Điều khiển")
         layout = section("Học tập")
         button("Học từ vựng") { if (authorized) studyHome() }
         layout = section("Giao diện")

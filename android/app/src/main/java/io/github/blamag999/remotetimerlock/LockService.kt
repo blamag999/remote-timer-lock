@@ -48,6 +48,8 @@ class LockService : AccessibilityService() {
     private var essential = emptySet<String>()
     private var endpoint: Endpoint? = null
     private var session = nonce()
+    private var learner = ""
+    private var spending = false
     private var studyBalance = -1
     private var studyEarned = 0
     private var applied = 0L
@@ -425,7 +427,9 @@ class LockService : AccessibilityService() {
                     pairingError = null
                     result.getOrNull()?.let { response ->
                         if (response.command != null) apply(response.command)
-                        else if (response.balance != studyBalance || response.earned != studyEarned) {
+                        else if (response.balance != studyBalance || response.earned != studyEarned || response.learner != learner) {
+                            if (learner != response.learner) overlayMode = ""
+                            learner = response.learner
                             studyBalance = response.balance
                             studyEarned = response.earned
                             refresh()
@@ -564,7 +568,7 @@ class LockService : AccessibilityService() {
             val style = level * 2 + if (pulse) 1 else 0
             if (style != counterStyle) {
                 counterStyle = style
-                label.setTextColor(if (level == 0) accent else Color.WHITE)
+                label.setTextColor(if (level == 0) ink else Color.WHITE)
                 val background = label.background as GradientDrawable
                 background.setColor(when (level) {
                     2 -> if (pulse) Color.rgb(165, 48, 62) else Color.rgb(127, 28, 39)
@@ -620,36 +624,52 @@ class LockService : AccessibilityService() {
         val buttonWidth = dp((layoutWidth * .55f).toInt().coerceIn(140, 280))
         val buttonHeight = dp((resources.configuration.screenHeightDp * .07f).toInt().coerceIn(48, 62))
         val offered = timer.offered
+        val study = offered == 0 && endpoint != null && studyBalance >= 0
         val headline = when {
             offered > 0 -> "Sẵn sàng · $offered phút"
-            timer.outcome != "none" -> "Hết giờ"
+            study && studyBalance > 0 -> "Sẵn sàng"
+            timer.outcome == "ended" -> "Hết giờ"
             else -> "Đã khóa"
         }
         panel.addView(textLabel(headline, (layoutWidth * .065f).coerceIn(26f, 42f), true).apply {
             gravity = Gravity.CENTER
         }, LinearLayout.LayoutParams(contentWidth, -2))
-        val subtitle = when {
-            offered > 0 -> "Thời gian tính từ lúc bạn bấm Bắt đầu."
-            timer.outcome != "none" -> "Đã khóa"
-            else -> ""
+        if (study) {
+            if (studyBalance > 0) {
+                val controls = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                panel.addView(controls, LinearLayout.LayoutParams(contentWidth.coerceAtMost(dp(340)), -2))
+                val feedback = textLabel("")
+                val owner = learner
+                rewardStepper(controls, studyBalance) { minutes ->
+                    if (spending || timer.offered > 0 || owner != learner) return@rewardStepper
+                    spending = true
+                    feedback.text = "Đang xử lý…"
+                    val payload = org.json.JSONObject().put("learner_id", owner)
+                        .put("request_id", nonce()).put("minutes", minutes)
+                    worker.execute {
+                        val receipt = runCatching { studyRequest("consume", payload) }.getOrNull()
+                        handler.post {
+                            spending = false
+                            if (active !== this) return@post
+                            feedback.text = when {
+                                receipt == null -> "Mất kết nối"
+                                receipt.has("command_id") -> "Đang đồng bộ…"
+                                else -> receipt.optString("message")
+                            }
+                            requestPoll()
+                        }
+                    }
+                }
+                panel.addView(feedback)
+            }
+            panel.addView(actionButton(if (studyBalance > 0) "Học tiếp" else "Học từ vựng", studyBalance == 0) {
+                openParent(ParentActivity.STUDY)
+            }, LinearLayout.LayoutParams(buttonWidth, -2))
+            panel.addView(textLabel("Hôm nay · $studyEarned/30 phút"))
         }
-        if (subtitle.isNotEmpty()) panel.addView(textLabel(subtitle).apply {
-            gravity = Gravity.CENTER
-            setTextColor(muted)
-            setPadding(0, dp(10), 0, 0)
-        }, LinearLayout.LayoutParams(contentWidth, -2))
-        panel.addView(actionButton(if (offered > 0) "Bắt đầu" else "Mở khóa", true) {
+        panel.addView(actionButton(if (offered > 0) "Bắt đầu" else "Mở khóa", !study) {
             if (timer.offered > 0) startUsage() else openParent(ParentActivity.GRANT)
         }, LinearLayout.LayoutParams(buttonWidth, buttonHeight).apply { topMargin = dp(16) })
-        if (offered == 0 && endpoint != null && studyBalance >= 0) {
-            panel.addView(textLabel("Hôm nay · $studyEarned/30 phút"))
-            panel.addView(textLabel("Khả dụng · $studyBalance phút"))
-            panel.addView(actionButton(if (studyBalance > 0) "Học tiếp" else "Học từ vựng", true) { openParent(ParentActivity.STUDY) },
-                LinearLayout.LayoutParams(-2, -2).apply {
-                    gravity = Gravity.CENTER_HORIZONTAL
-                    topMargin = dp(6)
-                })
-        }
         panel.addView(actionButton("Cài đặt") { openParent(ParentActivity.SETTINGS) },
             LinearLayout.LayoutParams(buttonWidth, buttonHeight).apply { topMargin = dp(6) })
         val scroll = ScrollView(this).apply {

@@ -12,7 +12,7 @@ import java.net.Proxy
 import java.net.URI
 import java.util.UUID
 
-internal data class PollResponse(val command: Command?, val usageAck: Long, val errorAck: String, val name: String, val balance: Int = -1, val earned: Int = 0)
+internal data class PollResponse(val command: Command?, val usageAck: Long, val errorAck: String, val name: String, val balance: Int = -1, val earned: Int = 0, val learner: String = "")
 
 internal data class Command(val id: Long, val minutes: Int, val validUntil: Long, val reward: Boolean = false)
 internal data class Report(val applied: Long, val remaining: Int, val offered: Int,
@@ -55,7 +55,7 @@ internal fun Context.poll(endpoint: Endpoint, client: String, session: String, r
     val errorAck = response.optString("diagnostic_ack")
     val usageAck = response.optLong("usage_ack", 0)
     val command = response.optJSONObject("command") ?: return PollResponse(null, usageAck, errorAck, name,
-        response.optInt("balance", -1), response.optInt("used"))
+        response.optInt("balance", -1), response.optInt("used"), response.optString("learner_id"))
     val id = command.getLong("id")
     val minutes = command.getInt("minutes")
     val lifetime = if (minutes == 0) 0L else command.getLong("valid_ms")

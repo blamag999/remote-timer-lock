@@ -174,3 +174,5 @@ body {--success:light-dark(#166534,#86EFAC);--warning:light-dark(#92400E,#FCD34D
   .shell .dashboard-nav {position:sticky;top:12px}
   .shell .content > :not(.dashboard-nav) {grid-column:2}
 }
+.shell .badge,.shell .presets input.selected {color:var(--ink)}
+.shell .theme-preview .primary {padding:8px 12px;border-radius:14px}

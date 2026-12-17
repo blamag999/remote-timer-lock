@@ -138,3 +138,19 @@ internal fun View.animateModalExit(durationMs: Long = ANIM_DURATION_MS, onEnd: (
         .withEndAction { onEnd() }
         .start()
 }
+
+internal fun Context.rewardStepper(host: android.widget.LinearLayout, maximum: Int, start: (Int) -> Unit) {
+    var minutes = maximum
+    val row = android.widget.LinearLayout(this).apply { gravity = android.view.Gravity.CENTER }
+    host.addView(row, android.widget.LinearLayout.LayoutParams(-1, -2))
+    val amount = textLabel("$minutes phút", 20f, true).apply { gravity = android.view.Gravity.CENTER }
+    fun step(delta: Int) = actionButton(if (delta < 0) "−" else "+") {
+        minutes = (minutes + delta).coerceIn(5, maximum)
+        amount.text = "$minutes phút"
+    }.apply { contentDescription = if (delta < 0) "−5 phút" else "+5 phút" }
+    row.addView(step(-5), dp(60), dp(54))
+    row.addView(amount, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
+    row.addView(step(5), dp(60), dp(54))
+    host.addView(actionButton("Bắt đầu", true) { start(minutes) },
+        android.widget.LinearLayout.LayoutParams(-1, -2))
+}
