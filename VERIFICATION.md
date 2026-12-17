@@ -12,4 +12,4 @@
 - `python3 -m unittest discover -s server -v` đạt **33** kiểm thử (gồm kiểm tra toàn vẹn toàn bộ 689 PNG/IHDR/SHA-256, `catalog_attributions` cho `001–030`, bảo toàn khi chạy `learning/import_pdf.catalog` tổng hợp, 200 lượt sinh đề không trùng `CONFUSION_GROUPS` và cả 6 dạng bài, 119 lượt bao phủ đủ 1.190 từ với `advance`). Chưa kiểm tra hiển thị thực tế và tải/cache ảnh trên TX3 và Android thật.
 
 
-- Từ loại (data + server, chưa có UI Android): `python3 -m unittest discover -s server` 34 test OK; `art_tool.py audit` 0 lỗi; 1.190/1.190 từ có `pos`. Android chưa kiểm thử, chờ OTA.
+- Từ loại & nghĩa tách theo từ loại (tại `2b8d9bb`, chưa sửa UI Android): `python3 -m unittest discover -s server` **35** test OK (gồm `test_senses_match_pos_and_flat_meaning`); `python3 learning/art_tool.py audit` 0 lỗi; `1.190/1.190` từ có `pos`, `130` từ có `senses` (`cambridge.json` `239.841 B`). Baseline Android AAPT2 + Kotlin SDK 34 và `TimerStateCheck` đạt trước khi lập kế hoạch UI Learning; tài liệu bàn giao phiên sau tại `docs/learning-android-handoff.md`. Android chưa kiểm thử trên thiết bị thật, chờ triển khai UI và OTA.
