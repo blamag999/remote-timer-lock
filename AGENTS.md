@@ -14,6 +14,13 @@
 - Không đưa cấu hình thật (IP LAN, URL, tên máy, token, mật khẩu, khóa) vào repo/mockup/test; dùng placeholder (`IP_LAN_CUA_BAN`, `URL_API_CUA_BAN`).
 - Viết ngắn gọn, không lặp lại. `README.md` cho cài đặt/sử dụng, `VERIFICATION.md` cho kết quả test mới nhất & giới hạn (chỉ ghi việc đã chạy thật). Commit và push thay đổi + ghi chú bàn giao lên GitHub.
 
+## Chuẩn câu chữ UI bắt buộc (Android, Learning, Windows, Server Web)
+- Ngắn, rõ, chuyên nghiệp; ưu tiên nhãn 1–3 từ, câu trạng thái một dòng. Không lặp tiêu đề, trạng thái, đơn vị hoặc hướng dẫn đã thể hiện bằng bố cục.
+- Dùng thuật ngữ nhất quán: Sẵn sàng, Đã khóa, Còn lại, Bắt đầu, Học tiếp, Chưa biết, Hôm nay. Nút dùng động từ trực tiếp; không thêm lời dẫn, khẩu hiệu hoặc văn phong quảng cáo.
+- Ưu tiên điều khiển gọn: bộ tăng/giảm thời gian thưởng bước 5 phút thay cho nhiều nút chọn nhanh; không thêm nút Dùng tất cả khi mặc định đã chọn toàn bộ số dư.
+- Không rút gọn làm mất nghĩa, cảnh báo bảo mật, thông tin lỗi hoặc khả năng truy cập. Biểu tượng +/- cần nhãn trợ năng rõ ràng; không dựa riêng vào màu sắc.
+- Rà soát toàn bộ text UI thay đổi trước bàn giao; loại bỏ nội dung dư thừa, kiểm tra xuống dòng trên màn hình nhỏ. Khi đổi câu chữ đã duyệt, đồng bộ tài liệu thiết kế liên quan.
+
 ## Tối ưu token
 - Tìm vị trí bằng `rg`/tìm kiếm trước khi mở tệp; chỉ đọc đúng khoảng dòng cần sửa, không đọc toàn bộ tệp lớn (>200 dòng) hoặc `README.md` khi bản đồ và lệnh dưới đây đã đủ.
 - Không đọc `docs/*-mockup.html` hoặc `docs/verification-archive.md` trừ khi được yêu cầu sửa mockup/tra cứu lịch sử; luôn giữ chúng trong `.ignore`, `.cursorignore`, `.claudeignore`.
