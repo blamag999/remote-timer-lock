@@ -1,4 +1,4 @@
-name: Package RTL 2.3.90 (RC1)
+name: '01 - TEST: Build + OTA Server & Android (RC)'
 on:
   workflow_dispatch:
 permissions:

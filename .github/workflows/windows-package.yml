@@ -1,7 +1,6 @@
-name: Package Windows client
+name: 'Internal - Windows package (reusable)'
 
 on:
-  workflow_dispatch:
   workflow_call:
     secrets:
       WINDOWS_SIGNING_PFX_B64:
