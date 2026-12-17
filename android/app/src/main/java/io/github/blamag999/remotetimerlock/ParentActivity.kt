@@ -296,7 +296,7 @@ class ParentActivity : Activity() {
         }
     }
 
-    private fun studyImage(value: String, description: String, choose: (() -> Unit)? = null) {
+    private fun studyImage(value: String, description: String, caption: String, choose: (() -> Unit)? = null) {
         if (!StudyIllustrations.supports(value)) {
             if (choose == null) label(value, 38f).gravity = Gravity.CENTER
             else button(value) { choose() }
@@ -327,7 +327,11 @@ class ParentActivity : Activity() {
                         control.text = description
                         control.isEnabled = true
                     }
-                }.onFailure { control.text = "Chưa tải được hình" }
+                }.onFailure {
+                    picture.visibility = View.GONE
+                    control.text = caption.ifBlank { "Chưa tải được hình" }
+                    control.isEnabled = caption.isNotBlank() && choose != null
+                }
             }
         }
     }
@@ -344,6 +348,13 @@ class ParentActivity : Activity() {
         render("Học từ vựng", 400)
         label("Câu ${index + 1}/10", 16f, true)
         val image = question.optString("image")
+        fun caption(path: String) = question.optJSONObject("captions")?.optString(path).orEmpty()
+        fun showHint() {
+            if (image.isNotEmpty()) studyImage(image, "Hình gợi ý", caption(image))
+            else question.optString("hint").takeIf { it.isNotBlank() }?.let {
+                label(it, 20f, true).gravity = Gravity.CENTER
+            }
+        }
         var answered = false
         fun submit(value: String) {
             if (answered) return
@@ -354,7 +365,7 @@ class ParentActivity : Activity() {
         fun options(values: org.json.JSONArray, choose: (Int, String) -> Unit) {
             for (i in 0 until values.length()) {
                 val value = values.getString(i)
-                studyImage(value, "Chọn hình ${i + 1}") { choose(i, value) }
+                studyImage(value, "Chọn hình ${i + 1}", caption(value)) { choose(i, value) }
             }
         }
         fun input(letterCount: Int) {
@@ -373,18 +384,18 @@ class ParentActivity : Activity() {
             "word_image", "image_word" -> {
                 label(if (kind == "word_image") "Chọn hình đúng" else "Chọn từ đúng")
                 if (kind == "word_image") label(question.getString("word"), 34f, true).gravity = Gravity.CENTER
-                else studyImage(image, "Hình cần chọn từ")
+                else studyImage(image, "Hình cần chọn từ", caption(image))
                 options(question.getJSONArray("options")) { _, value -> submit(value) }
             }
             "missing" -> {
                 label("Điền chữ còn thiếu")
-                studyImage(image, "Hình gợi ý")
+                showHint()
                 label(question.getString("word"), 32f, true).gravity = Gravity.CENTER
                 input(1)
             }
             "recall" -> {
                 label("Nhìn và ghi nhớ từ")
-                if (image.isNotEmpty()) studyImage(image, "Hình gợi ý")
+                showHint()
                 val word = label(question.getString("word"), 26f, true)
                 val page = layout
                 studyHandler.postDelayed({
@@ -396,7 +407,7 @@ class ParentActivity : Activity() {
             }
             "letters" -> {
                 label("Xếp các chữ thành từ")
-                studyImage(image, "Hình gợi ý")
+                showHint()
                 val output = label("", 22f, true)
                 val letters = question.getString("word")
                 val controls = mutableListOf<android.widget.Button>()
@@ -435,7 +446,7 @@ class ParentActivity : Activity() {
                         if (card.text == "?") {
                             val value = images.getString(i)
                             if (StudyIllustrations.supports(value)) {
-                                studyImage(value, "Hình thẻ ${i + 1}")
+                                studyImage(value, "Hình thẻ ${i + 1}", caption(value))
                                 card.text = "Ghép thẻ ${i + 1}"
                             } else card.text = value
                         } else if (used.add(i)) {

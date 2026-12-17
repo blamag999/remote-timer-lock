@@ -58,6 +58,9 @@ class Learning:
         images = set()
         for item in data:
             word = item["word"]
+            if "meaning" in item and (not isinstance(item["meaning"], str)
+                                      or not 1 <= len(item["meaning"].strip()) <= 120):
+                raise ValueError("Invalid vocabulary meaning")
             image = item.get("image", "")
             if not image and item.get("level") in ("starters", "movers", "flyers", "b1"):
                 if image != "" or not re.fullmatch("[a-z]{2,24}", word) or word in words:
@@ -108,7 +111,7 @@ class Learning:
     def lesson(self, progress, now, name="young"):
         pool = self.bank(name)
         illustrated = [w for w in pool if pool[w]]
-        unique_images = [pool[w] for w in illustrated]
+        captions = {pool[w]: self.details[w] for w in illustrated if w in self.details}
         if len(pool) < 10:
             raise ValueError("Kho từ chưa sẵn sàng. TX3 cần ít nhất 10 từ.")
         day = int((now + 25200) // 86400)
@@ -116,29 +119,52 @@ class Learning:
             state = progress.get(word)
             return 1 if not state else (0 if state["due"] <= day else 2)
         ordered = sorted(random.sample(list(pool), len(pool)), key=priority)
-        # Only use illustrated prompts while there are new or due illustrated words.
-        pictures = [w for w in ordered if pool[w] and (priority(w) < 2 or len(illustrated) == len(pool))][:3] if len(illustrated) >= 4 else []
-        words = (pictures + [w for w in ordered if w not in pictures])[:10]
-        kinds = ["word_image", "image_word", "pairs"][:len(pictures)]
-        kinds += ["missing", "letters", "recall"] + random.choices(KINDS, k=7-len(pictures))
-        if len(illustrated) < 4:
-            kinds = ["recall"] * 10
-        tasks = list(zip(words, kinds))
+        # Keep due words ahead of new ones, even when they have no artwork.
+        words = ordered[:10]
+        if len(illustrated) >= 4:
+            for candidate in (w for w in ordered[10:] if pool[w]):
+                if sum(bool(pool[w]) for w in words) >= 3 or priority(candidate) == 2:
+                    break
+                slot = next((i for i in reversed(range(10))
+                             if not pool[words[i]] and priority(words[i]) == priority(candidate)), None)
+                if slot is not None:
+                    words[slot] = candidate
+        pictures = [w for w in words if pool[w]][:3] if len(illustrated) >= 4 else []
+        tasks = list(zip(pictures, ("word_image", "image_word", "pairs")))
+        text_kinds = ["missing", "letters", "recall"]
+        for word in words:
+            if word in pictures:
+                continue
+            kind = "recall"
+            if pool[word] or self.details.get(word):
+                if not text_kinds:
+                    text_kinds = ["missing", "letters", "recall"]
+                    random.shuffle(text_kinds)
+                kind = text_kinds.pop()
+            tasks.append((word, kind))
         random.shuffle(tasks)
         questions, answers = [], []
         for word, kind in tasks:
-            if not pool[word]:
-                kind = "recall"
             image = pool[word]
             question = dict(kind=kind, image=image)
+            if not image and word in self.details:
+                question["hint"] = self.details[word]
             answer = word
+            if kind in ("word_image", "image_word", "pairs"):
+                # Similar pictures can make more than one choice defensible.
+                groups = ({"email", "envelope"}, {"building", "house", "factory", "hospital"},
+                          {"planet", "world"}, {"food", "apple", "banana"})
+                excluded = next((g for g in groups if word in g), {word})
+                others = [w for w in illustrated if w not in excluded]
+                if len(others) < 3:
+                    others = [w for w in illustrated if w != word]
             if kind == "word_image":
                 question = dict(kind=kind, word=word, options=random.sample(
-                    [image] + random.sample([i for i in unique_images if i != image], 3), 4))
+                    [image] + random.sample([pool[w] for w in others], 3), 4))
                 answer = image
             elif kind == "image_word":
                 question["options"] = random.sample([word] + random.sample(
-                    [w for w in illustrated if pool[w] != image], 3), 4)
+                    others, 3), 4)
             elif kind == "missing":
                 pos = random.randrange(len(word))
                 question["word"] = word[:pos] + "_" + word[pos + 1:]
@@ -146,21 +172,18 @@ class Learning:
             elif kind == "recall":
                 question["word"] = word
             elif kind == "letters":
-                question["word"] = "".join(random.sample(list(word), len(word)))
+                shuffled = "".join(random.sample(list(word), len(word)))
+                question["word"] = shuffled if shuffled != word else word[1:] + word[:1]
             else:
-                others = []
-                used = {image}
-                for candidate in random.sample(illustrated, len(illustrated)):
-                    if pool[candidate] not in used:
-                        used.add(pool[candidate])
-                        others.append(candidate)
-                        if len(others) == 2:
-                            break
-                pairs = [word] + others
+                pairs = [word] + random.sample(others, 2)
                 images = [pool[w] for w in pairs]
                 random.shuffle(images)
                 question = dict(kind=kind, words=pairs, options=images)
                 answer = "|".join(pool[w] for w in pairs)
+            paths = question.get("options", []) + [question.get("image", "")]
+            fallback = {path: captions[path] for path in paths if path in captions}
+            if fallback:
+                question["captions"] = fallback
             questions.append(question)
             answers.append([word, answer])
         return dict(id=secrets.token_hex(16), questions=questions, answers=answers, created=now,

@@ -32,8 +32,8 @@ Dùng hình minh họa sinh động, đúng nghĩa, tránh emoji và đáp án m
 Đã có luồng Android và TX3, chọn bộ, thống kê riêng, ôn tập và thưởng trong mã nguồn. Chưa phát hành Learning. Số từ dưới đây là kết quả lọc tự động, chưa đối chiếu thủ công toàn bộ.
 
 1. Rà soát các mục PDF xuống dòng, biến thể Anh–Mỹ và từ bị lọc. Dùng ba sách tranh để đối chiếu chủ đề. Giữ Cambridge làm nguồn danh mục, không quay lại kho mẫu.
-2. Bổ sung nghĩa và ảnh theo từng đợt. Tách dữ liệu bổ sung khỏi kết quả sinh tự động để nhập lại PDF không làm mất nội dung đã duyệt. Đo độ phủ từng bộ.
-3. Cải thiện độ đa dạng của bài khi thiếu hình. Hiện nhiều câu là gõ lại từ. Giữ ưu tiên ôn đúng hạn, tránh lặp đi lặp lại nhóm ít từ có ảnh.
+2. Mở rộng ảnh có giấy phép cho từ cụ thể, ưu tiên các chủ đề ít ảnh. Xem lại nghĩa đa nghĩa theo ngữ cảnh Cambridge. B1 còn thiếu nghĩa cho các từ riêng.
+3. Với từ có hình, ưu tiên ba dạng chọn và ghép nếu không lấn lượt từ đến hạn. Không ép đủ sáu dạng bằng cách hỏi lại từ chưa đến hạn khi còn từ mới. Với từ chỉ có nghĩa, luân phiên điền chữ, xếp chữ và gõ lại. Khi tải ảnh thất bại, Android hiện nghĩa thay thế.
 4. Kiểm tra trên TX3 và Android thật khi mất mạng, ảnh lỗi, đổi bộ giữa lượt, gửi lại kết quả, có lệnh khóa mới và qua nửa đêm. Xác minh tổng thưởng và thống kê theo từng máy trước khi phát hành.
 
 Mã chính nằm ở `server/devices.py` (Learning, advance, DeviceRegistry), `server/server.py` (đồng bộ, API), `server/web/` (quản lý) và `ParentActivity.kt` (bài học). Chạy `python3 -m unittest discover -s server` sau khi sửa.
@@ -42,7 +42,11 @@ Mã chính nằm ở `server/devices.py` (Learning, advance, DeviceRegistry), `s
 
 Danh mục [cambridge.json](cambridge.json) là nguồn TX3 đồng bộ mỗi 6 giờ. Chạy `python3 learning/import_pdf.py young.pdf b1.pdf` với Poppler để tạo lại từ trang 23–30 của danh sách 2025 và trang 4–40 của B1 tháng 8/2025. Chỉ nhập từ đơn viết thường a–z dài 2–24 ký tự. Cụm từ, tên riêng và một số biến thể chưa được nhập.
 
-Bộ thiếu nhi có 1.190 từ, B1 có 2.809 từ. 1.109 từ chung được tính tiến độ riêng. `catalog.json` chỉ bổ sung ảnh và nghĩa cho 29 từ khớp và phục vụ kiểm thử. Từ chưa có ảnh chỉ dùng bài nhìn rồi gõ lại. Còn cần bổ sung nghĩa, ảnh và đối chiếu các dòng PDF bị ngắt.
+Bộ thiếu nhi có 1.190 từ, B1 có 2.809 từ. 1.109 từ chung được tính tiến độ riêng.
+
+- `young-vi.json` lưu nghĩa tiếng Việt biên soạn riêng cho 1.190 từ thiếu nhi. Sửa ở đây trước khi tạo lại kho. Trình nhập sẽ báo nếu danh sách từ khác danh sách nghĩa.
+- 64 từ có hình. `catalog.json` cung cấp 29 hình khớp và dữ liệu kiểm thử. `fluent.json` ánh xạ 35 hình PNG 101–135 từ [Microsoft Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) qua `@iconify-json/fluent-color` 1.2.21, [giấy phép MIT](LICENSE-Fluent.txt). Giữ nguyên mã ảnh cũ vì Android lưu đệm theo tên tệp.
+- Hình và nghĩa được TX3/Android tải từ kho đã biên soạn. Chưa có dịch vụ tự tìm hình hoặc dịch từ mới.
 
 ## Nguồn Cambridge và bàn giao
 

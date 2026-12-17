@@ -19,8 +19,27 @@ class LearningTest(unittest.TestCase):
                 for q, (word, _) in zip(lesson["questions"], lesson["answers"]):
                     self.assertIn(word, words)
                     if not words[word]:
-                        self.assertEqual(q["kind"], "recall")
+                        if word in study.details:
+                            self.assertIn(q["kind"], ("letters", "missing", "recall"))
+                            self.assertEqual(q["hint"], study.details[word])
+                        else:
+                            self.assertEqual(q["kind"], "recall")
                     self.assertNotIn("", q.get("options", []))
+                    for path in q.get("options", []) + [q.get("image", "")]:
+                        if path.startswith("art/"):
+                            self.assertTrue(q["captions"][path])
+        young = study.bank("young")
+        self.assertTrue(all(study.details[w].strip() for w in young))
+        for image in filter(bool, young.values()):
+            self.assertLessEqual((study.cache.parent / image).stat().st_size, 65536)
+        self.assertEqual(study.details["zoo"], "sở thú")
+        self.assertEqual(study.details["children"], "những đứa trẻ")
+        self.assertEqual({q["kind"] for q in study.lesson({}, 100000)["questions"]}, set(KINDS))
+        due = [w for w in young if not young[w]][:10]
+        progress = {w: {"due": 0} for w in due}
+        lesson = study.lesson(progress, 100000)
+        self.assertEqual({w for w, _ in lesson["answers"]}, set(due))
+        self.assertEqual({q["kind"] for q in lesson["questions"]}, {"letters", "missing", "recall"})
         self.assertNotIn("ability", study.bank("young"))
         self.assertIn("ability", study.bank("b1"))
 

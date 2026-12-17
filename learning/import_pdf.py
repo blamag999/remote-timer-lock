@@ -47,6 +47,15 @@ def catalog(young, preliminary):
     for item in json.loads((ROOT / "catalog.json").read_text()):
         if item["word"] in rows:
             rows[item["word"]].update({k: item[k] for k in ("meaning", "image", "part_of_speech")})
+    meanings = json.loads((ROOT / "young-vi.json").read_text(encoding="utf8"))
+    if set(meanings) != {w for w, entry in rows.items() if entry["level"] != "b1"}:
+        raise ValueError("Young Learners vocabulary changed. Review young-vi.json.")
+    for word, meaning in meanings.items():
+        rows[word]["meaning"] = meaning
+    icons = json.loads((ROOT / "fluent.json").read_text())
+    for word, image in icons.items():
+        rows[word].update(image=image, part_of_speech={"correct": "adjective", "down": "adverb",
+                                                      "love": "verb"}.get(word, "noun"))
     if len(rows) < 2500 or sum(r["level"] != "b1" for r in rows.values()) < 800:
         raise ValueError("Incomplete extraction")
     return [rows[w] for w in sorted(rows)]
