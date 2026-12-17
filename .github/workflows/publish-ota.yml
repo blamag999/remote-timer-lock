@@ -1,4 +1,4 @@
-name: Publish signed server or Windows OTA
+name: '03 - STABLE: Publish OTA Server / Windows'
 on:
   workflow_dispatch:
     inputs:

@@ -1,0 +1,72 @@
+name: '01 - TEST: Build + OTA Server & Android (RC)'
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  android:
+    if: github.ref == 'refs/heads/task/RTL-UNIFIED-UI-FINALIZATION-01'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release-signing
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-34 build-tools;34.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle --no-daemon -p android :app:assembleRelease
+      - name: Sign and verify APK
+        env:
+          ANDROID_SIGNING_P12_B64: ${{ secrets.ANDROID_SIGNING_P12_B64 }}
+          ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
+        run: bash scripts/prepare-release.sh android
+      - run: |
+          printf '%s\n' "$GITHUB_SHA" > delivery/SOURCE-COMMIT
+          (cd delivery && sha256sum *.apk SOURCE-COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rtl-android-2.3.90-rc1
+          path: delivery/
+          if-no-files-found: error
+      - name: Publish Android RC OTA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create android-v2.3.90 delivery/timer-lock-android-v2.3.90.apk delivery/android-signing-public.pem --target "$GITHUB_SHA" --latest=false --title "Android 2.3.90 (RC1)" --notes "Bản thử nghiệm RC1. Chỉ cập nhật thủ công trên thiết bị thử nghiệm."
+  server:
+    if: github.ref == 'refs/heads/task/RTL-UNIFIED-UI-FINALIZATION-01'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release-signing
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Sign and verify server package
+        env:
+          RELEASE_SIGNING_KEY_B64: ${{ secrets.RELEASE_SIGNING_KEY_B64 }}
+          RELEASE_SIGNING_PASSWORD: ${{ secrets.RELEASE_SIGNING_PASSWORD }}
+        run: |
+          bash scripts/prepare-release.sh server
+          echo '34625c8f41979caf68cdd1d3eb9a66b8ca8b57000ecc7bc5f9c30a41c061b6ef  delivery/release-public.pem' | sha256sum -c -
+          printf '%s\n' "$GITHUB_SHA" > delivery/SOURCE-COMMIT
+          (cd delivery && sha256sum *.tar.gz SOURCE-COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rtl-server-2.3.90-rc1
+          path: delivery/
+          if-no-files-found: error
+      - name: Publish server RC OTA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create server-v2.3.90 delivery/timer-lock-dashboard-v2.3.90.tar.gz delivery/timer-lock-dashboard-bootstrap-v2.3.90.tar.gz delivery/rtl-server.json delivery/rtl-server.json.sig delivery/release-public.pem --target "$GITHUB_SHA" --latest=false --title "Server 2.3.90 (RC1)" --notes "Bản thử nghiệm RC1. Sao lưu toàn bộ trạng thái trước khi cập nhật thủ công."

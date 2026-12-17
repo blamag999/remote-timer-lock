@@ -1,4 +1,4 @@
-name: Package Windows client
+name: 'Internal - Windows package (reusable)'
 
 on:
   workflow_dispatch:

@@ -1,4 +1,4 @@
-name: Package Timer Lock components
+name: '02 - STABLE: Build packages'
 
 on:
   workflow_dispatch:
