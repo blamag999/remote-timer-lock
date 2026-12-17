@@ -17,7 +17,19 @@ internal object StudyIllustrations {
         require(supports(path))
         memory.get(path)?.let { return it }
         val file = context.cacheDir.resolve("study-" + path.substringAfter('/'))
-        val data = if (file.exists() && file.length() in 1..65536) file.readBytes() else {
+        fun decode(data: ByteArray): Bitmap {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(data, 0, data.size, bounds)
+            require(bounds.outWidth in 1..640 && bounds.outHeight in 1..640)
+            return requireNotNull(BitmapFactory.decodeByteArray(data, 0, data.size))
+        }
+        if (file.length() in 1..65536) {
+            runCatching { decode(file.readBytes()) }.getOrNull()?.let {
+                memory.put(path, it)
+                return it
+            }
+        }
+        val data = run {
             val url = URL("https://raw.githubusercontent.com/blamag999/remote-timer-lock/main/learning/$path")
             val connection = url.openConnection() as HttpURLConnection
             try {
@@ -38,11 +50,18 @@ internal object StudyIllustrations {
                 }
             } finally { connection.disconnect() }
         }
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeByteArray(data, 0, data.size, bounds)
-        require(bounds.outWidth in 1..640 && bounds.outHeight in 1..640)
-        val bitmap = requireNotNull(BitmapFactory.decodeByteArray(data, 0, data.size))
-        runCatching { if (!file.exists()) file.writeBytes(data) }
+        val bitmap = decode(data)
+        runCatching {
+            val temp = java.io.File.createTempFile("image-", ".tmp", context.cacheDir)
+            try {
+                temp.writeBytes(data)
+                check(temp.renameTo(file))
+            } finally { temp.delete() }
+            val files = context.cacheDir.listFiles { f ->
+                f.name.startsWith("study-") && f.name.endsWith(".png")
+            }.orEmpty()
+            if (files.size > 128) files.sortedByDescending { it.lastModified() }.drop(128).forEach { it.delete() }
+        }
         memory.put(path, bitmap)
         return bitmap
     }

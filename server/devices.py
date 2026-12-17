@@ -1118,6 +1118,10 @@ class DeviceRegistry:
                 return 200, prior["result"]
             if not lesson or rid != lesson["id"] or lesson["device"] != key:
                 return 200, dict(message="Chưa có dữ liệu")
+            if action == "cancel":
+                self.cancel(profile, key)
+                self.commit_profile(ident, profile)
+                return 200, {}
             if action == "answer":
                 index, value = body["index"], body["value"]
                 draft = lesson["draft"]

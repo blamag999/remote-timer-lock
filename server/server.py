@@ -119,7 +119,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         paths = {"admin": ("/api/command", "/api/devices", "/api/device-name", "/api/device-token", "/api/device-unpair",
                            "/api/update-check", "/api/update-install", "/api/webapp", "/api/profiles", "/api/study-config"),
-                 "device": ("/api/poll", "/api/register", "/api/identify", "/api/study-answer", "/api/study-wallet", "/api/study-consume", "/api/study-start", "/api/study-submit")}
+                 "device": ("/api/poll", "/api/register", "/api/identify", "/api/study-cancel", "/api/study-answer", "/api/study-wallet", "/api/study-consume", "/api/study-start", "/api/study-submit")}
         if self.path not in paths[self.server.role]:
             return self.reply(404, {"error": "not_found"})
         if self.server.role == "admin":

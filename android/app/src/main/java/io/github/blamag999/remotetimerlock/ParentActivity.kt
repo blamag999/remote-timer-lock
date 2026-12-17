@@ -116,13 +116,13 @@ class ParentActivity : Activity() {
         page.addView(columns)
         fun card() = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = rounded(Color.rgb(21, 40, 57), 20)
+            background = rounded(tint, 16)
             setPadding(dp(16), dp(16), dp(16), dp(16))
             columns.addView(this, LinearLayout.LayoutParams(if (wide) 0 else -1, -2, if (wide) 1f else 0f)
                 .apply { setMargins(dp(4), dp(6), dp(4), dp(6)) })
         }
         layout = card()
-        label("Đang dùng", 21f, true).gravity = Gravity.CENTER
+        label("Còn lại", 21f, true).gravity = Gravity.CENTER
         val dial = FrameLayout(this)
         val side = dp((resources.configuration.screenWidthDp * .63f).toInt().coerceAtMost(280))
         layout.addView(dial, LinearLayout.LayoutParams(side, side).apply { gravity = Gravity.CENTER_HORIZONTAL })
@@ -154,7 +154,7 @@ class ParentActivity : Activity() {
             dial.addView(this, FrameLayout.LayoutParams((side * .78).toInt(), -1, Gravity.CENTER))
         }
         sessionInfo = label("", 17f).apply { gravity = Gravity.CENTER }
-        button("Tiếp tục sử dụng", true) { finish() }
+        button("Tiếp tục", true) { finish() }
         button("Cài đặt") { authenticate() }
         daily = card()
         shownDay = -1
@@ -170,7 +170,7 @@ class ParentActivity : Activity() {
         daily.removeAllViews()
         label("Hôm nay", 21f, true)
         label(duration(total), 28f, true).setTextColor(accent)
-        if (apps.isEmpty()) label("Chưa ghi nhận ứng dụng nào.").setTextColor(muted)
+        if (apps.isEmpty()) label("Chưa có dữ liệu").setTextColor(muted)
         for ((name, ms) in apps.entries.sortedByDescending { it.value }) {
             label("$name  ·  ${duration(ms)}", 17f)
             layout.addView(android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -208,7 +208,7 @@ class ParentActivity : Activity() {
             LockService.active?.connected == true -> "Đã kết nối"
             else -> "Đang kết nối"
         }
-        sessionInfo.text = "Dự kiến hết lúc $end\nĐã dùng ${duration(TimerRules.usageTime(granted, left))} / $granted phút\n$state"
+        sessionInfo.text = "Kết thúc lúc $end\nĐã dùng ${duration(TimerRules.usageTime(granted, left))} / $granted phút\n$state"
         label.postDelayed(clockTick, (left - 1L) % 1000L + 1L)
     }
 
@@ -257,6 +257,7 @@ class ParentActivity : Activity() {
         }
     }
 
+    private var imagePool: java.util.concurrent.ExecutorService? = null
     private var speech: android.speech.tts.TextToSpeech? = null
 
     private fun studyHome() {
@@ -356,7 +357,7 @@ class ParentActivity : Activity() {
         }
     }
 
-    private fun studyImage(value: String, description: String, caption: String, choose: (() -> Unit)? = null) {
+    private fun studyImage(value: String, description: String, caption: String, host: LinearLayout = layout, choose: (() -> Unit)? = null) {
         if (!StudyIllustrations.supports(value)) {
             if (choose == null) label(value, 38f).gravity = Gravity.CENTER
             else button(value) { choose() }
@@ -369,14 +370,17 @@ class ParentActivity : Activity() {
         val slot = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            addView(picture, LinearLayout.LayoutParams(dp(160), dp(104)))
+            addView(picture, LinearLayout.LayoutParams(-1, dp(104)))
         }
-        layout.addView(slot, LinearLayout.LayoutParams(-1, -2))
+        host.addView(slot, if (host === layout) LinearLayout.LayoutParams(-1, -2)
+            else LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
         val control = actionButton("Đang tải…") { choose?.invoke() }
         control.isEnabled = false
         slot.addView(control, LinearLayout.LayoutParams(-2, -2))
         val page = layout
-        worker.execute {
+        val pool = imagePool ?: java.util.concurrent.Executors.newFixedThreadPool(2).also { imagePool = it }
+        pool.execute {
+            if (Thread.currentThread().isInterrupted) return@execute
             val result = runCatching { StudyIllustrations.get(applicationContext, value) }
             runOnUiThread {
                 if (isFinishing || isDestroyed || layout !== page) return@runOnUiThread
@@ -384,8 +388,11 @@ class ParentActivity : Activity() {
                     picture.setImageBitmap(it)
                     if (choose == null) control.visibility = View.GONE
                     else {
-                        control.text = description
-                        control.isEnabled = true
+                        control.visibility = View.GONE
+                        picture.background = rounded(tint, 14)
+                        picture.setPadding(dp(6), dp(6), dp(6), dp(6))
+                        picture.isFocusable = true
+                        picture.setOnClickListener { choose() }
                     }
                 }.onFailure {
                     picture.visibility = View.GONE
@@ -452,9 +459,15 @@ class ParentActivity : Activity() {
             sendAnswer(payload)
         }
         fun options(values: org.json.JSONArray, choose: (Int, String) -> Unit) {
+            var row = layout
+            val images = (0 until values.length()).all { StudyIllustrations.supports(values.getString(it)) }
             for (i in 0 until values.length()) {
+                if (images && i % 2 == 0) {
+                    row = LinearLayout(this)
+                    layout.addView(row, LinearLayout.LayoutParams(-1, -2))
+                }
                 val value = values.getString(i)
-                studyImage(value, "Chọn hình ${i + 1}", caption(value)) { choose(i, value) }
+                studyImage(value, "Chọn hình ${i + 1}", caption(value), row) { choose(i, value) }
             }
         }
         fun input(letterCount: Int) {
@@ -487,10 +500,14 @@ class ParentActivity : Activity() {
                 showHint()
                 val word = label(question.getString("word"), 26f, true)
                 val page = layout
+                val field = column()
+                layout.addView(field)
                 studyHandler.postDelayed({
                     if (!isFinishing && !isDestroyed && layout === page && !answered) {
                         word.text = "Nhập từ"
+                        layout = field
                         input(24)
+                        layout = page
                     }
                 }, 3500L)
             }
@@ -529,7 +546,13 @@ class ParentActivity : Activity() {
             }
         }
         button("Chưa biết") { submit("") }
-        button("Đóng") { finish() }
+        button("Đóng") {
+            AlertDialog.Builder(this).setTitle("Đóng")
+                .setNegativeButton("Hủy", null)
+                .setPositiveButton("Xác nhận") { _, _ ->
+                    studyCall("cancel", org.json.JSONObject().put("id", lesson.getString("id"))) { finish() }
+                }.show()
+        }
     }
 
     override fun onResume() {
@@ -568,6 +591,7 @@ class ParentActivity : Activity() {
 
     override fun onDestroy() {
         studyHandler.removeCallbacksAndMessages(null)
+        imagePool?.shutdownNow()
         speech?.shutdown()
         speech = null
         authDialog?.dismiss()
@@ -1125,9 +1149,9 @@ class ParentActivity : Activity() {
             draft?.url ?: previousUrl.takeUnless { it == "auto" }.orEmpty(), 360)
         url.hint = "Tự động tìm trong LAN"
         label("Nhập URL để dùng HTTPS, Tailscale hoặc server cũ. Giữ URL và để trống token để dùng token đã lưu.", 14f)
-        val localOnly = android.widget.CheckBox(this).apply { text = "Ngắt kết nối, chỉ dùng cục bộ" }
+        val localOnly = android.widget.CheckBox(this).apply { setTextColor(ink); text = "Ngắt kết nối, chỉ dùng cục bộ" }
         if (previousToken.isNotEmpty()) layout.addView(localOnly)
-        val wifi = android.widget.CheckBox(this).apply {
+        val wifi = android.widget.CheckBox(this).apply { setTextColor(ink);
             text = "Dùng Wi-Fi trực tiếp cho TX3 trong LAN (kể cả khi bật VPN)"
             isChecked = draft?.wifi ?: (previousUrl.isNotEmpty() &&
                 prefs.getString("direct_wifi_url", null) == previousUrl)
@@ -1243,7 +1267,7 @@ class ParentActivity : Activity() {
         })
         status.text = LockService.active?.pairingError.orEmpty()
         var saving = false
-        val grantAfterSave = android.widget.CheckBox(this).apply {
+        val grantAfterSave = android.widget.CheckBox(this).apply { setTextColor(ink);
             visibility = if (isConfigured()) View.GONE else View.VISIBLE
             text = "Cho phép sử dụng sau khi lưu"
             setTextColor(ink)
@@ -1381,8 +1405,8 @@ class ParentActivity : Activity() {
             })
             layout.addView(row)
         }
-        layout.addView(android.widget.CheckBox(this).apply {
-            text = "Tạm dừng media khi khóa"
+        layout.addView(android.widget.CheckBox(this).apply { setTextColor(ink);
+            text = "Tạm dừng media"
             isChecked = prefs.getBoolean("pause_media", false)
             setOnCheckedChangeListener { _, enabled ->
                 if (authorized) prefs.edit().putBoolean("pause_media", enabled).apply()
