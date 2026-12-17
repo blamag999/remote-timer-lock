@@ -886,14 +886,9 @@ class DeviceRegistry:
                     raise ValueError()
                 c = self.controllers[key]
                 with c.lock:
-                    c.check_storage()
                     report = c.report or {}
-                    if c.pending:
-                        raise ValueError("device_pending")
-                    if not report or c.clock()-report["seen"] > 240:
-                        raise ValueError("device_offline")
-                    if report.get("platform") == "windows" or report.get("stage") != "locked":
-                        raise ValueError("device_locked_required")
+                    if report.get("platform") == "windows":
+                        raise ValueError("invalid_request")
                     if action == "assign":
                         updated = copy.deepcopy(self.profiles)
                         for item in updated.values():
@@ -905,6 +900,13 @@ class DeviceRegistry:
                         write_atomic(self.profile_path, updated)
                         self.profiles = updated
                         return dict(id=ident)
+                    c.check_storage()
+                    if c.pending:
+                        raise ValueError("device_pending")
+                    if not report or c.clock()-report["seen"] > 240:
+                        raise ValueError("device_offline")
+                    if report.get("stage") != "locked":
+                        raise ValueError("device_locked_required")
                     if key not in profile["devices"] or body.get("confirm") is not True:
                         raise ValueError()
                     for field in ("progress", "b1_progress"):
