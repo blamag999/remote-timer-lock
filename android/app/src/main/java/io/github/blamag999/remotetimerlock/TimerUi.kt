@@ -30,10 +30,13 @@ internal fun Context.rounded(color: Int, radius: Int = 12) = GradientDrawable().
     cornerRadius = dp(radius).toFloat()
 }
 
+internal fun Context.uiScale(): Float =
+    (0.875f + (resources.configuration.screenWidthDp - 320) / 1600f).coerceIn(0.875f, 1.18f)
+
 internal fun Context.textLabel(value: String, size: Float = 16f, bold: Boolean = false) =
     TextView(this).apply {
         text = value
-        textSize = size * if (resources.configuration.smallestScreenWidthDp >= 600) 1.18f else 1f
+        textSize = size * uiScale()
         setTextColor(ink)
         if (bold) setTypeface(typeface, Typeface.BOLD)
     }
@@ -42,8 +45,8 @@ internal fun Context.actionButton(value: String, primary: Boolean = false, actio
     Button(this).apply {
         text = value
         isAllCaps = false
-        textSize = if (resources.configuration.smallestScreenWidthDp >= 600) 19f else 16f
-        minHeight = dp(54)
+        textSize = 16f * uiScale()
+        minHeight = dp((54 * uiScale()).toInt().coerceAtLeast(48))
         backgroundTintList = ColorStateList.valueOf(if (primary) accent else tint)
         setTextColor(if (primary) surface else ink)
         setOnClickListener { action() }

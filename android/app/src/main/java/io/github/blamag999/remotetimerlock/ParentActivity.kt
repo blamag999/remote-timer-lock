@@ -56,6 +56,34 @@ class ParentActivity : Activity() {
     private var leavingForSettings = false
     private var destination = SETTINGS
     private var expanded = ""
+    private var settingsBack: (() -> Boolean)? = null
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        if (settingsBack?.invoke() != true) super.onBackPressed()
+    }
+
+    private lateinit var settingsMenu: LinearLayout
+    private lateinit var settingsPane: LinearLayout
+    private val settingsPages = linkedMapOf<LinearLayout, android.widget.Button>()
+    private var settingsFooter: LinearLayout? = null
+    private var selectedSettings: LinearLayout? = null
+    private val splitSettings get() = resources.configuration.screenWidthDp >= 760
+
+    private fun column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+    private fun selectSettings(body: LinearLayout?) {
+        selectedSettings = body
+        settingsMenu.visibility = if (splitSettings || body == null) View.VISIBLE else View.GONE
+        settingsPane.visibility = if (body == null) View.GONE else View.VISIBLE
+        for ((page, item) in settingsPages) {
+            page.visibility = if (page == body) View.VISIBLE else View.GONE
+            item.isSelected = page == body
+        }
+        settingsFooter?.visibility = if (body?.tag == "Điều khiển từ xa" || (!isConfigured() && body?.tag == "Mã xác nhận và bảo vệ")) View.VISIBLE else View.GONE
+        var parent = settingsPane.parent
+        while (parent is View && parent !is ScrollView) parent = (parent as View).parent
+        (parent as? ScrollView)?.scrollTo(0, 0)
+    }
     private val presetsMinutes = listOf(5, 15, 30, 60)
     private lateinit var sessionInfo: TextView
     private lateinit var ring: android.widget.ProgressBar
@@ -244,10 +272,11 @@ class ParentActivity : Activity() {
     }
 
     private fun render(title: String, maxWidth: Int = 480) {
+        settingsBack = null
         layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
-        val width = (resources.configuration.screenWidthDp * .86f).toInt().coerceAtMost(maxWidth)
+        val width = (resources.configuration.screenWidthDp - 32).coerceIn(1, maxWidth)
         setContentView(ScrollView(this).apply {
             setBackgroundColor(surface)
             isFillViewport = true
@@ -261,7 +290,7 @@ class ParentActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(0, dp(4), 0, dp(10))
             addView(appLogoView(48))
-            addView(textLabel(title, (width * .085f).coerceIn(22f, 34f), true).apply {
+            addView(textLabel(title, 24f, true).apply {
                 setPadding(dp(12), 0, 0, 0)
             })
         }
@@ -286,7 +315,9 @@ class ParentActivity : Activity() {
         }
 
     private fun button(value: String, primary: Boolean = false, action: () -> Unit) {
-        layout.addView(actionButton(value, primary, action))
+        layout.addView(actionButton(value, primary, action), LinearLayout.LayoutParams(-2, -2).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+        })
     }
 
     private fun compactStatus(lines: Int = 2): TextView = label("", 14f).apply {
@@ -316,9 +347,9 @@ class ParentActivity : Activity() {
             labelFor = id
         }
         val width = maxWidth?.let { limit ->
-            dp((resources.configuration.screenWidthDp * .86f).toInt().coerceAtMost(limit))
+            dp(((resources.configuration.screenWidthDp - 56)).toInt().coerceAtMost(limit))
         } ?: -1
-        layout.addView(it, LinearLayout.LayoutParams(width, -2))
+        layout.addView(it, LinearLayout.LayoutParams(width, -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
     }
 
     private fun authenticate(promptOnly: Boolean = false) {
@@ -555,7 +586,7 @@ class ParentActivity : Activity() {
         }
         for (control in presets.values) row.addView(control,
             LinearLayout.LayoutParams(0, dp(54), 1f).apply { marginEnd = dp(4) })
-        layout.addView(number)
+        layout.addView(number, LinearLayout.LayoutParams(dp(160), -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
         updatePresets(row, number, selected)
         number.setOnFocusChangeListener { _, focused ->
             if (focused) {
@@ -665,28 +696,30 @@ class ParentActivity : Activity() {
     }
 
     private fun section(title: String, open: Boolean = false): LinearLayout {
-        val body = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(10), dp(6), dp(10), dp(14))
-            visibility = if (open || expanded == title) View.VISIBLE else View.GONE
+        val body = column().apply {
+            tag = title
+            setPadding(dp(8), dp(8), dp(8), dp(16))
+            addView(textLabel(title, 22f, true))
         }
-        lateinit var header: android.widget.Button
-        fun caption() = (if (body.visibility == View.VISIBLE) "−   " else "+   ") + title
-        header = actionButton(caption()) {
-            body.visibility = if (body.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-            expanded = if (body.visibility == View.VISIBLE) title else ""
-            header.text = caption()
+        val subtitle = when (title) {
+            "Điều khiển từ xa" -> if (prefs.contains("url")) "Chu kỳ ${pollSeconds()} giây" else "Nhập token để ghép máy"
+            "Trợ năng và chẩn đoán" -> serviceState()
+            "Mã xác nhận và bảo vệ" -> if (prefs.contains("pin")) "Đã đặt mã" else "Chưa đặt mã"
+            "Khi máy khóa" -> "${prefs.getStringSet("lock_exceptions", emptySet()).orEmpty().size} ứng dụng ngoại lệ"
+            "Đồng hồ nổi" -> "${prefs.getInt("size", 18)} sp · ${prefs.getInt("opacity", 80)}%"
+            "Cập nhật ứng dụng" -> "Phiên bản ${apkVersion()}"
+            else -> ""
         }
-        body.tag = header
-        header.gravity = Gravity.START or Gravity.CENTER_VERTICAL
-        layout.addView(header)
-        layout.addView(body)
+        val item = actionButton("$title   ›\n$subtitle") { selectSettings(body) }
+        item.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        settingsPages[body] = item
+        settingsMenu.addView(item, LinearLayout.LayoutParams(-1, -2))
+        settingsPane.addView(body)
+        if (expanded == title || (open && selectedSettings == null)) selectedSettings = body
         return body
     }
 
-    private fun reveal(body: LinearLayout) {
-        if (body.visibility == View.GONE) (body.tag as View).performClick()
-    }
+    private fun reveal(body: LinearLayout) = selectSettings(body)
 
     private fun floatingSettings() {
         val preview = label("24:59", bold = true).apply {
@@ -713,8 +746,27 @@ class ParentActivity : Activity() {
             }
             layout.addView(control)
         }
-        choice("size", "Cỡ chữ", listOf("Vừa", "Nhỏ", "Lớn"), listOf(18, 15, 23))
-        choice("opacity", "Độ hiển thị", listOf("80%", "55%", "100%"), listOf(80, 55, 100))
+        fun slider(key: String, title: String, min: Int, max: Int, default: Int, unit: String) {
+            val caption = label("")
+            val bar = android.widget.SeekBar(this)
+            bar.max = max - min
+            bar.progress = prefs.getInt(key, default).coerceIn(min, max) - min
+            bar.contentDescription = title
+            caption.text = "$title · ${bar.progress + min}$unit"
+            layout.addView(bar)
+            bar.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(view: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
+                    val value = progress + min
+                    caption.text = "$title · $value$unit"
+                    if (key == "size") preview.textSize = value.toFloat() else preview.alpha = value / 100f
+                    if (fromUser && authorized) prefs.edit().putInt(key, value).apply()
+                }
+                override fun onStartTrackingTouch(view: android.widget.SeekBar) = Unit
+                override fun onStopTrackingTouch(view: android.widget.SeekBar) = Unit
+            })
+        }
+        slider("size", "Cỡ chữ", 12, 32, 18, " sp")
+        slider("opacity", "Độ hiển thị", 10, 100, 80, "%")
         choice("corner", "Vị trí", listOf("Trên phải", "Trên trái", "Dưới phải", "Dưới trái"),
             listOf(Gravity.TOP or Gravity.END, Gravity.TOP or Gravity.START,
                 Gravity.BOTTOM or Gravity.END, Gravity.BOTTOM or Gravity.START))
@@ -722,8 +774,33 @@ class ParentActivity : Activity() {
     }
 
     private fun showSettings() {
-        render("Cài đặt", 680)
-        val page = layout
+        render("Cài đặt", if (splitSettings) 940 else 380)
+        val root = layout
+        settingsPages.clear()
+        selectedSettings = null
+        settingsFooter = null
+        settingsMenu = column()
+        settingsPane = column()
+        val columns = LinearLayout(this).apply {
+            orientation = if (splitSettings) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+        }
+        root.addView(columns)
+        columns.addView(settingsMenu, LinearLayout.LayoutParams(if (splitSettings) dp(265) else -1, -2))
+        columns.addView(settingsPane,
+            LinearLayout.LayoutParams(if (splitSettings) 0 else -1, -2, if (splitSettings) 1f else 0f))
+        settingsPane.addView(actionButton("‹ Cài đặt") { selectSettings(null) }.apply {
+            visibility = if (splitSettings) View.GONE else View.VISIBLE
+        }, LinearLayout.LayoutParams(-2, -2))
+        settingsBack = {
+            if (!splitSettings && selectedSettings != null) {
+                selectSettings(null)
+                true
+            } else false
+        }
+        layout = settingsMenu
+        val page = settingsMenu
+        prefs.getString("device_name", null)?.takeIf { it.isNotBlank() }?.let { label(it, 20f, true) }
+        if (!isConfigured()) label("Thiết lập lần đầu · Bật trợ năng, nhập token rồi hoàn tất.", 15f)
         if (isConfigured()) {
             button("Cấp thời gian mở khóa", true) {
                 if (!authorized || updating) return@button
@@ -838,7 +915,21 @@ class ParentActivity : Activity() {
         label(if (hasCredential) "8–32 ký tự. Bỏ trống để giữ mã hiện tại."
             else "8–32 ký tự. Có thể bỏ trống.", 14f)
         val codeStatus = compactStatus(1)
-        layout = page
+        if (isConfigured()) button("Lưu mã xác nhận", true) {
+            if (!authorized) return@button
+            val value = code.text.toString()
+            if (value.length !in 8..32 || value.isBlank()) {
+                codeStatus.text = "Nhập mã từ 8 đến 32 ký tự."
+                return@button
+            }
+            val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
+            val saved = prefs.edit().putString("pin", Base64.encodeToString(
+                salt + derive(value, salt), Base64.NO_WRAP)).commit()
+            if (saved) code.text.clear()
+            codeStatus.text = if (saved) "Đã lưu mã xác nhận." else "Không lưu được mã."
+        }
+        settingsFooter = column().also { settingsPane.addView(it) }
+        layout = requireNotNull(settingsFooter)
         val status = compactStatus()
         status.visibility = View.GONE
         status.addTextChangedListener(object : TextWatcher {
@@ -859,11 +950,12 @@ class ParentActivity : Activity() {
         status.text = LockService.active?.pairingError.orEmpty()
         var saving = false
         val grantAfterSave = android.widget.CheckBox(this).apply {
+            visibility = if (isConfigured()) View.GONE else View.VISIBLE
             text = "Cấp thời gian mở khóa sau khi lưu"
             setTextColor(ink)
         }
         layout.addView(grantAfterSave)
-        button("Hoàn tất cài đặt", true) {
+        button(if (isConfigured()) "Lưu thay đổi" else "Hoàn tất cài đặt", true) {
             if (!authorized || saving) return@button
             val service = LockService.active
             if (service == null) {
@@ -885,7 +977,7 @@ class ParentActivity : Activity() {
                 status.text = "Dùng URL HTTP với IP LAN riêng hoặc URL HTTPS, cùng token thiết bị."
                 return@button
             }
-            val value = code.text.toString()
+            val value = if (isConfigured()) "" else code.text.toString()
             if (value.isNotEmpty() && (value.length !in 8..32 || value.isBlank())) {
                 reveal(protection)
                 codeStatus.text = "Nhập mã từ 8 đến 32 ký tự."
@@ -911,7 +1003,13 @@ class ParentActivity : Activity() {
                     return
                 }
                 service.configurationFinished(changed)
-                if (grantAfterSave.isChecked) showGrant(fromSettings = true) else finish()
+                if (grantAfterSave.isChecked) {
+                    showGrant(fromSettings = true)
+                } else {
+                    showSettings()
+                    if (!splitSettings) selectSettings(null)
+                    android.widget.Toast.makeText(this, "Đã lưu cài đặt", android.widget.Toast.LENGTH_SHORT).show()
+                }
             }
             if (endpoint == null) {
                 finishSettings()
@@ -943,7 +1041,11 @@ class ParentActivity : Activity() {
                 }
             }
         }
-        button("Quay lại") { finish() }
+        layout = settingsMenu
+        button("Đóng cài đặt") { finish() }
+        selectSettings(selectedSettings ?: if (splitSettings || !isConfigured()) settingsPages.keys.firstOrNull() else null)
+        expanded = ""
+        layout = root
     }
 
     private fun showLockAndUpdate() {
