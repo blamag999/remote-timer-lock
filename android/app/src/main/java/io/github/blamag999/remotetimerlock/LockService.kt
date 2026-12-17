@@ -201,6 +201,7 @@ class LockService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        applyPalette()
         active = this
         screenOn = getSystemService(PowerManager::class.java).isInteractive
         timer.setScreenOn(screenOn)
@@ -311,6 +312,11 @@ class LockService : AccessibilityService() {
         }
     }
 
+    internal fun refreshAppearance() {
+        hideOverlay()
+        refresh()
+    }
+
     internal fun refreshSettings() {
         pacing.reset()
         cancelScheduledPoll()
@@ -320,6 +326,7 @@ class LockService : AccessibilityService() {
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
+        applyPalette()
         hideOverlay()
         refresh()
     }
@@ -553,7 +560,7 @@ class LockService : AccessibilityService() {
                 background.setColor(when (level) {
                     2 -> if (pulse) Color.rgb(165, 48, 62) else Color.rgb(127, 28, 39)
                     1 -> Color.rgb(122, 70, 0)
-                    else -> Color.rgb(21, 40, 57)
+                    else -> tint
                 })
                 background.setStroke(if (pulse) dp(1) else 0, Color.rgb(255, 202, 117))
             }
@@ -569,7 +576,7 @@ class LockService : AccessibilityService() {
     private fun showCounter() {
         val opacity = preferences().getInt("opacity", 80) / 100f
         val label = textLabel("", preferences().getInt("size", 18).toFloat(), true).apply {
-            background = rounded(Color.rgb(21, 40, 57), 9)
+            background = rounded(tint, 9)
             setTextColor(Color.WHITE)
             setShadowLayer(dp(2).toFloat(), 0f, dp(1).toFloat(), Color.argb(210, 0, 0, 0))
             setPadding(dp(10), dp(4), dp(10), dp(4))
@@ -605,16 +612,16 @@ class LockService : AccessibilityService() {
         val buttonHeight = dp((resources.configuration.screenHeightDp * .07f).toInt().coerceIn(48, 62))
         val offered = timer.offered
         val headline = when {
-            offered > 0 -> "Bạn được dùng trong $offered phút"
-            timer.outcome != "none" -> "Hết thời gian"
-            else -> "Máy đang khóa"
+            offered > 0 -> "Sẵn sàng · $offered phút"
+            timer.outcome != "none" -> "Hết giờ"
+            else -> "Đã khóa"
         }
         panel.addView(textLabel(headline, (layoutWidth * .065f).coerceIn(26f, 42f), true).apply {
             gravity = Gravity.CENTER
         }, LinearLayout.LayoutParams(contentWidth, -2))
         val subtitle = when {
             offered > 0 -> "Thời gian tính từ lúc bạn bấm Bắt đầu."
-            timer.outcome != "none" -> "Máy đang khóa"
+            timer.outcome != "none" -> "Đã khóa"
             else -> ""
         }
         if (subtitle.isNotEmpty()) panel.addView(textLabel(subtitle).apply {

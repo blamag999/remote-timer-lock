@@ -14,12 +14,32 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 
-internal val ink = Color.parseColor("#f4f8ff")
-internal val muted = Color.parseColor("#aabfd1")
-internal val surface = Color.parseColor("#0c1825")
-internal val tint = Color.parseColor("#203649")
-internal val accent = Color.parseColor("#71e3c4")
-internal val errorInk = Color.parseColor("#ff9090")
+private val palettes = listOf(
+    "#F5F7FB #FFFFFF #1E293B #475569 #64748B #2563EB #FFFFFF #E8EFFC #166534 #92400E #9B2539",
+    "#111827 #1F2937 #F1F5F9 #CBD5E1 #94A3B8 #93C5FD #172554 #243B63 #86EFAC #FCD34D #FFB9C2",
+    "#F7F7FC #FFFFFF #242438 #52526B #71718B #5145CD #FFFFFF #EEECFC #166534 #92400E #9B2539",
+    "#18182A #25253B #F5F3FF #D1D1E6 #A5A5BD #B9B4FF #25204D #39335F #86EFAC #FCD34D #FFB9C2",
+    "#FAF9F6 #FFFFFF #292D32 #525B56 #68766E #34665C #FFFFFF #E8EFEB #166534 #92400E #9B2539",
+    "#1B211F #29312E #F4F4F0 #C5D1CA #9CAEA4 #A2D5C5 #183B32 #304B42 #86EFAC #FCD34D #FFB9C2"
+).map { row -> row.split(" ").map { Color.parseColor(it) } }
+private var palette = palettes[0]
+internal val surface get() = palette[0]
+internal val ink get() = palette[2]
+internal val muted get() = palette[3]
+internal val accent get() = palette[5]
+internal val tint get() = palette[7]
+internal val errorInk get() = palette[10]
+
+internal fun Context.applyPalette() {
+    val systemDark = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
+        android.content.res.Configuration.UI_MODE_NIGHT_YES
+    val dark = when (preferences().getInt("mode", 0)) {
+        1 -> false
+        2 -> true
+        else -> systemDark
+    }
+    palette = palettes[preferences().getInt("theme", 0).coerceIn(0, 2) * 2 + if (dark) 1 else 0]
+}
 
 internal const val ANIM_DURATION_MS = 200L
 
@@ -48,7 +68,7 @@ internal fun Context.actionButton(value: String, primary: Boolean = false, actio
         textSize = 16f * uiScale()
         minHeight = dp((54 * uiScale()).toInt().coerceAtLeast(48))
         backgroundTintList = ColorStateList.valueOf(if (primary) accent else tint)
-        setTextColor(if (primary) surface else ink)
+        setTextColor(if (primary) palette[6] else ink)
         setOnClickListener { action() }
     }
 

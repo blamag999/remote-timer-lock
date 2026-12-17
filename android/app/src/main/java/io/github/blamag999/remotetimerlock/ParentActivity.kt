@@ -79,7 +79,7 @@ class ParentActivity : Activity() {
             page.visibility = if (page == body) View.VISIBLE else View.GONE
             item.isSelected = page == body
         }
-        settingsFooter?.visibility = if (body?.tag == "Điều khiển từ xa" || (!isConfigured() && body?.tag == "Mã xác nhận và bảo vệ")) View.VISIBLE else View.GONE
+        settingsFooter?.visibility = if (body?.tag == "Hệ thống" || body?.tag == "Điều khiển") View.VISIBLE else View.GONE
         var parent = settingsPane.parent
         while (parent is View && parent !is ScrollView) parent = (parent as View).parent
         (parent as? ScrollView)?.scrollTo(0, 0)
@@ -214,6 +214,7 @@ class ParentActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyPalette()
         val metrics = resources.displayMetrics
         val dimensionsReliable = metrics.xdpi >= 72 && metrics.ydpi >= 72
         val inches = kotlin.math.hypot(
@@ -930,26 +931,27 @@ class ParentActivity : Activity() {
     }
 
     private fun section(title: String, open: Boolean = false): LinearLayout {
-        val body = column().apply {
-            tag = title
+        val group = when (title) {
+            "Đồng hồ nổi", "Điều khiển", "Mã xác nhận và bảo vệ" -> "Điều khiển"
+            "Giao diện", "Học tập" -> title
+            else -> "Hệ thống"
+        }
+        val existing = settingsPages.keys.firstOrNull { it.tag == group }
+        val body = existing ?: column().apply {
+            tag = group
             setPadding(dp(8), dp(8), dp(8), dp(16))
-            addView(textLabel(title, 22f, true))
         }
-        val subtitle = when (title) {
-            "Điều khiển từ xa" -> if (prefs.contains("url")) "Chu kỳ ${pollSeconds()} giây" else "Nhập token để ghép máy"
-            "Trợ năng và chẩn đoán" -> serviceState()
-            "Mã xác nhận và bảo vệ" -> if (prefs.contains("pin")) "Đã đặt mã" else "Chưa đặt mã"
-            "Khi máy khóa" -> "${prefs.getStringSet("lock_exceptions", emptySet()).orEmpty().size} ứng dụng ngoại lệ"
-            "Đồng hồ nổi" -> "${prefs.getInt("size", 18)} sp · ${prefs.getInt("opacity", 80)}%"
-            "Cập nhật ứng dụng" -> "Phiên bản ${apkVersion()}"
-            else -> ""
+        body.addView(textLabel(title, 20f, true))
+        if (existing != null) {
+            if (open && selectedSettings == null) selectedSettings = body
+            return body
         }
-        val item = actionButton("$title   ›\n$subtitle") { selectSettings(body) }
+        val item = actionButton(group) { selectSettings(body) }
         item.gravity = Gravity.START or Gravity.CENTER_VERTICAL
         settingsPages[body] = item
         settingsMenu.addView(item, LinearLayout.LayoutParams(-1, -2))
         settingsPane.addView(body)
-        if (expanded == title || (open && selectedSettings == null)) selectedSettings = body
+        if (expanded == group || (open && selectedSettings == null)) selectedSettings = body
         return body
     }
 
@@ -1036,14 +1038,33 @@ class ParentActivity : Activity() {
         prefs.getString("device_name", null)?.takeIf { it.isNotBlank() }?.let { label(it, 20f, true) }
         if (!isConfigured()) label("Thiết lập lần đầu · Bật trợ năng, nhập token rồi hoàn tất.", 15f)
         if (isConfigured()) {
-            button("Cấp thời gian mở khóa", true) {
+            button("Cho phép sử dụng", true) {
                 if (!authorized || updating) return@button
                 settingsDraft = captureSettingsDraft?.invoke()
                 captureSettingsDraft = null
                 showGrant(fromSettings = true)
             }
         }
-        layout = section("Trợ năng và chẩn đoán", LockService.active == null)
+        layout = section("Điều khiển")
+        layout = section("Học tập")
+        button("Học từ vựng") { if (authorized) showStudy() }
+        layout = section("Giao diện")
+        fun choice(key: String, title: String, names: List<String>) {
+            val current = prefs.getInt(key, 0)
+            button("$title · ${names[current]}") {
+                if (!authorized) return@button
+                prefs.edit().putInt(key, (current + 1) % names.size).apply()
+                settingsDraft = captureSettingsDraft?.invoke()
+                expanded = "Giao diện"
+                applyPalette()
+                LockService.active?.refreshAppearance()
+                showSettings()
+            }
+        }
+        choice("theme", "Chủ đề", listOf("Soft Blue", "Indigo", "Warm Neutral"))
+        choice("mode", "Chế độ", listOf("Theo hệ thống", "Sáng", "Tối"))
+        label("Xem trước", bold = true).setTextColor(accent)
+        layout = section("Quyền và chẩn đoán", LockService.active == null)
         showServiceStatus()
         button("Mở cài đặt trợ năng") { openSystem(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
         layout = page
@@ -1185,7 +1206,7 @@ class ParentActivity : Activity() {
         var saving = false
         val grantAfterSave = android.widget.CheckBox(this).apply {
             visibility = if (isConfigured()) View.GONE else View.VISIBLE
-            text = "Cấp thời gian mở khóa sau khi lưu"
+            text = "Cho phép sử dụng sau khi lưu"
             setTextColor(ink)
         }
         layout.addView(grantAfterSave)
@@ -1284,7 +1305,7 @@ class ParentActivity : Activity() {
 
     private fun showLockAndUpdate() {
         val page = layout
-        layout = section("Khi máy khóa")
+        layout = section("Điều khiển")
         val exceptions = prefs.getStringSet("lock_exceptions", emptySet()).orEmpty()
         label("Chọn ứng dụng ngoại lệ")
         button("Mở danh sách") {
@@ -1396,7 +1417,7 @@ class ParentActivity : Activity() {
 
     private fun saveExceptions(exceptions: Set<String>) {
         settingsDraft = captureSettingsDraft?.invoke()
-        expanded = "Khi máy khóa"
+        expanded = "Điều khiển"
         prefs.edit().putStringSet("lock_exceptions", exceptions.toSet()).apply()
         LockService.active?.refreshSettings()
         showSettings()
