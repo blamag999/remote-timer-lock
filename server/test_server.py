@@ -459,6 +459,10 @@ class ControllerTest(unittest.TestCase):
         self.assertEqual(call("/", listener=device)[0], 404)
         self.assertEqual(call("/api/command", {"minutes": 30}, listener=device)[0], 404)
         origin = f"https://{host}"
+        create = dict(action="create", name="An")
+        self.assertEqual(call("/api/profiles", create)[0], 403)
+        self.assertEqual(call("/api/profiles", create, listener=device)[0], 404)
+        self.assertEqual(call("/api/profiles", create, origin=origin)[0], 200)
         body = dict(action="save", url="https://script.google.com/macros/s/TEST_ONLY/exec")
         self.assertEqual(call("/api/webapp", body)[0], 403)
         self.assertEqual(call("/api/webapp", body, listener=device)[0], 404)

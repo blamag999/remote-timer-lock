@@ -147,3 +147,45 @@ class Profiles(unittest.TestCase):
         self.assertEqual(answer(300, "letters"), 4)
         self.assertEqual(answer(360, "letters"), 5)
         self.assertEqual(answer(361, "letters", False), 4)
+
+    def test_new_membership_and_shared_due(self):
+        import json
+        rows = json.loads((Path(__file__).parents[1]/"learning/cambridge.json").read_text())
+        group = [r for r in rows if r.get("meaning") and r["word"] != "apple"][:20]
+        for row in group:
+            row["banks"] = ["c2", "topic"]
+        self.r.study.load(json.dumps(rows))
+        self.assertEqual(self.r.study.bank("topic"), self.r.study.bank("c2"))
+        self.r.set_learning(self.keys[0], True, "topic")
+        lesson = self.r.study.lesson({"apple": dict(level=3, due=0)}, self.now, "topic", True)
+        self.assertIn("apple", [w for w, _ in lesson["answers"]])
+        self.assertEqual(len(lesson["answers"]), 10)
+
+    def test_migrated_progress_without_events_round_trip(self):
+        self.r.get(self.keys[0]).learning.update(progress={"apple": dict(level=2, seen=1, due=8)})
+        self.admin("migrate", device=self.keys[0], confirm=True)
+        data = self.admin("export", format="JSON", scope="all")
+        self.ident = self.admin("create", name="Bình")["id"]
+        self.admin("import", data=data, confirm=True)
+        self.assertEqual(self.r.profiles[self.ident]["progress"]["apple"]["level"], 2)
+        self.assertFalse(self.r.profiles[self.ident]["events"])
+
+    def test_failed_debit_blocks_delivery(self):
+        self.complete()
+        with patch("controller.write_atomic", side_effect=OSError()):
+            with self.assertRaises(OSError):
+                self.spend(0, 5)
+        with self.assertRaises(OSError):
+            self.poll(0)
+        self.restart()
+        self.assertNotIn("command", self.poll(0))
+        self.assertEqual(self.r.funds(self.ident)["balance"], 5)
+
+    def test_unassigned_and_conflicting_receipt(self):
+        self.complete()
+        self.spend(0, 5)
+        with self.assertRaises(ValueError):
+            self.call(1, "consume", learner_id=self.ident, minutes=5, request_id="0"*32)
+        self.r.profile_request(dict(action="assign", device=self.keys[1], learner_id=""))
+        self.assertIn("message", self.call(1, "start"))
+        self.assertIn("message", self.spend(1, 5))

@@ -194,6 +194,8 @@ class Learning:
         self.pos = {}
         self.levels = {}
         self.b1 = set()
+        self.senses = {}
+        self.banks = {"young": {}, "b1": {}}
         if cache.exists():
             try:
                 self.load(cache.read_bytes())
@@ -203,12 +205,22 @@ class Learning:
     @staticmethod
     def parse(raw):
         data = json.loads(raw)
-        if not isinstance(data, list) or len(data) > 4000:
+        if not isinstance(data, list) or len(data) > 30000:
             raise ValueError("Invalid vocabulary catalog")
         words = {}
         images = set()
         for item in data:
             word = item["word"]
+            if "senses" in item:
+                senses = item["senses"]
+                if (not isinstance(senses, dict) or not 1 <= len(senses) <= 6
+                        or any(k not in Learning.POS_LABELS or not isinstance(v, str)
+                               or not 1 <= len(v.strip()) <= 120 for k, v in senses.items())):
+                    raise ValueError("Invalid vocabulary senses")
+            extra = item.get("banks", [])
+            if not isinstance(extra, list) or len(extra) > 32 or any(
+                    not isinstance(v, str) or not re.fullmatch("[a-z][a-z0-9_-]{0,31}", v) for v in extra):
+                raise ValueError("Invalid membership")
             if "pos" in item and (not isinstance(item["pos"], list) or len(item["pos"]) > 6
                                   or any(c not in Learning.POS_LABELS for c in item["pos"])):
                 raise ValueError("Invalid vocabulary part of speech")
@@ -216,7 +228,7 @@ class Learning:
                                       or not 1 <= len(item["meaning"].strip()) <= 120):
                 raise ValueError("Invalid vocabulary meaning")
             image = item.get("image", "")
-            if not image and item.get("level") in ("starters", "movers", "flyers", "b1"):
+            if not image and (extra or item.get("level") in ("starters", "movers", "flyers", "b1", "b2", "c1", "c2")):
                 if image != "" or not re.fullmatch("[a-z]{2,24}", word) or word in words:
                     raise ValueError("Invalid text entry")
                 words[word] = ""
@@ -225,7 +237,7 @@ class Learning:
             legacy = 1 <= len(image) <= 16 and not image.isascii() and image.isprintable()
             if not re.fullmatch("[a-z]{2,24}", word) or not (art or legacy):
                 raise ValueError("Invalid vocabulary entry")
-            if art and (item.get("level") not in ("starters", "movers", "flyers", "b1")
+            if art and (not extra and item.get("level") not in ("starters", "movers", "flyers", "b1", "b2", "c1", "c2")
                         or item.get("part_of_speech") not in ("noun", "verb", "adjective", "adverb")
                         or not isinstance(item.get("meaning"), str) or not 1 <= len(item["meaning"]) <= 120):
                 raise ValueError("Invalid vocabulary metadata")
@@ -246,12 +258,25 @@ class Learning:
     def load(self, raw):
         words = self.parse(raw)
         self.version = hashlib.sha256(raw if isinstance(raw, bytes) else raw.encode()).hexdigest()
-        details = {row["word"]: row["meaning"] for row in json.loads(raw) if "meaning" in row}
-        levels = {row["word"]: row.get("level", "starters") for row in json.loads(raw)}
-        self.b1 = {row["word"] for row in json.loads(raw) if row.get("b1") or row.get("level") == "b1"}
-        self.words, self.details, self.levels = words, details, levels
-        self.pos = {row["word"]: self.pos_label(row["pos"]) for row in json.loads(raw)
-                    if isinstance(row.get("pos"), list) and row["pos"]}
+        rows = json.loads(raw)
+        self.details = {r["word"]: r["meaning"] for r in rows if "meaning" in r}
+        self.levels = {r["word"]: r.get("level", "starters") for r in rows}
+        self.pos = {r["word"]: self.pos_label(r["pos"]) for r in rows if r.get("pos")}
+        self.senses = {r["word"]: r["senses"] for r in rows if "senses" in r}
+        banks = {"young": {}, "b1": {}}
+        for r in rows:
+            w = r["word"]
+            level = self.levels[w]
+            memberships = set(r.get("banks", []))
+            if level in ("starters", "movers", "flyers"):
+                memberships.add("young")
+            elif level in ("b1", "b2", "c1", "c2"):
+                memberships.add(level)
+            if r.get("b1"):
+                memberships.add("b1")
+            for name in memberships:
+                banks.setdefault(name, {})[w] = words[w]
+        self.words, self.banks, self.b1 = words, banks, set(banks["b1"])
 
     def update(self, url):
         if not url:
@@ -262,16 +287,15 @@ class Learning:
         # The administrator configures this trusted source in config.json.
         opener = urllib.request.build_opener(CatalogRedirect())
         with opener.open(url, timeout=8) as response:
-            raw = response.read(524289)
-        if len(raw) > 524288:
+            raw = response.read(4194305)
+        if len(raw) > 4194304:
             raise ValueError("Vocabulary catalog too large")
         self.parse(raw)
         write_atomic(self.cache, json.loads(raw))
         self.load(raw)
 
     def bank(self, name):
-        return {word: image for word, image in self.words.items()
-                if (word in self.b1 if name == "b1" else self.levels.get(word) != "b1")}
+        return self.banks.get(name, {}).copy()
 
     def lesson(self, progress, now, name="young", interactive=False):
         pool = self.bank(name)
@@ -754,9 +778,10 @@ class DeviceRegistry:
     def day(self):
         return int(((self.clock or time.time)() + 25200) // 86400)
 
-    def funds(self, ident):
+    def funds(self, ident, day=None):
         profile = self.profiles[ident]
-        day = self.day()
+        if day is None:
+            day = self.day()
         earned = profile["earned"] if profile.get("day") == day else 0
         # Each debit lives in the same atomic snapshot as its device command.
         spent = sum(t["minutes"] for c in self.controllers.values()
@@ -764,11 +789,11 @@ class DeviceRegistry:
                     if t["day"] == day and t["learner_id"] == ident)
         return dict(used=earned, balance=max(0, earned - spent))
 
-    def wallet(self, key):
+    def wallet(self, key, day=None):
         ident = self.learner(key)
         if not ident or not self.study_enabled(self.controllers[key].learning):
             return {}
-        return dict(learner_id=ident, **self.funds(ident))
+        return dict(learner_id=ident, **self.funds(ident, day))
 
     def stats(self, profile, words):
         progress = profile["progress"]
@@ -786,8 +811,7 @@ class DeviceRegistry:
         ident = self.learner(key)
         profile = self.profiles.get(ident, {})
         banks = {}
-        for bank in ("young", "b1"):
-            words = self.study.bank(bank)
+        for bank, words in self.study.banks.items():
             if profile:
                 banks[bank] = self.stats(profile, words)
             else:
@@ -815,17 +839,21 @@ class DeviceRegistry:
                 ident = secrets.token_hex(16)
                 profile = dict(devices=[], bank="young", progress={}, results={}, events=[])
             else:
+                if action == "assign" and ident == "" and isinstance(body.get("device"), str):
+                    ident = self.learner(body["device"])
+                    body = dict(body, detach=True)
                 if not isinstance(ident, str) or ident not in self.profiles:
                     raise ValueError()
-                profile = copy.deepcopy(self.profiles[ident])
+                profile = self.profiles[ident]
+                if action not in ("stats", "export", "preview"):
+                    profile = copy.deepcopy(profile)
             if action in ("create", "rename"):
                 name = body["name"]
                 if not isinstance(name, str) or not 1 <= len(name.strip()) <= 32:
                     raise ValueError()
                 profile["name"] = name.strip()
             elif action == "stats":
-                groups = {"all": self.study.words, "young": self.study.bank("young"),
-                          "b1": self.study.bank("b1")}
+                groups = {**self.study.banks, "all": self.study.words.keys() | profile["progress"].keys()}
                 for level in set(self.study.levels.values()):
                     groups.setdefault(level, {w for w, l in self.study.levels.items() if l == level})
                 return {k: self.stats(profile, v) for k, v in groups.items()}
@@ -845,7 +873,8 @@ class DeviceRegistry:
                             if key in item["devices"]:
                                 item["devices"].remove(key)
                                 self.cancel(item, key)
-                        updated[ident]["devices"].append(key)
+                        if not body.get("detach"):
+                            updated[ident]["devices"].append(key)
                         write_atomic(self.profile_path, updated)
                         self.profiles = updated
                         return dict(id=ident)
@@ -856,9 +885,11 @@ class DeviceRegistry:
                             row = profile["progress"].get(word)
                             if not row or old["seen"] > row["seen"]:
                                 profile["progress"][word] = dict(old, level=max(0, old["level"]))
-                                profile.setdefault("legacy", {})[word] = profile["progress"][word].copy()
+                                profile.setdefault("legacy", {})[word] = {k: profile["progress"][word][k] for k in ("level", "seen", "due")}
                             elif old["seen"] == row["seen"]:
                                 row["due"] = min(row["due"], old["due"])
+                                if word in profile.get("legacy", {}):
+                                    profile["legacy"][word]["due"] = row["due"]
                     write_atomic(self.profile_path.with_suffix(".bak"), self.profiles)
             else:
                 return self.transfer(action, ident, profile, body)
@@ -866,7 +897,7 @@ class DeviceRegistry:
             return dict(id=ident)
 
     def set_learning(self, key, enabled, bank="young"):
-        if type(enabled) is not bool or bank not in ("young", "b1"):
+        if type(enabled) is not bool or not isinstance(bank, str) or bank not in self.study.banks:
             raise ValueError("Invalid study setting")
         with self.lock:
             controller = self.controllers.get(key)
@@ -907,6 +938,9 @@ class DeviceRegistry:
                     levels.append("b1")
                 rows.append(dict(word_id=w, word=w, meaning=self.study.details.get(w, ""),
                                  pos=self.study.pos.get(w, ""), levels=levels, rank=r["level"],
+                                 senses=[dict(sense_id=w+"-"+code, pos=code, meaning=gloss)
+                                         for code, gloss in self.study.senses.get(w, {}).items()],
+                                 legacy=profile.get("legacy", {}).get(w),
                                  next_review=r["due"], interval_days=INTERVALS[r["level"]],
                                  **{k: r.get(k) for k in ("first_seen", "last_review", "meaning_correct",
                                                           "spelling", "correct", "wrong")}))
@@ -938,17 +972,45 @@ class DeviceRegistry:
                 or len(data["words"]) > len(self.study.words)
                 or not isinstance(data["export_id"], str) or not NONCE.fullmatch(data["export_id"])):
             raise ValueError()
+        source = data["profile"]
+        if (not isinstance(source, dict) or set(source) != {"name", "bank"}
+                or not isinstance(source["name"], str) or not 1 <= len(source["name"]) <= 32
+                or not isinstance(source["bank"], str) or len(source["bank"]) > 32
+                or not isinstance(data["catalog_version"], str)
+                or not re.fullmatch("[a-f0-9]{64}", data["catalog_version"])
+                or not isinstance(data["exported_at"], str)
+                or datetime.datetime.fromisoformat(data["exported_at"]).utcoffset() != datetime.timedelta()):
+            raise ValueError()
         words = set()
+        affected = set()
         for row in data["words"]:
             if (not isinstance(row, dict) or not isinstance(row["word_id"], str)
                     or row["word_id"] not in self.study.words or row["word_id"] in words
                     or row["word_id"] != row["word"] or type(row["rank"]) is not int
                     or not 0 <= row["rank"] <= 5):
                 raise ValueError()
-            words.add(row["word_id"])
+            w = row["word_id"]
+            words.add(w)
+            if (not isinstance(row["meaning"], str) or len(row["meaning"]) > 120
+                    or not isinstance(row["pos"], str) or len(row["pos"]) > 256
+                    or not isinstance(row["levels"], list) or any(not isinstance(v, str)
+                        or len(v) > 32 for v in row["levels"])
+                    or any(row.get(k) is not None and (type(row[k]) is not int or row[k] < 0)
+                           for k in ("next_review", "interval_days", "first_seen", "last_review",
+                                     "meaning_correct", "spelling", "correct", "wrong"))):
+                raise ValueError()
+            old = row.get("legacy")
+            if old is not None:
+                if (not isinstance(old, dict) or set(old) != {"level", "seen", "due"}
+                        or any(type(v) is not int for v in old.values()) or not 0 <= old["level"] <= 5
+                        or not 0 <= old["seen"] <= self.day() or not 0 <= old["due"] <= self.day()+60):
+                    raise ValueError()
+                if w not in profile["progress"]:
+                    affected.add(w)
+                    if action == "import":
+                        profile.setdefault("legacy", {})[w] = old.copy()
         known = {e["event_id"]: e for e in profile["events"]}
         before = len(known)
-        affected = set()
         for event in data["events"]:
             if (not isinstance(event, dict) or set(event) != {"event_id", "round_id", "word_id",
                     "kind", "correct", "at"} or event["kind"] not in KINDS + ("meaning",)
@@ -996,10 +1058,11 @@ class DeviceRegistry:
                     raise ValueError()
                 return prior
         report = c.report or {}
+        day = self.day()
         if (c.pending or report.get("platform") == "windows" or report.get("stage") != "locked" or c.clock()-report["seen"] > 240
-                or amount > self.funds(ident)["balance"]):
+                or amount > self.funds(ident, day)["balance"]):
             return dict(message="Không đủ thời gian", **self.wallet(key))
-        receipt = dict(learner_id=ident, device=key, minutes=amount, day=self.day(),
+        receipt = dict(learner_id=ident, device=key, minutes=amount, day=day,
                        command_id=c.sequence+1, request_id=request)
         c.learning.setdefault("debits", {})[request] = receipt
         try:
@@ -1018,12 +1081,21 @@ class DeviceRegistry:
                 return 200, dict(message="Chưa có dữ liệu")
             if action == "consume":
                 return 200, self.consume(c, key, ident, body)
-            wallet = self.wallet(key)
+            now = c.clock()
+            day = int((now + 25200) // 86400)
+            wallet = self.wallet(key, day)
             if action == "wallet":
                 return 200, wallet
-            profile = copy.deepcopy(self.profiles[ident])
-            lesson = profile.get("lesson")
-            now = c.clock()
+            profile = self.profiles[ident].copy()
+            if action == "submit":
+                profile["events"] = profile["events"].copy()
+                profile["results"] = profile["results"].copy()
+                profile["progress"] = copy.deepcopy(profile["progress"])
+            if "incomplete" in profile:
+                profile["incomplete"] = profile["incomplete"].copy()
+            lesson = copy.deepcopy(profile.get("lesson"))
+            if lesson:
+                profile["lesson"] = lesson
             if action == "start":
                 interactive = body.get("feedback") is True
                 if (not lesson or lesson["device"] != key or body.get("new") is True
@@ -1065,7 +1137,6 @@ class DeviceRegistry:
             if not isinstance(answers, list) or len(answers) != 10 or any(
                     not isinstance(value, str) or len(value) > 128 for value in answers):
                 raise ValueError("Invalid answers")
-            day = self.day()
             score = self.record(profile, lesson, answers, now, day)
             reward = 5 if score >= 8 and wallet["used"] < 30 else 0
             profile.update(day=day, earned=wallet["used"]+reward)
