@@ -1,0 +1,118 @@
+import tempfile
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from unittest.mock import patch
+
+from devices import DeviceRegistry
+
+
+class Profiles(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name) / "state.json"
+        self.now = 147599  # 23:59:59 UTC+7
+        self.restart()
+        self.ident = self.admin("create", name="An")["id"]
+        self.keys = []
+        for i in range(2):
+            key = self.r.create("Tablet " + str(i), "test-" + str(i))["id"]
+            self.keys.append(key)
+            self.r.device_request("Bearer test-"+str(i), "a"*32, True, {})
+            self.poll(i)
+            self.admin("assign", device=key)
+            self.r.set_learning(key, True)
+
+    def restart(self):
+        self.r = DeviceRegistry(self.path, clock=lambda: self.now)
+        self.r.study.load((Path(__file__).parents[1]/"learning/cambridge.json").read_bytes())
+
+    def admin(self, action, **kwargs):
+        return self.r.profile_request(dict(action=action, learner_id=getattr(self, "ident", ""), **kwargs))
+
+    def call(self, i, action, **body):
+        return self.r.device_request("Bearer test-"+str(i), "a"*32, False, body, action)[1]
+
+    def poll(self, i, applied=0):
+        return self.call(i, None, nonce="a"*32, session="b"*32, applied=applied, source=applied,
+                         stage="locked", remaining=0, offered=0, outcome="none")
+
+    def complete(self, i=0):
+        lesson = self.call(i, "start")
+        answers = self.r.profiles[self.ident]["lesson"]["answers"]
+        self.assertEqual(len(set(w for w, _ in answers)), 10)
+        return self.call(i, "submit", id=lesson["id"], answers=[a for w, a in answers])
+
+    def spend(self, i, amount=30):
+        return self.call(i, "consume", request_id=str(i)*32, learner_id=self.ident, minutes=amount)
+
+    def test_concurrent(self):
+        for _ in range(6):
+            self.complete()
+        with ThreadPoolExecutor(2) as pool:
+            results = list(pool.map(self.spend, (0, 1)))
+        self.assertEqual(sum("command_id" in result for result in results), 1)
+        self.assertEqual(self.r.funds(self.ident)["balance"], 0)
+
+    def test_partial_ack_restart_midnight(self):
+        for _ in range(6):
+            self.complete()
+        with ThreadPoolExecutor(2) as pool:
+            receipts = list(pool.map(lambda i: self.spend(i, 15), (0, 1)))
+        self.restart()
+        for i, receipt in enumerate(receipts):
+            self.assertEqual(self.spend(i, 15), receipt)
+            self.assertEqual(self.poll(i)["command"]["minutes"], 15)
+            self.assertEqual(self.poll(i)["command"]["id"], receipt["command_id"])
+            for _ in range(2):
+                self.assertNotIn("command", self.poll(i, 1))
+        self.now += 1
+        self.assertEqual(self.r.funds(self.ident), dict(used=0, balance=0))
+        self.assertEqual(self.spend(0, 15), receipts[0])
+
+    def test_switch_timeout_and_auth(self):
+        rid = self.call(0, "start")["id"]
+        self.now += 86400
+        self.assertEqual(self.call(0, "start")["id"], rid)
+        self.call(1, "start")
+        self.assertIn("message", self.call(0, "submit", id=rid, answers=[""]*10))
+        self.assertFalse(self.r.profiles[self.ident]["progress"])
+        self.assertEqual(self.r.device_request("Bearer wrong", "a"*32, False, {}, "consume")[0], 401)
+        self.assertEqual(self.complete(1)["balance"], 5)
+        self.assertIn("message", self.spend(0, 5))
+
+    def test_export_merge_rollback(self):
+        self.complete()
+        data = self.admin("export", format="JSON", scope="all")
+        self.assertEqual(len(data["events"]), 10)
+        for key in ("balance", "token", "devices", "earned", "results"):
+            self.assertNotIn(key, str(data.keys()))
+        for fmt in ("CSV", "TSV"):
+            self.assertIn("," if fmt == "CSV" else "\t", self.admin("export", format=fmt, scope="all")["text"])
+        before = self.r.profiles[self.ident]["progress"]
+        self.ident = self.admin("create", name="Bình")["id"]
+        self.assertEqual(self.admin("preview", data=data)["words"], 10)
+        with self.assertRaises(ValueError):
+            self.admin("preview", data=dict(data, schema_version=99))
+        with patch("devices.write_atomic", side_effect=[None, OSError()]):
+            with self.assertRaises(OSError):
+                self.admin("import", data=data, confirm=True)
+        self.restart()
+        self.assertFalse(self.r.profiles[self.ident]["progress"])
+        for n in (10, 0):
+            self.assertEqual(self.admin("import", data=data, confirm=True)["events"], n)
+        self.assertEqual(self.r.profiles[self.ident]["progress"], before)
+        self.assertEqual(self.r.funds(self.ident)["balance"], 0)
+
+    def test_migration_and_assignment(self):
+        c = self.r.get(self.keys[0])
+        c.learning.update(progress={"apple": dict(level=2, seen=1, due=8)},
+                          b1_progress={"apple": dict(level=3, seen=1, due=15)})
+        for _ in range(2):
+            self.admin("migrate", device=self.keys[0], confirm=True)
+        self.assertEqual(self.r.profiles[self.ident]["progress"]["apple"]["level"], 2)
+        self.assertEqual(c.learning["b1_progress"]["apple"]["level"], 3)
+        c.issue(30)
+        with self.assertRaises(ValueError):
+            self.admin("assign", device=self.keys[0])

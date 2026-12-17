@@ -470,6 +470,8 @@ class ControllerTest(unittest.TestCase):
             self.assertNotIn(body["url"], json.dumps(listing))
             self.assertEqual(call("/api/webapp", dict(action="disable"), origin=origin)[0], 200)
         self.assertEqual(call("/api/command", dict(command, minutes=True), origin=origin)[0], 400)
+        for invalid in (-1, 61, 1440, 1.5):
+            self.assertEqual(call("/api/command", dict(command, minutes=invalid), origin=origin)[0], 400)
         self.assertEqual(call("/api/command", command, origin=origin)[0], 200)
         client = "e" * 32
         payload = dict(self.payload(), client=client)
