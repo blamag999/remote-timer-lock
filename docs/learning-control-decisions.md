@@ -32,10 +32,22 @@ Ba theme Soft Blue mặc định, Indigo, Warm Neutral; Sáng/Tối/Theo hệ th
 - Lưu lịch sử đầy đủ của lượt hoàn thành; phân biệt câu củng cố có lộ đáp án với đánh giá độc lập. SRS 6 bậc hiện tại, không triển khai FSRS trong đợt này. Dữ liệu đủ để chuyển đổi sau; không phụ thuộc dịch vụ ngoài.
 - Xuất JSON toàn bộ hồ sơ học, CSV/TSV UTF-8 danh sách từ/nghĩa/POS và tiến độ tóm tắt; lựa chọn toàn bộ/đã thuộc/cần ôn. TSV hai cột từ-nghĩa cho Quizlet/Anki; không cam kết nhập được tiến độ qua TSV. APKG và ánh xạ lịch ôn Anki/FSRS là giai đoạn sau, cần test nhập thực tế.
 - Nhập JSON RTL: chỉ phụ huynh đã xác thực; kiểm tra schema, kích thước, kiểu, giới hạn và định danh; preview và xác nhận hồ sơ đích; merge theo event_id, idempotent, không cộng trùng cùng ngày, không nâng rank giả; ghi nguyên tử, backup trước, rollback khi lỗi. Không nhập ví thưởng, token, mã quản lý, thiết bị, lệnh hoặc lịch sử sử dụng; import không phát thưởng. CSV/TSV escape công thức bảng tính; không thực thi dữ liệu nhập. Không xuất thông tin nhận dạng không cần thiết.
-- Test round-trip JSON, import lặp, dữ liệu hỏng/phiên bản không hỗ trợ, lỗi ghi, cách ly hồ sơ, không tạo thưởng, Unicode, CSV/TSV và mở rộng bộ. Nhãn mới xem danh mục đề xuất trong ui-copy.md; chờ duyệt câu chữ trước UI.
+- Test round-trip JSON, import lặp, dữ liệu hỏng/phiên bản không hỗ trợ, lỗi ghi, cách ly hồ sơ, không tạo thưởng, Unicode, CSV/TSV và mở rộng bộ. Nhãn EDU-06 đã duyệt trong ui-copy.md.
 
 ## Thứ tự và QA
 EDU-03 trước EDU-01/04, sau đó EDU-05/06; UI đồng bộ song song, EDU-02 triển khai độc lập với UI/logic. Test local: migration, cách ly hồ sơ, chuyển thiết bị, replay, cạnh tranh ví, mất mạng, lỗi ghi, giới hạn ngày, rank/ôn, đúng 10 từ, parent priority, stepper, theme, text và hồi quy timer. Không Actions, merge, release, OTA khi chưa được yêu cầu. Ghi kết quả thật, commit theo module. Chưa nghiệm thu runtime.
 
-## Quyết định bổ sung
-R01–R04 và bổ sung dữ liệu B1 đã được người dùng xác nhận. Các đề xuất R05–R10, L01–L08 chưa được duyệt toàn bộ; giữ các quy tắc đã chốt trước đó, xin duyệt các thay đổi còn lại. Việc không cập nhật tiến độ từ lượt bỏ dở là cách diễn giải bảo thủ để tránh đánh giá sai từ chưa trả lời.
+## Quyết định bổ sung — đã duyệt toàn bộ
+R01–R04 đã duyệt trước; R05–R10 và L01–L12 được duyệt ngày 17/12/2026.
+- R05: chưa gán hồ sơ không học hoặc dùng ví; phụ huynh vẫn điều khiển bình thường.
+- R06: cấp phép khi đang đếm ngược thay thế thời gian còn lại, không cộng dồn.
+- R07: khóa trước hạn không hoàn thưởng.
+- R08: chỉ đổi hồ sơ thiết bị khi đã khóa.
+- R09: mất mạng giữ câu trả lời, gửi khi kết nối lại nếu lượt còn hợp lệ; lượt đã hủy không được phục hồi.
+- R10: Android Text-to-Speech, không thêm kho âm thanh; thiếu TTS không chặn bài.
+- L01–L08: không kết luận thuộc sau một lần đúng; ghi nhớ rồi nhập chỉ củng cố; không nhiều đáp án đúng; sai hiện đáp án và ưu tiên ôn; từ thuộc vẫn ôn; chỉ chọn dạng đủ dữ liệu; nghĩa theo ngữ cảnh; chính tả không phân biệt hoa/thường, trim khoảng trắng.
+- L09–L12: theo dõi riêng hiểu nghĩa và chính tả; tăng độ khó theo năng lực; tỷ lệ từ mới/yếu/đến hạn linh hoạt; giữ SRS 6 bậc và lịch sử để nâng cấp FSRS sau.
+- Lượt bỏ dở không cập nhật tiến độ chính thức. Nhãn EDU-06 N35–N39 đã duyệt (N10 dùng lại).
+
+## DESIGN FREEZE — 17/12/2026
+Toàn bộ đề xuất trên đã được người dùng duyệt. Không mở rộng tính năng trong chu kỳ này; chỉ triển khai theo hợp đồng, kiểm thử và sửa lỗi có bằng chứng. Thay đổi nghiệp vụ mới cần duyệt riêng. Chưa phải nghiệm thu mã nguồn.

@@ -221,5 +221,14 @@ Danh mục bắt buộc; mã ổn định, X là giá trị động. Mục [Bỏ
 | N33 | Giao diện |
 | N34 | Hệ thống |
 
-## EDU-06 — Nhãn đề xuất, chờ duyệt
-Xuất dữ liệu; Nhập dữ liệu; Định dạng; Toàn bộ; Đã thuộc (N10); Cần ôn. Chưa thêm vào danh mục đã duyệt; không tự triển khai text mới.
+## EDU-06 — Đã duyệt 17/12/2026
+
+| Mã | Text chuẩn |
+|---|---|
+| N35 | Xuất dữ liệu |
+| N36 | Nhập dữ liệu |
+| N37 | Định dạng |
+| N38 | Toàn bộ |
+| N39 | Cần ôn |
+
+Dùng lại N10 Đã thuộc. Định dạng JSON, CSV, TSV; APKG ngoài chu kỳ hiện tại.

@@ -46,3 +46,6 @@
 - Server: `python3 -m unittest discover -s server -v`
 - Android: `gradle -p android :app:assembleDebug` (hoặc `android/build-offline.ps1` trên Windows)
 - Windows: `dotnet build windows/TimerLock.Windows.csproj`
+
+## Design Freeze cuối cùng
+R05–R10, L01–L12 và nhãn EDU-06 đã duyệt; không hỏi lại các quyết định đã chốt. Chỉ xin duyệt thay đổi mới ngoài hợp đồng. Không tự merge/release/OTA/Actions.
