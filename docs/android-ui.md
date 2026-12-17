@@ -6,13 +6,28 @@
 
 Mỗi màn hình có một nhiệm vụ chính. Tiêu đề ngắn, nút ưu tiên 1–3 từ. Chỉ hiện hướng dẫn khi cần. Dùng biểu tượng có nhãn trợ năng cho Cài đặt, Quay lại, Đóng và Phát âm. Tránh emoji và thông tin lặp. Đưa chi tiết kỹ thuật vào Chẩn đoán.
 
-| Thành phần | Màu |
-|---|---|
-| Nền | `#0C1926` |
-| Thẻ | `#152A3B` |
-| Nút chính | `#70DFC4` với chữ nền tối |
-| Chữ chính / phụ | `#F5F8FC` / `#A5B8CB` |
-| Cảnh báo / lỗi | `#FFB454` / `#FF7777` |
+### Chủ đề giao diện (quyết định 17/12/2026)
+
+Thay bảng màu navy/mint cố định bằng ba theme dùng chung cho Timer Lock và Learning. Đây là yêu cầu thiết kế đã chốt, chưa phải xác nhận triển khai.
+
+| Token | Soft Blue sáng | Indigo sáng | Warm Neutral sáng |
+|---|---|---|---|
+| Nền | #F5F7FB | #F7F7FC | #FAF9F6 |
+| Thẻ | #FFFFFF | #FFFFFF | #FFFFFF |
+| Nút chính | #2563EB | #5145CD | #34665C |
+| Chữ trên nút | #FFFFFF | #FFFFFF | #FFFFFF |
+| Chữ chính | #1E293B | #242438 | #292D32 |
+| Nền lựa chọn | #E8EFFC | #EEECFC | #E8EFEB |
+
+Mỗi theme có biến thể sáng và tối (tổng sáu bảng màu). Soft Blue là mặc định khi cài mới; chế độ hiển thị mặc định theo hệ thống. Bảng token tối, chữ phụ, đường viền và màu ngữ nghĩa cần hoàn thiện và kiểm tra tương phản trước nghiệm thu.
+
+- Cài đặt → Hệ thống → Giao diện: Chủ đề (Soft Blue / Indigo / Warm Neutral), Chế độ hiển thị (Sáng / Tối / Theo hệ thống), xem trước bảng màu và nút mẫu.
+- Lưu lựa chọn cục bộ theo thiết bị; đổi ngay không cần khởi động lại, không làm gián đoạn bài học, đồng hồ, số dư thưởng hoặc trạng thái khóa.
+- Một ThemeManager (hoặc cơ chế token tập trung tương đương phù hợp kiến trúc hiện hành), không nhân bản màn hình, không thêm thư viện ngoài, không hardcode màu trong từng màn hình.
+- Token ngữ nghĩa riêng cho thành công/đáp án đúng (xanh lá), cảnh báo (cam), lỗi/đáp án sai (đỏ); không dùng màu làm tín hiệu duy nhất. Giữ quy tắc cảnh báo đồng hồ dưới một phút.
+- Áp dụng cho khóa, sẵn sàng, đang dùng, đồng hồ nổi, sáu dạng bài, phản hồi, kết quả, tích lũy, xác thực, cấp giờ, cài đặt và hộp thoại. Giữ bố cục, câu chữ, thứ tự nút và nghiệp vụ đã duyệt.
+- Windows và Web đồng bộ bảng màu ở giai đoạn sau, ngoài phạm vi triển khai Android hiện tại.
+- Nghiệm thu cả sáu biến thể trên điện thoại/tablet, dọc/ngang, chữ lớn; WCAG AA (chữ thường 4,5:1, chữ lớn và thành phần UI cần nhận biết 3:1); kiểm tra lưu qua khởi động lại, đổi theme khi đang học/đếm giờ, Learning tắt, xác thực và trạng thái thưởng. Kiểm thử local trước; không tự chạy workflow hoặc phát hành OTA.
 
 | Thành phần | Điện thoại | Máy tính bảng |
 |---|---|---|
@@ -24,7 +39,7 @@ Mỗi màn hình có một nhiệm vụ chính. Tiêu đề ngắn, nút ưu ti�
 | Chiều cao nút | 48–52dp | 52–56dp |
 | Bo góc | 14dp | 16dp |
 
-Căn giữa cụm nội dung, giới hạn chiều rộng. Nút chính rộng khoảng 70–80% vùng nội dung. Nút phụ viền mint. Điều chỉnh theo vùng hiển thị, cỡ chữ hệ thống và hướng xoay. Chừa chỗ cho thanh hệ thống và bàn phím. Cho phép cuộn khi thiếu chỗ.
+Căn giữa cụm nội dung, giới hạn chiều rộng. Nút chính rộng khoảng 70–80% vùng nội dung. Nút phụ dùng viền theo token màu chủ đạo. Điều chỉnh theo vùng hiển thị, cỡ chữ hệ thống và hướng xoay. Chừa chỗ cho thanh hệ thống và bàn phím. Cho phép cuộn khi thiếu chỗ.
 
 ## Khóa và sử dụng
 
@@ -67,7 +82,7 @@ Từ 8/10 cộng 5 phút mỗi lượt hợp lệ. Học tiếp giữ máy khóa
 ## Phụ huynh
 
 - **Xác thực** → Mã phụ huynh → Xác nhận. Báo sai bằng Mã không đúng.
-- **Cấp giờ** → 5, 15, 30, 60 phút trên một hàng, bốn ô bằng nhau, lựa chọn tô mint → Tùy chỉnh (phút) → Xác nhận. Khi có lượt, hiện Thay thế lượt hiện tại. Chỉ báo giới hạn 1–1.440 phút khi nhập sai.
+- **Cấp giờ** → 5, 15, 30, 60 phút trên một hàng, bốn ô bằng nhau, lựa chọn dùng token nền lựa chọn → Tùy chỉnh (phút) → Xác nhận. Khi có lượt, hiện Thay thế lượt hiện tại. Chỉ báo giới hạn 1–1.440 phút khi nhập sai.
 - **Cài đặt** → tên thiết bị và trạng thái kết nối → Cấp giờ → ba nhóm dưới đây. Màn hình hẹp mở trang riêng cho từng mục. Màn hình rộng chia hai cột, danh mục trái và nội dung phải, đánh dấu mục đang chọn. Giữ đầy đủ chức năng hiện có.
 
 | Nhóm | Mục | Nội dung |
@@ -78,7 +93,8 @@ Từ 8/10 cộng 5 phút mỗi lượt hợp lệ. Học tiếp giữ máy khóa
 | Bảo mật | Mã phụ huynh | Mã mới, Xác nhận mã, Lưu |
 | | Bảo vệ ứng dụng | Chống gỡ cài đặt, Bật bảo vệ, Chuẩn bị gỡ |
 | | Quyền truy cập | Trợ năng, Hiển thị nổi, Điều khiển media |
-| Hệ thống | Chẩn đoán | Trạng thái, Kết nối, Lỗi gần nhất, Lần dừng gần nhất |
+| Hệ thống | Giao diện | Chủ đề, Chế độ hiển thị, Xem trước |
+| | Chẩn đoán | Trạng thái, Kết nối, Lỗi gần nhất, Lần dừng gần nhất |
 | | Cập nhật | Phiên bản, Kiểm tra, Tải xuống, Cài đặt |
 
 ## Thông báo
