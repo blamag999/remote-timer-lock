@@ -49,3 +49,7 @@
 
 ## Design Freeze cuối cùng
 R05–R10, L01–L12 và nhãn EDU-06 đã duyệt; không hỏi lại các quyết định đã chốt. Chỉ xin duyệt thay đổi mới ngoài hợp đồng. Không tự merge/release/OTA/Actions.
+
+
+## Mandatory Web UI standard
+Read and follow `docs/web-ui-standard.md` before any Web UI change. Owner-approved Preview V5 is the visual baseline; its approval does not authorize release. The standard takes precedence over older Web layout guidance.
