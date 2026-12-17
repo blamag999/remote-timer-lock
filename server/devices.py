@@ -187,6 +187,7 @@ class CatalogRedirect(urllib.request.HTTPRedirectHandler):
 
 class Learning:
     def __init__(self, cache):
+        self.version = ""
         self.cache = cache
         self.words = {}
         self.details = {}
@@ -244,6 +245,7 @@ class Learning:
 
     def load(self, raw):
         words = self.parse(raw)
+        self.version = hashlib.sha256(raw if isinstance(raw, bytes) else raw.encode()).hexdigest()
         details = {row["word"]: row["meaning"] for row in json.loads(raw) if "meaning" in row}
         levels = {row["word"]: row.get("level", "starters") for row in json.loads(raw)}
         self.b1 = {row["word"] for row in json.loads(raw) if row.get("b1") or row.get("level") == "b1"}
@@ -679,10 +681,10 @@ class DeviceRegistry:
         counter = "correct" if correct else "wrong"
         row[counter] = row.get(counter, 0) + 1
         if correct and kind != "recall":
-            skill = "spelling" if kind in ("letters", "missing") else "meaning"
+            skill = "spelling" if kind in ("letters", "missing") else "meaning_correct"
             row[skill] = row.get(skill, 0) + 1
             if day >= row["due"] and row.get("promoted") != day:
-                cap = 5 if row.get("meaning") and row.get("spelling") else 4
+                cap = 5 if row.get("meaning_correct") and row.get("spelling") else 4
                 row["level"] = min(cap, row["level"] + 1)
                 row["promoted"] = day
                 row["due"] = day + INTERVALS[row["level"]]
@@ -817,6 +819,7 @@ class DeviceRegistry:
                             row = profile["progress"].get(word)
                             if not row or old["seen"] > row["seen"]:
                                 profile["progress"][word] = dict(old, level=max(0, old["level"]))
+                                profile.setdefault("legacy", {})[word] = profile["progress"][word].copy()
                             elif old["seen"] == row["seen"]:
                                 row["due"] = min(row["due"], old["due"])
                     write_atomic(self.profile_path.with_suffix(".bak"), self.profiles)
@@ -849,6 +852,97 @@ class DeviceRegistry:
                 controller.learning.pop("units", None)
                 controller.save()
             return self.study_summary(controller)
+
+    def transfer(self, action, ident, profile, body):
+        if action == "export":
+            fmt, scope = body["format"], body["scope"]
+            if fmt not in ("JSON", "CSV", "TSV") or scope not in ("all", "mastered", "due"):
+                raise ValueError()
+            day = self.day()
+            rows = []
+            for w, r in profile["progress"].items():
+                if scope == "mastered" and r["level"] != 5:
+                    continue
+                if scope == "due" and r["level"] > 0 and r["due"] > day:
+                    continue
+                levels = [self.study.levels.get(w, "")]
+                if w in self.study.b1 and "b1" not in levels:
+                    levels.append("b1")
+                rows.append(dict(word_id=w, word=w, meaning=self.study.details.get(w, ""),
+                                 pos=self.study.pos.get(w, ""), levels=levels, rank=r["level"],
+                                 next_review=r["due"], interval_days=INTERVALS[r["level"]],
+                                 **{k: r.get(k) for k in ("first_seen", "last_review", "meaning_correct",
+                                                          "spelling", "correct", "wrong")}))
+            if fmt == "JSON":
+                words = {r["word_id"] for r in rows}
+                return dict(schema_version=1, algorithm_version="srs-1",
+                            catalog_version=self.study.version, export_id=secrets.token_hex(16),
+                            exported_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                            profile=dict(name=profile["name"], bank=profile["bank"]), words=rows,
+                            events=[e for e in profile["events"] if e["word_id"] in words])
+            stream = io.StringIO()
+            writer = csv.writer(stream, delimiter="," if fmt == "CSV" else "\t")
+            fields = ["word", "meaning"]
+            if fmt == "CSV":
+                fields += ["pos", "rank", "correct", "wrong", "next_review"]
+                writer.writerow(fields)
+            for row in rows:
+                writer.writerow(["'"+v if isinstance(v, str) and v.lstrip().startswith(("=", "+", "-", "@"))
+                                 else v for v in (row[k] for k in fields)])
+            return dict(text=stream.getvalue())
+        if action not in ("preview", "import"):
+            raise ValueError()
+        data = body["data"]
+        if (not isinstance(data, dict) or set(data) != {"schema_version", "algorithm_version",
+                "catalog_version", "export_id", "exported_at", "profile", "words", "events"}
+                or type(data["schema_version"]) is not int or data["schema_version"] != 1
+                or data["algorithm_version"] != "srs-1" or not isinstance(data["words"], list)
+                or not isinstance(data["events"], list) or len(data["events"]) > 40000
+                or len(data["words"]) > len(self.study.words)
+                or not isinstance(data["export_id"], str) or not NONCE.fullmatch(data["export_id"])):
+            raise ValueError()
+        words = set()
+        for row in data["words"]:
+            if (not isinstance(row, dict) or not isinstance(row["word_id"], str)
+                    or row["word_id"] not in self.study.words or row["word_id"] in words
+                    or row["word_id"] != row["word"] or type(row["rank"]) is not int
+                    or not 0 <= row["rank"] <= 5):
+                raise ValueError()
+            words.add(row["word_id"])
+        known = {e["event_id"]: e for e in profile["events"]}
+        before = len(known)
+        affected = set()
+        for event in data["events"]:
+            if (not isinstance(event, dict) or set(event) != {"event_id", "round_id", "word_id",
+                    "kind", "correct", "at"} or event["kind"] not in KINDS
+                    or any(not isinstance(event[k], str) or not NONCE.fullmatch(event[k])
+                           for k in ("event_id", "round_id"))
+                    or not isinstance(event["word_id"], str) or event["word_id"] not in words
+                    or type(event["correct"]) is not bool or type(event["at"]) is not int
+                    or not 0 <= event["at"] <= (self.clock or time.time)()):
+                raise ValueError()
+            eid = event["event_id"]
+            if eid in known:
+                if known[eid] != event:
+                    raise ValueError()
+                continue
+            affected.add(event["word_id"])
+            known[eid] = event
+        if action == "import":
+            if body.get("confirm") is not True:
+                raise ValueError()
+            profile["events"] = sorted(known.values(), key=lambda e: e["at"])
+            for w in affected:
+                if w not in profile.get("legacy", {}):
+                    profile["progress"].pop(w, None)
+                else:
+                    profile["progress"][w] = profile["legacy"][w].copy()
+            for event in profile["events"]:
+                if event["word_id"] in affected:
+                    self.apply_event(profile["progress"], event)
+            write_atomic(self.profile_path.with_suffix(".bak"), self.profiles)
+            self.commit_profile(ident, profile)
+        return dict(words=len(affected), events=len(known)-before)
 
     def consume(self, c, key, ident, body):
         request = body.get("request_id")
