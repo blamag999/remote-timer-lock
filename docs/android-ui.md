@@ -108,3 +108,22 @@ Từ 8/10 cộng 5 phút mỗi lượt hợp lệ. Học tiếp giữ máy khóa
 ## Đối chiếu khi sửa
 
 Kiểm tra nhãn, thứ tự nút, lối vào của phụ huynh, trạng thái có và không có thưởng, giới hạn ngày và Learning tắt. Kiểm tra màn hình hẹp, máy tính bảng, xoay ngang, chữ lớn và thanh điều hướng. Ghi rõ phần đã kiểm tra thực tế và phần còn thiếu.
+
+## Cải tiến UX đã duyệt (17/12/2026)
+
+Định hướng Minimal EdTech, giữ nghiệp vụ và kiến trúc hiện hành. Các yêu cầu dưới đây bổ sung chuẩn thiết kế, chưa xác nhận đã lập trình.
+
+- Khóa: tiêu đề Timer Lock ít nổi bật, biểu tượng khóa đơn giản; Học từ vựng là nút chính, Mở khóa là nút viền; điều kiện thưởng dưới nút học. Tiến độ ngày chia sáu đoạn 5 phút, có số liệu bằng chữ. Đồng hồ dùng chữ số độ rộng cố định; thống kê ứng dụng thu gọn mặc định, mở rộng khi cần.
+- Learning: giữ vị trí thanh tiến độ, nút Tiếp và phát âm nhất quán. Chọn hình dùng bốn thẻ bằng nhau; chọn từ không cần A/B/C/D; điền chữ nổi bật ô thiếu; ghi nhớ có chỉ báo 3 giây; xếp chữ chạm thêm/trả chữ; ghép cặp bằng chạm hai đối tượng, không bắt buộc kéo. Phản hồi ngay trên câu hỏi, không tự chuyển câu, không confetti.
+- Kết quả: điểm và phần thưởng nổi bật, phân biệt Tích lũy/Hôm nay; Bắt đầu là nút chính, giữ thứ tự nút đã duyệt. Xem lại câu sai gồm từ, nghĩa, ảnh nếu có và phát âm.
+- Responsive theo chiều rộng khả dụng: khóa một cột giới hạn chiều rộng; chọn hình 2×2; chọn từ có thể chia ảnh/đáp án hai cột; ghép cặp hai cột; kết quả có thể chia hai vùng; cài đặt hai cột khi đủ rộng.
+- Cài đặt tổ chức bốn nhóm Điều khiển (Cấp giờ, Đồng hồ, Khi khóa), Học tập (Learning, bộ từ, tiến độ), Giao diện (Chủ đề, Chế độ hiển thị, Xem trước), Hệ thống (Kết nối, Bảo mật, Quyền truy cập, Chẩn đoán, Cập nhật). Cấu hình Learning do dashboard quản lý; Android chỉ hiển thị thông tin nếu không có quyền chỉnh sửa. Giữ xác thực phụ huynh và đầy đủ mục hiện có.
+- Design token: spacing 4/8/12/16/24/32dp, nút bo 14dp, thẻ 16dp, vùng chạm tối thiểu 48×48dp, viền 1dp, icon 24dp đồng nhất, font hệ thống, chuyển cảnh nhẹ 150–200ms, ít bóng, không gradient, không thêm thư viện UI. Giữ kích thước tablet đã quy định khi phù hợp.
+
+## Đề xuất rà soát bổ sung — chờ duyệt
+
+- Trạng thái mất mạng, tải kho/ảnh/âm thanh lỗi, đồng bộ kết quả, thoát giữa bài, lệnh phụ huynh đến khi học, hết giờ. Không che nội dung nếu vẫn có thể tiếp tục an toàn; không tự cấp thưởng khi TX3 chưa xác nhận.
+- Tiến độ bài 10 đoạn, phân biệt đúng/sai/hiện tại/chưa làm bằng màu và dấu hiệu bổ sung. Khóa gửi đáp án lặp; hạn chế gợi ý/tự sửa chính tả khi nhập từ nếu IME hỗ trợ. Không thêm gamification ngoài thưởng thời gian.
+- Hộp thoại xác thực/cấp giờ/xác nhận thoát; snackbar lưu; trang riêng xem lại và nâng cao. Mã phụ huynh ẩn, Enter xác nhận.
+- Trợ năng: nhãn icon, chữ lớn, giảm chuyển động, bàn phím vật lý, không dựa duy nhất vào màu; kiểm tra Material 3, Android Accessibility và WCAG 2.2.
+- Hiệu năng: vector icon, font hệ thống, cache ảnh giới hạn, chỉ cập nhật phần đồng hồ cần thiết, đổi theme không restart service khóa, Learning tắt không khởi tạo tài nguyên không cần thiết. Không đổi framework.
