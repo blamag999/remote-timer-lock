@@ -28,6 +28,7 @@ internal val ink get() = palette[2]
 internal val muted get() = palette[3]
 internal val accent get() = palette[5]
 internal val tint get() = palette[7]
+internal val successInk get() = palette[8]
 internal val errorInk get() = palette[10]
 
 internal fun Context.applyPalette() {

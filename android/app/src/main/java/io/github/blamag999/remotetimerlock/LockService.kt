@@ -49,6 +49,7 @@ class LockService : AccessibilityService() {
     private var endpoint: Endpoint? = null
     private var session = nonce()
     private var learner = ""
+    internal var onStudyConnected: (() -> Unit)? = null
     private var spending = false
     private var studyBalance = -1
     private var studyEarned = 0
@@ -427,7 +428,13 @@ class LockService : AccessibilityService() {
                     pairingError = null
                     result.getOrNull()?.let { response ->
                         if (response.command != null) apply(response.command)
-                        else if (response.balance != studyBalance || response.earned != studyEarned || response.learner != learner) {
+                        else if (onStudyConnected != null) {
+                            val retry = onStudyConnected
+                            onStudyConnected = null
+                            retry?.invoke()
+                        }
+                        if (response.command == null && (response.balance != studyBalance ||
+                                response.earned != studyEarned || response.learner != learner)) {
                             if (learner != response.learner) overlayMode = ""
                             learner = response.learner
                             studyBalance = response.balance
@@ -797,6 +804,7 @@ class LockService : AccessibilityService() {
 
     override fun onDestroy() {
         stop()
+        onStudyConnected = null
         worker.shutdownNow()
         super.onDestroy()
     }

@@ -1126,7 +1126,10 @@ class DeviceRegistry:
                     profile["lesson"] = lesson
                     self.commit_profile(ident, profile)
                 return 200, dict(id=lesson["id"], bank=profile["bank"], questions=lesson["questions"],
-                                 draft=lesson.get("draft", []), **wallet)
+                                 draft=lesson.get("draft", []),
+                                 marks=[v.strip().casefold() == expected.casefold()
+                                        for v, (_, expected) in zip(lesson.get("draft", []), lesson["answers"])],
+                                 **wallet)
             rid = body.get("id")
             if not isinstance(rid, str):
                 raise ValueError()

@@ -239,7 +239,16 @@ class ParentActivity : Activity() {
     private var studyLesson: org.json.JSONObject? = null
     private val studyHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
+    private var studyRetry: (() -> Unit)? = null
+    private var studyMarks = org.json.JSONArray()
+
+    private fun clearStudyRetry() {
+        LockService.active?.let { if (it.onStudyConnected === studyRetry) it.onStudyConnected = null }
+        studyRetry = null
+    }
+
     private fun studyCall(action: String, payload: org.json.JSONObject, done: (org.json.JSONObject) -> Unit) {
+        clearStudyRetry()
         render("Học từ vựng", 400)
         label("Đang tải…")
         button("Quay lại") { finish() }
@@ -250,6 +259,14 @@ class ParentActivity : Activity() {
                 result.onSuccess(done).onFailure {
                     render("Học từ vựng", 400)
                     label("Chưa liên lạc được với TX3. Kiểm tra Wi-Fi và thử lại.")
+                    if (action == "answer" || action == "submit") {
+                        val failedPage = layout
+                        studyRetry = {
+                            if (!isFinishing && !isDestroyed && layout === failedPage)
+                                studyCall(action, payload, done)
+                        }
+                        if (hasWindowFocus()) LockService.active?.onStudyConnected = studyRetry
+                    }
                     button("Thử lại", true) { studyCall(action, payload, done) }
                     button("Quay lại") { finish() }
                 }
@@ -297,6 +314,7 @@ class ParentActivity : Activity() {
         studyCall("start", org.json.JSONObject().put("feedback", true)) { result ->
             if (result.has("questions")) {
                 studyAnswers = result.optJSONArray("draft") ?: org.json.JSONArray()
+                studyMarks = result.optJSONArray("marks") ?: org.json.JSONArray()
                 studyLesson = result
                 if (speech == null) speech = runCatching {
                     android.speech.tts.TextToSpeech(applicationContext) { status ->
@@ -400,6 +418,7 @@ class ParentActivity : Activity() {
                 return@studyCall
             }
             studyAnswers.put(result.getString("value"))
+            studyMarks.put(result.getBoolean("correct"))
             val word = result.getString("word")
             render(if (result.getBoolean("correct")) "Chính xác!" else "Chưa đúng", 420)
             label(listOf(word, result.optString("pos"), result.optString("meaning"))
@@ -425,11 +444,19 @@ class ParentActivity : Activity() {
         val kind = question.getString("kind")
         render("Học từ vựng", 400)
         label("${index + 1}/10", 16f, true)
-        layout.addView(android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 10
-            progress = index + 1
-            progressTintList = android.content.res.ColorStateList.valueOf(accent)
-        })
+        val track = LinearLayout(this)
+        repeat(10) { n ->
+            val done = n < studyMarks.length()
+            val correct = studyMarks.optBoolean(n)
+            val symbol = if (done) (if (correct) "✓" else "×") else if (n == index) "●" else "–"
+            track.addView(textLabel(symbol, 15f, true).apply {
+                gravity = Gravity.CENTER
+                contentDescription = "${n+1}/10 " + if (done) (if (correct) "Chính xác!" else "Chưa đúng") else symbol
+                setTextColor(if (done) (if (correct) successInk else errorInk) else ink)
+                background = rounded(if (n == index) tint else surface, 4)
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+        }
+        layout.addView(track, LinearLayout.LayoutParams(-1, -2))
         val image = question.optString("image")
         fun caption(path: String) = question.optJSONObject("captions")?.optString(path).orEmpty()
         fun showHint() {
@@ -546,6 +573,7 @@ class ParentActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        studyRetry?.let { LockService.active?.onStudyConnected = it }
         if (Build.VERSION.SDK_INT < 29) LockService.setParentInForeground(true)
         shownDay = -1
         updateClock()
@@ -561,6 +589,7 @@ class ParentActivity : Activity() {
     }
 
     override fun onPause() {
+        LockService.active?.let { if (it.onStudyConnected === studyRetry) it.onStudyConnected = null }
         clockLabel?.removeCallbacks(clockTick)
         LockService.setParentInForeground(false)
         super.onPause()
@@ -579,6 +608,7 @@ class ParentActivity : Activity() {
     }
 
     override fun onDestroy() {
+        clearStudyRetry()
         studyHandler.removeCallbacksAndMessages(null)
         imagePool?.shutdownNow()
         speech?.shutdown()
