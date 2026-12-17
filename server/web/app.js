@@ -62,12 +62,30 @@ function chooseDevice(id) {
   showUsage([]);
   for (const id of ["apk-version", "poll-period", "last-contact"]) get(id).textContent = "—";
   get("rename-name").value = devices.find(device => device.id === id)?.name || "";
-  get("study-enabled").checked = Boolean(devices.find(device => device.id === id)?.study_enabled);
+  renderStudySettings(devices.find(device => device.id === id));
   get("study-feedback").textContent = "";
+}
+
+function renderStudySettings(device) {
+  get("study-enabled").checked = Boolean(device?.study_enabled);
+  get("study-bank").value = device?.study_bank || "young";
+}
+
+function renderStudyProgress(device) {
+  const progress = device?.study_progress;
+  get("study-progress").textContent = ["young", "b1"].map((key, index) => {
+    const stats = progress?.[key];
+    return stats?.total
+      ? "Bộ " + (index + 1) + " · Đã học " + stats.seen + "/" + stats.total + " · Nhớ tốt " + stats.mastered
+      : "Bộ " + (index + 1) + " · Chưa có dữ liệu";
+  }).join(" | ");
 }
 
 function showDevices(next) {
   if (JSON.stringify(devices) !== JSON.stringify(next)) {
+    const previous = devices.find(device => device.id === deviceId);
+    const studyChanged = device => device?.id !== previous?.id ||
+      device?.study_bank !== previous?.study_bank || device?.study_enabled !== previous?.study_enabled;
     devices = next;
     const chosen = next.find(device => device.id === deviceId) || next[0];
     chooseDevice(chosen?.id || "");
@@ -77,7 +95,7 @@ function showDevices(next) {
     picker.value = deviceId;
     get("usage-device").replaceChildren(...Array.from(picker.options, option => option.cloneNode(true)));
     get("rename-name").value = chosen?.name || "";
-    get("study-enabled").checked = Boolean(chosen?.study_enabled);
+    if (studyChanged(chosen)) renderStudySettings(chosen);
   }
   get("usage-device").value = deviceId;
   const device = devices.find(row => row.id === deviceId);
@@ -85,6 +103,7 @@ function showDevices(next) {
   get("device-name").title = device?.name || "";
   const indicator = get("pair-state");
   get("study-settings").hidden = !device;
+  renderStudyProgress(device);
   indicator.hidden = !device;
   indicator.classList.toggle("unpaired", !device?.paired);
   const label = device?.paired ? "Token đã dùng" : "Token chưa dùng";
@@ -448,12 +467,13 @@ get("study-form").addEventListener("submit", async event => {
   if (!deviceId || busy) return;
   const device = deviceId;
   const enabled = get("study-enabled").checked;
+  const bank = get("study-bank").value;
   const feedback = get("study-feedback");
   busy = true;
   try {
     const response = await fetch("/api/study-config", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({device, enabled}), signal: AbortSignal.timeout(8000)
+      body: JSON.stringify({device, enabled, bank}), signal: AbortSignal.timeout(8000)
     });
     if (!response.ok) throw new Error();
     feedback.textContent = "Đã lưu cài đặt học cho máy.";

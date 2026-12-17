@@ -173,7 +173,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(device_id, str):
                 raise ValueError("Invalid device")
             if self.path == "/api/study-config":
-                result = self.server.registry.set_learning(device_id, body["enabled"])
+                result = self.server.registry.set_learning(device_id, body["enabled"], body.get("bank", "young"))
                 return self.reply(200 if result else 404, result or {})
             if self.path == "/api/device-token":
                 token = self.server.registry.token(device_id)
@@ -277,7 +277,7 @@ def main():
     registry = DeviceRegistry(args.state, config.get("device_token"))
     registry.load_webapp(config)
     vocabulary_url = config.get("vocabulary_url",
-        "https://raw.githubusercontent.com/blamag999/remote-timer-lock/main/learning/catalog.json")
+        "https://raw.githubusercontent.com/blamag999/remote-timer-lock/main/learning/cambridge.json")
     if vocabulary_url:
         def sync_vocabulary():
             while not stop.is_set():

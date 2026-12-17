@@ -41,6 +41,7 @@ class Learning:
         self.cache = cache
         self.words = {}
         self.details = {}
+        self.levels = {}
         if cache.exists():
             try:
                 self.load(cache.read_bytes())
@@ -60,7 +61,7 @@ class Learning:
             legacy = 1 <= len(image) <= 16 and not image.isascii() and image.isprintable()
             if not re.fullmatch("[a-z]{2,24}", word) or not (art or legacy):
                 raise ValueError("Invalid vocabulary entry")
-            if art and (item.get("level") not in ("starters", "movers", "flyers")
+            if art and (item.get("level") not in ("starters", "movers", "flyers", "b1")
                         or item.get("part_of_speech") not in ("noun", "verb", "adjective", "adverb")
                         or not isinstance(item.get("meaning"), str) or not 1 <= len(item["meaning"]) <= 120):
                 raise ValueError("Invalid vocabulary metadata")
@@ -73,7 +74,8 @@ class Learning:
     def load(self, raw):
         words = self.parse(raw)
         details = {row["word"]: row["meaning"] for row in json.loads(raw) if "meaning" in row}
-        self.words, self.details = words, details
+        levels = {row["word"]: row.get("level", "starters") for row in json.loads(raw)}
+        self.words, self.details, self.levels = words, details, levels
 
     def update(self, url):
         if not url:
@@ -91,8 +93,12 @@ class Learning:
         write_atomic(self.cache, json.loads(raw))
         self.load(raw)
 
-    def lesson(self, progress, now):
-        pool = self.words
+    def bank(self, name):
+        return {word: image for word, image in self.words.items()
+                if (self.levels.get(word) == "b1") == (name == "b1")}
+
+    def lesson(self, progress, now, name="young"):
+        pool = self.bank(name)
         unique_images = list(dict.fromkeys(pool.values()))
         if len(pool) < 10 or len(unique_images) < 4:
             raise ValueError("Kho từ chưa sẵn sàng. TX3 cần ít nhất 10 từ có hình minh họa.")
@@ -160,7 +166,7 @@ def advance(progress, answers, submitted, day):
 
 class DeviceRegistry:
     def __init__(self, previous_state, previous_token=None, clock=None):
-        self.study = Learning(previous_state.with_name("vocabulary.json"))
+        self.study = Learning(previous_state.with_name("cambridge-vocabulary.json"))
         self.relay = None
         self.versions = {}
         self.webapp_path = previous_state.with_name("webapp.json")
@@ -322,7 +328,7 @@ class DeviceRegistry:
 
     def list(self):
         with self.lock:
-            return [dict(self.public(entry), study_enabled=self.study_enabled(self.controllers[key].learning))
+            return [dict(self.public(entry), **self.study_summary(self.controllers[key]))
                     for key, entry in self.entries.items()]
 
     def get(self, key):
@@ -435,8 +441,21 @@ class DeviceRegistry:
     def study_enabled(state):
         return state.get("enabled", bool(state.get("units", [])))
 
-    def set_learning(self, key, enabled):
-        if type(enabled) is not bool:
+    def study_summary(self, controller):
+        with controller.lock:
+            state = controller.learning
+            progress = state.get("progress", {})
+            banks = {}
+            for name in ("young", "b1"):
+                words = self.study.bank(name)
+                records = progress if name == "young" else state.get("b1_progress", {})
+                banks[name] = dict(total=len(words), seen=sum(word in records for word in words),
+                    mastered=sum(records.get(word, {}).get("level", -1) >= 4 for word in words))
+            return dict(study_enabled=self.study_enabled(state), study_bank=state.get("bank", "young"),
+                        study_progress=banks)
+
+    def set_learning(self, key, enabled, bank="young"):
+        if type(enabled) is not bool or bank not in ("young", "b1"):
             raise ValueError("Invalid study setting")
         with self.lock:
             controller = self.controllers.get(key)
@@ -444,12 +463,14 @@ class DeviceRegistry:
                 return None
             with controller.lock:
                 controller.check_storage()
+                changed = controller.learning.get("bank", "young") != bank
+                controller.learning["bank"] = bank
                 controller.learning["enabled"] = enabled
                 controller.learning.pop("units", None)
-                if not enabled:
+                if not enabled or changed:
                     controller.learning.pop("lesson", None)
                 controller.save()
-            return {"enabled": enabled}
+            return self.study_summary(controller)
 
     def learning_request(self, controller, action, body):
         with controller.lock:
@@ -457,7 +478,8 @@ class DeviceRegistry:
             now = controller.clock()
             day = int((now + 25200) // 86400)
             state = controller.learning
-            progress = state.setdefault("progress", {})
+            bank = state.get("bank", "young")
+            progress = state.setdefault("b1_progress" if bank == "b1" else "progress", {})
             lesson = state.get("lesson")
             if not self.study_enabled(state):
                 return 200, {"message": "Phụ huynh chưa bật học từ vựng cho máy này."}
@@ -465,7 +487,7 @@ class DeviceRegistry:
             if action == "start":
                 if not lesson or "result" in lesson or now - lesson["created"] > 1800:
                     try:
-                        lesson = self.study.lesson(progress, now)
+                        lesson = self.study.lesson(progress, now, bank)
                     except ValueError as error:
                         return 200, {"message": str(error)}
                     lesson["sequence"] = controller.sequence

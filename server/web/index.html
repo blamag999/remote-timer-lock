@@ -43,7 +43,12 @@
       <summary>Học từ vựng</summary>
       <form id="study-form" class="compact">
         <label><input id="study-enabled" type="checkbox"> Bật học từ vựng cho máy đang chọn</label>
-        <p>TX3 tạo bài từ kho từ dùng chung và lưu tiến độ ôn riêng cho máy.</p>
+        <label for="study-bank">Bộ từ vựng</label>
+        <select id="study-bank">
+          <option value="young">Bộ 1 · Starters, Movers và Flyers</option>
+          <option value="b1">Bộ 2 · B1 Preliminary</option>
+        </select>
+        <p id="study-progress"></p>
         <button>Lưu cài đặt</button>
         <p id="study-feedback" role="status"></p>
       </form>

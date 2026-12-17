@@ -37,6 +37,28 @@ class LearningTest(unittest.TestCase):
             for level in ("starters", "movers", "flyers"):
                 self.assertTrue(any(row["word"] in seen for row in rows if row["level"] == level))
 
+    def test_bank_selection_and_progress(self):
+        with tempfile.TemporaryDirectory() as folder:
+            registry = DeviceRegistry(Path(folder) / "state.json")
+            device = registry.create("Tablet", "test-token")["id"]
+            registry.study.load(json.dumps([
+                dict(word="apple", image="🍎", level="starters"),
+                dict(word="factory", image="🏭", level="b1"),
+            ]))
+            selected = registry.set_learning(device, True, "b1")
+            self.assertEqual(selected["study_bank"], "b1")
+            self.assertEqual(set(registry.study.bank("b1")), {"factory"})
+            self.assertEqual(set(registry.study.bank("young")), {"apple"})
+            state = registry.get(device).learning
+            state["b1_progress"] = {"factory": {"level": 4}}
+            report = registry.list()[0]["study_progress"]
+            self.assertEqual(report["b1"], dict(total=1, seen=1, mastered=1))
+            self.assertEqual(report["young"], dict(total=1, seen=0, mastered=0))
+            state["lesson"] = {"id": "old"}
+            registry.set_learning(device, True, "young")
+            self.assertNotIn("lesson", state)
+            self.assertIn("factory", state["b1_progress"])
+
     def test_spaced_review(self):
         progress = {}
         answers = [["pen", "pen"]]
