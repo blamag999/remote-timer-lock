@@ -159,3 +159,18 @@ body[data-mode="dark"] {color-scheme:dark}
 .shell .form-row {flex-wrap:wrap}
 .shell .compact :is(select,input) {max-width:100%;min-width:0}
 .shell .keep-space[hidden] {display:none!important}
+body {--success:light-dark(#166534,#86EFAC);--warning:light-dark(#92400E,#FCD34D);--focus:var(--accent)}
+.shell #status:not(.offline) {color:var(--success)}
+.shell #grant-form .presets button {min-width:0;width:52px}
+.shell .compact[data-panel] {display:grid;gap:10px}
+.shell .compact[data-panel="learning"] {max-width:100%;grid-template-columns:minmax(0,1fr)}
+.shell .compact[data-panel="learning"] > :not(.stats) {max-width:480px}
+.shell .compact[data-panel="learning"] .form-row {display:flex;flex-wrap:wrap}
+.shell .compact[data-panel="learning"] .form-row :is(select,input) {flex:1 1 120px}
+.shell .compact[data-panel="learning"] .form-row button {flex:auto}
+.shell .content {align-content:start}
+.shell .dashboard-nav {grid-row:1}
+@media(min-width:900px){
+  .shell .dashboard-nav {position:sticky;top:12px}
+  .shell .content > :not(.dashboard-nav) {grid-column:2}
+}

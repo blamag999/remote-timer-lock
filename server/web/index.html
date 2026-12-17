@@ -40,7 +40,7 @@
     </div>
     <form data-panel="devices" id="rename-device" class="compact keep-space" hidden>
       <label for="rename-name">Đổi tên thiết bị</label>
-      <div class="form-row"><input id="rename-name" maxlength="32" required><button>Lưu tên</button></div>
+      <div class="form-row"><input id="rename-name" maxlength="32" required><button>Lưu</button></div>
     </form>
     <div data-panel="devices" id="device-token-controls" class="device-actions keep-space" hidden>
       <button type="button" id="view-token" aria-expanded="false" aria-controls="device-token">Xem token</button>
@@ -97,16 +97,16 @@
       <output id="device-token" hidden></output>
     </div>
     <section data-panel="overview" class="device" aria-label="Trạng thái máy tính bảng">
-      <div><p id="device-name"></p><h2 id="device-state">Chưa có trạng thái</h2></div>
+      <div><p id="device-name"></p><h2 id="device-state">Chưa có dữ liệu</h2></div>
       <div class="device-actions">
         <span id="status" class="badge" role="status">Đang kết nối…</span>
-        <button type="button" id="lock" class="danger">Khóa ngay</button>
+        <button type="button" id="lock" class="danger">Khóa</button>
       </div>
     </section>
     <dl data-panel="overview" class="device-meta" aria-label="Thông tin thiết bị">
-      <div><dt>Bản client</dt><dd id="apk-version">—</dd></div>
+      <div><dt>Phiên bản</dt><dd id="apk-version">—</dd></div>
       <div><dt>Chu kỳ</dt><dd id="poll-period">—</dd></div>
-      <div><dt>Lần cuối</dt><dd id="last-contact">—</dd></div>
+      <div><dt>Kết nối cuối</dt><dd id="last-contact">—</dd></div>
       <div><dt>Mã thiết bị</dt><dd id="diagnostic-device">—</dd></div>
     </dl>
     <div data-panel="overview" class="status-slot">
@@ -125,9 +125,9 @@
       </form>
     </section>
     <section data-panel="history" class="history" aria-labelledby="history-title">
-      <div class="heading"><h2 id="history-title">Lịch sử lệnh</h2><p>30 ngày gần nhất</p></div>
+      <div class="heading"><h2 id="history-title">Lịch sử lệnh</h2><p>30 ngày</p></div>
       <label class="picker-row" for="history-filter">Lọc lịch sử
-        <select id="history-filter"><option value="all">Tất cả thiết bị</option><option value="selected">Thiết bị đang chọn</option></select>
+        <select id="history-filter"><option value="all">Tất cả</option><option value="selected">Thiết bị hiện tại</option></select>
       </label>
       <div class="history-scroll" tabindex="0" aria-label="Danh sách lệnh">
         <table><thead><tr><th scope="col">Thời điểm</th><th scope="col">Thiết bị</th><th scope="col">Lệnh</th><th scope="col">Kết quả</th></tr></thead>
@@ -149,9 +149,9 @@
       <h2>Giao diện</h2>
       <label for="ui-theme">Chủ đề</label>
       <select id="ui-theme"><option value="blue">Soft Blue</option><option value="indigo">Indigo</option><option value="warm">Warm Neutral</option></select>
-      <label for="ui-mode">Chế độ hiển thị</label>
+      <label for="ui-mode">Chế độ</label>
       <select id="ui-mode"><option value="system">Theo hệ thống</option><option value="light">Sáng</option><option value="dark">Tối</option></select>
-      <div class="theme-preview"><span class="badge">Xem trước</span><button type="button" class="primary">Nút chính</button></div>
+      <div class="theme-preview"><span class="badge">Xem trước</span><span class="primary">Bắt đầu</span></div>
     </section>
     <details data-panel="settings" class="advanced" open>
       <summary>Nâng cao <span>Google Sheets và cập nhật máy chủ</span></summary>

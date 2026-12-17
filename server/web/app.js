@@ -1,6 +1,5 @@
 "use strict";
 const get = id => document.getElementById(id);
-const presets = [...document.querySelectorAll("[data-grant]")];
 const custom = get("minutes");
 const send = get("send");
 const lock = get("lock");
@@ -16,7 +15,6 @@ const states = {
   cancelled: "Hủy do khóa", expired: "Hết hạn",
   unpaired: "Hủy do ngắt ghép"
 };
-let selected = "custom";
 let busy = false;
 let connected = false;
 let refreshInProgress = false;
@@ -28,13 +26,12 @@ let deviceId = "";
 let usageSnapshot = null;
 
 function minutesSelected() {
-  return selected === "custom" ? custom.valueAsNumber : Number(selected);
+  return custom.valueAsNumber;
 }
 
 function updateControls() {
   const value = minutesSelected();
-  presets.forEach(button => button.setAttribute("aria-pressed", String(selected === button.dataset.grant)));
-  custom.classList.toggle("selected", selected === "custom");
+  custom.classList.add("selected");
   send.disabled = busy || !connected || !deviceId || !Number.isInteger(value) || value < 1 || value > 60;
   lock.disabled = busy || !connected || !deviceId;
   picker.disabled = busy || !devices.length;
@@ -55,7 +52,6 @@ function chooseDevice(id) {
   hideToken();
   get("unpair-confirm").close();
   get("pair-feedback").textContent = "";
-  selected = "custom";
   custom.value = "30";
   get("status").textContent = "Đang kết nối…";
   get("device-state").textContent = "Chưa có trạng thái";
@@ -69,6 +65,9 @@ function chooseDevice(id) {
 
 function renderStudySettings(device) {
   get("study-enabled").checked = Boolean(device?.study_enabled);
+  const banks = Object.keys(device?.study_progress || {young: {}, b1: {}});
+  get("study-bank").replaceChildren(...banks.map(id => new Option(
+    ({young:"Starters – Flyers", b1:"B1 Preliminary"})[id] || id, id)));
   get("study-bank").value = device?.study_bank || "young";
 }
 
@@ -477,9 +476,9 @@ get("study-form").addEventListener("submit", async event => {
       body: JSON.stringify({device, enabled, bank}), signal: AbortSignal.timeout(8000)
     });
     if (!response.ok) throw new Error();
-    feedback.textContent = "Đã lưu cài đặt học cho máy.";
+    feedback.textContent = "Đã lưu";
   } catch {
-    feedback.textContent = "Chưa lưu được cài đặt học.";
+    feedback.textContent = "Không lưu được";
   } finally {
     busy = false;
     refresh();
@@ -488,6 +487,11 @@ get("study-form").addEventListener("submit", async event => {
 picker.addEventListener("change", () => {
   revision++;
   chooseDevice(picker.value);
+  const assigned = profiles.find(p => p.devices.includes(deviceId));
+  if (assigned) {
+    learner.value = assigned.id;
+    renderProfile().catch(() => get("profile-status").textContent = "Mất kết nối");
+  }
   showDevices(devices);
   updateControls();
   refresh();
@@ -611,6 +615,7 @@ setInterval(refreshUpdate, 3000);
     }
     for (const panel of panels) panel.classList.toggle("page-inactive", panel.dataset.panel !== page);
     if (page !== "devices") hideToken();
+    document.querySelector(".command-header").hidden = page === "settings" || page === "history";
     if (page === "devices" || page === "learning") loadProfiles().catch(() => {
       get(page === "devices" ? "assigned" : "profile-status").textContent = "Mất kết nối";
     });
@@ -692,11 +697,14 @@ for (const action of ["create","rename","assign","migrate","export","import"]) {
         if (!confirm("Nhập dữ liệu · " + target + "\nTổng số từ · " + preview.words)) return;
         fields.confirm = true;
       }
+      if (action === "assign" && !confirm("Gán thiết bị · " + picker.selectedOptions[0].text + " → " +
+          (target || "Chưa có dữ liệu"))) return;
       if (action === "migrate") {
         if (!confirm("Nhập dữ liệu · " + picker.selectedOptions[0].text + " → " + target)) return;
         fields.confirm = true;
       }
       const result = await profileRequest(action, fields);
+      if (action === "assign") await refresh();
       await loadProfiles(result.id || learner_id);
       feedback.textContent = "Đã lưu";
     } catch {
