@@ -83,7 +83,7 @@ Từ 8/10 cộng 5 phút mỗi lượt hợp lệ. Học tiếp giữ máy khóa
 
 - **Xác thực** → Mã phụ huynh → Xác nhận. Báo sai bằng Mã không đúng.
 - **Cấp giờ** → 5, 15, 30, 60 phút trên một hàng, bốn ô bằng nhau, lựa chọn dùng token nền lựa chọn → Tùy chỉnh (phút) → Xác nhận. Khi có lượt, hiện Thay thế lượt hiện tại. Chỉ báo giới hạn 1–1.440 phút khi nhập sai.
-- **Cài đặt** → tên thiết bị và trạng thái kết nối → Cấp giờ → ba nhóm dưới đây. Màn hình hẹp mở trang riêng cho từng mục. Màn hình rộng chia hai cột, danh mục trái và nội dung phải, đánh dấu mục đang chọn. Giữ đầy đủ chức năng hiện có.
+- **Cài đặt** → tên thiết bị và trạng thái kết nối → Cấp giờ → các nhóm theo mục Cải tiến UX đã duyệt bên dưới. Màn hình hẹp mở trang riêng cho từng mục. Màn hình rộng chia hai cột, danh mục trái và nội dung phải, đánh dấu mục đang chọn. Giữ đầy đủ chức năng hiện có.
 
 | Nhóm | Mục | Nội dung |
 |---|---|---|
@@ -120,10 +120,14 @@ Kiểm tra nhãn, thứ tự nút, lối vào của phụ huynh, trạng thái c
 - Cài đặt tổ chức bốn nhóm Điều khiển (Cấp giờ, Đồng hồ, Khi khóa), Học tập (Learning, bộ từ, tiến độ), Giao diện (Chủ đề, Chế độ hiển thị, Xem trước), Hệ thống (Kết nối, Bảo mật, Quyền truy cập, Chẩn đoán, Cập nhật). Cấu hình Learning do dashboard quản lý; Android chỉ hiển thị thông tin nếu không có quyền chỉnh sửa. Giữ xác thực phụ huynh và đầy đủ mục hiện có.
 - Design token: spacing 4/8/12/16/24/32dp, nút bo 14dp, thẻ 16dp, vùng chạm tối thiểu 48×48dp, viền 1dp, icon 24dp đồng nhất, font hệ thống, chuyển cảnh nhẹ 150–200ms, ít bóng, không gradient, không thêm thư viện UI. Giữ kích thước tablet đã quy định khi phù hợp.
 
-## Đề xuất rà soát bổ sung — chờ duyệt
+## Yêu cầu UX bổ sung đã duyệt (17/12/2026)
 
 - Trạng thái mất mạng, tải kho/ảnh/âm thanh lỗi, đồng bộ kết quả, thoát giữa bài, lệnh phụ huynh đến khi học, hết giờ. Không che nội dung nếu vẫn có thể tiếp tục an toàn; không tự cấp thưởng khi TX3 chưa xác nhận.
 - Tiến độ bài 10 đoạn, phân biệt đúng/sai/hiện tại/chưa làm bằng màu và dấu hiệu bổ sung. Khóa gửi đáp án lặp; hạn chế gợi ý/tự sửa chính tả khi nhập từ nếu IME hỗ trợ. Không thêm gamification ngoài thưởng thời gian.
 - Hộp thoại xác thực/cấp giờ/xác nhận thoát; snackbar lưu; trang riêng xem lại và nâng cao. Mã phụ huynh ẩn, Enter xác nhận.
 - Trợ năng: nhãn icon, chữ lớn, giảm chuyển động, bàn phím vật lý, không dựa duy nhất vào màu; kiểm tra Material 3, Android Accessibility và WCAG 2.2.
 - Hiệu năng: vector icon, font hệ thống, cache ảnh giới hạn, chỉ cập nhật phần đồng hồ cần thiết, đổi theme không restart service khóa, Learning tắt không khởi tạo tài nguyên không cần thiết. Không đổi framework.
+
+## Chốt phạm vi thiết kế
+
+Toàn bộ cải tiến UX và yêu cầu bổ sung trên đã được người dùng duyệt ngày 17/12/2026. Khi có khác biệt về phân nhóm Cài đặt, áp dụng bốn nhóm tại mục Cải tiến UX đã duyệt; giữ đầy đủ chức năng và quyền xác thực. Không mở rộng nghiệp vụ Learning, không đổi framework. Chuyển sang triển khai và kiểm thử local, kiểm thử thiết bị thật; ghi nhận kết quả và các sai lệch. Không tự chạy workflow, phát hành hoặc OTA khi chưa có yêu cầu. Đây là baseline thiết kế, chưa phải nghiệm thu mã nguồn.
