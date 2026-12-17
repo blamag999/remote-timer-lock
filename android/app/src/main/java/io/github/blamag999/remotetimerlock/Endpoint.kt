@@ -43,3 +43,7 @@ internal class Endpoint private constructor(val url: String, val token: String, 
         }
     }
 }
+
+// Do not guess between two physical networks while a VPN is the default.
+internal fun <T> selectLan(candidates: List<T>, active: T?): T? =
+    candidates.singleOrNull() ?: candidates.firstOrNull { it == active }

@@ -69,17 +69,19 @@ internal fun Context.vpnActive(): Boolean = runCatching {
 }.getOrDefault(false)
 
 @Suppress("DEPRECATION")
-private fun Context.directWifiNetwork(endpoint: Endpoint): Network? {
+internal fun Context.directWifiNetwork(endpoint: Endpoint? = null): Network? {
     val manager = getSystemService(ConnectivityManager::class.java)
-    return manager.allNetworks.singleOrNull { candidate ->
-        val caps = manager.getNetworkCapabilities(candidate) ?: return@singleOrNull false
+    val candidates = manager.allNetworks.filter { candidate ->
+        val caps = manager.getNetworkCapabilities(candidate) ?: return@filter false
         caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
             caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN) &&
             !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) &&
             manager.getLinkProperties(candidate)?.linkAddresses?.any {
-                endpoint.matchesWifi(it.address.address, it.prefixLength)
+                if (endpoint == null) it.address is java.net.Inet4Address && !it.address.isLinkLocalAddress
+                else endpoint.matchesWifi(it.address.address, it.prefixLength)
             } == true
     }
+    return selectLan(candidates, manager.activeNetwork)
 }
 
 private fun Context.request(endpoint: Endpoint, path: String, body: JSONObject, directWifi: Boolean): JSONObject {
@@ -105,6 +107,10 @@ internal fun Context.findServer(endpoint: Endpoint, directWifi: Boolean): Pair<E
         require(result.getString("proof") == sign(endpoint.token, "server:${candidate.url}:$challenge:$ticket"))
         return ticket
     }
+    if (endpoint.url != "auto") {
+        require(endpoint.cleartext)
+        return endpoint to verify(endpoint)
+    }
     val cached = prefs.getString("last_auto_url", null)?.let { base ->
         runCatching { Endpoint.parse(base, endpoint.token).also { require(it.cleartext && it.url != "auto") } }.getOrNull()
     }
@@ -119,8 +125,11 @@ private fun Context.post(endpoint: Endpoint, path: String, body: JSONObject, dir
                          ticket: String? = null): JSONObject {
     val deadline = SystemClock.elapsedRealtime() + 12_000L
     val url = URI(endpoint.url + path).toURL()
-    val wifi = if (directWifi && endpoint.cleartext && vpnActive())
-        runCatching { directWifiNetwork(endpoint) }.getOrNull() else null
+    // A VPN may be transitioning or hidden from activeNetwork. The user opts in
+    // per LAN endpoint. Only bind on a matching, non-VPN Wi-Fi subnet.
+    val wifi = if (directWifi && endpoint.cleartext) directWifiNetwork(endpoint) else null
+    if (directWifi && endpoint.cleartext && wifi == null && vpnActive())
+        throw DiscoveryError("Không tìm thấy Wi-Fi cùng mạng với TX3. Kiểm tra IP và quyền LAN của VPN.")
     // Bind only this request. Never replay an already submitted POST on a second network.
     val connection = when {
         wifi != null -> wifi.openConnection(url, Proxy.NO_PROXY)

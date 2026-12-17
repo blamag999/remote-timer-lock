@@ -1,8 +1,6 @@
 package io.github.blamag999.remotetimerlock
 
 import android.content.Context
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.os.SystemClock
 import java.net.*
 import javax.crypto.Mac
@@ -14,20 +12,15 @@ internal fun sign(token: String, text: String) = Mac.getInstance("HmacSHA256").r
 }
 
 // Query our known SRV instance from an ephemeral port (mDNS legacy unicast).
-@Suppress("DEPRECATION")
 internal fun Context.discover(token: String, direct: Boolean): List<Endpoint> {
     val query = "0000000000010000000000000a54696d65722d4c6f636b0a5f74696d65726c6f636b045f746370056c6f63616c0000210001"
         .chunked(2).map { it.toInt(16).toByte() }.toByteArray()
     java.security.SecureRandom().nextInt().let { query[0] = it.toByte(); query[1] = (it shr 8).toByte() }
     val found = linkedMapOf<String, Endpoint>()
     DatagramSocket().use { socket ->
-        if (direct && vpnActive()) {
-            val manager = getSystemService(ConnectivityManager::class.java)
-            val wifi = manager.allNetworks.firstOrNull {
-                val caps = manager.getNetworkCapabilities(it)
-                caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true &&
-                    caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
-            } ?: throw DiscoveryError("Kiểm tra Wi-Fi và quyền LAN của WARP.")
+        if (direct) {
+            val wifi = directWifiNetwork()
+                ?: throw DiscoveryError("Không tìm thấy Wi-Fi phù hợp. Kiểm tra quyền LAN của WARP.")
             wifi.bindSocket(socket)
         }
         val destination = DatagramPacket(query, query.size, InetAddress.getByName("224.0.0.251"), 5353)

@@ -3,6 +3,11 @@ package io.github.blamag999.remotetimerlock
 fun main() {
     val wifiIp = byteArrayOf(10, 0, 0, 3)
     val lan = Endpoint.parse("http://10.0.0.2", "test")
+    check(selectLan(listOf("wifi"), "vpn") == "wifi")
+    check(selectLan(listOf("wifi", "second"), "wifi") == "wifi")
+    check(selectLan(listOf("wifi", "second"), "vpn") == null)
+    check(selectLan(emptyList<String>(), null) == null)
+    check(!Endpoint.parse("auto", "test").matchesWifi(wifiIp, 24))
     check(lan.matchesWifi(wifiIp, 24))
     check(lan.matchesWifi(wifiIp, 30))
     check(!lan.matchesWifi(byteArrayOf(10, 0, 0, 5), 30))

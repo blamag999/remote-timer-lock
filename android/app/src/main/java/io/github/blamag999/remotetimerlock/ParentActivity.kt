@@ -757,22 +757,23 @@ class ParentActivity : Activity() {
         val localOnly = android.widget.CheckBox(this).apply { text = "Ngắt kết nối, chỉ dùng cục bộ" }
         if (previousToken.isNotEmpty()) layout.addView(localOnly)
         val wifi = android.widget.CheckBox(this).apply {
-            text = "Dùng Wi-Fi trực tiếp cho máy chủ LAN khi bật VPN"
+            text = "Dùng Wi-Fi trực tiếp cho TX3 trong LAN (kể cả khi bật VPN)"
             isChecked = draft?.wifi ?: (previousUrl.isNotEmpty() &&
                 prefs.getString("direct_wifi_url", null) == previousUrl)
         }
         layout.addView(wifi)
-        label("Chỉ bật trên Wi-Fi tin cậy. HTTP thủ công có thể gửi token ngoài VPN.", 14f)
+        label("Chỉ bật trên Wi-Fi tin cậy. Nếu WARP chặn LAN, hãy kiểm tra quyền mạng cục bộ. URL HTTP thủ công gửi token dạng rõ.", 14f)
         val checkStatus = compactStatus()
         val check = actionButton("Kiểm tra kết nối LAN") {
             if (!authorized || localOnly.isChecked) return@actionButton
-            if (url.text.isNotBlank()) {
-                checkStatus.text = "Địa chỉ thủ công được kiểm tra khi lưu."
+            val address = url.text.toString().trim().ifEmpty { "auto" }
+            if (address.startsWith("https://")) {
+                checkStatus.text = "Địa chỉ HTTPS được kiểm tra khi lưu."
                 return@actionButton
             }
             val secret = token.text.toString().trim().ifEmpty { previousToken }
             val direct = wifi.isChecked
-            if (secret.isBlank()) {
+            if (secret.isBlank() || (address != "auto" && address != previousUrl && token.text.isBlank())) {
                 checkStatus.text = "Nhập token thiết bị."
                 return@actionButton
             }
@@ -780,12 +781,16 @@ class ParentActivity : Activity() {
             checkStatus.isEnabled = false
             checkStatus.text = "Đang tìm TX3…"
             worker.execute {
-                val ok = runCatching { findServer(Endpoint.parse("auto", secret), direct) }.isSuccess
+                val error = runCatching { findServer(Endpoint.parse(address, secret), direct) }.exceptionOrNull()
                 runOnUiThread {
                     if (authorized && checkStatus.isAttachedToWindow) {
                         checkStatus.isEnabled = true
-                        checkStatus.text = if (ok) "Đã xác minh TX3. Bấm Lưu để ghép máy."
-                            else "Kiểm tra token, Wi-Fi và quyền LAN của VPN."
+                        checkStatus.text = when (error) {
+                            null -> "Đã xác minh TX3. Chọn Hoàn tất cài đặt để lưu."
+                            is DiscoveryError -> error.message
+                            is PairingError -> "TX3 từ chối xác minh. Kiểm tra token."
+                            else -> "Kiểm tra IP, Wi-Fi, quyền LAN của VPN và server 2.3.0 trở lên."
+                        }
                     }
                 }
             }

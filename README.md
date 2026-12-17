@@ -107,10 +107,17 @@ Tùy chọn này lưu thống kê theo từng thiết bị và ứng dụng trê
 | Hiện tượng | Cách kiểm tra |
 | --- | --- |
 | Không tìm thấy TX3 | Kiểm tra cùng LAN và mDNS UDP 5353. Thử nhập URL API cổng 8766. HTTP thủ công gửi token dạng rõ. |
-| Bật WARP thì mất kết nối | Cho phép truy cập LAN trong VPN. Trên Android, thử **Điều khiển từ xa → Dùng Wi-Fi trực tiếp cho máy chủ LAN khi bật VPN** trên Wi-Fi tin cậy. |
+| Bật WARP thì mất kết nối | Trên Wi-Fi tin cậy, vào **Cài đặt → Điều khiển từ xa**, bật **Dùng Wi-Fi trực tiếp cho TX3 trong LAN** rồi chọn **Hoàn tất cài đặt**. WARP hoặc Android có thể chặn LAN dù đã bật tùy chọn này. |
 | TX3 đổi IP | TX3 kiểm tra giao diện LAN đã ghi nhớ mỗi 15 giây. Nếu đổi card mạng, chạy lại lệnh cài với IP mới. Nếu dùng URL thủ công, sửa URL trên thiết bị. |
 | Token đã được dùng | Khi cài lại ứng dụng, chọn **Gỡ kết nối** cho đúng máy trên web rồi ghép lại. |
 | Gửi thử thành công nhưng thiếu thống kê | Kiểm tra **Lần cuối**, cấp một lượt và mở ứng dụng. Xem trạng thái gửi thật trên TX3, sau đó thử **Đồng bộ lại lịch sử**. |
+
+<details>
+<summary>Kiểm tra LAN khi dùng WARP trên Android</summary>
+
+Trong bản nguồn sau 2.3.0, **Kiểm tra kết nối LAN** hỗ trợ cả IP thủ công với server 2.3.0 trở lên. Nếu tìm tự động thất bại, thử IP LAN hiện tại của TX3 và cổng API. Nếu chỉ IP hoạt động, multicast có thể bị chặn. Nếu cả hai chỉ hoạt động khi tắt WARP, kiểm tra quyền LAN trong VPN. Wi-Fi trực tiếp chỉ áp dụng cho tìm máy và API HTTP cùng mạng, không thay đổi VPN toàn hệ thống. Nhập lại token khi đổi URL thủ công.
+
+</details>
 
 <details>
 <summary>Bảo trì TX3 và Android</summary>

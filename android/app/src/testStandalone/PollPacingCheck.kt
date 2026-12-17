@@ -1,6 +1,21 @@
 package io.github.blamag999.remotetimerlock
 
 fun main() {
+    val recovery = WakeRecovery()
+    check(recovery.unlockDelay(false, true) == null)
+    check(List(8) { recovery.unlockDelay(true, true) } ==
+        listOf(250L, 500L, 1000L, 2000L, 4000L, 8000L, 8000L, 8000L))
+    check(recovery.unlockDelay(true, false) == null)
+    check(recovery.unlockDelay(true, true) == 250L)
+    check(recovery.unlockDelay(false, true) == null)
+    check(!recovery.needsReattach(0, false))
+    check(!recovery.needsReattach(1000, false))
+    check(recovery.needsReattach(2000, false))
+    recovery.clearVisibility()
+    check(!recovery.needsReattach(4000, false))
+    check(!recovery.needsReattach(5000, true))
+    check(!recovery.needsReattach(7000, false))
+
     val pacing = PollPacing()
     check(pacing.delay(30) == 30_000L)
     check(pacing.eventDelay(10_000L, 30) == 0L)

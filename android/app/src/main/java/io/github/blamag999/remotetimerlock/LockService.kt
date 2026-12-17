@@ -7,6 +7,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.hardware.display.DisplayManager
+import android.view.Display
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
@@ -96,6 +98,10 @@ class LockService : AccessibilityService() {
             if (network == current) {
                 current = null
                 links = null
+                if (active === this@LockService && screenOn) {
+                    pacing.networkChanged()
+                    requestPoll()
+                }
             }
         }
     }
@@ -121,9 +127,15 @@ class LockService : AccessibilityService() {
         wifiCallback = null
     }
 
-    private var wakeChecks = 0
+    private val recovery = WakeRecovery()
+    private var listeningDisplay = false
+    private var unlockPending = false
     private val checkUnlock = Runnable {
-        if (screenOn && overlay == null) refresh()
+        unlockPending = false
+        if (screenOn && overlay == null) {
+            val on = getSystemService(PowerManager::class.java).isInteractive
+            if (on) refresh() else updateScreen(false)
+        }
     }
 
     private fun saveTimer() {
@@ -140,21 +152,44 @@ class LockService : AccessibilityService() {
         }
     }
 
+    private fun updateScreen(on: Boolean, unlocked: Boolean = false) {
+        if (active !== this) return
+        val changed = screenOn != on
+        if (!changed && !unlocked) return
+        screenOn = on
+        if (changed) {
+            timer.setScreenOn(on)
+            saveTimer()
+        }
+        handler.removeCallbacks(checkUnlock)
+        unlockPending = false
+        if (on) {
+            overlayRetryAt = 0L
+            pacing.networkChanged()
+            // A vendor keyguard can discard the window without detaching its View.
+            if (unlocked && counter != null) hideOverlay()
+        }
+        refresh()
+        requestPoll()
+    }
+
     private val screen = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            val wasScreenOn = screenOn
-            screenOn = when (intent.action) {
-                Intent.ACTION_SCREEN_OFF -> false
-                Intent.ACTION_SCREEN_ON -> true
-                else -> getSystemService(PowerManager::class.java).isInteractive
+            when (intent.action) {
+                Intent.ACTION_SCREEN_OFF -> updateScreen(false)
+                Intent.ACTION_SCREEN_ON -> updateScreen(true)
+                Intent.ACTION_USER_PRESENT -> updateScreen(
+                    getSystemService(PowerManager::class.java).isInteractive, unlocked = true)
             }
-            timer.setScreenOn(screenOn)
-            if (wasScreenOn != screenOn) saveTimer()
-            handler.removeCallbacks(checkUnlock)
-            wakeChecks = if (screenOn) 4 else 0
-            if (screenOn) overlayRetryAt = 0L
-            refresh()
-            if (screenOn || wasScreenOn != screenOn) requestPoll()
+        }
+    }
+
+    private val displays = object : DisplayManager.DisplayListener {
+        override fun onDisplayAdded(id: Int) = Unit
+        override fun onDisplayRemoved(id: Int) = Unit
+        override fun onDisplayChanged(id: Int) {
+            if (id == Display.DEFAULT_DISPLAY)
+                updateScreen(getSystemService(PowerManager::class.java).isInteractive)
         }
     }
 
@@ -172,6 +207,10 @@ class LockService : AccessibilityService() {
         essential = essentialPackages()
         home = packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
             .map { it.activityInfo.packageName }.toSet()
+        if (!listeningDisplay) {
+            getSystemService(DisplayManager::class.java).registerDisplayListener(displays, handler)
+            listeningDisplay = true
+        }
         if (!receiverRegistered) {
             val filter = IntentFilter().apply {
                 addAction(Intent.ACTION_SCREEN_ON)
@@ -240,7 +279,6 @@ class LockService : AccessibilityService() {
             initialMinutes = prefs.getInt("paused_minutes", 0)
             usageRun = prefs.getString("paused_run", null) ?: nonce()
             usageSource = timer.source
-            wakeChecks = if (screenOn) 4 else 0
         }
         saveTimer()
         pacing.reset()
@@ -369,8 +407,11 @@ class LockService : AccessibilityService() {
                         refresh()
                     }
                 } else if (issue != null) {
-                    pairingError = if (target.cleartext && vpnActive())
-                        "Mất kết nối. Kiểm tra Wi-Fi và quyền LAN của VPN." else "Không liên lạc được với máy chủ."
+                    pairingError = when {
+                        issue is DiscoveryError -> issue.message
+                        target.cleartext && vpnActive() -> "VPN đang bật. Kiểm tra Wi-Fi trực tiếp và quyền LAN trong WARP."
+                        else -> "Không liên lạc được với máy chủ."
+                    }
                 } else {
                     pairingError = null
                     result.getOrNull()?.command?.let { apply(it) }
@@ -405,7 +446,9 @@ class LockService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
-        if (screenOn && pkg == foreground && overlay == null && wakeChecks > 0) refresh()
+        if (!screenOn && getSystemService(PowerManager::class.java).isInteractive) updateScreen(true)
+        if (screenOn && pkg == foreground && overlay == null && !parentInForeground &&
+            !getSystemService(KeyguardManager::class.java).isKeyguardLocked) refresh()
         if (!screenOn || pkg == foreground || pkg == packageName || pkg == "android" ||
             pkg == "com.android.systemui") return
         val ime = ComponentName.unflattenFromString(
@@ -450,11 +493,14 @@ class LockService : AccessibilityService() {
         }
         wasOpen = open
         val exceptions = preferences().getStringSet("lock_exceptions", emptySet()).orEmpty()
-        handler.removeCallbacks(checkUnlock)
         val locked = getSystemService(KeyguardManager::class.java).isKeyguardLocked
-        if (screenOn && locked && wakeChecks > 0) {
-            handler.postDelayed(checkUnlock, 250L shl (4 - wakeChecks))
-            wakeChecks--
+        if (!screenOn || !locked) {
+            if (unlockPending) handler.removeCallbacks(checkUnlock)
+            unlockPending = false
+            recovery.unlockDelay(screenOn, locked)
+        } else if (!unlockPending && isConfigured()) {
+            unlockPending = true
+            handler.postDelayed(checkUnlock, requireNotNull(recovery.unlockDelay(true, true)))
         }
         if (!screenOn || !isConfigured() || parentInForeground || (!open && foreground in exceptions && foreground !in home) ||
             locked || foreground in essential) {
@@ -469,11 +515,16 @@ class LockService : AccessibilityService() {
             else -> "locked"
         }
         val now = SystemClock.uptimeMillis()
+        val view = counter
+        if (view != null && recovery.needsReattach(now,
+                view.isAttachedToWindow && view.isShown && view.windowVisibility == View.VISIBLE && view.alpha > 0f)) {
+            hideOverlay()
+        }
         if (mode != overlayMode && now >= overlayRetryAt) {
             hideOverlay()
             if (open) showCounter() else showLock()
             if (overlay != null) overlayMode = mode
-            else overlayRetryAt = now + 30_000L
+            else overlayRetryAt = now + if (open) 3000L else 30_000L
         }
         val label = counter
         if (open && label != null) {
@@ -650,6 +701,7 @@ class LockService : AccessibilityService() {
             it.animate().cancel()
             runCatching { windows.removeViewImmediate(it) }
         }
+        recovery.clearVisibility()
         overlay = null
         overlayMode = ""
         counter = null
@@ -679,6 +731,11 @@ class LockService : AccessibilityService() {
         overlayRetryAt = 0L
         timer.lock("closed")
         hideOverlay()
+        unlockPending = false
+        if (listeningDisplay) {
+            getSystemService(DisplayManager::class.java).unregisterDisplayListener(displays)
+            listeningDisplay = false
+        }
         if (receiverRegistered) {
             runCatching { unregisterReceiver(screen) }
             receiverRegistered = false
