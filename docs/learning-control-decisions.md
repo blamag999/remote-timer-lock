@@ -24,7 +24,7 @@ Theo hồ sơ: tổng từ, đã/chưa đánh giá, chưa thuộc, đang củng 
 
 ## UI chung
 Ba theme Soft Blue mặc định, Indigo, Warm Neutral; Sáng/Tối/Theo hệ thống; token chung, tùy chọn cục bộ từng máy, không restart, WCAG AA. Android 4 nhóm Điều khiển/Học tập/Giao diện/Hệ thống; Web 5 tab Tổng quan/Thiết bị/Học tập/Lịch sử/Cài đặt; Windows giữ WinForms. Bỏ nhóm Khi máy khóa, đưa ứng dụng ngoại lệ và tạm dừng media vào Điều khiển.
-- Phụ huynh: Editable Stepper −/+15 phút, nhập số trực tiếp, min 1 max 120, mặc định 30 phút (đã duyệt; chỉnh riêng bằng stepper hoặc nhập trực tiếp), clamp/validate, bàn phím số, giữ cấu trúc API và xác thực; đồng bộ kiểm tra giới hạn 1–120 phút ở client và server, từ chối yêu cầu ngoài phạm vi. Nhãn Cho phép sử dụng; Mã quản lý. Vùng chạm tối thiểu 48dp, nhãn trợ năng cho +/-.
+- Phụ huynh: Editable Stepper −/+15 phút, nhập số trực tiếp, min 1 max 60, mặc định 30 phút (đã duyệt; chỉnh riêng bằng stepper hoặc nhập trực tiếp), clamp/validate, bàn phím số, giữ cấu trúc API và xác thực; đồng bộ kiểm tra giới hạn 1–60 phút mỗi lần cấp phép ở client và server, từ chối yêu cầu ngoài phạm vi. Nhãn Cho phép sử dụng; Mã quản lý. Vùng chạm tối thiểu 48dp, nhãn trợ năng cho +/-.
 - Text bắt buộc theo docs/ui-copy.md; không tự thêm/đổi, chức năng mới đề xuất duyệt trước. Không rút gọn cảnh báo cần thiết.
 
 ## Thứ tự và QA
