@@ -334,3 +334,14 @@ class PartOfSpeechTests(unittest.TestCase):
         self.assertEqual(learning.pos["cross"], "danh từ, động từ")
         with self.assertRaises(ValueError):
             Learning.parse(json.dumps([{"word": "about", "level": "starters", "pos": ["xyz"]}]))
+
+    def test_senses_match_pos_and_flat_meaning(self):
+        root = Path(__file__).resolve().parent.parent / "learning"
+        senses = json.loads((root / "young-sense.json").read_text(encoding="utf8"))
+        pos = json.loads((root / "young-pos.json").read_text(encoding="utf8"))
+        rows = {r["word"]: r for r in json.loads((root / "cambridge.json").read_text(encoding="utf8"))}
+        for word, by_pos in senses.items():
+            self.assertTrue(set(by_pos) <= set(pos[word]), word)
+            self.assertEqual(rows[word]["senses"], by_pos)
+            self.assertLessEqual(len(rows[word]["meaning"]), 120)
+        self.assertEqual(senses["watch"], {"n": "đồng hồ đeo tay", "v": "xem, theo dõi"})

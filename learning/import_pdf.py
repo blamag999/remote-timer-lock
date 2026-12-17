@@ -78,6 +78,9 @@ def catalog(young, preliminary):
         raise ValueError("young-pos.json must cover the same words as young-vi.json")
     for word, codes in pos.items():
         rows[word]["pos"] = codes
+    senses = json.loads((ROOT / "young-sense.json").read_text(encoding="utf8"))
+    for word, by_pos in senses.items():
+        rows[word]["senses"] = by_pos
     icons = json.loads((ROOT / "fluent.json").read_text())
     for word, image in icons.items():
         rows[word].update(image=image, part_of_speech={"correct": "adjective", "down": "adverb",
