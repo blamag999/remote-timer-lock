@@ -173,7 +173,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(device_id, str):
                 raise ValueError("Invalid device")
             if self.path == "/api/study-config":
-                result = self.server.registry.set_learning(device_id, body["units"])
+                result = self.server.registry.set_learning(device_id, body["enabled"])
                 return self.reply(200 if result else 404, result or {})
             if self.path == "/api/device-token":
                 token = self.server.registry.token(device_id)

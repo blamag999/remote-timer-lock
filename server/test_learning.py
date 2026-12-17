@@ -3,10 +3,32 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from devices import DeviceRegistry, KINDS, advance
+from devices import DeviceRegistry, KINDS, Learning, advance
 
 
 class LearningTest(unittest.TestCase):
+    def test_shared_catalog(self):
+        raw = (Path(__file__).parents[1] / "learning/catalog.json").read_bytes()
+        with tempfile.TemporaryDirectory() as folder:
+            learning = Learning(Path(folder) / "vocabulary.json")
+            learning.words = learning.parse(raw)
+            self.assertGreaterEqual(len(learning.words), 100)
+            self.assertEqual(len(set(learning.words.values())), len(learning.words))
+            # Old cached catalogs may still contain a unit field.
+            self.assertEqual(learning.parse('[{"word":"pen","unit":"3-8","image":"🖊️"}]'), {"pen": "🖊️"})
+            with self.assertRaises(ValueError):
+                learning.parse('[{"word":"pen","image":"🖊️"},{"word":"pencil","image":"🖊️"}]')
+            seen = set()
+            for _ in range(20):
+                lesson = learning.lesson({}, 100000)
+                self.assertEqual(len(set(word for word, _ in lesson["answers"])), 10)
+                self.assertEqual({q["kind"] for q in lesson["questions"]}, set(KINDS))
+                self.assertTrue(all(len(set(q["options"])) == len(q["options"])
+                                    for q in lesson["questions"] if "options" in q))
+                self.assertLess(len(json.dumps(lesson["questions"])), 16384)
+                seen.update(word for word, _ in lesson["answers"])
+            self.assertGreater(len(seen), 30)
+
     def test_spaced_review(self):
         progress = {}
         answers = [["pen", "pen"]]
@@ -32,7 +54,7 @@ class LearningTest(unittest.TestCase):
             call = registry.device_request
             call(auth, client, True, {})
             self.assertIn("message", call(auth, client, False, {}, "start")[1])
-            registry.set_learning(key, ["3-8"])
+            registry.set_learning(key, True)
             controller = registry.get(key)
             for run in range(7):
                 with controller.lock:

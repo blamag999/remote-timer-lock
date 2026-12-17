@@ -62,7 +62,7 @@ function chooseDevice(id) {
   showUsage([]);
   for (const id of ["apk-version", "poll-period", "last-contact"]) get(id).textContent = "—";
   get("rename-name").value = devices.find(device => device.id === id)?.name || "";
-  get("study-units").value = devices.find(device => device.id === id)?.study_units?.join(", ") || "";
+  get("study-enabled").checked = Boolean(devices.find(device => device.id === id)?.study_enabled);
   get("study-feedback").textContent = "";
 }
 
@@ -77,7 +77,7 @@ function showDevices(next) {
     picker.value = deviceId;
     get("usage-device").replaceChildren(...Array.from(picker.options, option => option.cloneNode(true)));
     get("rename-name").value = chosen?.name || "";
-    get("study-units").value = chosen?.study_units?.join(", ") || "";
+    get("study-enabled").checked = Boolean(chosen?.study_enabled);
   }
   get("usage-device").value = deviceId;
   const device = devices.find(row => row.id === deviceId);
@@ -447,18 +447,18 @@ get("study-form").addEventListener("submit", async event => {
   event.preventDefault();
   if (!deviceId || busy) return;
   const device = deviceId;
-  const units = get("study-units").value.split(",").map(value => value.trim()).filter(Boolean);
+  const enabled = get("study-enabled").checked;
   const feedback = get("study-feedback");
   busy = true;
   try {
     const response = await fetch("/api/study-config", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({device, units}), signal: AbortSignal.timeout(8000)
+      body: JSON.stringify({device, enabled}), signal: AbortSignal.timeout(8000)
     });
     if (!response.ok) throw new Error();
-    feedback.textContent = "Đã lưu Unit cho máy.";
+    feedback.textContent = "Đã lưu cài đặt học cho máy.";
   } catch {
-    feedback.textContent = "Chưa lưu được. Kiểm tra định dạng lớp-Unit.";
+    feedback.textContent = "Chưa lưu được cài đặt học.";
   } finally {
     busy = false;
     refresh();

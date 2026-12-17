@@ -29,7 +29,6 @@ def digest(token):
 
 KINDS = ("word_image", "image_word", "missing", "recall", "letters", "pairs")
 INTERVALS = (1, 3, 7, 14, 30, 60)
-UNIT = re.compile(r"[3-5]-[1-9][0-9]?")
 
 
 class CatalogRedirect(urllib.request.HTTPRedirectHandler):
@@ -53,12 +52,16 @@ class Learning:
         if not isinstance(data, list) or len(data) > 4000:
             raise ValueError("Invalid vocabulary catalog")
         words = {}
+        images = set()
         for item in data:
-            word, unit, image = (item[k] for k in ("word", "unit", "image"))
-            if (not re.fullmatch("[a-z]{2,24}", word) or not UNIT.fullmatch(unit)
+            word, image = (item[k] for k in ("word", "image"))
+            if (not re.fullmatch("[a-z]{2,24}", word)
                     or not 1 <= len(image) <= 16 or image.isascii() or not image.isprintable()):
                 raise ValueError("Invalid vocabulary entry")
-            words[unit, word] = image
+            if (word in words and words[word] != image) or (image in images and word not in words):
+                raise ValueError("Ambiguous vocabulary illustration")
+            words[word] = image
+            images.add(image)
         return words
 
     def update(self, url):
@@ -77,19 +80,17 @@ class Learning:
         write_atomic(self.cache, json.loads(raw))
         self.words = words
 
-    def lesson(self, units, progress, now):
-        pool = {}
-        for (unit, word), image in self.words.items():
-            if unit in units:
-                pool.setdefault(word, image)
+    def lesson(self, progress, now):
+        pool = self.words
         unique_images = list(dict.fromkeys(pool.values()))
         if len(pool) < 10 or len(unique_images) < 4:
-            raise ValueError("Chọn Unit có ít nhất 10 từ và 4 hình khác nhau")
+            raise ValueError("Kho từ chưa sẵn sàng. TX3 cần ít nhất 10 từ có hình minh họa.")
         day = int((now + 25200) // 86400)
         def priority(word):
             state = progress.get(word)
             return 1 if not state else (0 if state["due"] <= day else 2)
         words = sorted(random.sample(list(pool), len(pool)), key=priority)[:10]
+        random.shuffle(words)
         kinds = list(KINDS) + random.choices(KINDS, k=4)
         random.shuffle(kinds)
         questions, answers = [], []
@@ -309,7 +310,7 @@ class DeviceRegistry:
 
     def list(self):
         with self.lock:
-            return [dict(self.public(entry), study_units=self.controllers[key].learning.get("units", []))
+            return [dict(self.public(entry), study_enabled=self.study_enabled(self.controllers[key].learning))
                     for key, entry in self.entries.items()]
 
     def get(self, key):
@@ -418,20 +419,25 @@ class DeviceRegistry:
                 self.relay.offer_usage(key, body, self.controllers[key], name=name)
             return 200, dict(result, device_name=entry["name"])
 
-    def set_learning(self, key, units):
-        if not isinstance(units, list) or len(units) > 60 or not all(
-                isinstance(unit, str) and UNIT.fullmatch(unit) for unit in units):
-            raise ValueError("Invalid unit list")
+    @staticmethod
+    def study_enabled(state):
+        return state.get("enabled", bool(state.get("units", [])))
+
+    def set_learning(self, key, enabled):
+        if type(enabled) is not bool:
+            raise ValueError("Invalid study setting")
         with self.lock:
             controller = self.controllers.get(key)
             if controller is None:
                 return None
             with controller.lock:
                 controller.check_storage()
-                controller.learning["units"] = sorted(set(units))
-                controller.learning.pop("lesson", None)
+                controller.learning["enabled"] = enabled
+                controller.learning.pop("units", None)
+                if not enabled:
+                    controller.learning.pop("lesson", None)
                 controller.save()
-            return {"units": units}
+            return {"enabled": enabled}
 
     def learning_request(self, controller, action, body):
         with controller.lock:
@@ -441,14 +447,13 @@ class DeviceRegistry:
             state = controller.learning
             progress = state.setdefault("progress", {})
             lesson = state.get("lesson")
-            units = state.get("units", [])
-            if not units:
-                return 200, {"message": "Phụ huynh chưa chọn Unit cho máy này."}
+            if not self.study_enabled(state):
+                return 200, {"message": "Phụ huynh chưa bật học từ vựng cho máy này."}
             used = state.get("minutes", 0) if state.get("day") == day else 0
             if action == "start":
                 if not lesson or "result" in lesson or now - lesson["created"] > 1800:
                     try:
-                        lesson = self.study.lesson(units, progress, now)
+                        lesson = self.study.lesson(progress, now)
                     except ValueError as error:
                         return 200, {"message": str(error)}
                     lesson["sequence"] = controller.sequence
