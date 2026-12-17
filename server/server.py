@@ -118,8 +118,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         paths = {"admin": ("/api/command", "/api/devices", "/api/device-name", "/api/device-token", "/api/device-unpair",
-                           "/api/update-check", "/api/update-install", "/api/webapp", "/api/study-config"),
-                 "device": ("/api/poll", "/api/register", "/api/identify", "/api/study-start", "/api/study-submit")}
+                           "/api/update-check", "/api/update-install", "/api/webapp", "/api/profiles", "/api/study-config"),
+                 "device": ("/api/poll", "/api/register", "/api/identify", "/api/study-wallet", "/api/study-consume", "/api/study-start", "/api/study-submit")}
         if self.path not in paths[self.server.role]:
             return self.reply(404, {"error": "not_found"})
         if self.server.role == "admin":
@@ -129,7 +129,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(403, {"error": "invalid_origin"})
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= (8192 if self.path in ("/api/poll", "/api/study-submit") else 2048) or self.headers.get_content_type() != "application/json":
+            if not 0 < length <= (8388608 if self.path == "/api/profiles" and self.server.role == "admin" else 8192 if self.path in ("/api/poll", "/api/study-submit") else 2048) or self.headers.get_content_type() != "application/json":
                 raise ValueError("Invalid body")
             raw = self.rfile.read(length)
             body = json.loads(raw)
@@ -169,6 +169,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(code, result)
             if self.path == "/api/devices":
                 return self.reply(201, self.server.registry.create(body["name"], body["token"]))
+            if self.path == "/api/profiles":
+                return self.reply(200, self.server.registry.profile_request(body))
             device_id = body["device"]
             if not isinstance(device_id, str):
                 raise ValueError("Invalid device")
@@ -188,7 +190,7 @@ class Handler(BaseHTTPRequestHandler):
             if controller is None:
                 return self.reply(404, {"error": "device_not_found"})
             minutes = body["minutes"]
-            if type(minutes) is not int or not 0 <= minutes <= 1440:
+            if type(minutes) is not int or not 0 <= minutes <= 60:
                 raise ValueError("Invalid minutes")
             issued = controller.issue(minutes)
         except (ValueError, KeyError, TimeoutError):

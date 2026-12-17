@@ -1,3 +1,4 @@
+import copy
 import random
 from urllib.parse import urlsplit
 import hashlib
@@ -374,6 +375,8 @@ def advance(progress, answers, submitted, day):
 
 class DeviceRegistry:
     def __init__(self, previous_state, previous_token=None, clock=None):
+        self.profile_path = previous_state.with_name("learners.json")
+        self.profiles = json.loads(self.profile_path.read_text("utf8")) if self.profile_path.exists() else {}
         self.study = Learning(previous_state.with_name("cambridge-vocabulary.json"))
         self.relay = None
         self.versions = {}
@@ -630,7 +633,7 @@ class DeviceRegistry:
             if registering:
                 return 200, {"paired": True, "name": entry["name"]}
             if study:
-                return self.learning_request(self.controllers[key], study, body)
+                return self.learning_request(key, study, body)
             result = self.controllers[key].poll(body)
             if self.relay:
                 version = (body.get("platform", "android"), body.get("client_version") or body.get("apk_version"))
@@ -643,24 +646,132 @@ class DeviceRegistry:
                     name = None
                 self.relay.offer(key, body, result, name=name)
                 self.relay.offer_usage(key, body, self.controllers[key], name=name)
-            return 200, dict(result, device_name=entry["name"])
+            return 200, dict(result, device_name=entry["name"], **self.wallet(key))
 
     @staticmethod
     def study_enabled(state):
         return state.get("enabled", bool(state.get("units", [])))
 
+    def learner(self, key):
+        return next((i for i, p in self.profiles.items() if key in p["devices"]), None)
+
+    def commit_profile(self, ident, profile):
+        updated = {**self.profiles, ident: profile}
+        write_atomic(self.profile_path, updated)
+        self.profiles = updated
+
+    def day(self):
+        return int(((self.clock or time.time)() + 25200) // 86400)
+
+    def funds(self, ident):
+        profile = self.profiles[ident]
+        day = self.day()
+        earned = profile["earned"] if profile.get("day") == day else 0
+        # Each debit lives in the same atomic snapshot as its device command.
+        spent = sum(t["minutes"] for c in self.controllers.values()
+                    for t in c.learning.get("debits", {}).values()
+                    if t["day"] == day and t["learner_id"] == ident)
+        return dict(used=earned, balance=max(0, earned - spent))
+
+    def wallet(self, key):
+        ident = self.learner(key)
+        if not ident or not self.study_enabled(self.controllers[key].learning):
+            return {}
+        return dict(learner_id=ident, **self.funds(ident))
+
+    def stats(self, profile, words):
+        progress = profile["progress"]
+        rows = [progress[w] for w in words if w in progress]
+        day = self.day()
+        return dict(total=len(words), seen=len(rows), unseen=len(words)-len(rows),
+                    weak=sum(r["level"] <= 0 for r in rows),
+                    learning=sum(0 < r["level"] < 5 for r in rows),
+                    mastered=sum(r["level"] == 5 for r in rows),
+                    due=sum(r["due"] <= day for r in rows))
+
     def study_summary(self, controller):
-        with controller.lock:
-            state = controller.learning
-            progress = state.get("progress", {})
-            banks = {}
-            for name in ("young", "b1"):
-                words = self.study.bank(name)
-                records = progress if name == "young" else state.get("b1_progress", {})
-                banks[name] = dict(total=len(words), seen=sum(word in records for word in words),
-                    mastered=sum(records.get(word, {}).get("level", -1) >= 4 for word in words))
-            return dict(study_enabled=self.study_enabled(state), study_bank=state.get("bank", "young"),
-                        study_progress=banks)
+        state = controller.learning
+        key = next(k for k, c in self.controllers.items() if c is controller)
+        ident = self.learner(key)
+        profile = self.profiles.get(ident, {})
+        banks = {}
+        for bank in ("young", "b1"):
+            words = self.study.bank(bank)
+            if profile:
+                banks[bank] = self.stats(profile, words)
+            else:
+                old = state.get("progress" if bank == "young" else "b1_progress", {})
+                banks[bank] = dict(total=len(words), seen=sum(w in old for w in words),
+                                   mastered=sum(old.get(w, {}).get("level", -1) >= 4 for w in words))
+        return dict(study_enabled=self.study_enabled(state), learner_id=ident,
+                    study_bank=profile.get("bank", state.get("bank", "young")), study_progress=banks)
+
+    @staticmethod
+    def cancel(profile, key=None):
+        lesson = profile.get("lesson")
+        if lesson and (key is None or lesson["device"] == key):
+            profile.setdefault("incomplete", []).append(lesson["id"])
+            del profile["lesson"]
+
+    def profile_request(self, body):
+        with self.lock:
+            action = body["action"]
+            if action == "list":
+                return [dict(id=i, name=p["name"], bank=p["bank"], devices=p["devices"],
+                             **self.funds(i)) for i, p in self.profiles.items()]
+            ident = body.get("learner_id")
+            if action == "create":
+                ident = secrets.token_hex(16)
+                profile = dict(devices=[], bank="young", progress={}, results={}, events=[])
+            else:
+                if not isinstance(ident, str) or ident not in self.profiles:
+                    raise ValueError()
+                profile = copy.deepcopy(self.profiles[ident])
+            if action in ("create", "rename"):
+                name = body["name"]
+                if not isinstance(name, str) or not 1 <= len(name.strip()) <= 32:
+                    raise ValueError()
+                profile["name"] = name.strip()
+            elif action == "stats":
+                groups = {"all": self.study.words, "young": self.study.bank("young"),
+                          "b1": self.study.bank("b1")}
+                for level in set(self.study.levels.values()):
+                    groups.setdefault(level, {w for w, l in self.study.levels.items() if l == level})
+                return {k: self.stats(profile, v) for k, v in groups.items()}
+            elif action in ("assign", "migrate"):
+                key = body["device"]
+                if not isinstance(key, str) or key not in self.controllers:
+                    raise ValueError()
+                c = self.controllers[key]
+                with c.lock:
+                    c.check_storage()
+                    report = c.report or {}
+                    if c.pending or report.get("stage") != "locked" or c.clock()-report["seen"] > 240:
+                        raise ValueError()
+                    if action == "assign":
+                        updated = copy.deepcopy(self.profiles)
+                        for item in updated.values():
+                            if key in item["devices"]:
+                                item["devices"].remove(key)
+                                self.cancel(item, key)
+                        updated[ident]["devices"].append(key)
+                        write_atomic(self.profile_path, updated)
+                        self.profiles = updated
+                        return dict(id=ident)
+                    if key not in profile["devices"] or body.get("confirm") is not True:
+                        raise ValueError()
+                    for field in ("progress", "b1_progress"):
+                        for word, old in c.learning.get(field, {}).items():
+                            row = profile["progress"].get(word)
+                            if not row or old["seen"] > row["seen"]:
+                                profile["progress"][word] = dict(old, level=max(0, old["level"]))
+                            elif old["seen"] == row["seen"]:
+                                row["due"] = min(row["due"], old["due"])
+                    write_atomic(self.profile_path.with_suffix(".bak"), self.profiles)
+            else:
+                return self.transfer(action, ident, profile, body)
+            self.commit_profile(ident, profile)
+            return dict(id=ident)
 
     def set_learning(self, key, enabled, bank="young"):
         if type(enabled) is not bool or bank not in ("young", "b1"):
@@ -671,65 +782,93 @@ class DeviceRegistry:
                 return None
             with controller.lock:
                 controller.check_storage()
-                changed = controller.learning.get("bank", "young") != bank
-                controller.learning["bank"] = bank
-                controller.learning["enabled"] = enabled
-                controller.learning.pop("units", None)
-                if not enabled or changed:
+                ident = self.learner(key)
+                if ident:
+                    profile = copy.deepcopy(self.profiles[ident])
+                    if profile["bank"] != bank:
+                        self.cancel(profile)
+                        profile["bank"] = bank
+                    elif not enabled:
+                        self.cancel(profile, key)
+                    self.commit_profile(ident, profile)
+                if not enabled or controller.learning.get("bank") != bank:
                     controller.learning.pop("lesson", None)
+                controller.learning.update(bank=bank, enabled=enabled)
+                controller.learning.pop("units", None)
                 controller.save()
             return self.study_summary(controller)
 
-    def learning_request(self, controller, action, body):
-        with controller.lock:
-            controller.check_storage()
-            now = controller.clock()
-            day = int((now + 25200) // 86400)
-            state = controller.learning
-            bank = state.get("bank", "young")
-            progress = state.setdefault("b1_progress" if bank == "b1" else "progress", {})
-            lesson = state.get("lesson")
-            if not self.study_enabled(state):
-                return 200, {"message": "Phụ huynh chưa bật học từ vựng cho máy này."}
-            used = state.get("minutes", 0) if state.get("day") == day else 0
+    def consume(self, c, key, ident, body):
+        request = body.get("request_id")
+        amount = body.get("minutes")
+        if (body.get("learner_id") != ident or not isinstance(request, str)
+                or not NONCE.fullmatch(request) or type(amount) is not int
+                or amount not in range(5, 31, 5)):
+            raise ValueError()
+        for other in self.controllers.values():
+            prior = other.learning.get("debits", {}).get(request)
+            if prior:
+                if other is not c or prior["learner_id"] != ident or prior["minutes"] != amount:
+                    raise ValueError()
+                return prior
+        report = c.report or {}
+        if (c.pending or report.get("stage") != "locked" or c.clock()-report["seen"] > 240
+                or amount > self.funds(ident)["balance"]):
+            return dict(message="Không đủ thời gian", **self.wallet(key))
+        receipt = dict(learner_id=ident, device=key, minutes=amount, day=self.day(),
+                       command_id=c.sequence+1, request_id=request)
+        c.learning.setdefault("debits", {})[request] = receipt
+        try:
+            c.issue(amount, reason="vocabulary")
+        except OSError:
+            del c.learning["debits"][request]
+            raise
+        return receipt
+
+    def learning_request(self, key, action, body):
+        c = self.controllers[key]
+        with c.lock:
+            c.check_storage()
+            ident = self.learner(key)
+            if not ident or not self.study_enabled(c.learning):
+                return 200, dict(message="Chưa có dữ liệu")
+            if action == "consume":
+                return 200, self.consume(c, key, ident, body)
+            wallet = self.wallet(key)
+            if action == "wallet":
+                return 200, wallet
+            profile = copy.deepcopy(self.profiles[ident])
+            lesson = profile.get("lesson")
+            now = c.clock()
             if action == "start":
-                if not lesson or "result" in lesson or now - lesson["created"] > 1800:
-                    try:
-                        lesson = self.study.lesson(progress, now, bank)
-                    except ValueError as error:
-                        return 200, {"message": str(error)}
-                    lesson["sequence"] = controller.sequence
-                    state["lesson"] = lesson
-                    controller.save()
-                return 200, dict(id=lesson["id"], questions=lesson["questions"], used=used)
+                if not lesson or lesson["device"] != key or body.get("new") is True:
+                    self.cancel(profile)
+                    lesson = self.study.lesson(profile["progress"], now, profile["bank"])
+                    lesson.update(device=key, sequence=c.sequence)
+                    profile["lesson"] = lesson
+                    self.commit_profile(ident, profile)
+                return 200, dict(id=lesson["id"], questions=lesson["questions"], **wallet)
+            rid = body.get("id")
+            if not isinstance(rid, str):
+                raise ValueError()
+            prior = profile["results"].get(rid)
+            if prior and prior["device"] == key:
+                return 200, prior["result"]
+            if not lesson or rid != lesson["id"] or lesson["device"] != key:
+                return 200, dict(message="Chưa có dữ liệu")
             answers = body.get("answers")
-            if not lesson or body.get("id") != lesson["id"] or now - lesson["created"] > 1800:
-                return 200, {"message": "Bài đã hết hạn. Hãy mở bài mới."}
-            if "result" in lesson:
-                return 200, lesson["result"]
             if not isinstance(answers, list) or len(answers) != 10 or any(
-                    not isinstance(value, str) or len(value) > 64 for value in answers):
+                    not isinstance(value, str) or len(value) > 128 for value in answers):
                 raise ValueError("Invalid answers")
-            score = advance(progress, lesson["answers"], answers, day)
-            if len(progress) > 4000:
-                for word in sorted(progress, key=lambda key: progress[key]["seen"])[:len(progress) - 4000]:
-                    del progress[word]
-            controller.refresh(now)
-            report = controller.report or {}
-            can_grant = (lesson.get("sequence") == controller.sequence and not controller.pending
-                         and report.get("stage") == "locked"
-                         and now - report.get("seen", 0) <= 240)
-            reward = 5 if score >= 8 and used < 30 and can_grant else 0
-            state.update(day=day, minutes=used + reward)
-            result = dict(score=score, reward=reward, used=used + reward,
-                          review=lesson.get("meanings", {}), review_pos=lesson.get("pos", {}))
-            if score >= 8 and not reward and used < 30:
-                result["message"] = "Máy chưa báo đang khóa hoặc đang có lệnh từ phụ huynh."
-            lesson["result"] = result
-            if reward:
-                controller.issue(reward, reason="vocabulary")
-            else:
-                controller.save()
+            day = self.day()
+            score = self.record(profile, lesson, answers, now, day)
+            reward = 5 if score >= 8 and wallet["used"] < 30 else 0
+            profile.update(day=day, earned=wallet["used"]+reward)
+            result = dict(score=score, reward=reward, used=profile["earned"], learner_id=ident,
+                          balance=wallet["balance"]+reward, review=lesson["meanings"], pos=lesson["pos"])
+            profile["results"][rid] = dict(device=key, result=result)
+            del profile["lesson"]
+            self.commit_profile(ident, profile)
             return 200, result
 
     def history(self):
