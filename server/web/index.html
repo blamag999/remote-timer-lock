@@ -15,7 +15,7 @@
       <button type="button" data-page="settings">Cài đặt</button>
     </nav>
     <section data-panel="devices" class="grant" aria-labelledby="devices-title">
-      <h1 id="devices-title">Quản lý thiết bị</h1>
+      <h1 id="devices-title">Thiết bị</h1>
       <form id="add-device" class="compact">
         <label for="new-name">Tên thiết bị</label>
         <input id="new-name" maxlength="32" placeholder="Nhập tên thiết bị" required>
@@ -24,7 +24,7 @@
           <input id="new-token" type="password" maxlength="128" pattern="[A-Za-z0-9._\-]+" placeholder="Nhập token tự đặt" autocomplete="off" required>
           <button type="button" id="toggle-token" aria-pressed="false">Hiện</button>
         </div>
-        <button class="primary">Tạo thiết bị</button>
+        <button class="primary">Thêm thiết bị</button>
       </form>
       <div class="status-slot"><p id="device-feedback" role="status"></p></div>
     </section>
@@ -44,24 +44,49 @@
     </form>
     <div data-panel="devices" id="device-token-controls" class="device-actions keep-space" hidden>
       <button type="button" id="view-token" aria-expanded="false" aria-controls="device-token">Xem token</button>
-      <button type="button" class="danger" id="unpair">Gỡ kết nối</button>
+      <button type="button" class="danger" id="unpair">Hủy ghép nối</button>
     </div>
+    <section data-panel="devices" class="compact">
+      <label for="assignment">Hồ sơ</label>
+      <select id="assignment"></select>
+      <button id="assign">Gán thiết bị</button>
+      <button id="migrate">Nhập dữ liệu</button>
+      <p role="status" id="assigned"></p>
+    </section>
+    <section data-panel="learning" class="compact">
+      <label for="learner">Hồ sơ</label>
+      <select id="learner"></select>
+      <div class="form-row"><input id="learner-name" aria-label="Hồ sơ" maxlength="32">
+        <button id="create">Thêm hồ sơ</button><button id="rename">Đổi tên</button></div>
+      <p id="wallet"></p>
+      <div class="stats"><table><caption>Tiến độ</caption>
+        <thead><tr><th>Bộ từ</th><th>Tổng số từ</th><th>Đã đánh giá</th><th>Chưa đánh giá</th>
+        <th>Chưa thuộc</th><th>Đang củng cố</th><th>Đã thuộc</th><th>Đến hạn ôn</th></tr></thead>
+        <tbody id="stats"></tbody></table></div>
+      <div class="form-row">
+        <select id="format" aria-label="Định dạng"><option>JSON</option><option>CSV</option><option>TSV</option></select>
+        <select id="scope" aria-label="Tiến độ"><option value="all">Toàn bộ</option><option value="mastered">Đã thuộc</option><option value="due">Cần ôn</option></select>
+        <button id="export">Xuất dữ liệu</button>
+      </div>
+      <input type="file" id="file" accept=".json" aria-label="JSON">
+      <button id="import">Nhập dữ liệu</button><p id="profile-status" role="status"></p>
+    </section>
     <details data-panel="learning" id="study-settings" open hidden>
       <summary>Học từ vựng</summary>
       <form id="study-form" class="compact">
-        <label><input id="study-enabled" type="checkbox"> Bật học từ vựng cho máy đang chọn</label>
-        <label for="study-bank">Bộ từ vựng</label>
+        <label><input id="study-enabled" type="checkbox"> Bật</label>
+        <label for="study-bank">Bộ từ</label>
         <select id="study-bank">
-          <option value="young">Bộ 1 · Starters, Movers và Flyers</option>
-          <option value="b1">Bộ 2 · B1 Preliminary</option>
+          <option value="young">Starters – Flyers</option>
+          <option value="b1">B1 Preliminary</option>
         </select>
         <p id="study-progress"></p>
-        <button>Lưu cài đặt</button>
+        <button>Lưu</button>
         <p id="study-feedback" role="status"></p>
       </form>
     </details>
-    <dialog id="unpair-confirm" class="confirm" aria-label="Gỡ kết nối">
-      <p>Gỡ kết nối? Lệnh chờ sẽ bị hủy. Có thể dùng lại token.</p>
+    <dialog id="unpair-confirm" class="confirm" aria-label="Hủy ghép nối">
+      <p>Hủy ghép nối? Lệnh chờ sẽ bị hủy. Có thể dùng lại token.</p>
       <div class="device-actions">
         <button type="button" id="unpair-cancel">Quay lại</button>
         <button type="button" id="unpair-accept" class="danger">Xác nhận gỡ</button>
@@ -89,14 +114,14 @@
       <p id="error" role="alert"></p>
     </div>
     <section data-panel="overview" class="grant" aria-labelledby="grant-title">
-      <h2 id="grant-title">Cấp thời gian</h2>
+      <h2 id="grant-title">Thời gian sử dụng</h2>
       <form id="grant-form">
         <div class="presets" role="group" aria-label="Thời lượng sử dụng">
-          <button type="button" data-grant="30" aria-pressed="false">30 phút</button>
-          <button type="button" data-grant="60" aria-pressed="false">60 phút</button>
-          <input type="number" id="minutes" aria-label="Số phút tùy chỉnh" min="1" max="1440" placeholder="Tùy chỉnh">
+          <button type="button" id="minus" aria-label="−15 phút">−</button>
+          <input type="number" id="minutes" inputmode="numeric" aria-label="Thời gian sử dụng" min="1" max="60" value="30" required>
+          <button type="button" id="plus" aria-label="+15 phút">+</button>
         </div>
-        <button class="primary" id="send" disabled>Bắt đầu</button>
+        <button class="primary" id="send" disabled>Cho phép sử dụng</button>
       </form>
     </section>
     <section data-panel="history" class="history" aria-labelledby="history-title">

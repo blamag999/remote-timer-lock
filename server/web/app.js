@@ -16,7 +16,7 @@ const states = {
   cancelled: "Hủy do khóa", expired: "Hết hạn",
   unpaired: "Hủy do ngắt ghép"
 };
-let selected = "";
+let selected = "custom";
 let busy = false;
 let connected = false;
 let refreshInProgress = false;
@@ -35,7 +35,7 @@ function updateControls() {
   const value = minutesSelected();
   presets.forEach(button => button.setAttribute("aria-pressed", String(selected === button.dataset.grant)));
   custom.classList.toggle("selected", selected === "custom");
-  send.disabled = busy || !connected || !deviceId || !Number.isInteger(value) || value < 1 || value > 1440;
+  send.disabled = busy || !connected || !deviceId || !Number.isInteger(value) || value < 1 || value > 60;
   lock.disabled = busy || !connected || !deviceId;
   picker.disabled = busy || !devices.length;
   get("usage-device").disabled = picker.disabled;
@@ -48,14 +48,15 @@ function updateControls() {
 function chooseDevice(id) {
   if (deviceId === id) return;
   deviceId = id;
+  get("assignment").value = devices.find(d => d.id === id)?.learner_id || "";
   get("diagnostic-device").textContent = id || "—";
   historyLimit = 10;
   showHistory();
   hideToken();
   get("unpair-confirm").close();
   get("pair-feedback").textContent = "";
-  selected = "";
-  custom.value = "";
+  selected = "custom";
+  custom.value = "30";
   get("status").textContent = "Đang kết nối…";
   get("device-state").textContent = "Chưa có trạng thái";
   get("ack").textContent = "";
@@ -500,17 +501,13 @@ get("rename-device").addEventListener("submit", event => {
   if (deviceId) manage("/api/device-name", {device: deviceId, name: get("rename-name").value}, false);
 });
 
-presets.forEach(button => button.addEventListener("click", () => {
-  selected = button.dataset.grant;
-  custom.value = "";
-  updateControls();
-}));
-function selectCustom() {
-  selected = "custom";
-  updateControls();
+for (const [id, step] of [["minus", -15], ["plus", 15]]) {
+  get(id).onclick = () => {
+    custom.value = Math.max(1, Math.min(60, (Number.isInteger(custom.valueAsNumber) ? custom.valueAsNumber : 30) + step));
+    updateControls();
+  };
 }
-custom.addEventListener("focus", selectCustom);
-custom.addEventListener("input", selectCustom);
+custom.addEventListener("input", updateControls);
 get("grant-form").addEventListener("submit", event => {
   event.preventDefault();
   if (!send.disabled) command(minutesSelected());
@@ -614,7 +611,98 @@ setInterval(refreshUpdate, 3000);
     }
     for (const panel of panels) panel.classList.toggle("page-inactive", panel.dataset.panel !== page);
     if (page !== "devices") hideToken();
+    if (page === "devices" || page === "learning") loadProfiles().catch(() => {
+      get(page === "devices" ? "assigned" : "profile-status").textContent = "Mất kết nối";
+    });
   }
   buttons.forEach(button => button.addEventListener("click", () => show(button.dataset.page)));
   show("overview");
 })();
+
+const learner = get("learner"), assignment = get("assignment");
+let profiles = [];
+async function profileRequest(action, fields = {}) {
+  const response = await fetch("/api/profiles", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({action, ...fields}), signal: AbortSignal.timeout(15000)
+  });
+  if (!response.ok) throw Error();
+  return response.json();
+}
+
+async function renderProfile() {
+  const p = profiles.find(row => row.id === learner.value);
+  get("stats").replaceChildren();
+  get("wallet").textContent = p ? [
+    ...devices.filter(d => p.devices.includes(d.id)).map(d => d.name),
+    "Khả dụng " + p.balance + " phút", "Hôm nay " + p.used + "/30 phút"
+  ].join(" · ") : "Chưa có dữ liệu";
+  if (!p) return;
+  const stats = await profileRequest("stats", {learner_id:p.id});
+  if (p.id !== learner.value) return;
+  const labels = {all:"Toàn bộ", young:"Starters – Flyers", b1:"B1 Preliminary",
+    starters:"Starters", movers:"Movers", flyers:"Flyers"};
+  get("stats").replaceChildren();
+  for (const [key, row] of Object.entries(stats)) {
+    const tr = get("stats").insertRow();
+    tr.insertCell().textContent = labels[key] || key;
+    for (const field of ["total","seen","unseen","weak","learning","mastered","due"])
+      tr.insertCell().textContent = row[field];
+  }
+}
+
+async function loadProfiles(preferred) {
+  profiles = await profileRequest("list");
+  const current = profiles.find(p => p.devices.includes(deviceId))?.id;
+  for (const node of [assignment, learner]) {
+    node.replaceChildren(...profiles.map(p => new Option(p.name, p.id)));
+    node.value = (node === learner && preferred) || current || profiles[0]?.id || "";
+  }
+  assignment.add(new Option("Chưa có dữ liệu", ""), 0);
+  assignment.value = current || "";
+  await renderProfile();
+}
+learner.onchange = () => renderProfile().catch(() => get("profile-status").textContent = "Mất kết nối");
+for (const action of ["create","rename","assign","migrate","export","import"]) {
+  const button = get(action);
+  button.onclick = async () => {
+    const deviceAction = ["assign","migrate"].includes(action);
+    const feedback = get(deviceAction ? "assigned" : "profile-status");
+    const learner_id = (deviceAction ? assignment : learner).value;
+    const target = profiles.find(p => p.id === learner_id)?.name;
+    const fields = {learner_id, device:deviceId, name:get("learner-name").value};
+    button.disabled = true;
+    feedback.textContent = "";
+    try {
+      if (action === "export") {
+        const format = get("format").value;
+        const result = await profileRequest(action, {...fields, format, scope:get("scope").value});
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([format === "JSON" ? JSON.stringify(result) : result.text]));
+        link.download = "learning." + format.toLowerCase();
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        return;
+      }
+      if (action === "import") {
+        const file = get("file").files[0];
+        if (!file || file.size > 8380000) throw Error();
+        fields.data = JSON.parse(await file.text());
+        const preview = await profileRequest("preview", fields);
+        if (!confirm("Nhập dữ liệu · " + target + "\nTổng số từ · " + preview.words)) return;
+        fields.confirm = true;
+      }
+      if (action === "migrate") {
+        if (!confirm("Nhập dữ liệu · " + picker.selectedOptions[0].text + " → " + target)) return;
+        fields.confirm = true;
+      }
+      const result = await profileRequest(action, fields);
+      await loadProfiles(result.id || learner_id);
+      feedback.textContent = "Đã lưu";
+    } catch {
+      feedback.textContent = "Không lưu được";
+    } finally {
+      button.disabled = false;
+    }
+  };
+}

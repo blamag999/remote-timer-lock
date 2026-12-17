@@ -149,3 +149,13 @@ body[data-mode="dark"] {color-scheme:dark}
 .shell :focus-visible {outline:3px solid var(--accent);outline-offset:2px}
 .shell {max-width:1100px}
 @media(min-width:900px){.shell .content {grid-template-columns:180px minmax(0,1fr)}.shell .dashboard-nav {grid-column:1;grid-row:1/span 20;flex-direction:column;align-self:start;border-bottom:0;border-right:1px solid var(--line);padding-right:12px}.shell .content > :not(.dashboard-nav){grid-column:2}}
+.shell .content > * {min-width:0}
+.shell .stats {overflow:auto}
+.shell .stats table {width:100%;text-align:right;border-collapse:collapse}
+.shell .stats :is(th,td) {padding:8px;border-bottom:1px solid var(--line);min-width:85px}
+.shell .stats td:first-child {text-align:left}
+.shell #grant-form .presets {display:grid;grid-template-columns: 52px minmax(72px,140px) 52px}
+.shell #minutes {text-align:center;width:100%}
+.shell .form-row {flex-wrap:wrap}
+.shell .compact :is(select,input) {max-width:100%;min-width:0}
+.shell .keep-space[hidden] {display:none!important}
