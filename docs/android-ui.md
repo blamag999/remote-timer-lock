@@ -1,5 +1,7 @@
 # Timer Lock Android · Chuẩn giao diện đã duyệt
 
+Phạm vi triển khai: [improvement-plan.md](improvement-plan.md); chuẩn chung: [unified-ui.md](unified-ui.md).
+
 Áp dụng cho điện thoại và máy tính bảng, gồm cả Learning. Đây là thiết kế đích. Một số luồng như cộng dồn thưởng còn cần triển khai trên TX3 và Android. Mẫu cũ chỉ dùng tham khảo. Khi người dùng duyệt thay đổi, cập nhật đúng mục tại đây.
 
 ## Bố cục và màu
@@ -21,7 +23,7 @@ Thay bảng màu navy/mint cố định bằng ba theme dùng chung cho Timer Lo
 
 Mỗi theme có biến thể sáng và tối (tổng sáu bảng màu). Soft Blue là mặc định khi cài mới; chế độ hiển thị mặc định theo hệ thống. Bảng token tối, chữ phụ, đường viền và màu ngữ nghĩa cần hoàn thiện và kiểm tra tương phản trước nghiệm thu.
 
-- Cài đặt → Hệ thống → Giao diện: Chủ đề (Soft Blue / Indigo / Warm Neutral), Chế độ hiển thị (Sáng / Tối / Theo hệ thống), xem trước bảng màu và nút mẫu.
+- Cài đặt → Giao diện: Chủ đề (Soft Blue / Indigo / Warm Neutral), Chế độ hiển thị (Sáng / Tối / Theo hệ thống), xem trước bảng màu và nút mẫu.
 - Lưu lựa chọn cục bộ theo thiết bị; đổi ngay không cần khởi động lại, không làm gián đoạn bài học, đồng hồ, số dư thưởng hoặc trạng thái khóa.
 - Một ThemeManager (hoặc cơ chế token tập trung tương đương phù hợp kiến trúc hiện hành), không nhân bản màn hình, không thêm thư viện ngoài, không hardcode màu trong từng màn hình.
 - Token ngữ nghĩa riêng cho thành công/đáp án đúng (xanh lá), cảnh báo (cam), lỗi/đáp án sai (đỏ); không dùng màu làm tín hiệu duy nhất. Giữ quy tắc cảnh báo đồng hồ dưới một phút.
@@ -87,15 +89,17 @@ Từ 8/10 cộng 5 phút mỗi lượt hợp lệ. Học tiếp giữ máy khóa
 
 | Nhóm | Mục | Nội dung |
 |---|---|---|
-| Điều khiển | Đồng hồ | Xem trước, Cỡ chữ, Độ hiển thị (thanh trượt), Vị trí |
-| | Khi khóa | Ứng dụng ngoại lệ, Dừng phát media |
-| | Kết nối | Thiết bị, Máy chủ, Token, Tự động tìm, Wi-Fi trực tiếp, Chu kỳ đồng bộ. Để URL thủ công, chu kỳ và cảnh báo liên quan trong phần nâng cao |
-| Bảo mật | Mã phụ huynh | Mã mới, Xác nhận mã, Lưu |
-| | Bảo vệ ứng dụng | Chống gỡ cài đặt, Bật bảo vệ, Chuẩn bị gỡ |
-| | Quyền truy cập | Trợ năng, Hiển thị nổi, Điều khiển media |
-| Hệ thống | Giao diện | Chủ đề, Chế độ hiển thị, Xem trước |
-| | Chẩn đoán | Trạng thái, Kết nối, Lỗi gần nhất, Lần dừng gần nhất |
-| | Cập nhật | Phiên bản, Kiểm tra, Tải xuống, Cài đặt |
+| Điều khiển | Cấp giờ | Thời lượng nhanh, tùy chỉnh, xác nhận |
+| | Đồng hồ | Xem trước, cỡ chữ, độ hiển thị, vị trí |
+| | Khi khóa | Ứng dụng ngoại lệ, dừng phát media |
+| Học tập | Learning | Trạng thái, bộ từ, tiến độ; cấu hình do TX3 quản lý |
+| Giao diện | Chủ đề | Chủ đề, chế độ hiển thị, xem trước |
+| Hệ thống | Kết nối | Thiết bị, máy chủ, token, tự động tìm, Wi-Fi trực tiếp; URL thủ công, chu kỳ và cảnh báo trong nâng cao |
+| | Bảo mật | Mã phụ huynh, chống gỡ cài đặt, bật bảo vệ, chuẩn bị gỡ |
+| | Quyền truy cập | Trợ năng, hiển thị nổi, điều khiển media |
+| | Chẩn đoán | Trạng thái, kết nối, lỗi gần nhất, lần dừng gần nhất |
+| | Cập nhật | Phiên bản, kiểm tra, tải xuống, cài đặt |
+
 
 ## Thông báo
 
@@ -130,4 +134,4 @@ Kiểm tra nhãn, thứ tự nút, lối vào của phụ huynh, trạng thái c
 
 ## Chốt phạm vi thiết kế
 
-Toàn bộ cải tiến UX và yêu cầu bổ sung trên đã được người dùng duyệt ngày 17/12/2026. Khi có khác biệt về phân nhóm Cài đặt, áp dụng bốn nhóm tại mục Cải tiến UX đã duyệt; giữ đầy đủ chức năng và quyền xác thực. Không mở rộng nghiệp vụ Learning, không đổi framework. Chuyển sang triển khai và kiểm thử local, kiểm thử thiết bị thật; ghi nhận kết quả và các sai lệch. Không tự chạy workflow, phát hành hoặc OTA khi chưa có yêu cầu. Đây là baseline thiết kế, chưa phải nghiệm thu mã nguồn.
+Toàn bộ cải tiến UX và yêu cầu bổ sung trên đã được người dùng duyệt ngày 17/12/2026. Bảng Cài đặt đã thống nhất bốn nhóm; giữ đầy đủ chức năng và quyền xác thực. Không mở rộng nghiệp vụ Learning, không đổi framework. Chuyển sang triển khai và kiểm thử local, kiểm thử thiết bị thật; ghi nhận kết quả và các sai lệch. Không tự chạy workflow, phát hành hoặc OTA khi chưa có yêu cầu. Đây là baseline thiết kế, chưa phải nghiệm thu mã nguồn.

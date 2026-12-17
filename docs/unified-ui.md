@@ -2,6 +2,8 @@
 
 Baseline thiết kế đa nền tảng, 17/12/2026. Android giữ chuẩn đã duyệt tại [android-ui.md](android-ui.md). Windows, Server Web và Design System chung đã được người dùng duyệt ngày 17/12/2026; chốt phạm vi thiết kế, sẵn sàng triển khai, chưa nghiệm thu mã nguồn. Khi khác biệt, giữ nghiệp vụ và bảo mật hiện hành; không thay thế chuẩn Android đã duyệt.
 
+Phạm vi triển khai và các thành phần đóng băng: [improvement-plan.md](improvement-plan.md).
+
 ## Nhận diện chung
 - Minimal EdTech (Android), Minimal Desktop (Windows), Minimal Dashboard (Web). Chung token, biểu tượng, nhãn trạng thái và thứ bậc thao tác; bố cục theo nền tảng.
 - Ba theme Soft Blue (mặc định), Indigo, Warm Neutral; Sáng/Tối/Theo hệ thống. Dùng bảng màu sáng tại android-ui.md làm nguồn chuẩn. Hoàn thiện sáu bảng token (nền, thẻ, chữ chính/phụ, accent, on-accent, lựa chọn, viền, focus, success, warning, danger) và kiểm tra WCAG AA trước nghiệm thu; không tự chọn bảng tối khác nhau giữa nền tảng.

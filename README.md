@@ -148,6 +148,6 @@ gradle -p android :app:assembleDebug
 dotnet build windows/TimerLock.Windows.csproj
 ```
 
-Trên Windows có thể dùng `android/build-offline.ps1`. Xem mẫu giao diện [Android](docs/android-mockup.html), [web](docs/web-mockup.html) và [Windows](docs/windows-mockup.html).
+Trên Windows có thể dùng `android/build-offline.ps1`. Thiết kế đích đã duyệt: [phạm vi cải tiến](docs/improvement-plan.md), [Design System đa nền tảng](docs/unified-ui.md), [Android và Learning](docs/android-ui.md). Đây là chuẩn triển khai, không phải mô tả tính năng đã phát hành. Mockup HTML cũ không còn là nguồn chuẩn.
 
 </details>

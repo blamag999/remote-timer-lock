@@ -1,6 +1,6 @@
 # Kho từ vựng dùng chung
 
-[Chuẩn giao diện Android đã duyệt](../docs/android-ui.md) quy định bố cục, câu chữ và luồng tích lũy thưởng cần triển khai.
+[Chuẩn giao diện Android đã duyệt](../docs/android-ui.md) quy định bố cục, câu chữ và luồng tích lũy thưởng cần triển khai. Phạm vi: [improvement-plan.md](../docs/improvement-plan.md).
 
 Trong dashboard, chọn thiết bị, mở **Học từ vựng**, bật và lưu. Khi máy khóa, chọn **Học từ vựng** để mở bài.
 
@@ -27,11 +27,11 @@ Dùng hình minh họa sinh động, đúng nghĩa, tránh emoji và đáp án m
 
 **Ôn tập** ưu tiên từ đến hạn rồi đến từ mới. Lịch hiện tại là 1, 3, 7, 14, 30 và 60 ngày. Sai thì đưa về ôn sớm. Đúng nhiều lần trong cùng ngày không tăng nhiều bậc. Từ nhớ tốt vẫn xuất hiện lại.
 
-**Thưởng** từ 8/10 trở lên được 5 phút, tối đa 30 phút mỗi máy mỗi ngày UTC+7, dùng chung hạn mức giữa hai bộ. TX3 chỉ thưởng một lần cho mỗi lượt khi có trạng thái khóa gần đây và không có lệnh phụ huynh mới hoặc đang chờ. Gửi lại kết quả không được cộng thêm giờ.
+**Thưởng** từ 8/10 trở lên được 5 phút, tối đa 30 phút mỗi máy mỗi ngày UTC+7, dùng chung hạn mức giữa hai bộ. TX3 chỉ thưởng một lần cho mỗi lượt khi có trạng thái khóa gần đây và không có lệnh phụ huynh mới hoặc đang chờ. Gửi lại kết quả không được cộng thêm giờ. Thiết kế đích: TX3 lưu số dư chưa dùng riêng với tổng thưởng trong ngày; chỉ Bắt đầu mới tiêu thụ toàn bộ số dư, chống tiêu thụ trùng; lượt không đạt không mất số dư. Giữ ưu tiên lệnh phụ huynh.
 
 ## Hiện trạng và thứ tự làm tiếp
 
-Đã có luồng Android và TX3, chọn bộ, thống kê riêng, ôn tập và thưởng trong mã nguồn. Chưa phát hành Learning. Số từ dưới đây là kết quả lọc tự động, chưa đối chiếu thủ công toàn bộ.
+Đã có luồng Android và TX3, chọn bộ, thống kê riêng, ôn tập và thưởng cấp lượt trực tiếp trong mã nguồn. Tích lũy số dư theo thiết kế đích chưa triển khai. Chưa phát hành Learning. Số từ dưới đây là kết quả lọc tự động, chưa đối chiếu thủ công toàn bộ.
 
 1. Rà soát các mục PDF xuống dòng, biến thể Anh–Mỹ và từ bị lọc. Dùng ba sách tranh để đối chiếu chủ đề. Giữ Cambridge làm nguồn danh mục, không quay lại kho mẫu.
 2. Mở rộng ảnh có giấy phép cho từ cụ thể, ưu tiên các chủ đề ít ảnh. Xem lại nghĩa đa nghĩa theo ngữ cảnh Cambridge. B1 còn thiếu nghĩa cho các từ riêng.

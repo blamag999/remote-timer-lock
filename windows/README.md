@@ -1,5 +1,7 @@
 # Timer Lock · Windows Lite
 
+Thiết kế đích đã duyệt: [Unified Design System](../docs/unified-ui.md) và [phạm vi cải tiến](../docs/improvement-plan.md). Hướng dẫn bên dưới mô tả bản hiện hành, không xác nhận UI mới đã triển khai.
+
 Client WinForms x64 dùng .NET Desktop Runtime 8 cài riêng và lõi đồng hồ chung với Android. Tắt màn hình hoặc khóa phiên Windows sẽ tạm dừng lượt. Khi quay lại, đồng hồ tiếp tục với thời lượng còn lại.
 
 ### Chuẩn bị một lần cho mỗi PC

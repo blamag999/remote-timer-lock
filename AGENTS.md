@@ -21,6 +21,7 @@
 - Viết ngắn gọn; khi thêm/đổi vị trí tệp chính, cập nhật lại mục **Bản đồ mã nguồn**.
 
 ## Bản đồ mã nguồn (tránh dò file)
+- Phạm vi cải tiến đã chốt: `docs/improvement-plan.md`. Đọc trước khi triển khai; không mở rộng phạm vi hoặc sửa lõi đang hoạt động nếu không có bằng chứng lỗi hay yêu cầu thưởng bắt buộc.
 - Trước khi sửa UI Android, Windows hoặc Server Web, đọc `docs/unified-ui.md` để đồng nhất Design System. Android tiếp tục tuân theo chuẩn chi tiết đã duyệt; phần Windows/Web và Design System chung đã được duyệt, dùng làm baseline triển khai.
 - Trước khi sửa giao diện hoặc câu chữ Android, kể cả Learning, đọc và tuân theo `docs/android-ui.md`. Dùng chuẩn này thay cho mockup cũ. Khi người dùng duyệt thay đổi, cập nhật cùng tài liệu.
 - Trước khi sửa Learning, đọc `learning/README.md` để nắm định hướng và phần còn thiếu. `learning/import_pdf.py` tạo `learning/cambridge.json` từ hai PDF Cambridge.
