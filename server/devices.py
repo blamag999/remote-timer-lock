@@ -1,3 +1,5 @@
+import random
+from urllib.parse import urlsplit
 import hashlib
 import hmac
 import http.client
@@ -25,8 +27,127 @@ def digest(token):
     return hashlib.sha256(token.encode("ascii")).hexdigest()
 
 
+KINDS = ("word_image", "image_word", "missing", "recall", "letters", "pairs")
+INTERVALS = (1, 3, 7, 14, 30, 60)
+UNIT = re.compile(r"[3-5]-[1-9][0-9]?")
+
+
+class CatalogRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, request, fp, code, msg, headers, newurl):
+        raise ValueError("Catalog redirects are disabled")
+
+
+class Learning:
+    def __init__(self, cache):
+        self.cache = cache
+        self.words = {}
+        if cache.exists():
+            try:
+                self.words = self.parse(cache.read_bytes())
+            except (OSError, ValueError, TypeError, KeyError):
+                logging.warning("Vocabulary cache could not be read")
+
+    @staticmethod
+    def parse(raw):
+        data = json.loads(raw)
+        if not isinstance(data, list) or len(data) > 4000:
+            raise ValueError("Invalid vocabulary catalog")
+        words = {}
+        for item in data:
+            word, unit, image = (item[k] for k in ("word", "unit", "image"))
+            if (not re.fullmatch("[a-z]{2,24}", word) or not UNIT.fullmatch(unit)
+                    or not 1 <= len(image) <= 16 or image.isascii() or not image.isprintable()):
+                raise ValueError("Invalid vocabulary entry")
+            words[unit, word] = image
+        return words
+
+    def update(self, url):
+        if not url:
+            return
+        parsed = urlsplit(url)
+        if parsed.scheme != "https" or parsed.hostname != "raw.githubusercontent.com" or parsed.port:
+            raise ValueError("Use HTTPS raw.githubusercontent.com catalog")
+        # The administrator configures this trusted source in config.json.
+        opener = urllib.request.build_opener(CatalogRedirect())
+        with opener.open(url, timeout=8) as response:
+            raw = response.read(524289)
+        if len(raw) > 524288:
+            raise ValueError("Vocabulary catalog too large")
+        words = self.parse(raw)
+        write_atomic(self.cache, json.loads(raw))
+        self.words = words
+
+    def lesson(self, units, progress, now):
+        pool = {}
+        for (unit, word), image in self.words.items():
+            if unit in units:
+                pool.setdefault(word, image)
+        unique_images = list(dict.fromkeys(pool.values()))
+        if len(pool) < 10 or len(unique_images) < 4:
+            raise ValueError("Chọn Unit có ít nhất 10 từ và 4 hình khác nhau")
+        day = int((now + 25200) // 86400)
+        def priority(word):
+            state = progress.get(word)
+            return 1 if not state else (0 if state["due"] <= day else 2)
+        words = sorted(random.sample(list(pool), len(pool)), key=priority)[:10]
+        kinds = list(KINDS) + random.choices(KINDS, k=4)
+        random.shuffle(kinds)
+        questions, answers = [], []
+        for word, kind in zip(words, kinds):
+            image = pool[word]
+            question = dict(kind=kind, image=image)
+            answer = word
+            if kind == "word_image":
+                question = dict(kind=kind, word=word, options=random.sample(
+                    [image] + random.sample([i for i in unique_images if i != image], 3), 4))
+                answer = image
+            elif kind == "image_word":
+                question["options"] = random.sample([word] + random.sample(
+                    [w for w in pool if pool[w] != image], 3), 4)
+            elif kind == "missing":
+                pos = random.randrange(len(word))
+                question["word"] = word[:pos] + "_" + word[pos + 1:]
+                answer = word[pos]
+            elif kind == "recall":
+                question["word"] = word
+            elif kind == "letters":
+                question["word"] = "".join(random.sample(list(word), len(word)))
+            else:
+                others = []
+                used = {image}
+                for candidate in random.sample(list(pool), len(pool)):
+                    if pool[candidate] not in used:
+                        used.add(pool[candidate])
+                        others.append(candidate)
+                        if len(others) == 2:
+                            break
+                pairs = [word] + others
+                images = [pool[w] for w in pairs]
+                random.shuffle(images)
+                question = dict(kind=kind, words=pairs, options=images)
+                answer = "|".join(pool[w] for w in pairs)
+            questions.append(question)
+            answers.append([word, answer])
+        return dict(id=secrets.token_hex(16), questions=questions, answers=answers, created=now)
+
+
+def advance(progress, answers, submitted, day):
+    score = 0
+    for (word, expected), value in zip(answers, submitted):
+        correct = value.strip().lower() == expected
+        score += correct
+        old = progress.get(word, {})
+        if not correct:
+            progress[word] = dict(level=-1, due=day, seen=day)
+        elif old.get("level", -1) < 0 or (old.get("seen") != day and old["due"] <= day):
+            stage = min(old.get("level", -1) + 1, len(INTERVALS) - 1)
+            progress[word] = dict(level=stage, due=day + INTERVALS[stage], seen=day)
+    return score
+
+
 class DeviceRegistry:
     def __init__(self, previous_state, previous_token=None, clock=None):
+        self.study = Learning(previous_state.with_name("vocabulary.json"))
         self.relay = None
         self.versions = {}
         self.webapp_path = previous_state.with_name("webapp.json")
@@ -188,7 +309,8 @@ class DeviceRegistry:
 
     def list(self):
         with self.lock:
-            return [self.public(entry) for entry in self.entries.values()]
+            return [dict(self.public(entry), study_units=self.controllers[key].learning.get("units", []))
+                    for key, entry in self.entries.items()]
 
     def get(self, key):
         with self.lock:
@@ -258,7 +380,7 @@ class DeviceRegistry:
                 return token, ticket
         return None
 
-    def device_request(self, authorization, client, registering, body):
+    def device_request(self, authorization, client, registering, body, study=None):
         kind, _, token = authorization.partition(" ")
         if kind != "Bearer" or not TOKEN.fullmatch(token):
             return 401, None
@@ -280,6 +402,8 @@ class DeviceRegistry:
                 self.entries[key] = updated
             if registering:
                 return 200, {"paired": True, "name": entry["name"]}
+            if study:
+                return self.learning_request(self.controllers[key], study, body)
             result = self.controllers[key].poll(body)
             if self.relay:
                 version = (body.get("platform", "android"), body.get("client_version") or body.get("apk_version"))
@@ -293,6 +417,72 @@ class DeviceRegistry:
                 self.relay.offer(key, body, result, name=name)
                 self.relay.offer_usage(key, body, self.controllers[key], name=name)
             return 200, dict(result, device_name=entry["name"])
+
+    def set_learning(self, key, units):
+        if not isinstance(units, list) or len(units) > 60 or not all(
+                isinstance(unit, str) and UNIT.fullmatch(unit) for unit in units):
+            raise ValueError("Invalid unit list")
+        with self.lock:
+            controller = self.controllers.get(key)
+            if controller is None:
+                return None
+            with controller.lock:
+                controller.check_storage()
+                controller.learning["units"] = sorted(set(units))
+                controller.learning.pop("lesson", None)
+                controller.save()
+            return {"units": units}
+
+    def learning_request(self, controller, action, body):
+        with controller.lock:
+            controller.check_storage()
+            now = controller.clock()
+            day = int((now + 25200) // 86400)
+            state = controller.learning
+            progress = state.setdefault("progress", {})
+            lesson = state.get("lesson")
+            units = state.get("units", [])
+            if not units:
+                return 200, {"message": "Phụ huynh chưa chọn Unit cho máy này."}
+            used = state.get("minutes", 0) if state.get("day") == day else 0
+            if action == "start":
+                if not lesson or "result" in lesson or now - lesson["created"] > 1800:
+                    try:
+                        lesson = self.study.lesson(units, progress, now)
+                    except ValueError as error:
+                        return 200, {"message": str(error)}
+                    lesson["sequence"] = controller.sequence
+                    state["lesson"] = lesson
+                    controller.save()
+                return 200, dict(id=lesson["id"], questions=lesson["questions"], used=used)
+            answers = body.get("answers")
+            if not lesson or body.get("id") != lesson["id"] or now - lesson["created"] > 1800:
+                return 200, {"message": "Bài đã hết hạn. Hãy mở bài mới."}
+            if "result" in lesson:
+                return 200, lesson["result"]
+            if not isinstance(answers, list) or len(answers) != 10 or any(
+                    not isinstance(value, str) or len(value) > 64 for value in answers):
+                raise ValueError("Invalid answers")
+            score = advance(progress, lesson["answers"], answers, day)
+            if len(progress) > 4000:
+                for word in sorted(progress, key=lambda key: progress[key]["seen"])[:len(progress) - 4000]:
+                    del progress[word]
+            controller.refresh(now)
+            report = controller.report or {}
+            can_grant = (lesson.get("sequence") == controller.sequence and not controller.pending
+                         and report.get("stage") == "locked"
+                         and now - report.get("seen", 0) <= 240)
+            reward = 5 if score >= 8 and used < 30 and can_grant else 0
+            state.update(day=day, minutes=used + reward)
+            result = dict(score=score, reward=reward, used=used + reward)
+            if score >= 8 and not reward and used < 30:
+                result["message"] = "Máy chưa báo đang khóa hoặc đang có lệnh từ phụ huynh."
+            lesson["result"] = result
+            if reward:
+                controller.issue(reward, reason="vocabulary")
+            else:
+                controller.save()
+            return 200, result
 
     def history(self):
         with self.lock:

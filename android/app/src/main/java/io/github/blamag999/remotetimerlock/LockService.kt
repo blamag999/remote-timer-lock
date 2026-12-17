@@ -350,7 +350,7 @@ class LockService : AccessibilityService() {
         handler.postAtTime(pollCycle, whenUptime)
     }
 
-    private fun requestPoll() {
+    internal fun requestPoll() {
         if (active !== this || endpoint == null || !isConfigured()) return
         if (inFlight) {
             reportAgain = true
@@ -625,6 +625,13 @@ class LockService : AccessibilityService() {
         panel.addView(actionButton(if (offered > 0) "Bắt đầu" else "Mở khóa", true) {
             if (timer.offered > 0) startUsage() else openParent(ParentActivity.GRANT)
         }, LinearLayout.LayoutParams(buttonWidth, buttonHeight).apply { topMargin = dp(16) })
+        if (offered == 0 && endpoint != null) {
+            panel.addView(actionButton("Học từ vựng") { openParent(ParentActivity.STUDY) },
+                LinearLayout.LayoutParams(-2, -2).apply {
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    topMargin = dp(6)
+                })
+        }
         panel.addView(actionButton("Cài đặt") { openParent(ParentActivity.SETTINGS) },
             LinearLayout.LayoutParams(buttonWidth, buttonHeight).apply { topMargin = dp(6) })
         val scroll = ScrollView(this).apply {

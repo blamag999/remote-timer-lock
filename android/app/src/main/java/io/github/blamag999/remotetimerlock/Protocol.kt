@@ -151,7 +151,7 @@ private fun Context.post(endpoint: Endpoint, path: String, body: JSONObject, dir
         val status = connection.responseCode
         val stream = if (status == 200) connection.inputStream else connection.errorStream
         val data = stream?.bufferedReader(Charsets.UTF_8)?.use {
-            val buffer = CharArray(2049)
+            val buffer = CharArray(if (path == "/api/study-start") 16385 else 2049)
             var size = 0
             while (size < buffer.size) {
                 check(!Thread.currentThread().isInterrupted && SystemClock.elapsedRealtime() < deadline)
@@ -182,3 +182,10 @@ internal fun Context.pollSeconds(): Int =
 
 internal fun Context.apkVersion(): String =
     packageManager.getPackageInfo(packageName, 0).versionName.orEmpty().ifEmpty { "unknown" }
+
+internal fun Context.studyRequest(action: String, body: JSONObject): JSONObject {
+    val prefs = preferences()
+    val endpoint = Endpoint.parse(prefs.getString("url", "").orEmpty(), prefs.getString("token", "").orEmpty())
+    return request(endpoint, "/api/study-$action", body.put("client", clientId()),
+        prefs.getString("direct_wifi_url", null) == endpoint.url)
+}

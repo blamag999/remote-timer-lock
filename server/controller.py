@@ -37,7 +37,7 @@ class Controller:
     def __init__(self, path, clock=time.time):
         self.path = path
         self.clock = clock
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()
         saved = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"sequence": 0}
         self.sequence = saved["sequence"]
         if type(self.sequence) is not int or not 0 <= self.sequence < 2**63 - 1:
@@ -47,6 +47,7 @@ class Controller:
             self.pending = {"id": self.sequence, "minutes": 0, "created": self.clock()}
         self.history = saved.get("history", [])
         self.last_state = saved.get("last_state", "none")
+        self.learning = saved.get("learning", {})
         self.report = None
         self.usage = saved.get("usage", {})
         self.sample_sequence = saved.get("sample_sequence", 0)
@@ -60,7 +61,7 @@ class Controller:
     def save(self):
         try:
             write_atomic(self.path, dict(sequence=self.sequence, pending=self.pending, history=self.history,
-                                          last_state=self.last_state, usage=self.usage,
+                                          last_state=self.last_state, usage=self.usage, learning=self.learning,
                                           sample_sequence=self.sample_sequence, last_sample=self.last_sample))
         except OSError:
             self.storage_failed = True
@@ -87,7 +88,7 @@ class Controller:
     def history_entry(self, command_id):
         return next((entry for entry in self.history if entry["id"] == command_id), None)
 
-    def issue(self, minutes):
+    def issue(self, minutes, reason=None):
         with self.lock:
             self.check_storage()
             now = self.clock()
@@ -99,6 +100,8 @@ class Controller:
             self.sequence += 1
             self.pending = dict(id=self.sequence, minutes=minutes, created=now)
             self.history.insert(0, dict(self.pending, state="pending"))
+            if reason:
+                self.history[0]["reason"] = reason
             self.last_state = "pending"
             self.save()
             return self.sequence

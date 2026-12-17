@@ -62,6 +62,8 @@ function chooseDevice(id) {
   showUsage([]);
   for (const id of ["apk-version", "poll-period", "last-contact"]) get(id).textContent = "—";
   get("rename-name").value = devices.find(device => device.id === id)?.name || "";
+  get("study-units").value = devices.find(device => device.id === id)?.study_units?.join(", ") || "";
+  get("study-feedback").textContent = "";
 }
 
 function showDevices(next) {
@@ -75,12 +77,14 @@ function showDevices(next) {
     picker.value = deviceId;
     get("usage-device").replaceChildren(...Array.from(picker.options, option => option.cloneNode(true)));
     get("rename-name").value = chosen?.name || "";
+    get("study-units").value = chosen?.study_units?.join(", ") || "";
   }
   get("usage-device").value = deviceId;
   const device = devices.find(row => row.id === deviceId);
   get("device-name").textContent = device?.name || "";
   get("device-name").title = device?.name || "";
   const indicator = get("pair-state");
+  get("study-settings").hidden = !device;
   indicator.hidden = !device;
   indicator.classList.toggle("unpaired", !device?.paired);
   const label = device?.paired ? "Token đã dùng" : "Token chưa dùng";
@@ -96,7 +100,8 @@ function showHistory() {
   for (const entry of entries.slice(0, historyLimit)) {
     const row = body.insertRow();
     for (const value of [format.format(entry.created * 1000), entry.name,
-      entry.minutes ? "Cho phép " + entry.minutes + " phút" : "Khóa ngay", states[entry.state]]) {
+      entry.reason === "vocabulary" ? "Thưởng học từ vựng · " + entry.minutes + " phút" :
+        entry.minutes ? "Cho phép " + entry.minutes + " phút" : "Khóa ngay", states[entry.state]]) {
       const text = document.createElement("span");
       text.textContent = value;
       row.insertCell().append(text);
@@ -437,6 +442,27 @@ get("unpair-accept").addEventListener("click", async () => {
 get("usage-device").addEventListener("change", event => {
   picker.value = event.target.value;
   picker.dispatchEvent(new Event("change"));
+});
+get("study-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!deviceId || busy) return;
+  const device = deviceId;
+  const units = get("study-units").value.split(",").map(value => value.trim()).filter(Boolean);
+  const feedback = get("study-feedback");
+  busy = true;
+  try {
+    const response = await fetch("/api/study-config", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({device, units}), signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) throw new Error();
+    feedback.textContent = "Đã lưu Unit cho máy.";
+  } catch {
+    feedback.textContent = "Chưa lưu được. Kiểm tra định dạng lớp-Unit.";
+  } finally {
+    busy = false;
+    refresh();
+  }
 });
 picker.addEventListener("change", () => {
   revision++;

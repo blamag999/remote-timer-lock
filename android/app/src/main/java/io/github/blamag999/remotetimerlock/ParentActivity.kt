@@ -224,10 +224,185 @@ class ParentActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         window.statusBarColor = surface
         window.navigationBarColor = surface
-        destination = intent.getStringExtra(DESTINATION).takeIf { it == GRANT } ?: SETTINGS
+        destination = intent.getStringExtra(DESTINATION).takeIf { it == GRANT || it == STUDY } ?: SETTINGS
+        if (destination == STUDY) {
+            showStudy()
+            return
+        }
         if (!intent.hasExtra(DESTINATION) && (LockService.active?.countdownMillis() ?: 0L) > 0L)
             showClock()
         else authenticate()
+    }
+
+    private val studyAnswers = org.json.JSONArray()
+    private var studyLesson: org.json.JSONObject? = null
+    private val studyHandler = android.os.Handler(android.os.Looper.getMainLooper())
+
+    private fun studyCall(action: String, payload: org.json.JSONObject, done: (org.json.JSONObject) -> Unit) {
+        render("Học từ vựng", 400)
+        label("Đang liên lạc với TX3…")
+        button("Quay lại") { finish() }
+        worker.execute {
+            val result = runCatching { studyRequest(action, payload) }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                result.onSuccess(done).onFailure {
+                    render("Học từ vựng", 400)
+                    label("Chưa liên lạc được với TX3. Kiểm tra Wi-Fi và thử lại.")
+                    button("Thử lại", true) { studyCall(action, payload, done) }
+                    button("Quay lại") { finish() }
+                }
+            }
+        }
+    }
+
+    private fun showStudy() {
+        studyCall("start", org.json.JSONObject()) { result ->
+            if (result.has("questions")) {
+                studyLesson = result
+                showStudyQuestion()
+            } else {
+                render("Học từ vựng", 400)
+                label(result.optString("message"))
+                button("Quay lại") { finish() }
+            }
+        }
+    }
+
+    private fun finishStudy() {
+        val payload = org.json.JSONObject().put("id", requireNotNull(studyLesson).getString("id"))
+            .put("answers", studyAnswers)
+        studyCall("submit", payload) { result ->
+            render("Kết quả", 400)
+            if (result.has("score")) {
+                label("Đúng ${result.getInt("score")}/10 câu", 24f, true)
+                val reward = result.getInt("reward")
+                label("Đã nhận ${result.getInt("used")}/30 phút hôm nay")
+                if (reward > 0) {
+                    label("Bạn nhận được $reward phút. Bấm Bắt đầu khi máy nhận lượt.")
+                    LockService.active?.requestPoll()
+                } else if (result.getInt("used") >= 30) {
+                    label("Đã đạt hạn mức hôm nay.")
+                }
+            }
+            if (result.has("message")) label(result.getString("message"))
+            button("Về màn hình khóa", true) { finish() }
+        }
+    }
+
+    private fun showStudyQuestion() {
+        val lesson = requireNotNull(studyLesson)
+        val index = studyAnswers.length()
+        if (index >= 10) {
+            finishStudy()
+            return
+        }
+        val question = lesson.getJSONArray("questions").getJSONObject(index)
+        val kind = question.getString("kind")
+        render("Học từ vựng", 400)
+        label("Câu ${index + 1}/10", 16f, true)
+        val image = question.optString("image")
+        var answered = false
+        fun submit(value: String) {
+            if (answered) return
+            answered = true
+            studyAnswers.put(value)
+            showStudyQuestion()
+        }
+        fun options(values: org.json.JSONArray, choose: (Int, String) -> Unit) {
+            for (i in 0 until values.length()) {
+                val value = values.getString(i)
+                button(value) { choose(i, value) }
+            }
+        }
+        fun input(letterCount: Int) {
+            val field = textInput(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS).apply {
+                filters = arrayOf(InputFilter.LengthFilter(letterCount))
+            }
+            layout.addView(field)
+            button("Xác nhận", true) {
+                if (field.text.isNotBlank()) {
+                    hideKeyboard(field)
+                    submit(field.text.toString())
+                }
+            }
+        }
+        when (kind) {
+            "word_image", "image_word" -> {
+                label(if (kind == "word_image") "Chọn hình đúng" else "Chọn từ đúng")
+                label(question.optString(if (kind == "word_image") "word" else "image"), 34f, true).gravity = Gravity.CENTER
+                options(question.getJSONArray("options")) { _, value -> submit(value) }
+            }
+            "missing" -> {
+                label("Điền chữ còn thiếu")
+                label("$image  ${question.getString("word")}", 32f, true).gravity = Gravity.CENTER
+                input(1)
+            }
+            "recall" -> {
+                label("Nhìn và ghi nhớ từ")
+                label(image, 38f).gravity = Gravity.CENTER
+                val word = label(question.getString("word"), 26f, true)
+                val page = layout
+                studyHandler.postDelayed({
+                    if (!isFinishing && !isDestroyed && layout === page && !answered) {
+                        word.text = "Gõ lại từ vừa xem"
+                        input(24)
+                    }
+                }, 3500L)
+            }
+            "letters" -> {
+                label("Xếp các chữ thành từ")
+                label(image, 38f).gravity = Gravity.CENTER
+                val output = label("", 22f, true)
+                val letters = question.getString("word")
+                val controls = mutableListOf<android.widget.Button>()
+                val value = StringBuilder()
+                for (batch in letters.chunked(6)) {
+                    val row = LinearLayout(this).apply { gravity = Gravity.CENTER }
+                    layout.addView(row)
+                    for (letter in batch) {
+                        lateinit var tile: android.widget.Button
+                        tile = actionButton(letter.toString()) {
+                            tile.isEnabled = false
+                            output.text = value.append(letter).toString()
+                        }
+                        tile.minWidth = dp(40)
+                        row.addView(tile, LinearLayout.LayoutParams(0, -2, 1f))
+                        controls.add(tile)
+                    }
+                }
+                button("Xóa lựa chọn") {
+                    value.clear()
+                    output.text = ""
+                    controls.forEach { it.isEnabled = true }
+                }
+                button("Xác nhận", true) { if (value.length == letters.length) submit(value.toString()) }
+            }
+            "pairs" -> {
+                label("Lật thẻ rồi ghép từng từ với hình")
+                val words = question.getJSONArray("words")
+                val images = question.getJSONArray("options")
+                val matched = mutableListOf<String>()
+                val used = mutableSetOf<Int>()
+                val target = label(words.getString(0), 22f, true)
+                repeat(images.length()) { i ->
+                    lateinit var card: android.widget.Button
+                    card = actionButton("?") {
+                        if (card.text == "?") {
+                            card.text = images.getString(i)
+                        } else if (used.add(i)) {
+                            matched.add(images.getString(i))
+                            card.isEnabled = false
+                            if (matched.size == words.length()) submit(matched.joinToString("|"))
+                            else target.text = words.getString(matched.size)
+                        }
+                    }
+                    layout.addView(card, LinearLayout.LayoutParams(dp(74), -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
+                }
+            }
+        }
+        button("Bỏ qua câu") { submit("") }
+        button("Về màn hình khóa") { finish() }
     }
 
     override fun onResume() {
@@ -1222,6 +1397,7 @@ class ParentActivity : Activity() {
         internal const val DESTINATION = "destination"
         internal const val SETTINGS = "settings"
         internal const val GRANT = "grant"
+        internal const val STUDY = "study"
         private const val PASSWORD = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         private var retryAt = 0L
     }

@@ -5,3 +5,5 @@
 - Chưa chạy trên Lenovo hoặc WARP thật. Cần thử mở khóa chậm, trở về cùng ứng dụng, tắt bật WARP giữa lượt và đối chiếu Lần cuối trên TX3. Chưa đo pin hay thử chính sách chặn LAN.
 
 - Android 2.3.1: biên dịch Kotlin và tài nguyên SDK 34, kiểm thử TimerState, Endpoint và PollPacing đạt. Chưa kiểm tra bố cục trên thiết bị thật.
+
+- Học từ vựng: 27 kiểm thử server đạt, gồm sáu dạng câu, ôn ngắt quãng, giới hạn thưởng, gửi lại, lưu qua khởi động lại và ưu tiên lệnh khóa. Kotlin và tài nguyên SDK 34 biên dịch đạt. Chưa thử trên TX3 hoặc Android thật.

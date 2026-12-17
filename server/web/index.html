@@ -39,6 +39,16 @@
       <button type="button" id="view-token" aria-expanded="false" aria-controls="device-token">Xem token</button>
       <button type="button" class="danger" id="unpair">Gỡ kết nối</button>
     </div>
+    <details id="study-settings" hidden>
+      <summary>Học từ vựng</summary>
+      <form id="study-form" class="compact">
+        <label for="study-units">Lớp và Unit của máy đang chọn</label>
+        <input id="study-units" maxlength="360" placeholder="3-8, 3-9">
+        <p>Nhập lớp-Unit, phân cách bằng dấu phẩy. Để trống để tắt. Bộ mẫu hiện có 3-8.</p>
+        <button>Lưu chủ đề</button>
+        <p id="study-feedback" role="status"></p>
+      </form>
+    </details>
     <dialog id="unpair-confirm" class="confirm" aria-label="Gỡ kết nối">
       <p>Gỡ kết nối? Lệnh chờ sẽ bị hủy. Có thể dùng lại token.</p>
       <div class="device-actions">

@@ -118,8 +118,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         paths = {"admin": ("/api/command", "/api/devices", "/api/device-name", "/api/device-token", "/api/device-unpair",
-                           "/api/update-check", "/api/update-install", "/api/webapp"),
-                 "device": ("/api/poll", "/api/register", "/api/identify")}
+                           "/api/update-check", "/api/update-install", "/api/webapp", "/api/study-config"),
+                 "device": ("/api/poll", "/api/register", "/api/identify", "/api/study-start", "/api/study-submit")}
         if self.path not in paths[self.server.role]:
             return self.reply(404, {"error": "not_found"})
         if self.server.role == "admin":
@@ -129,7 +129,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(403, {"error": "invalid_origin"})
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= (8192 if self.path == "/api/poll" else 2048) or self.headers.get_content_type() != "application/json":
+            if not 0 < length <= (8192 if self.path in ("/api/poll", "/api/study-submit") else 2048) or self.headers.get_content_type() != "application/json":
                 raise ValueError("Invalid body")
             raw = self.rfile.read(length)
             body = json.loads(raw)
@@ -147,7 +147,8 @@ class Handler(BaseHTTPRequestHandler):
                         return self.reply(401, {})
                     auth = "Bearer " + self.signed[0]
                 status, result = self.server.registry.device_request(
-                    auth, body.get("client"), self.path == "/api/register", body)
+                    auth, body.get("client"), self.path == "/api/register", body,
+                    self.path[11:] if self.path.startswith("/api/study-") else None)
                 if status == 401:
                     return self.reply(status, {"error": "unauthorized"})
                 if status == 409:
@@ -171,6 +172,9 @@ class Handler(BaseHTTPRequestHandler):
             device_id = body["device"]
             if not isinstance(device_id, str):
                 raise ValueError("Invalid device")
+            if self.path == "/api/study-config":
+                result = self.server.registry.set_learning(device_id, body["units"])
+                return self.reply(200 if result else 404, result or {})
             if self.path == "/api/device-token":
                 token = self.server.registry.token(device_id)
                 return self.reply(200, {"token": token}) if token else self.reply(404, {"error": "device_not_found"})
@@ -272,7 +276,20 @@ def main():
     device_bind = validate_device_bind(config.get("device_bind", "127.0.0.1"))
     registry = DeviceRegistry(args.state, config.get("device_token"))
     registry.load_webapp(config)
+    vocabulary_url = config.get("vocabulary_url",
+        "https://raw.githubusercontent.com/blamag999/remote-timer-lock/main/learning/catalog.json")
+    if vocabulary_url:
+        def sync_vocabulary():
+            while not stop.is_set():
+                try:
+                    registry.study.update(vocabulary_url)
+                except (OSError, ValueError, TypeError, KeyError) as error:
+                    print("Vocabulary refresh failed:", type(error).__name__, flush=True)
+                stop.wait(21600)
+
     stop = threading.Event()
+    if vocabulary_url:
+        threading.Thread(target=sync_vocabulary, daemon=True).start()
     with ThreadingHTTPServer(("127.0.0.1", admin_port), Handler) as server:
         server.role = "admin"
         server.registry = registry
