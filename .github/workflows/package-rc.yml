@@ -1,11 +1,20 @@
 name: '01 - TEST: Build + OTA Server & Android (RC)'
 on:
   workflow_dispatch:
+    inputs:
+      component:
+        description: Component to build and publish
+        type: choice
+        default: server
+        options:
+          - server
+          - android
+          - all
 permissions:
   contents: write
 jobs:
   android:
-    if: github.ref == 'refs/heads/rc'
+    if: github.ref == 'refs/heads/rc' && (inputs.component == 'android' || inputs.component == 'all')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: release-signing
@@ -62,11 +71,11 @@ jobs:
           (cd delivery && sha256sum *.tar.gz SOURCE-COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: rtl-server-2.3.90-rc1
+          name: rtl-server-2.3.91-rc2
           path: delivery/
           if-no-files-found: error
       - name: Publish server RC OTA
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create server-v2.3.90 delivery/timer-lock-dashboard-v2.3.90.tar.gz delivery/timer-lock-dashboard-bootstrap-v2.3.90.tar.gz delivery/rtl-server.json delivery/rtl-server.json.sig delivery/release-public.pem --target "$GITHUB_SHA" --latest=false --title "Server 2.3.90 (RC1)" --notes "Bản thử nghiệm RC1. Sao lưu toàn bộ trạng thái trước khi cập nhật thủ công."
+          gh release create server-v2.3.91 delivery/timer-lock-dashboard-v2.3.91.tar.gz delivery/timer-lock-dashboard-bootstrap-v2.3.91.tar.gz delivery/rtl-server.json delivery/rtl-server.json.sig delivery/release-public.pem --target "$GITHUB_SHA" --latest=false --title "Server 2.3.91 (RC2)" --notes "Bản thử nghiệm RC2. Sao lưu toàn bộ trạng thái trước khi cập nhật thủ công."
