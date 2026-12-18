@@ -18,3 +18,17 @@ Findings:
 Tests: none executed; source inspection only. No runtime benchmark, Cloudflare deployment, CI, application changes or release. No claim of full API parity.
 
 Next: inspect controller.py issue/poll/expiry and persistence, Android Protocol/LockService/PollPacing, Windows project/runtime and timer loop; enumerate learning transactions and admin routes. Produce compatibility matrix and ADR, then isolated local prototype and fault-injection tests. Record each session here.
+
+## 2026-12-18 — Session 02
+
+Status: PARTIAL_PROTOCOL_AUDIT. Prior checkpoint 14c36f3901340ccff04de3f7ff400a4d4932ac14.
+
+Inspected server/controller.py (a79a98877d7605a07a7a15b287c00ef9b6632b27), windows/TimerLock.Windows.csproj (0dda4a850a944b53483dc9fd1982540c4cf58a29).
+
+- Controller persists sequence, pending, history and usage with atomic file replacement. A new command replaces/cancels pending command; positive grants expire after 30 minutes, lock (0 minutes) does not expire in refresh. Preserve these semantics; do not implement FIFO replay or additive grants. Potential edge: history retention 30 days may remove pending lock history; test before porting.
+- Poll returns nonce, optional usage_ack and command {id, minutes, valid_ms for positive grant}. Pending clears on matching applied ID; report carries source/stage/outcome/paused. Existing online calculation uses 2*poll_seconds+10; 5-minute checkpoints require separate cloud presence logic. Do not change LAN semantics.
+- Windows project actually targets net8.0-windows, framework-dependent, version 2.3.0. Do not assume .NET 4.8 migration completed.
+- Provisional first prototype: authenticated WSS invalidation notification only; client immediately performs existing HTTP poll, applies via existing engine and sends immediate follow-up poll ACK. Durable Object notification is a hint, not authoritative command; D1 pending state committed before notify. Reconnect always polls, duplicate hints coalesced, periodic fallback catches missed hints. Compare full WSS payload later using same tests. This minimizes protocol changes. No production architecture freeze.
+- Android exact paths attempted returned 404; need repository tree discovery before Android audit. No Android findings inferred.
+
+Tests: source inspection only; no executable tests or benchmarks. No app changes, CI, deploy, OTA or merge. Next: resolve Android paths, audit client application and persistence, implement isolated notification-first prototype and test lost notification/ACK, supersession, expiry and reconnect. Measure against full WSS and polling.
