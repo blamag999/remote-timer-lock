@@ -629,7 +629,7 @@ class LockService : AccessibilityService() {
         })
         val contentWidth = dp((layoutWidth * .86f).toInt().coerceAtMost(560))
         val buttonWidth = dp((layoutWidth * .55f).toInt().coerceIn(140, 280))
-        val buttonHeight = dp((resources.configuration.screenHeightDp * .07f).toInt().coerceIn(48, 62))
+
         val offered = timer.offered
         val study = offered == 0 && endpoint != null && studyBalance >= 0
         val headline = when {
@@ -641,6 +641,7 @@ class LockService : AccessibilityService() {
         panel.addView(textLabel(headline, (layoutWidth * .065f).coerceIn(26f, 42f), true).apply {
             gravity = Gravity.CENTER
         }, LinearLayout.LayoutParams(contentWidth, -2))
+        val actions = StudyGrid(this, gap = 8, fixedColumns = 1)
         if (study) {
             if (studyBalance > 0) {
                 val controls = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -669,16 +670,16 @@ class LockService : AccessibilityService() {
                 }
                 panel.addView(feedback)
             }
-            panel.addView(actionButton(if (studyBalance > 0) "Thử thách tiếp" else "Thử thách từ vựng", studyBalance == 0) {
+            actions.addView(studyButton(if (studyBalance > 0) "Thử thách tiếp" else "Thử thách từ vựng", studyBalance == 0) {
                 openParent(ParentActivity.STUDY)
-            }, LinearLayout.LayoutParams(buttonWidth, -2))
+            })
             panel.addView(textLabel("Hôm nay · $studyEarned/30 phút"))
         }
-        panel.addView(actionButton(if (offered > 0) "Bắt đầu" else "Mở khóa", !study) {
+        actions.addView(studyButton(if (offered > 0) "Bắt đầu" else "Mở khóa", !study) {
             if (timer.offered > 0) startUsage() else openParent(ParentActivity.GRANT)
-        }, LinearLayout.LayoutParams(buttonWidth, buttonHeight).apply { topMargin = dp(16) })
-        panel.addView(actionButton("Cài đặt") { openParent(ParentActivity.SETTINGS) },
-            LinearLayout.LayoutParams(buttonWidth, buttonHeight).apply { topMargin = dp(6) })
+        })
+        actions.addView(studyButton("Cài đặt") { openParent(ParentActivity.SETTINGS) })
+        panel.addView(actions, LinearLayout.LayoutParams(buttonWidth, -2).apply { topMargin = dp(16) })
         val scroll = ScrollView(this).apply {
             isFillViewport = true
             isClickable = true

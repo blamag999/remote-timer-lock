@@ -157,3 +157,63 @@ internal fun Context.rewardStepper(host: android.widget.LinearLayout, maximum: I
     host.addView(actionButton("Bắt đầu", true) { start(minutes) },
         android.widget.LinearLayout.LayoutParams(-1, -2))
 }
+
+// Measure against the actual parent width, including split screen and window insets.
+internal class StudyGrid(
+    context: Context,
+    private val tiles: Boolean = false,
+    gap: Int = if (tiles) 6 else 12,
+    private val minimum: Int = 48,
+    private val fixedColumns: Int = 2
+) : android.view.ViewGroup(context) {
+    private var columns = 2
+    private var cellWidth = 0
+    private var cellHeight = 0
+    private val spacing = context.dp(gap)
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        val tile = context.dp(48)
+        columns = if (tiles) ((width + spacing) / (tile + spacing)).coerceAtLeast(1) else fixedColumns
+        cellWidth = if (tiles) tile else ((width - (columns - 1) * spacing) / columns).coerceAtLeast(0)
+        val exact = MeasureSpec.makeMeasureSpec(cellWidth, MeasureSpec.EXACTLY)
+        cellHeight = context.dp(minimum)
+        if (!tiles) for (i in 0 until childCount) {
+            val child = getChildAt(i)
+            child.measure(exact, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+            cellHeight = maxOf(cellHeight, child.measuredHeight)
+        }
+        for (i in 0 until childCount) {
+            getChildAt(i).measure(exact, MeasureSpec.makeMeasureSpec(cellHeight, MeasureSpec.EXACTLY))
+        }
+        val rows = (childCount + columns - 1) / columns
+        setMeasuredDimension(width, resolveSize((rows * (cellHeight + spacing) - spacing).coerceAtLeast(0), heightMeasureSpec))
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        for (i in 0 until childCount) {
+            val column = i % columns
+            val count = minOf(columns, childCount - i + column)
+            val start = (width - count * cellWidth - (count - 1) * spacing) / 2
+            val x = start + column * (cellWidth + spacing)
+            val y = (i / columns) * (cellHeight + spacing)
+            getChildAt(i).layout(x, y, x + cellWidth, y + cellHeight)
+        }
+    }
+}
+
+internal fun Context.studyButton(value: String, primary: Boolean = false, tile: Boolean = false, action: () -> Unit) =
+    actionButton(value, primary, action).apply {
+        minWidth = 0
+        minHeight = dp(48)
+        textSize = if (tile) 21f else 16f
+        gravity = android.view.Gravity.CENTER
+        setSingleLine(false)
+        setTypeface(typeface, Typeface.BOLD)
+        if (tile) setPadding(0, 0, 0, 0) else setPadding(dp(10), dp(10), dp(10), dp(10))
+        backgroundTintList = null
+        background = rounded(if (primary) accent else cardSurface, 14).apply {
+            if (!primary) setStroke(dp(1), palette[4])
+        }
+        if (tile) setAutoSizeTextTypeUniformWithConfiguration(12, 21, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+    }
