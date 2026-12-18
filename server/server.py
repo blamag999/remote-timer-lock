@@ -168,7 +168,7 @@ class Handler(BaseHTTPRequestHandler):
                 code, result = updates.submit("check" if self.path == "/api/update-check" else "install")
                 return self.reply(code, result)
             if self.path == "/api/devices":
-                return self.reply(201, self.server.registry.create(body["name"], body["token"]))
+                return self.reply(201, self.server.registry.create(body["name"], body.get("token", "")))
             if self.path == "/api/profiles":
                 return self.reply(200, self.server.registry.profile_request(body))
             device_id = body["device"]

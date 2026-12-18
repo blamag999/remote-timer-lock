@@ -53,3 +53,8 @@ R05–R10, L01–L12 và nhãn EDU-06 đã duyệt; không hỏi lại các quy�
 
 ## Mandatory Web UI standard
 Read and follow `docs/web-ui-standard.md` before any Web UI change. Owner-approved Preview V5 is the visual baseline; its approval does not authorize release. The standard takes precedence over older Web layout guidance.
+
+## RC & versioning
+- Baseline tính năng mới là `rc`, không lấy `main` thay thế. RC1 lịch sử Server/Android 2.3.90 đã phát hành, không sửa tag/release.
+- RCn dùng 2.3.9n (n=1–9), kể từ RC2; RC2=2.3.92, RC3=2.3.93, bản chính thức 2.4.0 sau nghiệm thu. Server/VERSION, Android versionName và manifest cùng phiên bản; versionCode Android tăng đơn điệu.
+- Workflow RC tự đọc/kiểm tra phiên bản nguồn qua `scripts/rc-version.sh`, suy ra tag, tên gói, số RC. Không ghi cứng phiên bản trong workflow. Chỉ dispatch khi người dùng duyệt sau kiểm thử local; không đổi Latest, không merge/stable/Windows. OTA hiện hành chỉ nhận release immutable không phải prerelease, vì vậy RC dùng cùng cách phát hành RC1 (Latest=false); chỉ kiểm tra cập nhật thủ công trên máy thử.

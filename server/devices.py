@@ -17,7 +17,7 @@ import re
 import secrets
 import threading
 
-from controller import Controller, NONCE, write_atomic
+from controller import Controller, NONCE, ONLINE_SECONDS, write_atomic
 
 TOKEN = re.compile(r"[A-Za-z0-9._-]{1,128}")
 DEVICE_ID = re.compile(r"[a-f0-9]{24}")
@@ -513,6 +513,8 @@ class DeviceRegistry:
         return name
 
     def create(self, name, token):
+        if token == "":
+            token = secrets.token_urlsafe(24)
         self.validate_token(token)
         value = digest(token)
         with self.lock:
@@ -627,8 +629,19 @@ class DeviceRegistry:
 
     def list(self):
         with self.lock:
-            return [dict(self.public(entry), **self.study_summary(self.controllers[key]))
-                    for key, entry in self.entries.items()]
+            rows = []
+            for key, entry in self.entries.items():
+                controller = self.controllers[key]
+                with controller.lock:
+                    report = controller.report or {}
+                    interval = report.get("poll_seconds")
+                    last_seen = report.get("seen")
+                    online = last_seen is not None and controller.clock() - last_seen < (
+                        2 * interval + 10 if interval else ONLINE_SECONDS)
+                    rows.append(dict(self.public(entry), **self.study_summary(controller),
+                                     online=online, last_seen=last_seen,
+                                     platform=report.get("platform")))
+            return rows
 
     def get(self, key):
         with self.lock:
@@ -849,6 +862,7 @@ class DeviceRegistry:
             action = body["action"]
             if action == "list":
                 return [dict(id=i, name=p["name"], bank=p["bank"], devices=p["devices"],
+                             mastered=self.stats(p, self.study.banks.get(p["bank"], {}))["mastered"],
                              **self.funds(i)) for i, p in self.profiles.items()]
             ident = body.get("learner_id")
             if action == "create":
@@ -1169,7 +1183,8 @@ class DeviceRegistry:
                 word, expected = lesson["answers"][index]
                 return 200, dict(word=word, value=draft[index], meaning=lesson["meanings"].get(word, ""),
                                  pos=lesson["pos"].get(word, ""),
-                                 correct=draft[index].strip().casefold() == expected.casefold())
+                                 correct=draft[index].strip().casefold() == expected.casefold(),
+                                 expected=expected)
             answers = body.get("answers")
             if lesson.get("interactive") and lesson["draft"] != answers:
                 raise ValueError()
@@ -1181,6 +1196,12 @@ class DeviceRegistry:
             profile.update(day=day, earned=wallet["used"]+reward)
             result = dict(score=score, reward=reward, used=profile["earned"], learner_id=ident,
                           balance=wallet["balance"]+reward, review=lesson["meanings"], pos=lesson["pos"])
+            if lesson.get("interactive"):
+                result["review_items"] = [
+                    dict(word=word, meaning=lesson["meanings"].get(word, ""),
+                         correct=value.strip().casefold() == expected.casefold(),
+                         unknown=not value.strip())
+                    for value, (word, expected) in zip(answers, lesson["answers"])]
             profile["results"][rid] = dict(device=key, result=result)
             del profile["lesson"]
             self.commit_profile(ident, profile)

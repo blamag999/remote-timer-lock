@@ -24,6 +24,8 @@ private val palettes = listOf(
 ).map { row -> row.split(" ").map { Color.parseColor(it) } }
 private var palette = palettes[0]
 internal val surface get() = palette[0]
+internal val cardSurface get() = palette[1]
+internal val onAccent get() = palette[6]
 internal val ink get() = palette[2]
 internal val muted get() = palette[3]
 internal val accent get() = palette[5]

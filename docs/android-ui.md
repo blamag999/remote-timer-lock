@@ -137,3 +137,6 @@ Kiểm tra nhãn, thứ tự nút, lối vào của phụ huynh, trạng thái c
 ## Chốt phạm vi thiết kế
 
 Toàn bộ cải tiến UX và yêu cầu bổ sung trên đã được người dùng duyệt ngày 17/12/2026. Bảng Cài đặt đã thống nhất bốn nhóm; giữ đầy đủ chức năng và quyền xác thực. Không mở rộng nghiệp vụ Learning, không đổi framework. Chuyển sang triển khai và kiểm thử local, kiểm thử thiết bị thật; ghi nhận kết quả và các sai lệch. Không tự chạy workflow, phát hành hoặc OTA khi chưa có yêu cầu. Đây là baseline thiết kế, chưa phải nghiệm thu mã nguồn.
+
+## Baseline Android Preview V6 — 18/12/2026
+Thay thế quy tắc bố cục/feedback cũ: Thử thách từ vựng / Thử thách tiếp; đáp án lựa chọn gửi ngay, điền chữ/xếp chữ/ghép cặp cần xác nhận; tự chuyển sau 1,5 giây đúng, 2 giây sai/chưa biết. Màn kết quả độc lập, một thẻ điểm/thưởng/số đúng-sai-chưa biết, danh sách 10 từ 2 cột khi đủ rộng và 1 cột trên điện thoại; nút cuối căn giữa. Không thêm tổng quan, thời gian, phần trăm, nút ôn câu sai. Cài đặt hai trang Giao diện (chủ đề, chế độ icon, đồng hồ xem trước, vị trí 2×2, cỡ chữ/độ mờ stepper, mã quản lý) và Hệ thống (kết nối, điều khiển, quyền và chẩn đoán, cập nhật). Không đưa Học tập vào Cài đặt. Giữ nghiệp vụ và quyền hiện hành. Dùng UI Copy đã duyệt; không thêm nhãn.

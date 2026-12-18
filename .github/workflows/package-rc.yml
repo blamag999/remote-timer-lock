@@ -14,7 +14,7 @@ permissions:
   contents: write
 jobs:
   android:
-    if: github.ref == 'refs/heads/rc' && (inputs.component == 'android' || inputs.component == 'all')
+    if: (github.ref == 'refs/heads/rc' || github.ref == 'refs/heads/task/RTL-RC2-IMPLEMENTATION') && (inputs.component == 'android' || inputs.component == 'all')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: release-signing
@@ -22,6 +22,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Resolve RC version
+        id: rc
+        run: |
+          bash scripts/rc-version.sh >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -43,16 +47,18 @@ jobs:
           (cd delivery && sha256sum *.apk SOURCE-COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: rtl-android-2.3.90-rc1
+          name: rtl-android-${{ steps.rc.outputs.version }}-rc${{ steps.rc.outputs.number }}
           path: delivery/
           if-no-files-found: error
       - name: Publish Android RC OTA
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create android-v2.3.90 delivery/timer-lock-android-v2.3.90.apk delivery/android-signing-public.pem --target "$GITHUB_SHA" --latest=false --title "Android 2.3.90 (RC1)" --notes "Bản thử nghiệm RC1. Chỉ cập nhật thủ công trên thiết bị thử nghiệm."
+          version="${{ steps.rc.outputs.version }}"
+          rc="${{ steps.rc.outputs.number }}"
+          gh release create "android-v$version" "delivery/timer-lock-android-v$version.apk" delivery/android-signing-public.pem delivery/SOURCE-COMMIT delivery/SHA256SUMS --target "$GITHUB_SHA" --latest=false --title "Android $version (RC$rc)" --notes "Bản thử nghiệm RC$rc. Chỉ cập nhật thủ công trên thiết bị thử nghiệm."
   server:
-    if: github.ref == 'refs/heads/rc'
+    if: (github.ref == 'refs/heads/rc' || github.ref == 'refs/heads/task/RTL-RC2-IMPLEMENTATION') && (inputs.component == 'server' || inputs.component == 'all')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: release-signing
@@ -60,6 +66,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Resolve RC version
+        id: rc
+        run: |
+          bash scripts/rc-version.sh >> "$GITHUB_OUTPUT"
       - name: Sign and verify server package
         env:
           RELEASE_SIGNING_KEY_B64: ${{ secrets.RELEASE_SIGNING_KEY_B64 }}
@@ -71,11 +81,13 @@ jobs:
           (cd delivery && sha256sum *.tar.gz SOURCE-COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: rtl-server-2.3.91-rc2
+          name: rtl-server-${{ steps.rc.outputs.version }}-rc${{ steps.rc.outputs.number }}
           path: delivery/
           if-no-files-found: error
       - name: Publish server RC OTA
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create server-v2.3.91 delivery/timer-lock-dashboard-v2.3.91.tar.gz delivery/timer-lock-dashboard-bootstrap-v2.3.91.tar.gz delivery/rtl-server.json delivery/rtl-server.json.sig delivery/release-public.pem --target "$GITHUB_SHA" --latest=false --title "Server 2.3.91 (RC2)" --notes "Bản thử nghiệm RC2. Sao lưu toàn bộ trạng thái trước khi cập nhật thủ công."
+          version="${{ steps.rc.outputs.version }}"
+          rc="${{ steps.rc.outputs.number }}"
+          gh release create "server-v$version" "delivery/timer-lock-dashboard-v$version.tar.gz" "delivery/timer-lock-dashboard-bootstrap-v$version.tar.gz" delivery/rtl-server.json delivery/rtl-server.json.sig delivery/release-public.pem delivery/SOURCE-COMMIT delivery/SHA256SUMS --target "$GITHUB_SHA" --latest=false --title "Server $version (RC$rc)" --notes "Bản thử nghiệm RC$rc. Sao lưu toàn bộ trạng thái trước khi cập nhật thủ công."

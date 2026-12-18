@@ -669,7 +669,7 @@ class LockService : AccessibilityService() {
                 }
                 panel.addView(feedback)
             }
-            panel.addView(actionButton(if (studyBalance > 0) "Học tiếp" else "Học từ vựng", studyBalance == 0) {
+            panel.addView(actionButton(if (studyBalance > 0) "Thử thách tiếp" else "Thử thách từ vựng", studyBalance == 0) {
                 openParent(ParentActivity.STUDY)
             }, LinearLayout.LayoutParams(buttonWidth, -2))
             panel.addView(textLabel("Hôm nay · $studyEarned/30 phút"))

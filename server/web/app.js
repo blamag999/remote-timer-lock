@@ -56,6 +56,7 @@ function chooseDevice(id) {
   custom.value = "30";
   get("status").textContent = "Đang kết nối…";
   get("device-state").textContent = "Chưa có dữ liệu";
+  get("countdown").textContent = "—:—";
   get("ack").textContent = "";
   showUsage([]);
   for (const id of ["apk-version", "poll-period", "last-contact"]) get(id).textContent = "—";
@@ -101,7 +102,8 @@ function showDevices(next) {
   get("usage-device").value = deviceId;
   const device = devices.find(row => row.id === deviceId);
   get("device-name").textContent = device?.name || "";
-  get("device-name").title = device?.name || "";
+  updateConnectionName(get("device-name"), device);
+  renderDeviceRows();
   const indicator = get("pair-state");
   if (!device) {
     get("study-settings").hidden = true;
@@ -190,13 +192,17 @@ function showStatus(status) {
     : status.online ? "Trực tuyến" : status.check_connection ? "Cần kiểm tra kết nối"
     : status.last_seen != null ? "Mất kết nối" : "Chưa có dữ liệu";
   get("status").classList.toggle("offline", !status.online);
-  let state = "Đã khóa";
+  let state = "Đã khóa", seconds = 0;
   if (!status.online) state = "Chưa có dữ liệu";
-  else if (status.stage === "waiting") state = status.offered + " phút · Sẵn sàng";
+  else if (status.stage === "waiting") { state = "Sẵn sàng"; seconds = status.offered * 60; }
   else if (status.stage === "running" && status.remaining > 0) {
-    state = Math.floor(status.remaining / 60) + ":" + String(status.remaining % 60).padStart(2, "0") + " còn lại";
-    if (status.paused) state += " · Tạm dừng";
+    state = status.paused ? "Tạm dừng" : "Đang sử dụng";
+    seconds = status.remaining;
   }
+  get("countdown").textContent = status.online
+    ? String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0")
+    : "—:—";
+  updateConnectionName(get("device-name"), {...status, name:devices.find(d => d.id === deviceId)?.name || ""});
   get("device-state").textContent = state;
   get("device-state").title = state;
   get("device-detail").textContent = [platform, status.apk_version, get("status").textContent, state].filter(Boolean).join(" · ");
@@ -262,7 +268,7 @@ function showWebapp(info) {
 
 async function configureWebapp(action) {
   if (webappBusy) return;
-  if (action === "disable" && !confirm("Ngừng chuyển tiếp và xóa URL đã lưu trên dashboard?")) return;
+  if (action === "disable" && !await confirmAction("Ngừng chuyển tiếp và xóa URL đã lưu trên dashboard?")) return;
   const manual = action === "sync" || action === "history";
   const url = action === "save" ? webappUrl.value.trim() : "";
   webappBusy = true;
@@ -339,6 +345,7 @@ async function refresh() {
     get("status").textContent = "Mất kết nối";
     get("status").classList.add("offline");
     get("device-state").textContent = "Chưa có dữ liệu";
+  get("countdown").textContent = "—:—";
   } finally {
     refreshInProgress = false;
     updateControls();
@@ -602,12 +609,17 @@ setInterval(refreshUpdate, 3000);
   function apply() {
     document.body.dataset.theme = theme.value;
     document.body.dataset.mode = mode.value;
+    document.querySelectorAll("[data-mode-value]").forEach(button =>
+      button.setAttribute("aria-pressed", String(button.dataset.modeValue === mode.value)));
     try { localStorage.setItem("rtl.theme", theme.value); localStorage.setItem("rtl.mode", mode.value); } catch {}
   }
   theme.value = read("rtl.theme", themes, "blue");
   mode.value = read("rtl.mode", modes, "system");
   theme.addEventListener("change", apply);
   mode.addEventListener("change", apply);
+  document.querySelectorAll("[data-mode-value]").forEach(button => button.onclick = () => {
+    mode.value = button.dataset.modeValue; apply();
+  });
   apply();
   const buttons = [...document.querySelectorAll("[data-page]")];
   const panels = [...document.querySelectorAll("[data-panel]")];
@@ -618,7 +630,8 @@ setInterval(refreshUpdate, 3000);
     }
     for (const panel of panels) panel.classList.toggle("page-inactive", panel.dataset.panel !== page);
     if (page !== "devices") hideToken();
-    document.querySelector(".command-header").hidden = page === "settings" || page === "history" || page === "learning";
+    get("page-title").textContent = buttons.find(button => button.dataset.page === page).textContent;
+    document.querySelector(".command-header").hidden = page !== "overview";
     if (page === "devices" || page === "learning") loadProfiles().catch(() => {
       get(page === "devices" ? "assigned" : "profile-status").textContent = "Mất kết nối";
     });
@@ -646,6 +659,9 @@ async function renderProfile() {
   get("wallet").textContent = p ? [
     "Khả dụng " + p.balance + " phút", "Hôm nay " + p.used + "/30 phút"
   ].join(" · ") : "Chưa có dữ liệu";
+  const source = get("migration-device"), previousSource = source.value;
+  source.replaceChildren(...devices.filter(d => d.platform !== "windows").map(d => new Option(d.name, d.id)));
+  if ([...source.options].some(o => o.value === previousSource)) source.value = previousSource;
   get("profile-devices").textContent = p?.devices.map(id => devices.find(d => d.id === id)?.name || id).join(" · ") || "Chưa có thiết bị";
   get("profile-bank").disabled = get("save-bank").disabled = !p;
   get("profile-bank").value = p?.bank || "young";
@@ -677,6 +693,8 @@ async function loadProfiles(preferred) {
   }
   if (request !== profileRevision) return;
   profiles = rows;
+  renderDeviceRows();
+  renderProfileRows();
   const selected = learner.value;
   const current = profiles.find(p => p.devices.includes(deviceId))?.id;
   for (const node of [assignment, learner]) {
@@ -716,13 +734,13 @@ for (const action of ["create","rename","assign","migrate","export","import"]) {
         if (!file || file.size > 8380000) throw Error();
         fields.data = JSON.parse(await file.text());
         const preview = await profileRequest("preview", fields);
-        if (!confirm("Nhập dữ liệu · " + target + "\nTổng số từ · " + preview.words)) return;
+        if (!await confirmAction("Nhập dữ liệu · " + target + "\nTổng số từ · " + preview.words)) return;
         fields.confirm = true;
       }
-      if (action === "assign" && !confirm("Gán thiết bị · " + picker.selectedOptions[0].text + " → " +
+      if (action === "assign" && !await confirmAction("Gán thiết bị · " + picker.selectedOptions[0].text + " → " +
           (target || "Chưa có dữ liệu"))) return;
       if (action === "migrate") {
-        if (!confirm("Nhập dữ liệu · " + picker.selectedOptions[0].text + " → " + target)) return;
+        if (!await confirmAction("Nhập dữ liệu · " + picker.selectedOptions[0].text + " → " + target)) return;
         fields.confirm = true;
       }
       const result = await profileRequest(action, fields);
@@ -750,4 +768,163 @@ get("save-bank").onclick = async () => {
     get("profile-status").textContent = "Đã lưu";
   } catch { get("profile-status").textContent = "Không lưu được"; }
   finally { button.disabled = !learner.value; }
+};
+
+// RC2 V5: separate management tables, using the original authenticated API.
+function updateConnectionName(node, device) {
+  const state = device?.online ? "online" : device?.last_seen != null ? "offline" : "unknown";
+  const description = {online:"Trực tuyến", offline:"Ngoại tuyến", unknown:"Chưa có dữ liệu"}[state];
+  node.className = "connection-" + state;
+  node.title = (device?.name || "") + " · " + description;
+  node.setAttribute("aria-label", node.title);
+}
+function iconButton(symbol, label, callback) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "icon-button";
+  button.textContent = symbol;
+  button.title = label;
+  button.setAttribute("aria-label", label);
+  button.onclick = callback;
+  return button;
+}
+function actionDialog({title, message="", value=null, readonly=false, action="Xác nhận", danger=false}) {
+  const dialog = get("action-dialog"), input = get("action-value"), ok = get("action-ok");
+  if (dialog.open) return Promise.resolve(null);
+  return new Promise(resolve => {
+    const opener = document.activeElement;
+    get("action-title").textContent = title;
+    get("action-message").textContent = message;
+    get("action-message").hidden = !message;
+    input.hidden = value === null;
+    input.required = value !== null && !readonly;
+    input.readOnly = readonly;
+    input.maxLength = readonly ? 128 : 32;
+    input.value = value ?? "";
+    input.setAttribute("aria-label", title);
+    ok.textContent = action;
+    ok.className = danger ? "danger" : "primary";
+    dialog.returnValue = "";
+    dialog.onclose = () => {
+      const result = dialog.returnValue === "ok" ? input.hidden ? true : input.value.trim() : null;
+      input.value = "";
+      if (opener?.isConnected) opener.focus();
+      resolve(result);
+    };
+    dialog.showModal();
+    if (!input.hidden) { input.focus(); input.select(); }
+    else dialog.querySelector("[value=cancel]").focus();
+  });
+}
+async function confirmAction(message) {
+  return Boolean(await actionDialog({title:"Xác nhận", message}));
+}
+async function postDevice(path, body) {
+  const response = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(body), signal:AbortSignal.timeout(8000)});
+  if (!response.ok) throw Error();
+  return response.json();
+}
+let deviceRowsSnapshot = "";
+function renderDeviceRows() {
+  const tbody = get("device-rows");
+  if (!tbody || typeof profiles === "undefined") return;
+  const data = devices.map(d => [d.id,d.name,d.paired,d.platform,d.online,d.last_seen != null,d.learner_id,d.study_enabled,d.study_bank]);
+  const snapshot = JSON.stringify([data, profiles.map(p => [p.id,p.name,p.devices])]);
+  if (snapshot === deviceRowsSnapshot) return;
+  deviceRowsSnapshot = snapshot;
+  tbody.replaceChildren();
+  const note = get("table-feedback");
+  for (const d of devices) {
+    const tr = tbody.insertRow(), name = document.createElement("strong");
+    name.textContent = d.name;
+    updateConnectionName(name, d);
+    const wrap = document.createElement("div"); wrap.className = "inline-actions";
+    wrap.append(name, iconButton("✎","Đổi tên", async () => {
+      const value = await actionDialog({title:"Đổi tên", value:d.name, action:"Lưu"});
+      if (!value) return;
+      try {
+        await postDevice("/api/device-name",{device:d.id,name:value});
+        note.textContent = "Đã lưu"; await refresh();
+      } catch { note.textContent = "Không lưu được"; }
+    }));
+    tr.insertCell().append(wrap);
+    const tokenWrap = document.createElement("div"); tokenWrap.className = "inline-actions token-actions";
+    const masked = document.createElement("code"); masked.textContent = "••••••••";
+    tokenWrap.append(masked,iconButton("⧉","Sao chép",async () => {
+      try {
+        const {token} = await postDevice("/api/device-token",{device:d.id});
+        try { await navigator.clipboard.writeText(token); note.textContent = "✓ Sao chép"; }
+        catch { await actionDialog({title:"Token", value:token, readonly:true, action:"Đóng"}); }
+      } catch { note.textContent = "Không lấy được token."; }
+    }));
+    const unlink = iconButton("⨯","Hủy ghép nối",async () => {
+      if (!await actionDialog({title:"Hủy ghép nối",message:"Hủy ghép nối "+d.name+"? Lệnh chờ sẽ bị hủy. Có thể dùng lại token.",danger:true})) return;
+      try {
+        await postDevice("/api/device-unpair",{device:d.id});
+        note.textContent = "Đã lưu"; await refresh();
+      } catch { note.textContent = "Không lưu được"; }
+    });
+    unlink.disabled = !d.paired; unlink.classList.add("danger"); tokenWrap.append(unlink);
+    tr.insertCell().append(tokenWrap);
+    const pairing = tr.insertCell();
+    pairing.textContent = d.paired ? "✓" : "–";
+    pairing.title = d.paired ? "Token đã dùng" : "Token chưa dùng";
+    pairing.setAttribute("aria-label", pairing.title);
+    const profile = tr.insertCell();
+    if (d.platform === "windows") { profile.textContent = "—"; continue; }
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", "Hồ sơ · "+d.name);
+    select.append(new Option("—",""), ...profiles.map(p => new Option(p.name,p.id)));
+    const previous = profiles.find(p=>p.devices.includes(d.id))?.id || d.learner_id || "";
+    select.value = previous;
+    select.onchange = async () => {
+      select.disabled = true;
+      try {
+        await profileRequest("assign",{learner_id:select.value,device:d.id});
+        note.textContent = "Đã lưu"; await loadProfiles(); await refresh();
+      } catch { select.value = previous; note.textContent = "Không lưu được"; }
+      finally { select.disabled = false; }
+    };
+    profile.append(select);
+    const enable = document.createElement("input"); enable.type="checkbox"; enable.checked=Boolean(d.study_enabled);
+    const label = document.createElement("label"); label.className="study-toggle"; label.append(enable," Học tập");
+    enable.onchange = async () => {
+      enable.disabled = true;
+      try {
+        await postDevice("/api/study-config",{device:d.id,enabled:enable.checked,bank:d.study_bank || "young"});
+        note.textContent = "Đã lưu"; await refresh();
+      } catch { enable.checked = !enable.checked; note.textContent = "Không lưu được"; }
+      finally { enable.disabled=false; }
+    };
+    profile.append(label);
+  }
+  if (!devices.length) { const cell=tbody.insertRow().insertCell(); cell.colSpan=4; cell.textContent="Chưa có thiết bị"; }
+}
+function renderProfileRows() {
+  const body = get("profile-rows"); body.replaceChildren();
+  for (const p of profiles) {
+    const row = body.insertRow(), wrap=document.createElement("div"), name=document.createElement("span");
+    wrap.className="inline-actions"; name.textContent=p.name; name.title=p.name;
+    wrap.append(name,iconButton("✎","Đổi tên",async () => {
+      const value=await actionDialog({title:"Đổi tên",value:p.name,action:"Lưu"});
+      if(!value)return;
+      try { await profileRequest("rename",{learner_id:p.id,name:value}); await loadProfiles(p.id); get("profile-status").textContent="Đã lưu"; }
+      catch { get("profile-status").textContent="Không lưu được"; }
+    }));
+    row.insertCell().append(wrap);
+    row.insertCell().textContent=p.devices.map(id=>devices.find(d=>d.id===id)?.name || id).join(", ") || "—";
+    row.insertCell().textContent=({young:"Starters – Flyers",b1:"B1 Preliminary"})[p.bank] || p.bank;
+    row.insertCell().textContent=p.mastered ?? "—";
+  }
+}
+get("profile-bank").onchange=()=>get("save-bank").click();
+get("migrate-profile").onclick=async () => {
+  const source=get("migration-device"), target=profiles.find(p=>p.id===learner.value);
+  if(!source.value||!target)return;
+  if(!await confirmAction("Nhập dữ liệu · "+source.selectedOptions[0].text+" → "+target.name))return;
+  try {
+    await profileRequest("migrate",{learner_id:target.id,device:source.value,confirm:true});
+    await loadProfiles(target.id); get("profile-status").textContent="Đã lưu";
+  } catch { get("profile-status").textContent="Không lưu được"; }
 };

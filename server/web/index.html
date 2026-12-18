@@ -14,6 +14,7 @@
       <button type="button" data-page="history">Lịch sử</button>
       <button type="button" data-page="settings">Cài đặt</button>
     </nav>
+    <h1 id="page-title">Tổng quan</h1>
     <div class="command-header">
       <label for="device-picker">Chọn thiết bị</label>
       <div class="picker-row">
@@ -24,7 +25,8 @@
         <button type="button" id="reload" aria-label="Cập nhật danh sách thiết bị" title="Cập nhật danh sách thiết bị">↻</button>
       </div>
     </div>
-    <form data-panel="devices" id="rename-device" class="compact keep-space" hidden>
+    <div class="legacy-controls" aria-hidden="true" inert>
+    <form id="rename-device" class="compact keep-space" hidden>
       <h2>Thông tin</h2><p id="device-detail"></p><label for="rename-name">Đổi tên thiết bị</label>
       <div class="form-row"><input id="rename-name" maxlength="32" required><button>Lưu</button></div>
     </form>
@@ -39,27 +41,37 @@
       <details><summary>Nhập dữ liệu</summary><button id="migrate">Nhập dữ liệu từ thiết bị</button></details>
       <p role="status" id="assigned"></p>
     </section>
-    <details data-panel="devices" class="grant">
-      <summary>Thêm thiết bị</summary>
-      <form id="add-device" class="compact">
-        <label for="new-name">Tên thiết bị</label>
-        <input id="new-name" maxlength="32" placeholder="Nhập tên thiết bị" required>
-        <label for="new-token">Token</label>
+    </div>
+    <section data-panel="devices" class="grant add-section">
+      <h2>Thêm thiết bị</h2>
+      <form id="add-device" class="add-row">
+        <div><label for="new-name">Tên thiết bị</label>
+        <input id="new-name" maxlength="32" required></div>
+        <div><label for="new-token">Token</label>
         <div class="form-row">
-          <input id="new-token" type="password" maxlength="128" pattern="[A-Za-z0-9._\-]+" placeholder="Nhập token tự đặt" autocomplete="off" required>
+          <input id="new-token" type="password" maxlength="128" pattern="[A-Za-z0-9._\-]+" autocomplete="off">
           <button type="button" id="toggle-token" aria-pressed="false">Hiện</button>
-        </div>
+        </div></div>
         <button class="primary">Thêm thiết bị</button>
       </form>
       <div class="status-slot"><p id="device-feedback" role="status"></p></div>
-    </details>
+    </section>
+    <section data-panel="devices" class="flat-section">
+      <h2>Thiết bị</h2><p id="table-feedback" class="feedback-line" role="status"></p>
+      <div class="table-scroll"><table class="device-table">
+        <thead><tr><th>Thiết bị</th><th>Token</th><th>Trạng thái</th><th>Hồ sơ</th></tr></thead>
+        <tbody id="device-rows"></tbody>
+      </table></div>
+    </section>
     <section data-panel="learning" class="compact">
-      <label for="learner">Hồ sơ</label>
-      <select id="learner"></select>
-      <div class="form-row"><input id="learner-name" aria-label="Hồ sơ" maxlength="32">
-        <button id="create">Thêm hồ sơ</button><button id="rename">Đổi tên</button></div>
-      <h2>Thiết bị</h2><p id="profile-devices"></p><h2>Bộ từ</h2><div class="form-row"><select id="profile-bank" aria-label="Bộ từ"><option value="young">Starters – Flyers</option><option value="b1">B1 Preliminary</option></select><button id="save-bank">Lưu</button></div><p id="wallet"></p>
-      <div class="stats"><table><caption>Tiến độ</caption>
+      <h2>Thêm hồ sơ</h2><div class="form-row"><input id="learner-name" aria-label="Hồ sơ" maxlength="32">
+        <button id="create" class="primary">Thêm hồ sơ</button><button id="rename" hidden>Đổi tên</button></div>
+      <h2>Hồ sơ</h2><div class="table-scroll"><table class="profile-table"><thead>
+        <tr><th>Hồ sơ</th><th>Thiết bị</th><th>Bộ từ</th><th>Đã thuộc</th></tr>
+      </thead><tbody id="profile-rows"></tbody></table></div>
+      <div class="progress-heading"><h2>Tiến độ</h2><select id="learner" aria-label="Hồ sơ"></select></div>
+      <p id="profile-devices"></p><h2>Bộ từ</h2><div class="form-row"><select id="profile-bank" aria-label="Bộ từ"><option value="young">Starters – Flyers</option><option value="b1">B1 Preliminary</option></select><button id="save-bank">Lưu</button></div><p id="wallet"></p>
+      <div class="stats"><table>
         <thead><tr><th>Bộ từ</th><th>Tổng số từ</th><th>Đã đánh giá</th><th>Chưa đánh giá</th>
         <th>Chưa thuộc</th><th>Đang củng cố</th><th>Đã thuộc</th><th>Đến hạn ôn</th></tr></thead>
         <tbody id="stats"></tbody></table></div>
@@ -69,9 +81,14 @@
         <button id="export">Xuất dữ liệu</button>
       </div>
       <input type="file" id="file" accept=".json" aria-label="JSON">
-      <button id="import">Nhập dữ liệu</button><p id="profile-status" role="status"></p>
+      <button id="import">Nhập dữ liệu</button>
+      <details><summary>Nhập dữ liệu từ thiết bị</summary>
+        <div class="form-row"><select id="migration-device" aria-label="Thiết bị"></select>
+        <button id="migrate-profile">Nhập dữ liệu</button></div>
+      </details>
+      <p id="profile-status" class="feedback-line" role="status"></p>
     </section>
-    <details data-panel="devices" id="study-settings" open hidden>
+    <details class="legacy-controls" inert aria-hidden="true" id="study-settings" open hidden>
       <summary>Học từ vựng</summary>
       <form id="study-form" class="compact">
         <label><input id="study-enabled" type="checkbox"> Bật</label>
@@ -92,22 +109,23 @@
         <button type="button" id="unpair-accept" class="danger">Xác nhận gỡ</button>
       </div>
     </dialog>
-    <div data-panel="devices" class="status-slot">
+    <div class="legacy-controls" aria-hidden="true" inert>
       <p id="pair-feedback" role="status"></p>
       <output id="device-token" hidden></output>
     </div>
     <section data-panel="overview" class="device" aria-label="Trạng thái máy tính bảng">
-      <div><p id="device-name"></p><h2 id="device-state">Chưa có dữ liệu</h2></div>
-      <div class="device-actions">
-        <span id="status" class="badge" role="status">Đang kết nối…</span>
+      <p id="device-name"></p>
+      <div class="state-row">
+        <h2 id="device-state">Chưa có dữ liệu</h2><strong id="countdown" class="clock">—:—</strong>
         <button type="button" id="lock" class="danger">Khóa</button>
       </div>
+      <span id="status" class="sr-only" role="status">Đang kết nối…</span>
     </section>
     <dl data-panel="overview" class="device-meta" aria-label="Thông tin thiết bị">
       <div><dt>Phiên bản</dt><dd id="apk-version">—</dd></div>
       <div><dt>Chu kỳ</dt><dd id="poll-period">—</dd></div>
       <div><dt>Kết nối cuối</dt><dd id="last-contact">—</dd></div>
-      <div><dt>Mã thiết bị</dt><dd id="diagnostic-device">—</dd></div>
+      <div hidden><dt>Mã thiết bị</dt><dd id="diagnostic-device">—</dd></div>
     </dl>
     <div data-panel="overview" class="status-slot">
       <p class="ack" id="ack" aria-live="polite"></p>
@@ -136,7 +154,7 @@
       <button type="button" id="more" class="keep-space" hidden>Xem thêm</button>
     </section>
     <section data-panel="history" class="history" aria-labelledby="usage-title">
-      <div class="heading"><h2 id="usage-title">Ứng dụng đã dùng</h2><p>Thời lượng ước tính</p></div>
+      <div class="heading"><h2 id="usage-title">Sử dụng ứng dụng</h2><p>Thời lượng ước tính</p></div>
       <label for="usage-device">Thiết bị đang điều khiển và xem thống kê
         <select id="usage-device" disabled><option>Chưa có máy</option></select>
       </label>
@@ -149,15 +167,34 @@
       <h2>Giao diện</h2>
       <label for="ui-theme">Chủ đề</label>
       <select id="ui-theme"><option value="blue">Soft Blue</option><option value="indigo">Indigo</option><option value="warm">Warm Neutral</option></select>
-      <label for="ui-mode">Chế độ</label>
-      <select id="ui-mode"><option value="system">Theo hệ thống</option><option value="light">Sáng</option><option value="dark">Tối</option></select>
-      <div class="theme-preview"><span class="badge">Xem trước</span><span class="primary">Bắt đầu</span></div>
+      <label for="ui-mode" class="sr-only">Chế độ</label>
+      <select id="ui-mode" hidden><option value="system">Theo hệ thống</option><option value="light">Sáng</option><option value="dark">Tối</option></select>
+      <div class="mode-pill" role="group" aria-label="Chế độ">
+        <button data-mode-value="light" type="button">Sáng</button>
+        <button data-mode-value="dark" type="button">Tối</button>
+        <button data-mode-value="system" type="button">Theo hệ thống</button>
+      </div>
     </section>
-    <details data-panel="settings" class="advanced" open>
-      <summary>Nâng cao <span>Google Sheets và cập nhật máy chủ</span></summary>
+    <section data-panel="settings" class="settings-block">
+      <section class="server-update" aria-labelledby="server-update-title">
+        <div class="heading">
+          <h2 id="server-update-title">Cập nhật máy chủ</h2>
+          <p>Phiên bản: <strong id="server-version">Đang kiểm tra…</strong></p>
+        </div>
+        <button type="button" id="check-server-update">Kiểm tra cập nhật</button>
+        <div class="status-slot"><p id="server-update-status" role="status"></p></div>
+        <button class="primary keep-space" type="button" id="prepare-server-update" hidden>Cập nhật ngay</button>
+        <dialog class="confirm" id="confirm-server-update" aria-label="Cập nhật máy chủ">
+          <p>Máy chủ sẽ khởi động lại. Cài đặt và lịch sử được giữ.</p>
+          <div class="update-actions">
+            <button type="button" id="cancel-server-update">Quay lại</button>
+            <button class="primary" type="button" id="install-server-update">Xác nhận cập nhật</button>
+          </div>
+        </dialog>
+      </section>
       <section class="history" aria-labelledby="webapp-title">
         <div class="heading">
-          <h2 id="webapp-title">Báo cáo Google Sheets</h2>
+          <h2 id="webapp-title">Google Sheets</h2>
           <p id="webapp-state">Đang kiểm tra…</p>
         </div>
         <p id="webapp-last"></p>
@@ -168,32 +205,24 @@
             required maxlength="512" placeholder="https://script.google.com/macros/s/…/exec">
           <p>Dán URL nhận của bạn. Mỗi lần thử tạo một dòng TEST trong Errors. Chỉ lưu sau khi Google xác nhận. URL mới dùng chế độ không khóa.</p>
           <div class="device-actions">
-            <button class="primary" type="submit">Gửi thử và lưu</button>
-            <button type="button" id="webapp-sync" disabled>Đồng bộ thiết bị ngay</button>
-            <button type="button" id="webapp-history" disabled>Đồng bộ lại lịch sử</button>
-            <button type="button" id="webapp-test" disabled>Thử URL đã lưu</button>
-            <button type="button" id="webapp-disable" class="danger" disabled>Tắt gửi</button>
+            <button class="primary" type="submit">Kiểm tra và lưu</button>
+            <button type="button" id="webapp-sync" disabled>Đồng bộ thiết bị</button>
+            <button type="button" id="webapp-history" disabled>Đồng bộ lịch sử</button>
+            <button type="button" id="webapp-test" disabled>Kiểm tra URL</button>
+            <button type="button" id="webapp-disable" class="danger" disabled>Tắt đồng bộ</button>
           </div>
           <p id="webapp-feedback" role="status"></p>
         </form>
       </section>
-      <section class="server-update" aria-labelledby="server-update-title">
-        <div class="heading">
-          <h2 id="server-update-title">Cập nhật máy chủ</h2>
-          <p>Phiên bản: <strong id="server-version">Đang kiểm tra…</strong></p>
-        </div>
-        <button type="button" id="check-server-update">Kiểm tra cập nhật</button>
-        <div class="status-slot"><p id="server-update-status" role="status"></p></div>
-        <button class="primary keep-space" type="button" id="prepare-server-update" hidden>Tải và cài đặt</button>
-        <dialog class="confirm" id="confirm-server-update" aria-label="Cập nhật máy chủ">
-          <p>Máy chủ sẽ khởi động lại. Cài đặt và lịch sử được giữ.</p>
-          <div class="update-actions">
-            <button type="button" id="cancel-server-update">Quay lại</button>
-            <button class="primary" type="button" id="install-server-update">Xác nhận cập nhật</button>
-          </div>
-        </dialog>
-      </section>
-    </details>
+    </section>
   </div>
+  <dialog id="action-dialog" class="confirm" aria-labelledby="action-title">
+    <form method="dialog">
+      <h2 id="action-title"></h2><p id="action-message"></p>
+      <input id="action-value" maxlength="128" autocomplete="off" hidden>
+      <div class="device-actions"><button value="cancel" formnovalidate>Hủy</button>
+        <button id="action-ok" class="primary" value="ok">Xác nhận</button></div>
+    </form>
+  </dialog>
 </main>
 <script src="/app.js" defer></script>

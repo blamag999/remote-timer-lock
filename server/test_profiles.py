@@ -114,8 +114,12 @@ class Profiles(unittest.TestCase):
         self.assertEqual(self.r.profiles[self.ident]["progress"]["apple"]["level"], 2)
         self.assertEqual(c.learning["b1_progress"]["apple"]["level"], 3)
         c.issue(30)
+        # V5 allows assignment with a pending command; timer/command must remain unchanged.
+        pending = c.pending.copy()
+        self.admin("assign", device=self.keys[0])
+        self.assertEqual(c.pending, pending)
         with self.assertRaises(ValueError):
-            self.admin("assign", device=self.keys[0])
+            self.admin("migrate", device=self.keys[0], confirm=True)
 
     def test_partial_feedback_is_immutable_and_unscored(self):
         lesson = self.call(0, "start", feedback=True)
@@ -130,7 +134,11 @@ class Profiles(unittest.TestCase):
             if index == 4:
                 self.restart()
                 self.assertEqual(self.call(0, "start", feedback=True)["draft"], answers[:5])
-        self.assertEqual(self.call(0, "submit", id=rid, answers=answers)["score"], 10)
+        result = self.call(0, "submit", id=rid, answers=answers)
+        self.assertEqual(result["score"], 10)
+        self.assertEqual(len(result["review_items"]), 10)
+        self.assertTrue(all(row["correct"] and not row["unknown"] for row in result["review_items"]))
+        self.assertEqual(result, self.call(0, "submit", id=rid, answers=answers))
         self.assertEqual(len(self.r.profiles[self.ident]["progress"]), 10)
         self.poll(0)
         self.spend(0, 5)

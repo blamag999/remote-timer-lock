@@ -176,3 +176,69 @@ body {--success:light-dark(#166534,#86EFAC);--warning:light-dark(#92400E,#FCD34D
 }
 .shell .badge,.shell .presets input.selected {color:var(--ink)}
 .shell .theme-preview .primary {padding:8px 12px;border-radius:14px}
+
+/* Approved V5: flat management layout; keep API controls out of the visible flow. */
+.shell {max-width:1440px}
+.shell .content {gap:14px;padding:clamp(12px,2vw,24px)}
+.shell h1 {font-size:22px;letter-spacing:normal}
+.shell h2 {font-size:16px}
+.shell .legacy-controls,.shell [hidden] {display:none!important}
+.shell .sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.shell button,.shell select,.shell input:not([type="checkbox"]) {min-height:44px;border-radius:7px}
+.shell .dashboard-nav button {justify-content:flex-start;border-color:transparent;background:transparent}
+.shell .dashboard-nav button[aria-current="page"] {background:var(--tint);color:var(--ink);border-color:var(--accent)}
+.shell .command-header {border:0;padding-top:0}
+.shell .command-header>label,.shell #pair-state {display:none!important}
+.shell .command-header .picker-row {grid-template-columns:minmax(0,1fr) 44px;width:min(100%,300px)}
+.shell .device {display:block;background:none;padding:12px 0;border-block:1px solid var(--line);border-radius:0}
+.shell #device-name {font-size:16px;font-weight:650;margin-bottom:8px}
+.shell .state-row {display:grid;grid-template-columns:minmax(0,165px) 116px 76px;gap:10px;align-items:center}
+.shell .clock {font-size:27px;font-variant-numeric:tabular-nums;text-align:center;border:1px solid var(--line);padding:5px;border-radius:7px;color:var(--accent)}
+.shell .device-meta {max-width:540px}
+.shell #grant-form {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.shell #grant-form .presets {grid-template-columns:44px 80px 44px}
+.shell #grant-form .presets button {width:44px}
+.shell input[type="number"] {appearance:textfield;-moz-appearance:textfield}
+.shell input::-webkit-inner-spin-button,.shell input::-webkit-outer-spin-button {-webkit-appearance:none;margin:0}
+.shell .danger {background:transparent;border:1px solid var(--danger)}
+.shell .add-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end;max-width:850px}
+.shell .add-row label {display:block;font-size:13px;color:var(--subtle)}
+.shell .add-row .primary {align-self:end}
+.shell .flat-section,.shell .settings-block,.shell .add-section {border-top:1px solid var(--line);padding-top:12px}
+.shell .table-scroll {overflow:auto;max-width:100%}
+.shell .device-table {table-layout:fixed;min-width:710px}
+.shell .device-table th:nth-child(1) {width:29%}
+.shell .device-table th:nth-child(2) {width:30%}
+.shell .device-table th:nth-child(3) {width:13%}
+.shell .device-table th:nth-child(4) {width:28%}
+.shell .profile-table {table-layout:fixed;min-width:560px}
+.shell .inline-actions {display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:4px}
+.shell .inline-actions.token-actions {grid-template-columns:minmax(0,1fr) 44px 44px}
+.shell .inline-actions :is(strong,span,code) {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.shell .icon-button {width:44px;height:44px;padding:0;justify-content:center}
+.shell .connection-online {color:var(--success)}
+.shell .connection-offline {color:var(--danger)}
+.shell .connection-unknown {color:var(--subtle)}
+.shell .feedback-line {min-height:1.5em;font-size:13px}
+.shell .study-toggle {font-size:12px;display:flex;align-items:center;gap:4px}
+.shell .study-toggle input {width:auto}
+.shell .progress-heading {display:flex;align-items:center;gap:12px}
+.shell .progress-heading select {max-width:240px}
+.shell .compact[data-panel="learning"] > .table-scroll {max-width:100%}
+.shell .appearance {display:flex;align-items:center;flex-wrap:wrap;max-width:none}
+.shell .appearance h2 {flex-basis:100%}
+.shell #ui-theme {width:min(220px,100%)}
+.shell .mode-pill {display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+.shell .mode-pill button {border:0;border-radius:999px}
+.shell .mode-pill button[aria-pressed="true"] {background:var(--tint);color:var(--ink);box-shadow:inset 0 0 0 1px var(--accent)}
+.shell .settings-block {display:grid;gap:16px}
+.shell .settings-block .server-update {border:0;padding:0}
+.shell dialog:not([open]) {display:none!important}
+.shell .confirm .device-actions,.shell .confirm .update-actions {justify-content:center}
+@media(max-width:660px){
+  .shell .add-row {grid-template-columns:minmax(0,1fr)}
+  .shell .state-row {grid-template-columns:minmax(0,1fr) 94px 64px;gap:5px}
+  .shell .clock {font-size:22px}
+  .shell .state-row h2 {font-size:14px}
+  .shell .mode-pill button {padding:5px 8px}
+}
