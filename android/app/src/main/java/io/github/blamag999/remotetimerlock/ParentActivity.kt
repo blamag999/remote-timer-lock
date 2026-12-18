@@ -262,6 +262,7 @@ class ParentActivity : Activity() {
                 result.onSuccess(done).onFailure {
                     render("Thử thách từ vựng", 680, learning = true)
                     label("Chưa liên lạc được với TX3. Kiểm tra Wi-Fi và thử lại.")
+                    if (action == "consume") LockService.active?.requestPoll(immediate = true)
                     if (action == "answer" || action == "submit") {
                         val failedPage = layout
                         studyRetry = {
@@ -302,7 +303,7 @@ class ParentActivity : Activity() {
                 .put("request_id", java.util.UUID.randomUUID().toString().replace("-", ""))
             studyCall("consume", payload) { result ->
                 if (result.has("command_id")) {
-                    LockService.active?.requestPoll()
+                    LockService.active?.let { if (!it.applyRewardConsume(result)) it.requestPoll(immediate = true) }
                     finish()
                 } else {
                     render("Thử thách từ vựng", 680, learning = true)

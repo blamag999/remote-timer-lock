@@ -141,7 +141,7 @@ private fun Context.post(endpoint: Endpoint, path: String, body: JSONObject, dir
         connection.requestMethod = "POST"
         connection.instanceFollowRedirects = false
         connection.connectTimeout = if (ticket == "") 1200 else 4000
-        connection.readTimeout = connection.connectTimeout
+        connection.readTimeout = if (path.startsWith("/api/study-") && ticket != "") 8000 else connection.connectTimeout
         val payload = body.toString()
         if (ticket == null) connection.setRequestProperty("Authorization", "Bearer " + endpoint.token)
         else if (ticket.isNotEmpty()) connection.setRequestProperty("Authorization",
@@ -184,9 +184,9 @@ internal fun Context.pollSeconds(): Int =
 internal fun Context.apkVersion(): String =
     packageManager.getPackageInfo(packageName, 0).versionName.orEmpty().ifEmpty { "unknown" }
 
-internal fun Context.studyRequest(action: String, body: JSONObject): JSONObject {
+internal fun Context.studyRequest(action: String, body: JSONObject, cached: Endpoint? = null): JSONObject {
     val prefs = preferences()
-    val endpoint = Endpoint.parse(prefs.getString("url", "").orEmpty(), prefs.getString("token", "").orEmpty())
+    val endpoint = cached ?: Endpoint.parse(prefs.getString("url", "").orEmpty(), prefs.getString("token", "").orEmpty())
     return request(endpoint, "/api/study-$action", body.put("client", clientId()),
         prefs.getString("direct_wifi_url", null) == endpoint.url)
 }

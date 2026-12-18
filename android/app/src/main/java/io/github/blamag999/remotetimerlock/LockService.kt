@@ -362,13 +362,28 @@ class LockService : AccessibilityService() {
         handler.postAtTime(pollCycle, whenUptime)
     }
 
-    internal fun requestPoll() {
+    internal fun requestPoll(immediate: Boolean = false) {
         if (active !== this || endpoint == null || !isConfigured()) return
+        if (immediate) {
+            pacing.succeeded()
+            cancelScheduledPoll()
+        }
         if (inFlight) {
             reportAgain = true
         } else {
-            schedulePoll(pacing.eventDelay(SystemClock.elapsedRealtime(), pollSeconds()))
+            schedulePoll(if (immediate) 0L else pacing.eventDelay(SystemClock.elapsedRealtime(), pollSeconds()))
         }
+    }
+
+    internal fun applyRewardConsume(receipt: org.json.JSONObject): Boolean {
+        if (active !== this || !receipt.has("command_id")) return false
+        val id = receipt.optLong("command_id", 0L)
+        val minutes = receipt.optInt("minutes", 0)
+        if (id <= applied || minutes !in 1..60) return false
+        studyBalance = (studyBalance - minutes).coerceAtLeast(0)
+        apply(Command(id, minutes, Long.MAX_VALUE, reward = true))
+        requestPoll(immediate = true)
+        return true
     }
 
     private fun sync() {
@@ -654,17 +669,21 @@ class LockService : AccessibilityService() {
                     feedback.text = "Đang xử lý…"
                     val payload = org.json.JSONObject().put("learner_id", owner)
                         .put("request_id", nonce()).put("minutes", minutes)
+                    val target = endpoint
                     worker.execute {
-                        val receipt = runCatching { studyRequest("consume", payload) }.getOrNull()
+                        val receipt = runCatching { studyRequest("consume", payload, target) }.getOrNull()
                         handler.post {
                             spending = false
                             if (active !== this) return@post
-                            feedback.text = when {
-                                receipt == null -> "Mất kết nối"
-                                receipt.has("command_id") -> "Đang đồng bộ…"
-                                else -> receipt.optString("message")
+                            if (receipt != null && receipt.has("command_id")) {
+                                if (!applyRewardConsume(receipt)) {
+                                    requestPoll(immediate = true)
+                                    refresh()
+                                }
+                            } else {
+                                feedback.text = receipt?.optString("message") ?: "Mất kết nối"
+                                requestPoll(immediate = true)
                             }
-                            requestPoll()
                         }
                     }
                 }
