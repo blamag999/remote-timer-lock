@@ -58,3 +58,10 @@ Read and follow `docs/web-ui-standard.md` before any Web UI change. Owner-approv
 - Baseline tính năng mới là `rc`, không lấy `main` thay thế. RC1 lịch sử Server/Android 2.3.90 đã phát hành, không sửa tag/release.
 - RCn dùng 2.3.9n (n=1–9), kể từ RC2; RC2=2.3.92, RC3=2.3.93, bản chính thức 2.4.0 sau nghiệm thu. Server/VERSION, Android versionName và manifest cùng phiên bản; versionCode Android tăng đơn điệu.
 - Workflow RC tự đọc/kiểm tra phiên bản nguồn qua `scripts/rc-version.sh`, suy ra tag, tên gói, số RC. Không ghi cứng phiên bản trong workflow. Chỉ dispatch khi người dùng duyệt sau kiểm thử local; không đổi Latest, không merge/stable/Windows. OTA hiện hành chỉ nhận release immutable không phải prerelease, vì vậy RC dùng cùng cách phát hành RC1 (Latest=false); chỉ kiểm tra cập nhật thủ công trên máy thử.
+
+## Approved UI baselines — mandatory visual acceptance
+
+- Server: `docs/ui-baseline/RTL-server-preview-v5.html`.
+- Android: `docs/ui-baseline/RTL-android-preview-v6.html`.
+- Preserve these approved HTML files; replace only with explicit user approval. Do not derive the reference from the implementation or substitute an older preview.
+- Follow `docs/ui-copy.md` for approved terminology. Before release, compare actual application screenshots (Android device/emulator or running Server browser) against the corresponding HTML at matching logical viewport, theme and state. Archive screenshots and QA findings. Build or logic tests alone do not establish visual acceptance. If runtime capture is unavailable, report `BLOCKED_VISUAL_QA`.
