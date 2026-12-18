@@ -346,9 +346,12 @@ class ParentActivity : Activity() {
         studyCall("submit", payload) { result ->
             render("Kết quả", 820, learning = true)
             val root = layout
+            val screen = resources.configuration.screenWidthDp
+            val compact = screen <= 540
+            val inset = if (compact) 12 else 20
             val card = column().apply {
                 background = rounded(cardSurface, 14)
-                setPadding(dp(12), dp(8), dp(12), dp(8))
+                setPadding(dp(inset), dp(12), dp(inset), dp(12))
             }
             root.addView(card, LinearLayout.LayoutParams(-1, -2))
             layout = card
@@ -360,33 +363,44 @@ class ParentActivity : Activity() {
                     items.getJSONObject(it).optBoolean("unknown")
                 } else 0
                 val summary = LinearLayout(this).apply {
-                    orientation = if (splitSettings) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+                    orientation = if (compact) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER
                 }
                 card.addView(summary, LinearLayout.LayoutParams(-1, -2))
-                val scoreLabel = textLabel("$score/10", 36f, true).apply { gravity = Gravity.CENTER }
-                summary.addView(scoreLabel, LinearLayout.LayoutParams(-2, -2))
-                val rewardLabel = textLabel(if (reward > 0) "+$reward phút" else
-                    if (result.getInt("used") >= 30) "Đạt giới hạn ngày" else "Cần 8/10", 18f, true).apply {
+                val scoreGroup = LinearLayout(this).apply { gravity = Gravity.CENTER }
+                val scoreWidth = if (compact) -1 else 0
+                summary.addView(scoreGroup, LinearLayout.LayoutParams(scoreWidth, -2, if (compact) 0f else 1f))
+                scoreGroup.addView(textLabel("$score/10", 32f, true))
+                val rewardText = if (reward > 0) "+$reward phút" else
+                    if (result.getInt("used") >= 30) "Đạt giới hạn ngày" else "Cần 8/10"
+                scoreGroup.addView(textLabel(rewardText, 16f, true).apply {
                     gravity = Gravity.CENTER
                     setTextColor(accent)
-                    setPadding(dp(10),dp(4),dp(10),dp(4))
-                }
-                summary.addView(rewardLabel)
+                    setPadding(dp(12), dp(4), 0, dp(4))
+                })
                 if (items != null) {
-                    val stats = LinearLayout(this).apply { gravity = Gravity.CENTER }
-                    for ((value, color) in listOf("$score Đúng" to successInk, "${10-score-unknown} Sai" to errorInk, "$unknown Chưa biết" to muted)) {
-                        stats.addView(textLabel(value, 14f, true).apply {
-                            gravity = Gravity.CENTER; setTextColor(color); setPadding(dp(6), dp(8), dp(6), dp(8))
+                    val stats = LinearLayout(this)
+                    val counts = listOf(score to "Đúng", 10 - score - unknown to "Sai", unknown to "Chưa biết")
+                    for ((count, name) in counts) {
+                        stats.addView(column().apply {
+                            gravity = Gravity.CENTER_HORIZONTAL
+                            setPadding(dp(3), dp(8), dp(3), dp(8))
+                            addView(textLabel(count.toString(), 20f, true).apply { gravity = Gravity.CENTER })
+                            addView(textLabel(name, 13f).apply { gravity = Gravity.CENTER; setTextColor(muted) })
                         }, LinearLayout.LayoutParams(0, -2, 1f))
                     }
-                    summary.addView(stats, LinearLayout.LayoutParams(if (splitSettings) 0 else -1, -2, if (splitSettings) 1f else 0f))
+                    summary.addView(stats, LinearLayout.LayoutParams(if (compact) -1 else dp(300), -2))
                 }
+                card.addView(View(this).apply { setBackgroundColor(tint) }, LinearLayout.LayoutParams(-1, dp(1)))
             }
             if (result.has("message")) label(result.getString("message"))
             fun addReview(host: LinearLayout, i: Int, word: String, meaning: String, correct: Boolean?, unknown: Boolean) {
                 val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-                row.addView(textLabel("${i+1}. $word — $meaning", 15f), LinearLayout.LayoutParams(0, -2, 1f))
+                row.addView(column().apply {
+                    setPadding(0, dp(10), dp(8), dp(10))
+                    addView(textLabel("${i+1}. $word", 15f, true))
+                    if (meaning.isNotBlank()) addView(textLabel(meaning, 13f).apply { setTextColor(muted) })
+                }, LinearLayout.LayoutParams(0, -2, 1f))
                 if (correct != null) row.addView(textLabel(if (unknown) "–" else if (correct) "✓" else "×", 20f, true).apply {
                     contentDescription = if (unknown) "Chưa biết" else if (correct) "Đúng" else "Sai"
                     setTextColor(if (unknown) muted else if (correct) successInk else errorInk)
@@ -407,16 +421,20 @@ class ParentActivity : Activity() {
             if (items != null) {
                 for (i in 0 until items.length()) {
                     val item = items.getJSONObject(i)
-                    addReview(columns[if (splitSettings && i >= 5) 1 else 0], i, item.getString("word"),
+                    addReview(columns[i % columns.size], i, item.getString("word"),
                         item.optString("meaning"), item.optBoolean("correct"), item.optBoolean("unknown"))
                 }
             } else result.optJSONObject("review")?.let { review ->
                 review.keys().asSequence().sorted().forEachIndexed { i, word ->
-                    addReview(columns[if (splitSettings && i >= 5) 1 else 0], i, word, review.getString(word), null, false)
+                    addReview(columns[i % columns.size], i, word, review.getString(word), null, false)
                 }
             }
-            val actions = StudyGrid(this, gap = 10)
-            card.addView(actions, LinearLayout.LayoutParams(dp((resources.configuration.screenWidthDp - 56).coerceIn(1, 350)), -2).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(12) })
+            val actionCount = if (result.has("score") && screen - 32 - 2 * inset >= 350) 2 else 1
+            val actions = StudyGrid(this, gap = 10, fixedColumns = actionCount)
+            card.addView(actions, LinearLayout.LayoutParams(dp(if (actionCount == 1) 170 else 350), -2).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                topMargin = dp(16)
+            })
             if (result.has("score")) actions.addView(studyButton("Thử thách tiếp", true) { showStudy() })
             actions.addView(studyButton("Đóng") { finish() })
             layout = root
