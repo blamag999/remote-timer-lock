@@ -247,3 +247,5 @@ Dùng lại N10 Đã thuộc. Định dạng JSON, CSV, TSV; APKG ngoài chu k�
 | N47 | Lần dừng gần nhất |
 | N48 | Mã mới |
 | N49 | Nhập lại mã |
+| N50 | Làm tiếp |
+| N51 | Khám phá từ vựng |
