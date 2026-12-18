@@ -32,3 +32,11 @@ Inspected server/controller.py (a79a98877d7605a07a7a15b287c00ef9b6632b27), windo
 - Android exact paths attempted returned 404; need repository tree discovery before Android audit. No Android findings inferred.
 
 Tests: source inspection only; no executable tests or benchmarks. No app changes, CI, deploy, OTA or merge. Next: resolve Android paths, audit client application and persistence, implement isolated notification-first prototype and test lost notification/ACK, supersession, expiry and reconnect. Measure against full WSS and polling.
+
+## 2026-12-18 — Session 03
+
+Status: HYBRID_DIRECTION_APPROVED; documentation only. Owner approved TX3 primary + independent Cloud Relay + Cloudflare Tunnel for outside-home learning. Architecture updated in commit 95f198a3f246731d08ecb5e649d6d3ca6126868b. Earlier full-cloud migration scope is superseded; prior source audit remains evidence.
+
+TX3 retains learning/reward authority and LAN functionality; cloud relay works without TX3; tunnel is fallback to same TX3, not a second learning server. No offline self-awarded rewards. D1 limited to remote control. Cross-source lock/grant/reward arbitration, safe retry on LAN/tunnel transition, tunnel authentication and resource tests are explicit gates. Notification-first WSS remains a prototype candidate, not final measured choice.
+
+Tests: none run; no source changes, deployment, CI, OTA or merge. Next: discover Android paths, complete API audit, specify arbitration and idempotency, then isolated relay prototype and tunnel template. Exact conflict policy and runtime performance remain unverified.
