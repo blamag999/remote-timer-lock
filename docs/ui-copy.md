@@ -232,3 +232,18 @@ Danh mục bắt buộc; mã ổn định, X là giá trị động. Mục [Bỏ
 | N39 | Cần ôn |
 
 Dùng lại N10 Đã thuộc. Định dạng JSON, CSV, TSV; APKG ngoài chu kỳ hiện tại.
+
+## Android Preview V5 — Đã duyệt 18/12/2026
+
+| Mã | Text chuẩn |
+|---|---|
+| N40 | Đúng |
+| N41 | Sai |
+| N42 | Ôn câu sai |
+| N43 | Phát âm |
+| N44 | Đã ghi nhớ |
+| N45 | Nâng cao |
+| N46 | Chẩn đoán |
+| N47 | Lần dừng gần nhất |
+| N48 | Mã mới |
+| N49 | Nhập lại mã |
