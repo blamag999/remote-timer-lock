@@ -1,6 +1,13 @@
-# RTL-UNIFIED-FINALIZATION-01 · 17/12/2026
+# Bàn giao phiên tiếp theo · RC4 đã phát hành
 
-**HOLD** · Nhánh `task/RTL-UNIFIED-UI-FINALIZATION-01`. Mốc đầu `d957dac`, đối chiếu main `b83e051`. Đã lấy tài liệu đã duyệt và logic POS, nhóm ảnh dễ nhầm từ main. Giữ riêng EDU-02. Không đổi dữ liệu trong learning/. Quyết định mới trong learning-control-decisions.md ưu tiên hơn hướng dẫn cũ.
+Android và Server **2.3.94** đã phát hành OTA từ [8e512bb](https://github.com/blamag999/remote-timer-lock/commit/8e512bb) trên `rc`. Android versionCode 18. Xem [kết quả và liên kết tải](../VERIFICATION.md). Không thay đổi `main`, Windows hoặc Latest.
+
+## Bắt đầu phiên mới
+
+1. Kiểm tra `git status -sb`, chạy `git fetch origin refs/heads/rc:refs/remotes/origin/rc` và `git log -1 --oneline origin/rc`. Lệnh này cập nhật cả tham chiếu cục bộ khi cấu hình chỉ tự lấy main. Tạo nhánh task từ `origin/rc`. Không tiếp tục từ nhánh RC3 cũ. Commit phát hành là mốc đối chiếu, HEAD có thể đã tiến thêm.
+2. Đọc [bàn giao Android](learning-android-handoff.md), [quyết định học tập](learning-control-decisions.md) và [UI Copy](ui-copy.md). Giữ hai HTML gốc. Các thay đổi Android được duyệt sau V6 nằm trong [android-ui.md](android-ui.md).
+3. Ưu tiên xác minh cập nhật thực tế trên TX3 và Android, phát âm, giao diện, hồ sơ và ví. RC4 được miễn chụp ảnh theo yêu cầu người dùng. Chưa có kết luận nghiệm thu trực quan. Hồ sơ trong `docs/qa/rc3-android-ui/` chỉ phản ánh đợt cũ.
+4. Chưa có lệnh phát hành tiếp. Giữ nguyên tag RC4. Nếu được yêu cầu phát hành RC5, phiên bản dự kiến 2.3.95 và Android versionCode lớn hơn 18. Kiểm tra lại bản mới nhất và [quy trình ký](release.md) trước khi tăng phiên bản.
 
 ## Checklist bàn giao
 
@@ -8,11 +15,11 @@
 |---|---|---|
 | EDU-03 | Hồ sơ, gán nhiều máy khi khóa, một lượt đang làm, hủy khi chuyển máy, lưu nháp, chấm một lần | Sao lưu và đối chiếu trên bản sao dữ liệu TX3 thực |
 | EDU-01 | +5 khi đạt 8/10, trần 30, ví theo hồ sơ, trừ từng phần khi Bắt đầu, chống lặp bằng request ID và command ID | ACK mất trên Wi-Fi thật, chồng lệnh từ phụ huynh, máy ngủ và mất điện |
-| EDU-04 | 10 từ, 6 dạng, chọn nghĩa dự phòng, chấm từng từ ghép, SRS 0–5, phản hồi và Android TTS | Kiểm tra hình, nghĩa và phát âm thực tế. Chưa có lịch riêng từng nghĩa của từ đa nghĩa |
+| EDU-04 | 10 từ, 6 dạng, Chọn nghĩa 3 đáp án, Điền chữ nhập đủ từ, SRS 0–5, phản hồi và Android TTS | Kiểm tra hình, nghĩa và phát âm thực tế. Chưa có lịch riêng từng nghĩa của từ đa nghĩa |
 | EDU-05 | Thống kê hợp theo từ, giao theo bộ và cấp độ, tách số đã kiếm và số dư | Đối chiếu lịch sử thực qua đổi bộ |
 | EDU-06 | JSON có phiên bản, CSV, TSV, xem trước, hợp nhất event_id, bản sao trước khi nhập | Thử phục hồi toàn bộ trên TX3, kiểm tra hồ sơ dài hạn vượt giới hạn nhập |
 | UI-01 | Sáu bảng màu, lưu cục bộ, kiểm tra cặp màu tự động | Kiểm toán đầy đủ WCAG AA, focus và phóng to |
-| UI-02 | Khóa, sẵn sàng, đồng hồ, stepper, bốn nhóm cài đặt, học và kết quả | Điện thoại và tablet, xoay, font lớn, TalkBack, phục hồi mạng và overlay |
+| UI-02 | Khóa, sẵn sàng, đồng hồ, stepper, hai trang cài đặt, học và kết quả | Điện thoại và tablet, xoay, font lớn, TalkBack, phục hồi mạng và overlay |
 | UI-03 | WinForms .NET 8, chủ đề, chế độ hệ thống, đồng hồ, câu chữ | DPI 100–200%, nhiều màn hình, bàn phím và sleep/resume |
 | UI-04 | Năm tab, gán máy, quản lý hồ sơ, tiến độ, ví, nhập/xuất và điều khiển | Rà soát toàn bộ câu chữ và trợ năng, kiểm tra trên TX3 |
 | QA-01 | Xem VERIFICATION.md | Chưa nghiệm thu thiết bị thật |
@@ -24,9 +31,9 @@
 - Trong Học tập, chọn đúng hồ sơ đích trước khi nhập JSON. Xem số từ thay đổi rồi xác nhận. Phải dùng cổng quản trị có xác thực hiện hành. API thiết bị không nhận thao tác quản trị. Nhập tối đa 8 MiB cho toàn yêu cầu và 40.000 sự kiện. Cần danh mục chứa các từ đã xuất. TSV chỉ gồm từ và nghĩa. Không có APKG/FSRS.
 - learners.json chứa hồ sơ, vòng đời lượt và lịch sử. draft-<id>.json chứa câu trả lời chưa chấm, chỉ dùng nếu ID lượt còn khớp. Khoản trừ nằm trong learning.debits của tệp trạng thái máy cùng lệnh cấp giờ. Ví tính từ tổng kiếm và các khoản trừ trong ngày UTC+7. Không phục hồi tệp máy đơn lẻ vì có thể làm sai số dư hoặc ACK.
 - Trước migration thật, dừng ghi và sao lưu nhất quán cả thư mục trạng thái vào nơi riêng có bảo vệ. learners.bak chỉ giữ bản hồ sơ trước lần nhập gần nhất. Nếu lỗi, ngừng dịch vụ và giữ nguyên bản lỗi để đối chiếu. Chỉ khôi phục learners.bak riêng khi không phát sinh giao dịch sau mốc sao lưu. Nếu có, phải đối chiếu cả lịch sử lệnh, khoản trừ và ACK trước khi phục hồi. Thử trên thư mục tách biệt trước, kiểm tra hồ sơ, lịch ôn, ví, lệnh chờ và số thứ tự từng máy.
-- Client cũ vẫn có đường start/submit cũ nhưng không có nút dùng ví mới. Cần nghiệm thu phối hợp phiên bản trước khi triển khai. Không thay Timer Core, discovery, Task Scheduler, Google Sheets hoặc OTA. Không chạy Actions, phát hành, merge hay OTA.
+- Client cũ vẫn có đường start/submit cũ nhưng không có nút dùng ví mới. Cần nghiệm thu phối hợp phiên bản trước khi triển khai. Không thay Timer Core, discovery, Task Scheduler, Google Sheets hoặc OTA. Cần phê duyệt riêng cho lần merge, chạy Actions hoặc phát hành tiếp theo.
 
-## Commit triển khai
+## Lịch sử triển khai trước RC4
 
 - f25ce39 Sync approved UI references and Android learning handoff without touching EDU-02
 - 2e60816 Integrate upstream POS labels and illustration disambiguation for EDU-04

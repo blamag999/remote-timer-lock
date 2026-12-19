@@ -1,44 +1,25 @@
-# Kho từ vựng dùng chung
+# Kho từ vựng dùng chung · RC4
 
-[Chuẩn giao diện Android đã duyệt](../docs/android-ui.md) quy định bố cục, câu chữ và luồng tích lũy thưởng cần triển khai. Phạm vi: [improvement-plan.md](../docs/improvement-plan.md).
+Trong **Học tập** trên TX3, tạo hồ sơ. Trong **Thiết bị**, gán máy Android đang khóa cho hồ sơ, bật **Học từ vựng**, chọn bộ và lưu. Trên máy khóa, chọn **Thử thách từ vựng** hoặc **Thử thách tiếp**.
 
-Trong dashboard, chọn thiết bị, mở **Học từ vựng**, bật và lưu. Khi máy khóa, chọn **Học từ vựng** để mở bài.
+Bộ 1 gồm Starters, Movers và Flyers. Bộ 2 dùng B1 Preliminary. Bộ từ, tiến độ và ví dùng chung cho các máy thuộc một hồ sơ. Đổi bộ vẫn giữ tiến độ của từ đã học. TX3 tạo đề và chấm điểm, Android hiển thị, phát âm và gửi đáp án.
 
-**Bộ 1** gộp Starters, Movers và Flyers. **Bộ 2** dùng B1 Preliminary. Chọn bộ trên dashboard theo từng máy. Báo cáo hiện số từ đã gặp và số từ **Nhớ tốt** cho từng bộ. Nhớ tốt nghĩa là đã đạt bậc ôn với khoảng cách nhắc lại từ 30 ngày.
+## Một lượt học
 
-## Định hướng đã chốt
+Mỗi lượt có 10 từ khác nhau. Dạng bài tùy dữ liệu và lịch ôn.
 
-Khi máy bị khóa, trẻ có thể tự chọn một lượt học ngắn để kiếm thêm thời gian. Trong lúc làm bài, máy vẫn khóa. Phụ huynh bật tính năng, xem tiến độ và tự chọn bộ theo từng máy trên TX3. Giữ tiến độ khi đổi bộ, kể cả khi hai bộ có cùng một từ. Không tự chuyển lên B1. Trộn cả ba cấp thiếu nhi trong bộ 1, không chia theo lớp. Nếu bổ sung lọc chủ đề, lưu riêng theo máy.
+1. Chọn hình phù hợp với từ.
+2. Chọn từ phù hợp với hình.
+3. Điền chữ bằng cách gõ cả từ dựa trên các chữ còn hiện.
+4. Ghi nhớ rồi gõ lại từ sau khi từ ẩn.
+5. Xếp chữ rồi xác nhận.
+6. Chọn nghĩa đúng trong ba đáp án tiếng Việt. Nhấn loa để nghe từ tiếng Anh.
 
-**TX3** đồng bộ kho trực tuyến, lưu đệm, chọn từ ngẫu nhiên có ưu tiên ôn tập, tạo đề, chấm điểm và ra lệnh mở khóa. **Android** hiển thị bài và gửi đáp án. Giữ APK nhẹ, chỉ tải hình cần dùng, tránh thêm tác vụ nền. Cập nhật nội dung qua kho trực tuyến độc lập với phát hành APK.
+## Thưởng và sử dụng
 
-### Một lượt học
+Từ 8/10 được 5 phút, tối đa 30 phút mỗi hồ sơ mỗi ngày UTC+7. Gửi lại kết quả không cộng trùng. Chọn số phút theo bước 5 phút rồi bấm **Bắt đầu** khi kết nối TX3. Có thể dùng một phần số dư trên máy khác cùng hồ sơ. Lượt chưa đạt không làm mất số dư. Lúc 00:00 UTC+7, số dư chưa dùng và tổng đã kiếm trong ngày được đặt lại. Phiên đã cấp tiếp tục đếm ngược khi mất mạng.
 
-Mục tiêu là 10 từ khác nhau, có đủ sáu dạng khi đủ dữ liệu. Chỉ luyện từ đơn, không yêu cầu làm câu.
-
-1. Nhìn từ và chọn ảnh đúng.
-2. Nhìn ảnh và chọn từ đúng.
-3. Điền một chữ cái còn thiếu trong từ.
-4. Nhìn từ, chờ từ ẩn rồi gõ lại toàn bộ.
-5. Sắp xếp chữ cái thành từ.
-6. Ghép các cặp từ và ảnh.
-
-Dùng hình minh họa sinh động, đúng nghĩa, tránh emoji và đáp án mơ hồ. Có nghĩa tiếng Việt để xem lại sau bài. Mục tiêu là lấy nghĩa và ảnh từ nguồn trực tuyến có quyền sử dụng, kiểm tra theo từ loại và ngữ cảnh trước khi đưa vào kho. Bao gồm động từ, tính từ và các từ loại khác ngoài danh từ.
-
-**Ôn tập** ưu tiên từ đến hạn rồi đến từ mới. Lịch hiện tại là 1, 3, 7, 14, 30 và 60 ngày. Sai thì đưa về ôn sớm. Đúng nhiều lần trong cùng ngày không tăng nhiều bậc. Từ nhớ tốt vẫn xuất hiện lại.
-
-**Thưởng** từ 8/10 trở lên được 5 phút, tối đa 30 phút mỗi máy mỗi ngày UTC+7, dùng chung hạn mức giữa hai bộ. TX3 chỉ thưởng một lần cho mỗi lượt khi có trạng thái khóa gần đây và không có lệnh phụ huynh mới hoặc đang chờ. Gửi lại kết quả không được cộng thêm giờ. Thiết kế đích: TX3 lưu số dư chưa dùng riêng với tổng thưởng trong ngày; chỉ Bắt đầu mới tiêu thụ toàn bộ số dư, chống tiêu thụ trùng; lượt không đạt không mất số dư. Giữ ưu tiên lệnh phụ huynh.
-
-## Hiện trạng và thứ tự làm tiếp
-
-Đã có luồng Android và TX3, chọn bộ, thống kê riêng, ôn tập và thưởng cấp lượt trực tiếp trong mã nguồn. Tích lũy số dư theo thiết kế đích chưa triển khai. Chưa phát hành Learning. Số từ dưới đây là kết quả lọc tự động, chưa đối chiếu thủ công toàn bộ.
-
-1. Rà soát các mục PDF xuống dòng, biến thể Anh–Mỹ và từ bị lọc. Dùng ba sách tranh để đối chiếu chủ đề. Giữ Cambridge làm nguồn danh mục, không quay lại kho mẫu.
-2. Mở rộng ảnh có giấy phép cho từ cụ thể, ưu tiên các chủ đề ít ảnh. Xem lại nghĩa đa nghĩa theo ngữ cảnh Cambridge. B1 còn thiếu nghĩa cho các từ riêng.
-3. Với từ có hình, ưu tiên ba dạng chọn và ghép nếu không lấn lượt từ đến hạn. Không ép đủ sáu dạng bằng cách hỏi lại từ chưa đến hạn khi còn từ mới. Với từ chỉ có nghĩa, luân phiên điền chữ, xếp chữ và gõ lại. Khi tải ảnh thất bại, Android hiện nghĩa thay thế.
-4. Kiểm tra trên TX3 và Android thật khi mất mạng, ảnh lỗi, đổi bộ giữa lượt, gửi lại kết quả, có lệnh khóa mới và qua nửa đêm. Xác minh tổng thưởng và thống kê theo từng máy trước khi phát hành.
-
-Mã chính nằm ở `server/devices.py` (Learning, advance, DeviceRegistry), `server/server.py` (đồng bộ, API), `server/web/` (quản lý) và `ParentActivity.kt` (bài học). Chạy `python3 -m unittest discover -s server` sau khi sửa.
+Xem [quy tắc ôn tập và ví](../docs/learning-control-decisions.md) và [bàn giao Android](../docs/learning-android-handoff.md). Kho từ vẫn cần rà soát biến thể Anh–Mỹ, nghĩa theo ngữ cảnh và độ phủ ảnh có giấy phép.
 
 ## Tạo lại kho từ
 

@@ -69,7 +69,7 @@ Chế độ tự động dùng mDNS và xác minh TX3 bằng token mà không g�
 
 Để thử nhanh, cấp 1 phút, mở một ứng dụng, tắt rồi bật màn hình. Kiểm tra thời gian còn lại và việc tự khóa khi hết giờ.
 
-**Học từ vựng trên Android** có trong mã nguồn. Xem [cách bật học và cập nhật kho từ](learning/README.md).
+**Học từ vựng trên Android** đã có trong [RC4 cho Android và Server](VERIFICATION.md). Sao lưu trạng thái máy chủ rồi cập nhật Server trước Android. Xem [cách bật học và cập nhật kho từ](learning/README.md).
 
 ## Personal Hub
 

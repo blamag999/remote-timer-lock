@@ -1,5 +1,7 @@
 # RTL-UNIFIED-UI-FINALIZATION-01
 
+Phạm vi gốc được giữ để tra cứu. Tiến độ hiện tại, thay đổi đã duyệt và việc còn lại nằm trong [bàn giao RC4](implementation-handoff.md) và [VERIFICATION.md](../VERIFICATION.md).
+
 **APPROVED / DESIGN FREEZE — 17/12/2026.** Baseline kiểm toán tĩnh có chọn lọc: `d7cc5b73497cd0aeecb9a2b0bfb5be793a9f6ab4`. Đây là nguồn chuẩn phạm vi triển khai, không phải chứng nhận đã hoàn thành hoặc đã kiểm thử.
 
 ## Phạm vi bắt buộc

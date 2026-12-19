@@ -4,7 +4,7 @@
 
 Phạm vi triển khai: [improvement-plan.md](improvement-plan.md); chuẩn chung: [unified-ui.md](unified-ui.md).
 
-Áp dụng cho điện thoại và máy tính bảng, gồm cả Learning. Đây là thiết kế đích. Một số luồng như cộng dồn thưởng còn cần triển khai trên TX3 và Android. Mẫu cũ chỉ dùng tham khảo. Khi người dùng duyệt thay đổi, cập nhật đúng mục tại đây.
+Áp dụng cho điện thoại và máy tính bảng. [Android Preview V6](ui-baseline/RTL-android-preview-v6.html) là mốc gốc. Các điều chỉnh RC4 dưới đây có ưu tiên khi khác V6. Xem [kiểm chứng thực tế](../VERIFICATION.md).
 
 ## Bố cục và màu
 
@@ -43,24 +43,15 @@ Mỗi theme có biến thể sáng và tối (tổng sáu bảng màu). Soft Blu
 | Chiều cao nút | 48–52dp | 52–56dp |
 | Bo góc | 14dp | 16dp |
 
-Căn giữa cụm nội dung, giới hạn chiều rộng. Nút chính rộng khoảng 70–80% vùng nội dung. Nút phụ dùng viền theo token màu chủ đạo. Điều chỉnh theo vùng hiển thị, cỡ chữ hệ thống và hướng xoay. Chừa chỗ cho thanh hệ thống và bàn phím. Cho phép cuộn khi thiếu chỗ.
+Căn giữa cụm nội dung, giới hạn chiều rộng. Các nút xếp dọc cùng nhóm dùng chung chiều rộng. Nút phụ dùng viền theo token màu chủ đạo. Điều chỉnh theo vùng hiển thị, cỡ chữ hệ thống và hướng xoay. Chừa chỗ cho thanh hệ thống và bàn phím. Cho phép cuộn khi thiếu chỗ.
 
 ## Khóa và sử dụng
 
-Thứ tự trong mỗi dòng là từ trên xuống. Cài đặt ở góc trên phải trên màn hình khóa, đang dùng, bài học và kết quả. Cài đặt và mở khóa thủ công đều yêu cầu xác thực phụ huynh.
+Cài đặt và mở khóa thủ công cần xác thực. Khi học tập được bật và có hồ sơ, máy khóa có **Thử thách từ vựng** hoặc **Thử thách tiếp**. Khi có số dư, chọn phút rồi bấm **Bắt đầu**. Khi đang dùng, hiện đồng hồ, thời gian còn lại, Tiếp tục, Cài đặt và thống kê Hôm nay.
 
-| Trạng thái | Nội dung và thao tác |
-|---|---|
-| Chưa có giờ | Timer Lock → Đã khóa → **Học từ vựng** → Mở khóa → 8/10 câu · +5 phút → Hôm nay 10/30 phút và thanh tiến độ |
-| Còn thưởng chưa dùng | Sẵn sàng → 15:00 → **Bắt đầu** → Học tiếp → Mở khóa bằng mã → Hôm nay 15/30 phút |
-| Phụ huynh cấp giờ | Sẵn sàng → thời lượng → **Bắt đầu**. Giữ lối vào Cài đặt |
-| Đang dùng | Còn lại → 24:35 → thanh tiến độ → **Tiếp tục** → Hôm nay, tổng thời gian và danh sách ứng dụng kèm thời lượng |
+## Thử thách từ vựng
 
-Ẩn phần học và thưởng khi Learning tắt. Ẩn Học tiếp khi đủ hạn mức ngày. Khi đồng hồ chạy, mở app vào thẳng màn hình đang dùng, không hỏi mã. Hôm nay nằm cùng trang. Đồng hồ nổi chỉ hiện mm:ss. Dưới một phút, tăng độ rõ, chuyển cam và nháy nhẹ mỗi 4–5 giây.
-
-## Học từ vựng
-
-Thanh trên có Đóng bên trái, tiến độ 3/10 ở giữa, Cài đặt bên phải. Bên dưới là thanh tiến độ, yêu cầu, nội dung, đáp án và Bỏ qua. Đóng về màn hình khóa. Dùng biểu tượng loa để nghe từ.
+Mũi tên quay lại mở xác nhận thoát. Loại câu ở bên trái, tiến độ bên phải và thanh tiến độ bên dưới. Có nút Chưa biết. Đáp án lựa chọn gửi ngay.
 
 | Nhãn | Trình bày |
 |---|---|
@@ -71,37 +62,21 @@ Thanh trên có Đóng bên trái, tiến độ 3/10 ở giữa, Cài đặt bê
 | Xếp chữ | Chạm lần lượt, có Xóa và Xác nhận |
 | Chọn nghĩa | Một từ tiếng Anh ở giữa, ba nút nghĩa tiếng Việt xếp dọc, chọn để chấm ngay |
 
-Chỉ dùng hình học từ nguồn trực tuyến có quyền sử dụng, không dùng ảnh AI hoặc emoji. Thiếu hình thì dùng nghĩa tiếng Việt phù hợp. Sau mỗi câu hiện Chính xác! hoặc Chưa đúng, đáp án dạng Apple · Quả táo, loa và **Tiếp**. Câu cuối dùng **Kết quả**.
+Chỉ dùng hình có quyền sử dụng, không dùng ảnh AI hoặc emoji. Nếu thiếu hình, dùng nghĩa tiếng Việt khi có. Phản hồi hiện từ, từ loại và nghĩa nếu có, kèm nút loa. Tự chuyển sau thời gian ở mục phản hồi RC4.
 
 ### Kết quả và thưởng
 
-| Trạng thái | Nội dung và thứ tự nút |
-|---|---|
-| Đạt | Hoàn thành → 9/10 → +5 phút → thẻ Tích lũy và thanh tiến độ → Học tiếp → **Bắt đầu** → Xem lại |
-| Đủ 30 phút trong ngày | Hiện Đã đủ thưởng hôm nay. Ẩn Học tiếp, giữ **Bắt đầu** ở cùng vị trí và liên kết Xem lại |
-| Chưa đạt | Thử lại nhé! → 6/10 → Cần 8 câu đúng → **Học lại** → Xem lại. Nếu còn phút đã tích lũy, thêm Bắt đầu |
+Hiện điểm, thưởng, số đúng/sai/chưa biết và danh sách 10 từ với nghĩa và loa. Bố cục một cột trên điện thoại, hai cột trên màn hình đủ rộng. Thử thách tiếp và Đóng nằm cuối trang.
 
-Từ 8/10 cộng 5 phút mỗi lượt hợp lệ. Học tiếp giữ máy khóa. Chỉ Bắt đầu mới dùng toàn bộ số phút đang có và chạy đồng hồ. Lượt không đạt không làm mất phút đã tích lũy. TX3 lưu số dư qua thoát app và khởi động lại. Tách **Tích lũy** (phút chưa dùng) khỏi **Hôm nay** (tổng đã nhận, tối đa 30 phút mỗi máy mỗi ngày UTC+7). Ví dụ đã nhận 20 phút và dùng 15 phút thì còn 5 phút để bắt đầu, hạn mức hiển thị 20/30 phút. Giữ ưu tiên lệnh phụ huynh.
+Đạt từ 8/10 nhận 5 phút khi còn hạn mức. Tối đa 30 phút mỗi hồ sơ mỗi ngày UTC+7. Phân biệt số đã kiếm và số dư khả dụng. Bắt đầu dùng số phút đã chọn, tăng giảm theo bước 5 phút. Giữ ưu tiên lệnh phụ huynh.
 
 ## Phụ huynh
 
-- **Xác thực** → Mã phụ huynh → Xác nhận. Báo sai bằng Mã không đúng.
-- **Cấp giờ** → 5, 15, 30, 60 phút trên một hàng, bốn ô bằng nhau, lựa chọn dùng token nền lựa chọn → Tùy chỉnh (phút) → Xác nhận. Khi có lượt, hiện Thay thế lượt hiện tại. Chỉ báo giới hạn 1–1.440 phút khi nhập sai.
-- **Cài đặt** → tên thiết bị và trạng thái kết nối → Cấp giờ → các nhóm theo mục Cải tiến UX đã duyệt bên dưới. Màn hình hẹp mở trang riêng cho từng mục. Màn hình rộng chia hai cột, danh mục trái và nội dung phải, đánh dấu mục đang chọn. Giữ đầy đủ chức năng hiện có.
+Mã quản lý dùng để xác thực. Cấp giờ trực tiếp từ 1 đến 60 phút, mặc định 30, bước 15, có thể nhập số.
 
-| Nhóm | Mục | Nội dung |
-|---|---|---|
-| Điều khiển | Cấp giờ | Thời lượng nhanh, tùy chỉnh, xác nhận |
-| | Đồng hồ | Xem trước, cỡ chữ, độ hiển thị, vị trí |
-| | Khi khóa | Ứng dụng ngoại lệ, dừng phát media |
-| Học tập | Learning | Trạng thái, bộ từ, tiến độ; cấu hình do TX3 quản lý |
-| Giao diện | Chủ đề | Chủ đề, chế độ hiển thị, xem trước |
-| Hệ thống | Kết nối | Thiết bị, máy chủ, token, tự động tìm, Wi-Fi trực tiếp; URL thủ công, chu kỳ và cảnh báo trong nâng cao |
-| | Bảo mật | Mã phụ huynh, chống gỡ cài đặt, bật bảo vệ, chuẩn bị gỡ |
-| | Quyền truy cập | Trợ năng, hiển thị nổi, điều khiển media |
-| | Chẩn đoán | Trạng thái, kết nối, lỗi gần nhất, lần dừng gần nhất |
-| | Cập nhật | Phiên bản, kiểm tra, tải xuống, cài đặt |
-
+- **Giao diện** gồm chủ đề, chế độ, đồng hồ nổi và mã quản lý.
+- **Hệ thống** gồm kết nối, điều khiển, quyền, chẩn đoán và cập nhật.
+- Chia cột khi đủ rộng. Cấu hình học tập trên TX3.
 
 ## Thông báo
 
@@ -115,37 +90,22 @@ Từ 8/10 cộng 5 phút mỗi lượt hợp lệ. Học tiếp giữ máy khóa
 
 Kiểm tra nhãn, thứ tự nút, lối vào của phụ huynh, trạng thái có và không có thưởng, giới hạn ngày và Learning tắt. Kiểm tra màn hình hẹp, máy tính bảng, xoay ngang, chữ lớn và thanh điều hướng. Ghi rõ phần đã kiểm tra thực tế và phần còn thiếu.
 
-## Cải tiến UX đã duyệt (17/12/2026)
+## Bố cục thích ứng
 
-Định hướng Minimal EdTech, giữ nghiệp vụ và kiến trúc hiện hành. Các yêu cầu dưới đây bổ sung chuẩn thiết kế, chưa xác nhận đã lập trình.
-
-- Khóa: tiêu đề Timer Lock ít nổi bật, biểu tượng khóa đơn giản; Học từ vựng là nút chính, Mở khóa là nút viền; điều kiện thưởng dưới nút học. Tiến độ ngày chia sáu đoạn 5 phút, có số liệu bằng chữ. Đồng hồ dùng chữ số độ rộng cố định; thống kê ứng dụng thu gọn mặc định, mở rộng khi cần.
-- Learning: giữ vị trí thanh tiến độ, nút Tiếp và phát âm nhất quán. Chọn hình dùng bốn thẻ bằng nhau; chọn từ không cần A/B/C/D; điền chữ nổi bật ô thiếu; ghi nhớ có chỉ báo 3 giây; xếp chữ chạm thêm/trả chữ; ghép cặp bằng chạm hai đối tượng, không bắt buộc kéo. Phản hồi ngay trên câu hỏi, không tự chuyển câu, không confetti.
-- Kết quả: điểm và phần thưởng nổi bật, phân biệt Tích lũy/Hôm nay; Bắt đầu là nút chính, giữ thứ tự nút đã duyệt. Xem lại câu sai gồm từ, nghĩa, ảnh nếu có và phát âm.
-- Responsive theo chiều rộng khả dụng: khóa một cột giới hạn chiều rộng; chọn hình 2×2; chọn từ có thể chia ảnh/đáp án hai cột; ghép cặp hai cột; kết quả có thể chia hai vùng; cài đặt hai cột khi đủ rộng.
-- Cài đặt tổ chức bốn nhóm Điều khiển (Cấp giờ, Đồng hồ, Khi khóa), Học tập (Learning, bộ từ, tiến độ), Giao diện (Chủ đề, Chế độ hiển thị, Xem trước), Hệ thống (Kết nối, Bảo mật, Quyền truy cập, Chẩn đoán, Cập nhật). Cấu hình Learning do dashboard quản lý; Android chỉ hiển thị thông tin nếu không có quyền chỉnh sửa. Giữ xác thực phụ huynh và đầy đủ mục hiện có.
-- Design token: spacing 4/8/12/16/24/32dp, nút bo 14dp, thẻ 16dp, vùng chạm tối thiểu 48×48dp, viền 1dp, icon 24dp đồng nhất, font hệ thống, chuyển cảnh nhẹ 150–200ms, ít bóng, không gradient, không thêm thư viện UI. Giữ kích thước tablet đã quy định khi phù hợp.
+Chọn hình 2×2. Các ô chữ có kích thước cố định, tự xuống dòng và căn giữa hàng cuối. Nút cùng nhóm có kích thước bằng nhau. Bảo đảm vùng chạm từ 48 dp, hỗ trợ cuộn khi mở bàn phím và chữ lớn.
 
 ## Yêu cầu UX bổ sung đã duyệt (17/12/2026)
 
 - Trạng thái mất mạng, tải kho/ảnh/âm thanh lỗi, đồng bộ kết quả, thoát giữa bài, lệnh phụ huynh đến khi học, hết giờ. Không che nội dung nếu vẫn có thể tiếp tục an toàn; không tự cấp thưởng khi TX3 chưa xác nhận.
-- Tiến độ bài 10 đoạn, phân biệt đúng/sai/hiện tại/chưa làm bằng màu và dấu hiệu bổ sung. Khóa gửi đáp án lặp; hạn chế gợi ý/tự sửa chính tả khi nhập từ nếu IME hỗ trợ. Không thêm gamification ngoài thưởng thời gian.
 - Hộp thoại xác thực/cấp giờ/xác nhận thoát; snackbar lưu; trang riêng xem lại và nâng cao. Mã phụ huynh ẩn, Enter xác nhận.
 - Trợ năng: nhãn icon, chữ lớn, giảm chuyển động, bàn phím vật lý, không dựa duy nhất vào màu; kiểm tra Material 3, Android Accessibility và WCAG 2.2.
 - Hiệu năng: vector icon, font hệ thống, cache ảnh giới hạn, chỉ cập nhật phần đồng hồ cần thiết, đổi theme không restart service khóa, Learning tắt không khởi tạo tài nguyên không cần thiết. Không đổi framework.
 
-## Chốt phạm vi thiết kế
-
-Toàn bộ cải tiến UX và yêu cầu bổ sung trên đã được người dùng duyệt ngày 17/12/2026. Bảng Cài đặt đã thống nhất bốn nhóm; giữ đầy đủ chức năng và quyền xác thực. Không mở rộng nghiệp vụ Learning, không đổi framework. Chuyển sang triển khai và kiểm thử local, kiểm thử thiết bị thật; ghi nhận kết quả và các sai lệch. Không tự chạy workflow, phát hành hoặc OTA khi chưa có yêu cầu. Đây là baseline thiết kế, chưa phải nghiệm thu mã nguồn.
-
-## Baseline Android Preview V6 — 18/12/2026
-Thay thế quy tắc bố cục/feedback cũ: Thử thách từ vựng / Thử thách tiếp; đáp án lựa chọn gửi ngay, điền chữ/xếp chữ/ghép cặp cần xác nhận; tự chuyển sau 1,5 giây đúng, 2 giây sai/chưa biết. Màn kết quả độc lập, một thẻ điểm/thưởng/số đúng-sai-chưa biết, danh sách 10 từ 2 cột khi đủ rộng và 1 cột trên điện thoại; nút cuối căn giữa. Không thêm tổng quan, thời gian, phần trăm, nút ôn câu sai. Cài đặt hai trang Giao diện (chủ đề, chế độ icon, đồng hồ xem trước, vị trí 2×2, cỡ chữ/độ mờ stepper, mã quản lý) và Hệ thống (kết nối, điều khiển, quyền và chẩn đoán, cập nhật). Không đưa Học tập vào Cài đặt. Giữ nghiệp vụ và quyền hiện hành. Dùng UI Copy đã duyệt; không thêm nhãn.
-
-### Điều chỉnh sau RC3 được duyệt riêng cho Chọn nghĩa
+## Chọn nghĩa RC4
 
 Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó cho bài Android tương tác mới. Ba nút A/B/C và nút Chưa biết cùng chiều rộng tối đa 440 dp, cao tối thiểu 72 dp, cách nhau 14 dp. Nghĩa dài xuống dòng, cả nhóm theo chiều cao nút lớn nhất. Bài cũ có một từ và ba mã ảnh dùng chú thích nếu có và gửi lại đúng mã ảnh.
 
-### Nút, bảng nội dung và phản hồi sau RC3
+### Nút, bảng nội dung và phản hồi RC4
 
 - Nút chính chuyển sắc, có cạnh dưới và hiệu ứng nhấn lún. Nút phụ có viền màu. Nút xếp dọc cùng nhóm theo chiều cao lớn nhất sau khi xuống dòng.
 - Màn hình đồng hồ và từng trang cài đặt dùng nền chung với đường chia theo hướng bố cục. Danh sách kết quả có đường chia cột trên màn hình rộng.

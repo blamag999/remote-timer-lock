@@ -1,5 +1,7 @@
 # UI Copy Registry — đã duyệt 17/12/2026
 
+Android RC4 dùng N51 “Thử thách từ vựng”, N50 “Thử thách tiếp” và N19 “Chọn nghĩa”. L10 chỉ còn dùng khi tương thích bài ghép nhóm cũ. Giữ nhãn quản trị Học từ vựng trên Server.
+
 Danh mục bắt buộc; mã ổn định, X là giá trị động. Mục [Bỏ] không hiển thị. Không tự đổi hoặc thêm nhãn; đề xuất và xin duyệt trước. Dùng lại nhãn chung đúng ngữ cảnh. Không bỏ cảnh báo an toàn/bảo mật hoặc nhãn trợ năng. Kiểm kê bổ sung thông báo động, lỗi, xác nhận, trợ năng và nhánh triển khai trước QA; giữ nguyên thông báo chưa duyệt thay vì tự rút gọn. Nguồn kiểm kê main 341d486: ParentActivity.kt, LockService.kt, TimerUi.kt, ApkUpdate.kt, strings.xml, Windows forms, server/web/index.html và app.js. Đây là danh mục nhãn đã duyệt, không phải kiểm kê toàn bộ chuỗi runtime.
 
 ## Điều khiển

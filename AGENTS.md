@@ -1,5 +1,7 @@
 # Quy tắc làm việc
 
+**Phiên tiếp theo** — Đọc [bàn giao RC4](docs/implementation-handoff.md) và [kết quả kiểm chứng](VERIFICATION.md). Android và Server 2.3.94 đã phát hành OTA từ `8e512bb`. Lấy HEAD mới nhất của `origin/rc` trước khi tạo nhánh làm việc. Phê duyệt phát hành RC4 đã dùng xong.
+
 ## Kiểm thử & phát hành
 - Chạy test trực tiếp trên máy làm việc (kể cả Codex Cloud); cấm chạy test qua GitHub Actions.
 - GitHub Actions (`.github/workflows/`) chỉ chạy thủ công (`workflow_dispatch`) để build/đóng gói/phát hành khi người dùng cho phép rõ ràng từng thao tác. Quyền chạy test ≠ quyền build APK/gói bàn giao.
@@ -16,7 +18,7 @@
 
 ## Chuẩn câu chữ UI bắt buộc (Android, Learning, Windows, Server Web)
 - Ngắn, rõ, chuyên nghiệp; ưu tiên nhãn 1–3 từ, câu trạng thái một dòng. Không lặp tiêu đề, trạng thái, đơn vị hoặc hướng dẫn đã thể hiện bằng bố cục.
-- Dùng thuật ngữ nhất quán: Sẵn sàng, Đã khóa, Còn lại, Bắt đầu, Học tiếp, Chưa biết, Hôm nay. Nút dùng động từ trực tiếp; không thêm lời dẫn, khẩu hiệu hoặc văn phong quảng cáo.
+- Dùng thuật ngữ nhất quán: Sẵn sàng, Đã khóa, Còn lại, Bắt đầu, Thử thách tiếp, Chưa biết, Hôm nay. Nút dùng động từ trực tiếp; không thêm lời dẫn, khẩu hiệu hoặc văn phong quảng cáo.
 - Ưu tiên điều khiển gọn: bộ tăng/giảm thời gian thưởng bước 5 phút thay cho nhiều nút chọn nhanh; không thêm nút Dùng tất cả khi mặc định đã chọn toàn bộ số dư.
 - Không rút gọn làm mất nghĩa, cảnh báo bảo mật, thông tin lỗi hoặc khả năng truy cập. Biểu tượng +/- cần nhãn trợ năng rõ ràng; không dựa riêng vào màu sắc.
 - Rà soát toàn bộ text UI thay đổi trước bàn giao; loại bỏ nội dung dư thừa, kiểm tra xuống dòng trên màn hình nhỏ. Khi đổi câu chữ đã duyệt, đồng bộ tài liệu thiết kế liên quan.
@@ -37,7 +39,7 @@
 - Trước khi sửa Learning, đọc `learning/README.md` để nắm định hướng và phần còn thiếu. Tài liệu bàn giao phiên làm tiếp Android Learning: `docs/learning-android-handoff.md`. `learning/import_pdf.py` tạo `learning/cambridge.json` từ hai PDF Cambridge và tự giữ ánh xạ từ `learning/illustrations.json`; `learning/young-pos.json` + `learning/young-sense.json` + `learning/pos_tool.py` (từ loại Cambridge), `learning/art_tool.py`, `learning/word_groups.json`, `learning/ATTRIBUTIONS.md` phục vụ rà soát và ghi công hình minh họa trong `learning/art/`.
 - `google/`: `Code.gs` (Web App nhận báo cáo), `test.cjs` (mô phỏng).
 - `server/`: `server.py` (HTTP), `controller.py` (lượt/thống kê), `devices.py` (thiết bị, hồ sơ, ví và dữ liệu học), `test_profiles.py`, `test_palette.py`, `updates.py` & `server-update.py` (OTA), `web/` (`index.html`, `app.js`, `style.css`), `test_server.py`, `test_updates.py`.
-- `android/app/src/main/java/.../remotetimerlock/`: `ParentActivity.kt`, `TimerUi.kt`, `Today.kt`, `LockService.kt`, `WakeRecovery.kt`, `Protocol.kt`, `Discovery.kt`, `TimerState.kt`, `PollPacing.kt`, `UsageOutbox.kt`, `Diagnostics.kt`, `ApkUpdate.kt`, `Endpoint.kt`; test: `android/app/src/testStandalone/`.
+- `android/app/src/main/java/.../remotetimerlock/`: `ParentActivity.kt`, `TimerUi.kt`, `StudyRules.kt`, `Today.kt`, `LockService.kt`, `WakeRecovery.kt`, `Protocol.kt`, `Discovery.kt`, `TimerState.kt`, `PollPacing.kt`, `UsageOutbox.kt`, `Diagnostics.kt`, `ApkUpdate.kt`, `Endpoint.kt`; test: `android/app/src/testStandalone/`.
 - `windows/` (Windows Lite, .NET Desktop Runtime 8 x64 cài riêng): `Start-Timer-Lock.cmd`, `SupportFiles.cs`, `check-runtime.ps1`, `TimerApplication.cs`, `DeviceClient.cs`, `SetupForm.cs`, `Discovery.cs`, `GateForm.cs`, `SessionForm.cs`, `UpdateForm.cs`, `WindowsUpdate.cs`, `WindowsScreen.cs`, `update-client.ps1`.
 - `scripts/sync-core.py` sinh `windows/TimerState.g.cs` từ `TimerState.kt`. Sau khi sửa lõi, chạy bộ sinh rồi kiểm tra với `--check`.
 - `scripts/`: `downloads.py` cập nhật bảng tải README sau khi phát hành, `create-release-keys.sh`, `setup-release-secrets.sh`, `prepare-release.sh`.
@@ -56,8 +58,10 @@ Read and follow `docs/web-ui-standard.md` before any Web UI change. Owner-approv
 
 ## RC & versioning
 - Baseline tính năng mới là `rc`, không lấy `main` thay thế. RC1 lịch sử Server/Android 2.3.90 đã phát hành, không sửa tag/release.
-- RCn dùng 2.3.9n (n=1–9), kể từ RC2; RC2=2.3.92, RC3=2.3.93, bản chính thức 2.4.0 sau nghiệm thu. Server/VERSION, Android versionName và manifest cùng phiên bản; versionCode Android tăng đơn điệu.
+- RCn dùng 2.3.9n (n=1–9), kể từ RC2; RC2=2.3.92, RC3=2.3.93, RC4=2.3.94, bản chính thức 2.4.0 sau nghiệm thu. Server/VERSION, Android versionName và manifest cùng phiên bản; versionCode Android tăng đơn điệu.
 - Workflow RC tự đọc/kiểm tra phiên bản nguồn qua `scripts/rc-version.sh`, suy ra tag, tên gói, số RC. Không ghi cứng phiên bản trong workflow. Chỉ dispatch khi người dùng duyệt sau kiểm thử local; không đổi Latest, không merge/stable/Windows. OTA hiện hành chỉ nhận release immutable không phải prerelease, vì vậy RC dùng cùng cách phát hành RC1 (Latest=false); chỉ kiểm tra cập nhật thủ công trên máy thử.
+
+Riêng RC4, người dùng đã bỏ yêu cầu chụp ảnh và duyệt phát hành. Các thay đổi được duyệt sau V6 ghi trong `docs/android-ui.md`. Không ghi nhận Visual PASS cho RC4.
 
 ## Approved UI baselines — mandatory visual acceptance
 

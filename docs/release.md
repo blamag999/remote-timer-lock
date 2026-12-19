@@ -1,5 +1,16 @@
 # Thiết lập ký và phát hành chung
 
+## Kênh thử nghiệm RC
+
+[RC4 2.3.94 đã phát hành](../VERIFICATION.md). Các bước bên dưới dành cho lần phát hành mới được duyệt. Giữ nguyên khóa hiện có và tag đã công bố.
+
+1. Dùng nhánh `rc`. Kiểm tra phiên bản ở `server/VERSION`, Gradle và manifest Android bằng `bash scripts/rc-version.sh`. Tăng versionCode khi phát hành APK. Kiểm thử local trước khi ký.
+2. Sau khi được phép cập nhật nhánh và phát hành, xác minh SHA trên GitHub. Chọn `package-rc.yml` trên `rc`, với `component` là `server`, `android` hoặc `all`. Workflow này ký **và công bố ngay** từng thành phần. Nếu một job lỗi, kiểm tra tag đã tồn tại trước khi chạy lại riêng phần thiếu.
+3. Xác minh release bất biến, không đánh dấu prerelease, giữ Latest cũ. Tải lại và đối chiếu SOURCE-COMMIT, SHA256SUMS, chứng thư APK, chữ ký và mã băm manifest Server. Kiểm tra cập nhật thủ công trên máy thử sau khi sao lưu. Không dùng bootstrap để thay gói OTA.
+4. Giữ riêng luồng stable trên `main`. Quy trình thiết lập khóa bên dưới dành cho khởi tạo. Môi trường ký RC phải cho phép nhánh `rc`.
+
+## Thiết lập ban đầu
+
 Nếu đã cài GitHub CLI, JDK và OpenSSL trên máy cá nhân, cách nhanh nhất là đăng nhập bằng tài khoản quản trị repo (`gh auth login --hostname github.com --web`), rồi chạy từ checkout:
 
 ```sh
@@ -18,11 +29,13 @@ Trong GitHub Environment `release-signing`, đặt `ANDROID_SIGNING_P12_B64` và
 
 Thêm `WINDOWS_SIGNING_PFX_B64` và `WINDOWS_SIGNING_PASSWORD` vào cùng môi trường ký Windows.
 
-Chạy **Package Timer Lock components** trên `main` và chọn `android`, `server`, `windows` hoặc `all`. Các gói được build độc lập. Phát hành artifact đã xác minh thành Release bất biến theo tag `android-vX.Y.Z`, `server-vX.Y.Z` hoặc `windows-vX.Y.Z` tương ứng. Hai trình OTA chỉ tìm tag của chính mình. Khi chỉ sửa một thành phần, chỉ tăng phiên bản thành phần đó và chạy lại mục đó. Với Android, tăng cả `versionCode`.
+## Kênh ổn định
+
+Chạy **02 - STABLE: Build packages** trên `main` và chọn `android`, `server`, `windows` hoặc `all`. Các gói được build độc lập. Phát hành artifact đã xác minh thành Release bất biến theo tag `android-vX.Y.Z`, `server-vX.Y.Z` hoặc `windows-vX.Y.Z` tương ứng. Hai trình OTA chỉ tìm tag của chính mình. Khi chỉ sửa một thành phần, chỉ tăng phiên bản thành phần đó và chạy lại mục đó. Với Android, tăng cả `versionCode`.
 
 Với Windows, bật **Settings → General → Releases → Enable release immutability** trước khi phát hành. Trình cập nhật yêu cầu Release bất biến với đúng một EXE Windows có tên theo phiên bản và digest SHA-256.
 
-Để công bố gói server và Windows đã ký từ một lần đóng gói thành công trên main, chạy thủ công **Publish signed server or Windows OTA** cho từng thành phần với `run_id` của **Package Timer Lock components**. Quy trình kiểm tra nguồn gói, khóa công khai, chữ ký manifest và SHA-256 trước khi tạo release từ commit đóng gói. Khi thay khóa ký cần xem xét khả năng nâng cấp từ phiên bản cũ và cập nhật dấu vân tay đã xác minh trong workflow.
+Để công bố gói server và Windows đã ký từ một lần đóng gói thành công trên main, chạy thủ công **03 - STABLE: Publish OTA Server / Windows** cho từng thành phần với `run_id` của **Package Timer Lock components**. Quy trình kiểm tra nguồn gói, khóa công khai, chữ ký manifest và SHA-256 trước khi tạo release từ commit đóng gói. Khi thay khóa ký cần xem xét khả năng nâng cấp từ phiên bản cũ và cập nhật dấu vân tay đã xác minh trong workflow.
 
 ## Bảng tải trên README
 
