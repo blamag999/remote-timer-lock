@@ -2,6 +2,13 @@
 
 Android và Server **2.3.94** đã phát hành OTA từ [8e512bb](https://github.com/blamag999/remote-timer-lock/commit/8e512bb) trên `rc`. Android versionCode 18. Xem [kết quả và liên kết tải](../VERIFICATION.md). Không thay đổi `main`, Windows hoặc Latest.
 
+## Trạng thái phiên gần nhất
+
+- **Mốc làm việc** — Nhánh `docs/rc4-handoff`, tiếp nối `4502fd0`. Xem commit bàn giao bằng `git log -1 --oneline -- docs/implementation-handoff.md`.
+- **Đã làm và quyết định** — Bổ sung hai quy tắc bắt buộc trong AGENTS.md. Chỉ sửa tài liệu. Phê duyệt OTA RC4 đã dùng xong.
+- **Kiểm chứng** — Đã kiểm tra định dạng diff và liên kết nội bộ của hai tệp. Không chạy lại build hoặc test ứng dụng. Nghiệm thu thiết bị vẫn còn mở.
+- **Việc tiếp theo và trở ngại** — Tài liệu chưa vào `rc`. Cần phê duyệt trước khi hợp nhất. Trong lúc chờ, đọc bàn giao từ `docs/rc4-handoff` và tiếp tục kiểm tra thiết bị theo mục 3 bên dưới.
+
 ## Bắt đầu phiên mới
 
 1. Kiểm tra `git status -sb`, chạy `git fetch origin refs/heads/rc:refs/remotes/origin/rc` và `git log -1 --oneline origin/rc`. Lệnh này cập nhật cả tham chiếu cục bộ khi cấu hình chỉ tự lấy main. Tạo nhánh task từ `origin/rc`. Không tiếp tục từ nhánh RC3 cũ. Commit phát hành là mốc đối chiếu, HEAD có thể đã tiến thêm.

@@ -1,6 +1,9 @@
 # Quy tắc làm việc
 
-**Phiên tiếp theo** — Đọc [bàn giao RC4](docs/implementation-handoff.md) và [kết quả kiểm chứng](VERIFICATION.md). Android và Server 2.3.94 đã phát hành OTA từ `8e512bb`. Lấy HEAD mới nhất của `origin/rc` trước khi tạo nhánh làm việc. Phê duyệt phát hành RC4 đã dùng xong.
+## Hai quy tắc bắt buộc cho mọi phiên
+
+1. **Bàn giao sau mỗi phiên.** Đầu phiên đọc mục “Trạng thái phiên gần nhất” trong [bàn giao](docs/implementation-handoff.md), đối chiếu nhánh, HEAD và thay đổi chưa commit bằng Git. Trước khi kết thúc, kể cả khi bị chặn, cập nhật mục này theo bốn dòng có sẵn. Giữ việc còn dở, quyết định và giới hạn phê duyệt. Nếu không có thay đổi chức năng, ghi rõ. Cập nhật [kết quả kiểm chứng](VERIFICATION.md) khi có kết quả mới. Commit và push bàn giao lên nhánh đang làm, xác minh SHA từ xa. Nếu chưa lưu được, nêu rõ phần còn ở local và cách tiếp tục trong trả lời cuối.
+2. **Tối ưu token trong suốt phiên.** Tìm đúng vị trí rồi chỉ đọc phần liên quan. Tận dụng kết quả đã xác minh còn hiệu lực, giới hạn đầu ra lệnh, chỉ trích lỗi cần xử lý. Trả lời ngắn gọn, dẫn liên kết thay vì chép lại tài liệu hoặc log. Không bỏ qua kiểm thử cần thiết, yêu cầu an toàn hay bước bàn giao để tiết kiệm token.
 
 ## Kiểm thử & phát hành
 - Chạy test trực tiếp trên máy làm việc (kể cả Codex Cloud); cấm chạy test qua GitHub Actions.
@@ -23,7 +26,7 @@
 - Không rút gọn làm mất nghĩa, cảnh báo bảo mật, thông tin lỗi hoặc khả năng truy cập. Biểu tượng +/- cần nhãn trợ năng rõ ràng; không dựa riêng vào màu sắc.
 - Rà soát toàn bộ text UI thay đổi trước bàn giao; loại bỏ nội dung dư thừa, kiểm tra xuống dòng trên màn hình nhỏ. Khi đổi câu chữ đã duyệt, đồng bộ tài liệu thiết kế liên quan.
 
-## Tối ưu token
+## Tra cứu và lưu tài liệu
 - Tìm vị trí bằng `rg`/tìm kiếm trước khi mở tệp; chỉ đọc đúng khoảng dòng cần sửa, không đọc toàn bộ tệp lớn (>200 dòng) hoặc `README.md` khi bản đồ và lệnh dưới đây đã đủ.
 - Không đọc `docs/*-mockup.html` hoặc `docs/verification-archive.md` trừ khi được yêu cầu sửa mockup/tra cứu lịch sử; luôn giữ chúng trong `.ignore`, `.cursorignore`, `.claudeignore`.
 - Chỉ giữ kết quả kiểm thử phiên bản mới nhất trong `VERIFICATION.md`; chuyển bản cũ sang `docs/verification-archive.md` khi sang chu kỳ phát hành mới.
