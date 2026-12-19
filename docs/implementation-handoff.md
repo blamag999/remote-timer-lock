@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** `rc`, Server RC9 2.3.99 từ bản Glass `a445f23`; RC8 giữ nguyên tag.
-- **Đã làm và quyết định:** chủ dự án duyệt đưa Glass và bản sửa khoảng trống vào `rc`, phát hành riêng Server. Đồng bộ metadata phiên bản cho workflow; không phát hành Android, Windows, PIN hay Remote Server online.
-- **Kiểm chứng:** [kết quả Server RC9](../VERIFICATION.md#server-rc9--2399) gồm 52/52 bài kiểm thử và đối chiếu ảnh Server chạy cục bộ với V5.
-- **Việc tiếp theo và trở ngại:** chạy workflow RC với `component=server`, đối chiếu SHA, chữ ký và danh sách gói khi phát hành. Chưa nghiệm thu OTA trên TX3 thật.
+- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` từ `rc` `634dae1`; Server RC9 đã phát hành, không thay đổi.
+- **Đã làm và quyết định:** chỉ màn Sẵn sàng dùng gờ phản chiếu kép, cạnh đáy đậm hơn, bóng theo màu chức năng và khung Hôm nay rõ hơn. Giữ nút, icon, tương tác native và thứ tự hành động. Không đổi Learning, Cài đặt, bộ đếm, quyền khóa hay API.
+- **Kiểm chứng:** build APK kiểm thử cục bộ với Android SDK 34 và khóa thử nghiệm, kiểm chữ ký và metadata; TimerState/Endpoint, PollPacing/WakeRecovery, Spelling, đồng bộ lõi và `git diff --check` đạt. APK thử không phải OTA và không thay bản Android RC7 đã phát hành.
+- **Việc tiếp theo và trở ngại:** đối chiếu ảnh [Glass đã duyệt](ui-baseline/RTL-android-glass-buttons.png) và bố cục [V6](ui-baseline/RTL-android-preview-v6.html) với app trên điện thoại/tablet; chưa tuyên bố visual PASS. Không merge `rc`, không Actions/OTA, không mở rộng ra màn khác khi chưa duyệt.
 
 ## Bắt đầu phiên mới
 

@@ -43,13 +43,15 @@ internal fun Context.glassPanel(radius: Int = 20) = GradientDrawable(
     setStroke(dp(1), mix(cardSurface, accent, if (bright) .23f else .42f))
 }
 
-internal fun Context.glassControl(role: GlassRole, raised: Boolean, radius: Int = 16): StateListDrawable {
+internal fun Context.glassControl(role: GlassRole, raised: Boolean, radius: Int = 16,
+                                  readyPreview: Boolean = false): StateListDrawable {
     val tone = role.color()
     val bright = Color.luminance(surface) >= .35f
     val density = resources.displayMetrics.density
     fun face(pressed: Boolean = false, focused: Boolean = false, enabled: Boolean = true) =
-        MirrorGlass(tone, ink, bright, density, radius * density, (if (raised) 6 else 4) * density,
-            pressed, focused, enabled)
+        MirrorGlass(tone, ink, bright, density, radius * density,
+            (if (readyPreview) 7 else if (raised) 6 else 4) * density,
+            pressed, focused, enabled, readyPreview)
 
     return StateListDrawable().apply {
         addState(intArrayOf(-android.R.attr.state_enabled), face(enabled = false))
@@ -69,12 +71,14 @@ private class MirrorGlass(
     private val depthPx: Float,
     private val pressed: Boolean,
     private val focused: Boolean,
-    private val enabled: Boolean
+    private val enabled: Boolean,
+    private val readyPreview: Boolean
 ) : Drawable() {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val body = RectF()
     private val face = RectF()
     private val outer = RectF()
+    private val innerEdge = RectF()
     private val facePath = Path()
     private val reflection = Path()
     private val highlight = Path()
@@ -87,6 +91,7 @@ private class MirrorGlass(
     private var edgeLight: Shader? = null
     private var lowerLight: Shader? = null
     private var sideLight: Shader? = null
+    private var bevelLight: Shader? = null
 
     override fun onBoundsChange(bounds: Rect) {
         if (bounds.width() < 8 * density || bounds.height() < 8 * density) {
@@ -107,17 +112,19 @@ private class MirrorGlass(
         val x = face.left
         val y = face.top
         val tint = mix(tone, Color.WHITE, .35f)
-        val deepTint = mix(tone, Color.BLACK, .27f)
+        val deepTint = mix(tone, Color.BLACK, if (readyPreview) .39f else .27f)
         rimShader = LinearGradient(body.left, body.top, body.left, body.bottom, intArrayOf(
             tint.withAlpha(if (bright) 127 else 150), tone.withAlpha(94),
-            tone.withAlpha(144), deepTint.withAlpha(225), tint.withAlpha(178)
+            tone.withAlpha(if (readyPreview) 196 else 144),
+            deepTint.withAlpha(if (readyPreview) 246 else 225),
+            tint.withAlpha(if (readyPreview) 212 else 178)
         ), floatArrayOf(0f, .42f, .73f, .94f, 1f), Shader.TileMode.CLAMP)
         faceShader = LinearGradient(x, y, x, face.bottom, intArrayOf(
             Color.WHITE.withAlpha(if (bright) 218 else 98),
             tint.withAlpha(if (pressed) 110 else 70),
             tone.withAlpha(if (bright) 31 else 62),
-            tint.withAlpha(if (bright) 93 else 76),
-            Color.WHITE.withAlpha(if (bright) 172 else 82)
+            tint.withAlpha(if (readyPreview) if (bright) 123 else 94 else if (bright) 93 else 76),
+            Color.WHITE.withAlpha(if (readyPreview) if (bright) 206 else 102 else if (bright) 172 else 82)
         ), floatArrayOf(0f, .19f, .51f, .85f, 1f), Shader.TileMode.CLAMP)
         sideLight = LinearGradient(x, y, face.right, y, intArrayOf(
             tone.withAlpha(160), Color.WHITE.withAlpha(113), Color.TRANSPARENT,
@@ -135,6 +142,16 @@ private class MirrorGlass(
             Color.WHITE.withAlpha(15), Color.WHITE.withAlpha(220), tint.withAlpha(64),
             Color.WHITE.withAlpha(204), Color.WHITE.withAlpha(35)
         ), floatArrayOf(0f, .24f, .55f, .83f, 1f), Shader.TileMode.CLAMP)
+
+        if (readyPreview) {
+            // Trace a second, narrow, light-catching rim independently of the focus outline.
+            innerEdge.set(face)
+            innerEdge.inset(density * .85f, density * .85f)
+            bevelLight = LinearGradient(x, y, x, face.bottom, intArrayOf(
+                Color.WHITE.withAlpha(if (pressed) 146 else 226), tint.withAlpha(88),
+                Color.TRANSPARENT, tone.withAlpha(160), Color.WHITE.withAlpha(if (pressed) 110 else 219)
+            ), floatArrayOf(0f, .19f, .55f, .88f, 1f), Shader.TileMode.CLAMP)
+        }
 
         facePath.rewind()
         facePath.addRoundRect(face, radius, radius, Path.Direction.CW)
@@ -179,9 +196,14 @@ private class MirrorGlass(
         canvas.drawPath(reflection, paint)
         canvas.restoreToCount(clip)
 
-        shade(edgeLight, (if (pressed) 1.15f else 1.65f) * density)
+        if (readyPreview) {
+            shade(bevelLight, density * .95f)
+            val edgeRadius = (radius - .85f * density).coerceAtLeast(0f)
+            canvas.drawRoundRect(innerEdge, edgeRadius, edgeRadius, paint)
+        }
+        shade(edgeLight, (if (pressed) 1.15f else if (readyPreview) 2.15f else 1.65f) * density)
         canvas.drawPath(highlight, paint)
-        shade(lowerLight, 1.2f * density)
+        shade(lowerLight, (if (readyPreview && !pressed) 1.65f else 1.2f) * density)
         canvas.drawPath(lowerHighlight, paint)
         shade(null, (if (focused) 2f else 1f) * density)
         paint.color = if (focused) focusInk.withAlpha(alpha) else tone.withAlpha((alpha * .77f).roundToInt())

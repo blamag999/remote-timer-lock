@@ -652,6 +652,7 @@ class LockService : AccessibilityService() {
 
         val offered = timer.offered
         val study = offered == 0 && endpoint != null && studyBalance >= 0
+        val readyPreview = offered > 0 || (study && studyBalance > 0)
         val headline = when {
             offered > 0 -> "Sẵn sàng · $offered phút"
             study && studyBalance > 0 -> "Sẵn sàng"
@@ -662,14 +663,16 @@ class LockService : AccessibilityService() {
             gravity = Gravity.CENTER
             if (headline == "Đã khóa") approvedIcon(R.drawable.ic_glass_lock)
         }, LinearLayout.LayoutParams(contentWidth, -2))
-        val actions = StudyGrid(this, gap = 8, fixedColumns = 1, widthAlreadyLimited = true)
+        val afterHeadline = panel.childCount
+        val actions = StudyGrid(this, gap = if (readyPreview) 10 else 8,
+            fixedColumns = 1, widthAlreadyLimited = true)
         if (study) {
             if (studyBalance > 0) {
                 val controls = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
                 panel.addView(controls, LinearLayout.LayoutParams(contentWidth.coerceAtMost(dp(340)), -2))
                 val feedback = textLabel("")
                 val owner = learner
-                rewardStepper(controls, studyBalance) { minutes ->
+                rewardStepper(controls, studyBalance, readyPreview = readyPreview) { minutes ->
                     if (spending || timer.offered > 0 || owner != learner) return@rewardStepper
                     spending = true
                     feedback.text = "Đang xử lý…"
@@ -698,6 +701,8 @@ class LockService : AccessibilityService() {
             actions.addView(studyButton(if (studyBalance > 0) "Thử thách tiếp" else "Thử thách từ vựng",
                 studyBalance == 0, role = GlassRole.LEARN) {
                 openParent(ParentActivity.STUDY)
+            }.apply {
+                if (readyPreview) readyGlass(GlassRole.LEARN, primary = false)
             })
             val today = textLabel("", 16f).apply {
                 text = android.text.SpannableStringBuilder("Hôm nay · ").apply {
@@ -705,7 +710,7 @@ class LockService : AccessibilityService() {
                     append("$studyEarned/30")
                     setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
                         numberStart, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    setSpan(android.text.style.RelativeSizeSpan(1.35f),
+                    setSpan(android.text.style.RelativeSizeSpan(if (readyPreview) 1.50f else 1.35f),
                         numberStart, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     append(" phút")
                 }
@@ -716,7 +721,8 @@ class LockService : AccessibilityService() {
                 }
                 setPadding(dp(16), dp(8), dp(16), dp(8))
             }
-            panel.addView(today, LinearLayout.LayoutParams(-2, -2).apply {
+            panel.addView(today, if (readyPreview) afterHeadline else panel.childCount,
+                LinearLayout.LayoutParams(-2, -2).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
                 topMargin = dp(8)
             })
@@ -724,8 +730,12 @@ class LockService : AccessibilityService() {
         actions.addView(studyButton(if (offered > 0) "Bắt đầu" else "Mở khóa", !study,
             role = if (offered > 0) GlassRole.START else GlassRole.FORWARD) {
             if (timer.offered > 0) startUsage() else openParent(ParentActivity.GRANT)
+        }.apply {
+            if (offered > 0) readyGlass(GlassRole.START, primary = true)
         })
-        actions.addView(studyButton("Cài đặt") { openParent(ParentActivity.SETTINGS) })
+        actions.addView(studyButton("Cài đặt") { openParent(ParentActivity.SETTINGS) }.apply {
+            if (readyPreview) readyGlass(GlassRole.NEUTRAL, primary = false)
+        })
         panel.addView(actions, LinearLayout.LayoutParams(buttonWidth, -2).apply { topMargin = dp(16) })
         val scroll = ScrollView(this).apply {
             isFillViewport = true

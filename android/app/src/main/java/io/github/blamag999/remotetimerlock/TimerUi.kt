@@ -95,6 +95,14 @@ internal fun Button.raised(primary: Boolean, role: GlassRole = if (primary) Glas
     compoundDrawableTintList = textColors
 }
 
+// Apply only to the Sẵn sàng review screen; callbacks/accessibility remain native.
+internal fun Button.readyGlass(role: GlassRole, primary: Boolean) {
+    background = context.glassControl(role, primary, radius = 22, readyPreview = true)
+    elevation = context.dp(if (primary) 6 else 4).toFloat()
+    outlineAmbientShadowColor = role.color()
+    outlineSpotShadowColor = role.color()
+}
+
 internal fun Button.clockPositionGlass() = raised(isSelected,
     if (isSelected) GlassRole.FORWARD else GlassRole.NEUTRAL, radius = 12)
 
@@ -249,7 +257,8 @@ internal fun View.animateModalExit(durationMs: Long = ANIM_DURATION_MS, onEnd: (
         .start()
 }
 
-internal fun Context.rewardStepper(host: android.widget.LinearLayout, maximum: Int, start: (Int) -> Unit) {
+internal fun Context.rewardStepper(host: android.widget.LinearLayout, maximum: Int,
+                                   readyPreview: Boolean = false, start: (Int) -> Unit) {
     var minutes = maximum
     val row = android.widget.LinearLayout(this).apply { gravity = android.view.Gravity.CENTER }
     host.addView(row, android.widget.LinearLayout.LayoutParams(-1, -2))
@@ -262,7 +271,9 @@ internal fun Context.rewardStepper(host: android.widget.LinearLayout, maximum: I
     row.addView(amount, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
     row.addView(step(5), dp(60), dp(54))
     val actions = ActionColumn(this)
-    actions.addView(actionButton("Bắt đầu", true, GlassRole.START) { start(minutes) })
+    actions.addView(actionButton("Bắt đầu", true, GlassRole.START) { start(minutes) }.apply {
+        if (readyPreview) readyGlass(GlassRole.START, primary = true)
+    })
     host.addView(actions, LinearLayout.LayoutParams(-1, -2))
 }
 
