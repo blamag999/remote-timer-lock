@@ -694,7 +694,9 @@ class LockService : AccessibilityService() {
             })
             val today = textLabel("Hôm nay · $studyEarned/30 phút", 18f, true).apply {
                 gravity = Gravity.CENTER
-                background = rounded(tint, 16)
+                background = rounded(Color.TRANSPARENT, 8).apply {
+                    setStroke(dp(1), (muted and 0x00FFFFFF) or 0x55000000)
+                }
                 setPadding(dp(16), dp(8), dp(16), dp(8))
             }
             panel.addView(today, LinearLayout.LayoutParams(contentWidth, -2).apply {
