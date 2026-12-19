@@ -1,8 +1,16 @@
-# RTL RC2 · 18/12/2026 · LOCAL VERIFIED / DEVICE ACCEPTANCE PENDING
+# Android RC3 · 2.3.93 · Chưa nghiệm thu giao diện
 
-- Base: rc `578a6368e623d073bd6916bf0ad04e03f16f4ab5`. Server Preview V5 and Android Preview V6; native UI and existing APIs retained, Windows untouched. RC2 both 2.3.92, Android versionCode 16. Historical RC1 release 2.3.90 remains unchanged.
-- Server: 45/45 unittest pass (including assignment with pending command preservation). Google simulation, JS syntax, generated core sync and git diff checks pass. Expected warnings from simulated Google service failures.
-- Local Chromium HTTPS: device token generation, rename, profile creation/assignment, 45-minute grant, five tabs at 320/768/1200 px and six theme variants/persistence; no page errors or tested horizontal overflow.
-- Android: compiled resources and all Kotlin sources against SDK 34; D8 and zipalign complete; signed local APK with test-only certificate; apksigner verification and aapt version/package metadata pass. Standalone TimerStateCheck and PollPacingCheck pass. Existing deprecated input-mode warning. Local manual build is not the production Gradle-signed OTA APK.
-- Server package locally packed and extracted; Python module compilation passes. Production signing and immutable release are performed by manual authorized workflow, not test keys.
-- Limits: no physical Android, TX3 or Windows runtime; no Android visual screenshot comparison, actual accessibility permission/lock, TTS, OTA upgrade/rollback or production signing validation locally. Web viewport coverage is automated, not pixel-identical preview comparison; native UI controls retain platform behavior. Windows files unchanged, no new Windows runtime test.
+Bản tích hợp `c627c93` trên `task/RTL-RC3-UI-FIDELITY` kết hợp `rc` tại `6e947ec` với phần kết quả từ `92d11e3`. So với rc, chỉ mã trong `ParentActivity.finishStudy()` thay đổi. Giữ bản sửa đồng bộ thưởng và poll `08420f5`.
+
+## Phạm vi
+
+- Điểm và thưởng cùng nhóm, số lượng tách khỏi nhãn thống kê. Từ và nghĩa trên hai dòng. Tablet đọc theo hàng 1–2, 3–4. Nút cuối xếp dọc nếu không đủ chiều rộng.
+- Android và Server 2.3.93, Android versionCode 17. Không sửa HTML, API, workflow hay logic chấm điểm.
+- [Hồ sơ QA cũ](docs/qa/rc3-android-ui/VISUAL-QA.md) thuộc bản trước tích hợp. Chưa kiểm tra trực quan APK tích hợp. Chưa xác minh toàn bộ hành trình TX3, trợ năng, media và OTA trên thiết bị.
+- [Lịch sử RC2](docs/verification-archive.md)
+
+## Kiểm tra local
+
+- Build bằng `android/build-local-rc.sh` với SDK 34, xác minh chữ ký thử nghiệm v3 và metadata APK đạt. Còn cảnh báo SOFT_INPUT_ADJUST_RESIZE đã lỗi thời.
+- SHA-256 APK thử nghiệm `021d093d5a12edac52bee65201fe56779629e1501a1425522f63c97050947f9d`.
+- TimerStateCheck, PollPacingCheck, 45/45 kiểm thử Server, `scripts/sync-core.py --check`, `scripts/rc-version.sh` và `git diff --check` đạt.

@@ -1,5 +1,14 @@
 # Lưu trữ kiểm thử trước đây
 
+## RTL RC2 · 18/12/2026 · LOCAL VERIFIED / DEVICE ACCEPTANCE PENDING
+
+- Base: rc `578a6368e623d073bd6916bf0ad04e03f16f4ab5`. Server Preview V5 and Android Preview V6; native UI and existing APIs retained, Windows untouched. RC2 both 2.3.92, Android versionCode 16. Historical RC1 release 2.3.90 remains unchanged.
+- Server: 45/45 unittest pass (including assignment with pending command preservation). Google simulation, JS syntax, generated core sync and git diff checks pass. Expected warnings from simulated Google service failures.
+- Local Chromium HTTPS: device token generation, rename, profile creation/assignment, 45-minute grant, five tabs at 320/768/1200 px and six theme variants/persistence; no page errors or tested horizontal overflow.
+- Android: compiled resources and all Kotlin sources against SDK 34; D8 and zipalign complete; signed local APK with test-only certificate; apksigner verification and aapt version/package metadata pass. Standalone TimerStateCheck and PollPacingCheck pass. Existing deprecated input-mode warning. Local manual build is not the production Gradle-signed OTA APK.
+- Server package locally packed and extracted; Python module compilation passes. Production signing and immutable release are performed by manual authorized workflow, not test keys.
+- Limits: no physical Android, TX3 or Windows runtime; no Android visual screenshot comparison, actual accessibility permission/lock, TTS, OTA upgrade/rollback or production signing validation locally. Web viewport coverage is automated, not pixel-identical preview comparison; native UI controls retain platform behavior. Windows files unchanged, no new Windows runtime test.
+
 ## Mockup dashboard web
 
 - Dựa trên dashboard hiện hành. Thêm phiên bản APK, chu kỳ và lần liên lạc cuối theo từng thiết bị, cùng luồng cập nhật máy chủ theo yêu cầu.
