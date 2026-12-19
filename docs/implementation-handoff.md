@@ -4,7 +4,7 @@
 
 - **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` từ `rc` `634dae1`; Server RC9 đã phát hành, không thay đổi.
 - **Đã làm và quyết định:** chỉ màn Sẵn sàng dùng gờ phản chiếu kép, cạnh đáy đậm hơn, bóng theo màu chức năng và khung Hôm nay rõ hơn. Giữ nút, icon, tương tác native và thứ tự hành động. Không đổi Learning, Cài đặt, bộ đếm, quyền khóa hay API.
-- **Kiểm chứng:** build APK kiểm thử cục bộ với Android SDK 34 và khóa thử nghiệm, kiểm chữ ký và metadata; TimerState/Endpoint, PollPacing/WakeRecovery, Spelling, đồng bộ lõi và `git diff --check` đạt. APK thử không phải OTA và không thay bản Android RC7 đã phát hành.
+- **Kiểm chứng:** build APK kiểm thử cục bộ với Android SDK 34 và khóa thử nghiệm, kiểm chữ ký và metadata; TimerState/Endpoint, PollPacing/WakeRecovery, Spelling, đồng bộ lõi và `git diff --check` đạt. APK kiểm thử chính không phải OTA và không thay bản Android RC7 đã phát hành. Bản xem riêng RTL Glass Preview được ký bằng khóa thử, trùng bộ vẽ nút, chỉ có một Activity; package `io.github.blamag999.remotetimerlock.glasspreview`, không quyền, không kết nối, không ghi đè app chính.
 - **Việc tiếp theo và trở ngại:** đối chiếu ảnh [Glass đã duyệt](ui-baseline/RTL-android-glass-buttons.png) và bố cục [V6](ui-baseline/RTL-android-preview-v6.html) với app trên điện thoại/tablet; chưa tuyên bố visual PASS. Không merge `rc`, không Actions/OTA, không mở rộng ra màn khác khi chưa duyệt.
 
 ## Bắt đầu phiên mới
