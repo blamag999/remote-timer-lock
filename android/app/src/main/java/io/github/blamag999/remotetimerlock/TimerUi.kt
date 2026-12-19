@@ -36,14 +36,11 @@ internal val successInk get() = palette[8]
 internal val warningInk get() = palette[9]
 internal val errorInk get() = palette[10]
 
+internal const val LIGHT_MODE = 1
+internal const val DARK_MODE = 2
+
 internal fun Context.applyPalette() {
-    val systemDark = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
-        android.content.res.Configuration.UI_MODE_NIGHT_YES
-    val dark = when (preferences().getInt("mode", 0)) {
-        1 -> false
-        2 -> true
-        else -> systemDark
-    }
+    val dark = preferences().getInt("mode", LIGHT_MODE) == DARK_MODE
     palette = palettes[preferences().getInt("theme", 0).coerceIn(0, 2) * 2 + if (dark) 1 else 0]
 }
 

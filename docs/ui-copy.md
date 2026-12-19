@@ -216,7 +216,7 @@ Trong **Cài đặt → Giao diện**, mục **Bố cục** dùng hai nhãn **Đ
 | N25 | Chế độ |
 | N26 | Sáng |
 | N27 | Tối |
-| N28 | Theo hệ thống |
+| N28 | Theo hệ thống (Windows, Web) |
 | N29 | Xem trước |
 | N30 | Tổng quan |
 | N31 | Học tập |

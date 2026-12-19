@@ -1499,14 +1499,17 @@ class ParentActivity : Activity() {
         root.addView(settingsPane, LinearLayout.LayoutParams(-1, -2))
         val page = root
         layout = section("Giao diện")
-        fun choices(key: String, names: List<String>, icons: List<String>? = null, default: Int = 0) {
+        fun choices(key: String, names: List<String>, icons: List<String>? = null,
+                    firstValue: Int = 0, default: Int = firstValue) {
             val group = StudyGrid(this, gap = 5, fixedColumns = names.size, minimum = 54)
             layout.addView(group)
-            val current = prefs.getInt(key, default).coerceIn(0, names.lastIndex)
+            val current = (prefs.getInt(key, default) - firstValue).takeIf { it in names.indices }
+                ?: (default - firstValue)
             names.forEachIndexed { i, name ->
-                val control = actionButton(icons?.get(i) ?: name, i == current) {
+                val title = icons?.let { "${it[i]}  $name" } ?: name
+                val control = actionButton(title, i == current) {
                     if (!authorized) return@actionButton
-                    prefs.edit().putInt(key, i).apply()
+                    prefs.edit().putInt(key, firstValue + i).apply()
                     settingsDraft = captureSettingsDraft?.invoke()
                     expanded = "Giao diện"
                     applyPalette()
@@ -1515,7 +1518,7 @@ class ParentActivity : Activity() {
                 }.apply {
                     contentDescription = name
                     isSelected = i == current
-                    textSize = (if (icons == null) 13f else 22f) * uiScale()
+                    textSize = 13f * uiScale()
                     minWidth = 0
                     setPadding(dp(3),0,dp(3),0)
                 }
@@ -1528,7 +1531,7 @@ class ParentActivity : Activity() {
         label("Chủ đề")
         choices("theme", listOf("Soft Blue", "Indigo", "Warm Neutral"))
         label("Chế độ")
-        choices("mode", listOf("Theo hệ thống", "Sáng", "Tối"), listOf("◉", "☀", "☾"))
+        choices("mode", listOf("Sáng", "Tối"), listOf("☀", "☾"), firstValue = LIGHT_MODE)
         layout = section("Đồng hồ nổi")
         floatingSettings()
         layout = page

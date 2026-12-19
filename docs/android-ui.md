@@ -23,9 +23,9 @@ Thay bảng màu navy/mint cố định bằng ba theme dùng chung cho Timer Lo
 | Chữ chính | #1E293B | #242438 | #292D32 |
 | Nền lựa chọn | #E8EFFC | #EEECFC | #E8EFEB |
 
-Mỗi theme có biến thể sáng và tối (tổng sáu bảng màu). Soft Blue là mặc định khi cài mới; chế độ hiển thị mặc định theo hệ thống. Bảng token tối, chữ phụ, đường viền và màu ngữ nghĩa cần hoàn thiện và kiểm tra tương phản trước nghiệm thu.
+Mỗi theme có biến thể sáng và tối (tổng sáu bảng màu). Soft Blue là mặc định khi cài mới; chế độ hiển thị mặc định là Sáng. Bản Android trước đây dùng Theo hệ thống sẽ chuyển sang Sáng. Lựa chọn Sáng hoặc Tối đã lưu vẫn được dùng. Bảng token tối, chữ phụ, đường viền và màu ngữ nghĩa cần hoàn thiện và kiểm tra tương phản trước nghiệm thu.
 
-- Cài đặt → Giao diện: Bố cục (Điện thoại / Máy tính bảng), Chủ đề (Soft Blue / Indigo / Warm Neutral), Chế độ hiển thị (Sáng / Tối / Theo hệ thống), xem trước bảng màu và nút mẫu.
+- Cài đặt → Giao diện: Bố cục (Điện thoại / Máy tính bảng), Chủ đề (Soft Blue / Indigo / Warm Neutral), Chế độ hiển thị (Sáng / Tối), xem trước bảng màu và nút mẫu.
 - Lưu lựa chọn cục bộ theo thiết bị; đổi ngay không cần khởi động lại, không làm gián đoạn bài học, đồng hồ, số dư thưởng hoặc trạng thái khóa.
 - Một ThemeManager (hoặc cơ chế token tập trung tương đương phù hợp kiến trúc hiện hành), không nhân bản màn hình, không thêm thư viện ngoài, không hardcode màu trong từng màn hình.
 - Token ngữ nghĩa riêng cho thành công/đáp án đúng (xanh lá), cảnh báo (cam), lỗi/đáp án sai (đỏ); không dùng màu làm tín hiệu duy nhất. Giữ quy tắc cảnh báo đồng hồ dưới một phút.
@@ -162,12 +162,16 @@ Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó 
 - Từ **0:59**, đồng hồ đổi pha cảnh báo mỗi giây đến hết giờ. Đồng hồ nổi luân phiên nền đỏ trầm và nền cam có viền vàng, giữ số dễ đọc. Đồng hồ toàn màn hình đổi màu cả số và vòng tiến độ. Khi hệ thống tắt hoạt ảnh, giữ màu cảnh báo tĩnh.
 - Bốn vị trí đồng hồ theo đúng hình học V6. Mỗi nút có hình khung màn hình 24 dp và một ô nhỏ nằm ở góc tương ứng. Bố trí 2×2, vùng chạm tối thiểu 48×48 dp và có nhãn trợ năng theo từng góc.
 
+### Chuẩn cho nút chức năng mới
+
+Dùng [bảng nút và biểu tượng tương tác](ui-baseline/RTL-android-glass-icons.html) để đối chiếu hình dạng, màu và trạng thái. Tái sử dụng biểu tượng cho cùng một chức năng. Nút mới dùng màu theo vai trò đã định, nhãn ngắn và vùng chạm tối thiểu 48×48 dp. Nút chỉ có biểu tượng phải có nhãn trợ năng. Kiểm tra tương phản trên cả nền Sáng và Tối, viền tiêu điểm bàn phím và trạng thái nhấn. Giữ trạng thái chọn bằng viền hoặc dấu hiệu hình dạng, kể cả khi tắt hoạt ảnh.
+
 ### Danh mục biểu tượng Android
 
 | Màn hình | Biểu tượng và ý nghĩa |
 | --- | --- |
 | Màn hình chính và đồng hồ | Khóa (Đã khóa), cuốn sách (Thử thách từ vựng), tam giác phát (Bắt đầu), bánh răng (Cài đặt), đồng hồ màu cam (Sắp hết giờ) |
 | Câu hỏi và phản hồi | Mũi tên trái (Quay lại), loa (Phát âm), dấu ✓ (Đúng), dấu × trong huy hiệu (Sai), dấu ? (Chưa biết), mũi tên phải (Kế tiếp), dấu × trung tính (Đóng) |
-| Giao diện | Chế độ theo hệ thống, mặt trời (Sáng), mặt trăng (Tối) |
+| Giao diện | Mặt trời (Sáng), mặt trăng (Tối) |
 | Đồng hồ nổi | Màn hình có dấu ở góc Trên trái, Trên phải, Dưới trái và Dưới phải. Dấu cộng và trừ dùng cho cỡ chữ, độ mờ và các bước tăng giảm thời gian |
 | Hệ thống | Trợ năng, Media, Bảo mật, tải xuống (Cập nhật) và thùng rác (Xóa mục đã chọn) |
