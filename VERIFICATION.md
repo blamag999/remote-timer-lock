@@ -22,3 +22,9 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 
 - 48 bài kiểm thử Server ngoài nhóm OTA đạt. Bài hồi quy kiểm tra trần hai lần, bài xen giữa, hai thiết bị cùng hồ sơ, khôi phục draft sau khởi động lại, phát lại yêu cầu, đổi ngày UTC+7 và dữ liệu hồ sơ cũ. Bài kiểm thử thưởng vẫn đạt ngưỡng 8/10, thưởng 5 phút và trần 30 phút/ngày.
 - `node --check server/web/app.js` và `git diff --check` đạt. Chưa triển khai trên TX3 thật hoặc phát hành OTA.
+
+## Server RC8 · 2.3.98 (chưa phát hành)
+
+- Tích hợp `server-daily-study` (`6cb4747`) vào `rc`: giới hạn lặp từ và báo cáo học theo ngày. Remote Server online và luồng đổi PIN trực tiếp chưa được đưa vào đợt này.
+- Kiểm tra local trên Linux: 52/52 bài Server (gồm OTA), `node --check server/web/app.js`, `git diff --check` và `scripts/rc-version.sh` đạt. Metadata Android đồng bộ theo workflow; không build Android.
+- Bước tiếp theo sau duyệt phát hành: chạy `01 - TEST` trên `rc`, `component=server`. Chưa chạy workflow và chưa nghiệm thu trên TX3 thật.
