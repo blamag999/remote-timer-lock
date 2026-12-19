@@ -28,3 +28,10 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Tích hợp `server-daily-study` (`6cb4747`) vào `rc`: giới hạn lặp từ và báo cáo học theo ngày. Remote Server online và luồng đổi PIN trực tiếp chưa được đưa vào đợt này.
 - Kiểm tra local trên Linux: 52/52 bài Server (gồm OTA), `node --check server/web/app.js`, `git diff --check` và `scripts/rc-version.sh` đạt. Metadata Android đồng bộ theo workflow; không build Android.
 - Bước tiếp theo sau duyệt phát hành: chạy `01 - TEST` trên `rc`, `component=server`. Chưa chạy workflow và chưa nghiệm thu trên TX3 thật.
+
+## Server RC9 · 2.3.99
+
+- Tách cột nội dung khỏi menu, thu khoảng trống tab Học tập; Glass nhẹ trên nút, bộ chọn và hộp thoại. Không đổi API, học tập hay dữ liệu.
+- Linux: 52/52 bài Server, `node --check server/web/app.js`, `git diff --check` và `scripts/rc-version.sh` đạt. Không build Android.
+- Chromium qua HTTPS cục bộ với trạng thái thử: 5 tab ở 320/768/1200 CSS px không tràn toàn trang; khoảng cách trên Học tập 14 px. Đối chiếu cấu trúc 1200 px sáng: [V5 đã duyệt](docs/qa/server-rc9/approved-v5-learning-1200.png) và [Server RC9 chạy cục bộ](docs/qa/server-rc9/rc9-server-v5-learning-1200.png).
+- Chưa nghiệm thu TX3 thực. Chỉ phát hành Server; trạng thái gói xem GitHub Releases.

@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** nhánh `task/RTL-SERVER-V5-GLASS` từ `rc` `eb49442`; Server RC8 đã phát hành từ `a4551cf`.
-- **Đã làm và quyết định:** tách menu và nội dung thành hai cột độc lập; phủ Glass nhẹ lên nút, bộ chọn và hộp thoại hiện có. Giữ cấu trúc V5, CSS màu hiện có, Android, API và dữ liệu học. Preview HTML dùng dữ liệu giả, không truy cập TX3.
-- **Kiểm chứng:** Chromium với HTML/CSS/JS ứng viên, 320/768/1200 px và ba giao diện sáng/tối: 18 tổ hợp, 90 lượt mở tab, không tràn toàn trang, không lỗi JS, không gửi mạng. Ở 1200 px khoảng trống Học tập từ 253 còn 14 CSS px; kiểm tra Esc trả focus ở cả ba chiều rộng. Ước tính tương phản chữ nút/bộ chọn trên hai đầu gradient thấp nhất 4,87:1; không phải audit WCAG toàn trang. 52/52 test Server, `node --check` và `git diff --check` đạt.
-- **Việc tiếp theo và trở ngại:** chờ duyệt ngoại hình, rồi kiểm chứng lại Server đang chạy cùng Preview V5 tại viewport/theme/state tương ứng. Chưa merge `rc`, chưa chạy Actions/OTA và chưa thử trên TX3 thật.
+- **Mốc làm việc:** `rc`, Server RC9 2.3.99 từ bản Glass `a445f23`; RC8 giữ nguyên tag.
+- **Đã làm và quyết định:** chủ dự án duyệt đưa Glass và bản sửa khoảng trống vào `rc`, phát hành riêng Server. Đồng bộ metadata phiên bản cho workflow; không phát hành Android, Windows, PIN hay Remote Server online.
+- **Kiểm chứng:** [kết quả Server RC9](../VERIFICATION.md#server-rc9--2399) gồm 52/52 bài kiểm thử và đối chiếu ảnh Server chạy cục bộ với V5.
+- **Việc tiếp theo và trở ngại:** chạy workflow RC với `component=server`, đối chiếu SHA, chữ ký và danh sách gói khi phát hành. Chưa nghiệm thu OTA trên TX3 thật.
 
 ## Bắt đầu phiên mới
 
