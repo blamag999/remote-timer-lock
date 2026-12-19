@@ -2,7 +2,9 @@ package io.github.blamag999.remotetimerlock
 
 import android.animation.ValueAnimator
 import android.content.Context
-import android.content.res.ColorStateList
+import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.StateListDrawable
+import android.widget.LinearLayout
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -64,14 +66,74 @@ internal fun Context.textLabel(value: String, size: Float = 16f, bold: Boolean =
         if (bold) setTypeface(typeface, Typeface.BOLD)
     }
 
+private fun Int.shade(factor: Float): Int {
+    fun channel(v: Int) = (v * factor).toInt().coerceIn(0, 255)
+    return Color.rgb(channel(Color.red(this)), channel(Color.green(this)), channel(Color.blue(this)))
+}
+
+internal fun Button.raised(primary: Boolean) {
+    val radius = context.dp(16).toFloat()
+    fun face(pressed: Boolean, focused: Boolean): LayerDrawable {
+        val edge = if (primary) accent.shade(.70f) else tint
+        val top = if (primary) accent.shade(1.10f) else cardSurface
+        val bottom = if (primary) accent.shade(.91f) else cardSurface
+        val front = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(if (pressed) bottom else top, bottom)).apply {
+            cornerRadius = radius
+            setStroke(context.dp(if (focused) 2 else 1),
+                if (focused) ink else if (primary) 0x55FFFFFF else accent)
+        }
+        return LayerDrawable(arrayOf(context.rounded(edge, 16), front)).apply {
+            val depth = context.dp(if (primary) 4 else 2)
+            setLayerInset(0, 0, if (pressed) depth else 0, 0, 0)
+            setLayerInset(1, 0, if (pressed) depth else 0, 0, if (pressed) 0 else depth)
+        }
+    }
+    backgroundTintList = null
+    background = StateListDrawable().apply {
+        addState(intArrayOf(android.R.attr.state_pressed), face(true, false))
+        addState(intArrayOf(android.R.attr.state_focused), face(false, true))
+        addState(intArrayOf(), face(false, false))
+    }
+    stateListAnimator = null
+    elevation = context.dp(if (primary) 4 else 2).toFloat()
+    setTextColor(if (primary) onAccent else accent)
+}
+
+internal fun LinearLayout.divided() {
+    dividerDrawable = object : android.graphics.drawable.ColorDrawable((ink and 0x00FFFFFF) or 0x28000000) {
+        override fun getIntrinsicHeight() = context.dp(1)
+        override fun getIntrinsicWidth() = context.dp(1)
+    }
+    showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
+}
+
+// Match direct actions after text wrapping, including accessibility font sizes.
+internal class ActionColumn(context: Context) : LinearLayout(context) {
+    init { orientation = VERTICAL }
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val buttons = (0 until childCount).map { getChildAt(it) }.filterIsInstance<Button>()
+            .filter { it.visibility != GONE && it.layoutParams.width == LayoutParams.MATCH_PARENT }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        if (buttons.size < 2) return
+        val tallest = buttons.maxOf { it.measuredHeight }
+        if (buttons.all { it.measuredHeight == tallest }) return
+        val heights = buttons.map { it.layoutParams.height }
+        buttons.forEach { it.layoutParams.height = tallest }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        buttons.forEachIndexed { i, button -> button.layoutParams.height = heights[i] }
+    }
+}
+
 internal fun Context.actionButton(value: String, primary: Boolean = false, action: () -> Unit) =
     Button(this).apply {
         text = value
         isAllCaps = false
         textSize = 16f * uiScale()
-        minHeight = dp((54 * uiScale()).toInt().coerceAtLeast(48))
-        backgroundTintList = ColorStateList.valueOf(if (primary) accent else tint)
-        setTextColor(if (primary) palette[6] else ink)
+        setTypeface(typeface, Typeface.BOLD)
+        minHeight = dp(54)
+        raised(primary)
+        setPadding(dp(12), dp(10), dp(12), dp(12))
         setOnClickListener { action() }
     }
 
@@ -211,9 +273,5 @@ internal fun Context.studyButton(value: String, primary: Boolean = false, tile: 
         setSingleLine(false)
         setTypeface(typeface, Typeface.BOLD)
         if (tile) setPadding(0, 0, 0, 0) else setPadding(dp(10), dp(10), dp(10), dp(10))
-        backgroundTintList = null
-        background = rounded(if (primary) accent else cardSurface, 14).apply {
-            if (!primary) setStroke(dp(1), palette[4])
-        }
         if (tile) setAutoSizeTextTypeUniformWithConfiguration(12, 21, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
     }

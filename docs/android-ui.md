@@ -66,7 +66,7 @@ Thanh trên có Đóng bên trái, tiến độ 3/10 ở giữa, Cài đặt bê
 |---|---|
 | Chọn hình | Một từ, bốn ảnh 2×2 |
 | Chọn từ | Một ảnh, bốn từ |
-| Điền chữ | Các ô chữ, chọn chữ còn thiếu |
+| Điền chữ | Gợi ý ẩn nhiều chữ, nhập toàn bộ từ rồi xác nhận |
 | Ghi nhớ → Nhập từ | Hiện từ khoảng 3 giây, ẩn rồi cho nhập |
 | Xếp chữ | Chạm lần lượt, có Xóa và Xác nhận |
 | Chọn nghĩa | Một từ tiếng Anh ở giữa, ba nút nghĩa tiếng Việt xếp dọc, chọn để chấm ngay |
@@ -143,4 +143,11 @@ Thay thế quy tắc bố cục/feedback cũ: Thử thách từ vựng / Thử t
 
 ### Điều chỉnh sau RC3 được duyệt riêng cho Chọn nghĩa
 
-Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó cho bài Android tương tác mới. Ba nút rộng bằng nhau, tối đa 440 dp, cao tối thiểu 58 dp, cách nhau 12 dp. Nghĩa dài xuống dòng, cả nhóm theo chiều cao nút lớn nhất. Bài cũ có một từ và ba mã ảnh dùng chú thích nếu có và gửi lại đúng mã ảnh.
+Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó cho bài Android tương tác mới. Ba nút A/B/C và nút Chưa biết cùng chiều rộng tối đa 440 dp, cao tối thiểu 72 dp, cách nhau 14 dp. Nghĩa dài xuống dòng, cả nhóm theo chiều cao nút lớn nhất. Bài cũ có một từ và ba mã ảnh dùng chú thích nếu có và gửi lại đúng mã ảnh.
+
+### Nút, bảng nội dung và phản hồi sau RC3
+
+- Nút chính chuyển sắc, có cạnh dưới và hiệu ứng nhấn lún. Nút phụ có viền màu. Nút xếp dọc cùng nhóm theo chiều cao lớn nhất sau khi xuống dòng.
+- Màn hình đồng hồ và từng trang cài đặt dùng nền chung với đường chia theo hướng bố cục. Danh sách kết quả có đường chia cột trên màn hình rộng.
+- Chọn nghĩa dùng tiêu đề có mũi tên đóng, tiến độ bên phải và nút phát âm cạnh từ.
+- Thay thời gian V6 cho mọi câu. Đúng hiện dấu ✓ xanh lá 0,5 giây, sai hiện dấu × đỏ 1,5 giây, chưa biết hiện dấu hỏi 2 giây. Hiện từ và nghĩa dưới thông báo. Chỉ phóng nhẹ khi hệ thống bật hoạt ảnh.

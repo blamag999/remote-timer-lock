@@ -55,3 +55,7 @@ Toàn bộ đề xuất trên đã được người dùng duyệt. Không mở 
 ### Điều chỉnh sau RC3
 
 Bài tương tác mới thay ba lượt ghép cặp bằng các câu Chọn nghĩa trộn vào bài. Mỗi câu có một nghĩa đúng và hai nghĩa nhiễu lấy trong kho đang dùng, trộn vị trí và không lặp nghĩa giữa các câu Chọn nghĩa cùng bài. Kho thiếu nghĩa phân biệt thì giảm số câu dạng này. Vẫn có thể thêm câu Chọn nghĩa khi ôn tập. Giữ nguyên đề đã lưu, giao thức, điểm và thưởng. Bài không tương tác vẫn hỗ trợ ghép nhóm.
+
+### Điền chữ trên Android sau RC3
+
+Nhập toàn bộ từ rồi xác nhận. Ẩn khoảng một nửa số chữ (làm tròn lên), giữ ít nhất một chữ gợi ý với từ từ hai chữ trở lên. Vị trí phụ thay đổi theo mã bài và số câu, giữ nguyên khi quay lại. Android kiểm tra các vị trí đã biết trong đề gốc, bao gồm các chữ ẩn thêm. Nếu khớp thì gửi ký tự ở vị trí Server cần chấm. Nếu sai ở vị trí khác thì gửi nguyên từ sai để không thể khớp đáp án một ký tự. Không đổi giao thức, dữ liệu bài hoặc thưởng.

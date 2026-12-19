@@ -69,7 +69,7 @@ class ParentActivity : Activity() {
     private var selectedSettings: LinearLayout? = null
     private val splitSettings get() = resources.configuration.screenWidthDp >= 760
 
-    private fun column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    private fun column() = ActionColumn(this)
 
     private fun selectSettings(body: LinearLayout?) {
         var current: View? = body
@@ -79,7 +79,7 @@ class ParentActivity : Activity() {
         for ((page, item) in settingsPages) {
             page.visibility = if (page == selected) View.VISIBLE else View.GONE
             item.isSelected = page == selected
-            item.backgroundTintList = android.content.res.ColorStateList.valueOf(if (item.isSelected) accent else tint)
+            item.raised(item.isSelected)
             item.setTextColor(if (item.isSelected) onAccent else ink)
         }
         settingsFooter?.visibility = if (selected?.tag == "Hệ thống") View.VISIBLE else View.GONE
@@ -114,12 +114,12 @@ class ParentActivity : Activity() {
         val page = layout
         val wide = resources.configuration.screenWidthDp >= 820
         val columns = LinearLayout(this).apply {
+            background = rounded(cardSurface, 18)
+            divided()
             orientation = if (wide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
         }
         page.addView(columns)
-        fun card() = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = rounded(tint, 16)
+        fun card() = column().apply {
             setPadding(dp(16), dp(16), dp(16), dp(16))
             columns.addView(this, LinearLayout.LayoutParams(if (wide) 0 else -1, -2, if (wide) 1f else 0f)
                 .apply { setMargins(dp(4), dp(6), dp(4), dp(6)) })
@@ -412,7 +412,7 @@ class ParentActivity : Activity() {
                 host.addView(row, LinearLayout.LayoutParams(-1, -2))
                 host.addView(View(this).apply { setBackgroundColor(tint) }, LinearLayout.LayoutParams(-1, dp(1)))
             }
-            val list = LinearLayout(this).apply { orientation = if (splitSettings) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL }
+            val list = LinearLayout(this).apply { divided(); orientation = if (splitSettings) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL }
             card.addView(list, LinearLayout.LayoutParams(-1, -2))
             val columns = List(if (splitSettings) 2 else 1) {
                 column().also { list.addView(it, if (splitSettings) LinearLayout.LayoutParams(0,-2,1f).apply {
@@ -498,9 +498,34 @@ class ParentActivity : Activity() {
             studyAnswers.put(result.getString("value"))
             studyMarks.put(result.getBoolean("correct"))
             val word = result.getString("word")
-            render(if (result.getString("value").isBlank()) "Chưa biết" else if (result.getBoolean("correct")) "Đúng" else "Sai", 420, learning = true)
-            label(listOf(word, result.optString("pos"), result.optString("meaning"))
-                .filter { it.isNotBlank() }.joinToString(" · "), 22f, true)
+            val unknown = result.getString("value").isBlank()
+            val correct = result.getBoolean("correct")
+            val title = if (unknown) "Chưa biết" else if (correct) "Đúng" else "Sai"
+            val color = if (unknown) accent else if (correct) successInk else errorInk
+            val symbol = if (unknown) "?" else if (correct) "✓" else "×"
+            render(title, 420, learning = true, feedback = true)
+            val banner = textLabel("$symbol  $title", 34f, true).apply {
+                gravity = Gravity.CENTER
+                background = rounded(color, 20)
+                setTextColor(if (unknown) onAccent else cardSurface)
+                setPadding(dp(12), dp(18), dp(12), dp(18))
+                contentDescription = title
+                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE
+            }
+            layout.addView(banner, LinearLayout.LayoutParams(-1, -2).apply {
+                topMargin = dp(20)
+                bottomMargin = dp(16)
+            })
+            if (animationsEnabled()) {
+                banner.scaleX = .92f
+                banner.scaleY = .92f
+                banner.animate().scaleX(1f).scaleY(1f).setDuration(140)
+                    .setInterpolator(android.view.animation.OvershootInterpolator(1.6f)).start()
+            }
+            label(word, 32f, true)
+            val detail = listOf(result.optString("pos"), result.optString("meaning"))
+                .filter { it.isNotBlank() }.joinToString(" · ")
+            if (detail.isNotEmpty()) label(detail, 21f, true)
             val speaker = actionButton("▶") {
                 speech?.speak(word, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, word)
             }
@@ -508,9 +533,12 @@ class ParentActivity : Activity() {
             layout.addView(speaker, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
             val feedbackPage = layout
             button("Đóng") { finish() }
-            studyHandler.postDelayed({
-                if (!isFinishing && !isDestroyed && layout === feedbackPage && (LockService.active?.countdownMillis() ?: 0L) <= 0L) showStudyQuestion()
-            }, if (result.getBoolean("correct")) 1500L else 2000L)
+            feedbackPage.postOnAnimation {
+                studyHandler.postDelayed({
+                    if (!isFinishing && !isDestroyed && layout === feedbackPage &&
+                        (LockService.active?.countdownMillis() ?: 0L) <= 0L) showStudyQuestion()
+                }, feedbackDurationMs(correct, unknown))
+            }
         }
     }
 
@@ -526,7 +554,7 @@ class ParentActivity : Activity() {
         // Old interactive lessons store three image IDs but grade only the current word.
         val singlePair = rawKind == "pairs" && !question.has("words")
         val kind = if (singlePair) "meaning" else rawKind
-        render("Thử thách từ vựng", 680, learning = true)
+        render("Thử thách từ vựng", if (kind == "meaning") 440 else 680, learning = true, close = { confirmClose(lesson) })
         val heading = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         val kindTitle = textLabel(when (kind) {
             "word_image" -> "Chọn hình"
@@ -538,20 +566,25 @@ class ParentActivity : Activity() {
             else -> "Chọn nghĩa"
         }, 18f, true)
         heading.addView(kindTitle, LinearLayout.LayoutParams(0, -2, 1f))
-        heading.addView(studyButton("Đóng") { confirmClose(lesson) })
-        layout.addView(heading, LinearLayout.LayoutParams(-1, -2))
-        layout.addView(android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 10
-            progress = index + 1
-            progressTintList = android.content.res.ColorStateList.valueOf(accent)
-            contentDescription = "${index + 1}/10"
-        }, LinearLayout.LayoutParams(-1, dp(20)))
-        label("${index + 1}/10").apply {
-            setTextColor(muted)
+        heading.addView(textLabel("${index + 1}/10", 19f, true).apply {
+            setTextColor(accent)
             contentDescription = (0 until studyMarks.length()).joinToString(", ") {
                 "${it + 1}/10 " + if (studyMarks.optBoolean(it)) "Đúng" else "Sai"
             }.let { if (it.isEmpty()) text else "$it, $text" }
-        }
+        })
+        layout.addView(heading, LinearLayout.LayoutParams(-1, -2))
+        layout.addView(FrameLayout(this).apply {
+            background = rounded(tint, 8)
+            addView(View(context).apply { background = rounded(accent, 8) },
+                FrameLayout.LayoutParams(-1, -1))
+            getChildAt(0).apply {
+                pivotX = 0f
+                scaleX = (index + 1) / 10f
+            }
+        }, LinearLayout.LayoutParams(-1, dp(10)).apply {
+            topMargin = dp(12)
+            bottomMargin = dp(16)
+        })
         val image = question.optString("image")
         fun caption(path: String) = question.optJSONObject("captions")?.optString(path).orEmpty()
         fun showHint() {
@@ -579,7 +612,7 @@ class ParentActivity : Activity() {
                 val value = values.getString(i)
                 if (StudyIllustrations.supports(value))
                     studyImage(value, "Chọn hình ${i + 1}", caption(value), group) { submit(value) }
-                else group.addView(studyButton(value) { submit(value) })
+                else group.addView(studyButton(value, true) { submit(value) })
             }
         }
         fun actions(reset: () -> Unit, confirm: () -> Unit): (Boolean, Boolean) -> Unit {
@@ -594,18 +627,29 @@ class ParentActivity : Activity() {
                 for (control in listOf(clear, send)) control.alpha = if (control.isEnabled) 1f else .45f
             }
         }
-        fun input(letterCount: Int) {
+        fun input(pattern: String? = null) {
             val field = textInput(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS).apply {
                 gravity = Gravity.CENTER
-                filters = arrayOf(InputFilter.LengthFilter(letterCount))
+                if (pattern == null) filters = arrayOf(InputFilter.LengthFilter(24))
             }
             layout.addView(field, LinearLayout.LayoutParams(dp(260), -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
-            button("Xác nhận", true) {
-                if (field.text.isNotBlank()) {
-                    hideKeyboard(field)
-                    submit(field.text.toString())
-                }
+            fun answer(): String? {
+                val value = field.text.toString()
+                return if (pattern == null) value.takeIf { it.isNotBlank() } else spellingAnswer(pattern, value)
             }
+            val confirm = button("Xác nhận", true) {
+                answer()?.let { hideKeyboard(field); submit(it) }
+            }
+            fun refresh() {
+                confirm.isEnabled = answer() != null
+                confirm.alpha = if (confirm.isEnabled) 1f else .45f
+            }
+            field.addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+                override fun afterTextChanged(s: android.text.Editable?) = refresh()
+            })
+            refresh()
         }
         when (kind) {
             "word_image", "image_word" -> {
@@ -616,13 +660,14 @@ class ParentActivity : Activity() {
             "missing" -> {
                 showHint()
                 val pattern = grid(tiles = true)
-                question.getString("word").forEach { ch ->
+                val original = question.getString("word")
+                spellingHint(original, lesson.getString("id").hashCode() xor index).forEach { ch ->
                     pattern.addView(studyButton(ch.toString(), tile = true) {}.apply {
                         isEnabled = false
                         if (ch == '_') background = rounded(tint, 14)
                     })
                 }
-                input(1)
+                input(original)
             }
             "recall" -> {
                 showHint()
@@ -637,7 +682,7 @@ class ParentActivity : Activity() {
                     word.visibility = View.GONE
                     kindTitle.text = "Nhập từ"
                     layout = entry
-                    input(24)
+                    input()
                     layout = page
                 }
                 ready = studyButton("Đã ghi nhớ") { reveal() }
@@ -673,17 +718,30 @@ class ParentActivity : Activity() {
                 repaint()
             }
             "meaning" -> {
-                label(question.getString("word"), 30f, true).apply {
-                    setPadding(0, dp(24), 0, dp(18))
+                val word = question.getString("word")
+                val prompt = LinearLayout(this).apply {
+                    gravity = Gravity.CENTER
+                    addView(textLabel(word, 40f, true).apply {
+                        gravity = Gravity.CENTER
+                    }, LinearLayout.LayoutParams(-2, -2, 1f))
+                    addView(android.widget.ImageButton(context).apply {
+                        setImageResource(android.R.drawable.ic_lock_silent_mode_off)
+                        setColorFilter(accent)
+                        background = rounded(tint, 24)
+                        contentDescription = "Phát âm $word"
+                        setOnClickListener {
+                            speech?.speak(word, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, word)
+                        }
+                    }, LinearLayout.LayoutParams(dp(48), dp(48)).apply { leftMargin = dp(10) })
                 }
+                layout.addView(prompt, LinearLayout.LayoutParams(-2, -2).apply {
+                    topMargin = dp(32)
+                    bottomMargin = dp(40)
+                })
                 val values = question.getJSONArray("options")
                 if (values.length() == 3) {
-                    val answers = StudyGrid(this, gap = 12, minimum = 58, fixedColumns = 1)
-                    val width = (resources.configuration.screenWidthDp - 32).coerceIn(1, 440)
-                    layout.addView(answers, LinearLayout.LayoutParams(dp(width), -2).apply {
-                        gravity = Gravity.CENTER_HORIZONTAL
-                        bottomMargin = dp(12)
-                    })
+                    val answers = StudyGrid(this, gap = 14, minimum = 72, fixedColumns = 1)
+                    layout.addView(answers, LinearLayout.LayoutParams(-1, -2))
                     // Rotate repeated legacy choices without changing their submitted IDs.
                     for (position in 0 until values.length()) {
                         val i = if (singlePair) (position + index) % values.length() else position
@@ -692,9 +750,28 @@ class ParentActivity : Activity() {
                         if (StudyIllustrations.supports(value) && caption(value).isBlank()) {
                             studyImage(value, "Chọn hình ${position + 1}", "", answers) { submit(value) }
                         } else {
-                            answers.addView(studyButton(meaning) { submit(value) })
+                            val key = ('A' + position).toString()
+                            answers.addView(FrameLayout(this).apply {
+                                clipChildren = false
+                                addView(studyButton(meaning, true) { submit(value) }.apply {
+                                    textSize = 21f
+                                    setPadding(dp(56), dp(12), dp(56), dp(16))
+                                    contentDescription = "$key. $meaning"
+                                }, FrameLayout.LayoutParams(-1, -1))
+                                addView(textLabel(key, 18f, true).apply {
+                                    gravity = Gravity.CENTER
+                                    translationZ = dp(5).toFloat()
+                                    background = rounded(0x38FFFFFF, 10)
+                                    setTextColor(onAccent)
+                                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                                }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.CENTER_VERTICAL).apply {
+                                    leftMargin = dp(14)
+                                })
+                            })
                         }
                     }
+                    answers.addView(studyButton("Chưa biết") { submit("") })
+                    return
                 } else options(values)
             }
             "pairs" -> {
@@ -807,31 +884,38 @@ class ParentActivity : Activity() {
 
     private var studyPage = false
 
-    private fun render(title: String, maxWidth: Int = 480, learning: Boolean = false) {
+    private fun render(title: String, maxWidth: Int = 480, learning: Boolean = false, close: (() -> Unit)? = null, feedback: Boolean = false) {
         settingsBack = null
         studyPage = learning
-        layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+        layout = column().apply {
             if (studyPage) gravity = Gravity.CENTER_HORIZONTAL
         }
         val width = (resources.configuration.screenWidthDp - 32).coerceIn(1, maxWidth)
         setContentView(ScrollView(this).apply {
-            setBackgroundColor(surface)
+            setBackgroundColor(if (learning && accent == 0xFF2563EB.toInt()) Color.rgb(226, 244, 255) else surface)
             isFillViewport = true
             addView(FrameLayout(this@ParentActivity).apply {
                 setPadding(0, dp(26), 0, dp(26))
                 addView(layout, FrameLayout.LayoutParams(dp(width), -2, Gravity.CENTER_HORIZONTAL))
             })
         })
+        if (feedback) return
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             setPadding(0, dp(4), 0, dp(10))
-            addView(appLogoView(if (studyPage) 32 else 48))
+            if (close == null) addView(appLogoView(if (studyPage) 32 else 48))
+            else addView(textLabel("←", 28f, true).apply {
+                gravity = Gravity.CENTER
+                contentDescription = "Đóng"
+                setOnClickListener { close() }
+            }, LinearLayout.LayoutParams(dp(48), dp(48)))
             addView(textLabel(title, if (studyPage) 20f else 24f, true).apply {
                 gravity = Gravity.CENTER
-                setPadding(dp(12), 0, 0, 0)
+                if (close == null) setPadding(dp(12), 0, 0, 0)
+                else layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
             })
+            if (close != null) addView(View(context), LinearLayout.LayoutParams(dp(48), 1))
         }
         layout.addView(header)
         layout.fadeIn()
@@ -854,18 +938,13 @@ class ParentActivity : Activity() {
             layout.addView(it)
         }
 
-    private fun button(value: String, primary: Boolean = false, action: () -> Unit) {
-        if (studyPage) {
-            val width = (resources.configuration.screenWidthDp - 32).coerceIn(1, 340)
-            layout.addView(studyButton(value, primary, action = action), LinearLayout.LayoutParams(dp(width), -2).apply {
-                gravity = Gravity.CENTER_HORIZONTAL
-                topMargin = dp(12)
-            })
-            return
-        }
-        layout.addView(actionButton(value, primary, action), LinearLayout.LayoutParams(-2, -2).apply {
-            gravity = Gravity.CENTER_HORIZONTAL
+    private fun button(value: String, primary: Boolean = false, action: () -> Unit): android.widget.Button {
+        val control = if (studyPage) studyButton(value, primary, action = action)
+            else actionButton(value, primary, action)
+        layout.addView(control, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(12)
         })
+        return control
     }
 
     private fun compactStatus(lines: Int = 2): TextView = label("", 14f).apply {
@@ -948,8 +1027,7 @@ class ParentActivity : Activity() {
         val screenW = resources.configuration.screenWidthDp
         val dialogW = dp((screenW - 32).coerceIn(1, 400))
         val inset = dp(if (screenW <= 400) 20 else 24)
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+        val card = column().apply {
             background = rounded(surface, 24)
             elevation = dp(12).toFloat()
             setPadding(inset, inset, inset, inset)
@@ -1217,21 +1295,24 @@ class ParentActivity : Activity() {
         val page = existing ?: LinearLayout(this).apply {
             orientation = if (splitSettings) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
             tag = group
+            background = rounded(cardSurface, 18)
+            divided()
             repeat(if (splitSettings) 2 else 1) {
-                addView(column(), if (splitSettings) LinearLayout.LayoutParams(0, -2, 1f).apply {
+                addView(column().apply { divided() }, if (splitSettings) LinearLayout.LayoutParams(0, -2, 1f).apply {
                     setMargins(dp(5), 0, dp(5), 0)
                 } else LinearLayout.LayoutParams(-1, -2))
             }
             val item = actionButton(group) { selectSettings(this) }
             settingsPages[this] = item
-            settingsMenu.addView(item, LinearLayout.LayoutParams(0, -2, 1f))
+            settingsMenu.addView(item, LinearLayout.LayoutParams(0, -2, 1f).apply {
+                setMargins(dp(4), dp(8), dp(4), dp(12))
+            })
             settingsPane.addView(this)
             if (expanded == group || (open && selectedSettings == null)) selectedSettings = this
         }
         val secondColumn = title in listOf("Đồng hồ nổi", "Điều khiển", "Quyền và chẩn đoán")
         val container = page.getChildAt(if (splitSettings && secondColumn) 1 else 0) as LinearLayout
         return column().apply {
-            background = rounded(cardSurface, 14)
             setPadding(dp(12), dp(10), dp(12), dp(10))
             addView(textLabel(title, 18f, true))
             container.addView(this, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
@@ -1261,7 +1342,7 @@ class ParentActivity : Activity() {
             preview.gravity = corner
             buttons.forEachIndexed { index, b ->
                 b.isSelected = positions[index] == corner
-                b.backgroundTintList = android.content.res.ColorStateList.valueOf(if (b.isSelected) accent else tint)
+                b.raised(b.isSelected)
                 b.setTextColor(if (b.isSelected) onAccent else ink)
             }
             LockService.active?.refreshAppearance()
