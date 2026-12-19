@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` sau `6cceecd`; giữ `rc` tại Server RC9 `634dae1`.
-- **Đã làm và quyết định:** logo mẫu 1 dạng vector; chữ theo vai trò, bố cục tự động theo bề rộng và tùy chọn Theo hệ thống. Xem trước đồng hồ ngay khi chỉnh; gom URL/Wi-Fi/chu kỳ, ngoại lệ và chẩn đoán vào Nâng cao. Giữ quyền cần thiết và cập nhật thủ công; có thời lượng cấp mặc định 1–60 phút.
-- **Kiểm chứng:** xem [kết quả kiểm chứng](../VERIFICATION.md). Bản xem đủ luồng nằm riêng tại `android/preview/` và không vào gói Android chính.
-- **Việc tiếp theo và trở ngại:** nghiệm thu overlay, font lớn, ghép máy và bố cục tablet trên thiết bị thật. Hàng Chọn nghĩa gọn chỉ minh họa trong preview; không đổi đề, chấm điểm/thưởng. Không merge, Actions hoặc OTA.
+- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` sau `e8b9aac`; giữ `rc` tại Server RC9 `634dae1`.
+- **Đã làm và quyết định:** áp dụng hàng đáp án gọn trong app chính, không buộc nhau theo hàng dài; ảnh tải cùng khung; Ghi nhớ giữ chỗ trước/sau; phản hồi bằng chữ, tiến độ có nhãn ngắn. Giữ bố cục V6, logo và thông báo cố định. Theo ảnh điện thoại, thay nút kính trong Cài đặt bằng tab/hàng phẳng, bộ chọn mở danh sách và đồng hồ gọn 2×2. Demo co ô Chọn hình, chuyển điều hướng demo ra ngoài thẻ và bổ sung nghĩa ở phản hồi. Không đổi cách ra đề, gửi đáp án, chấm hoặc thưởng.
+- **Kiểm chứng:** xem [kết quả kiểm chứng](../VERIFICATION.md). Chuẩn cho phiên sau: [thiết kế Android](android-design-standard.md), được dẫn từ AGENTS.
+- **Việc tiếp theo và trở ngại:** nghiệm thu trên thiết bị thật (overlay, chữ lớn, tải/lỗi ảnh và TalkBack). Bản xem tách package; không merge, Actions hoặc OTA.
 
 
 ## Bắt đầu phiên mới

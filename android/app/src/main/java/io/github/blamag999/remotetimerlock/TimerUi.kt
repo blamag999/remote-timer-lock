@@ -179,7 +179,7 @@ internal fun Context.actionButton(value: String, primary: Boolean = false,
         minHeight = dp(if (tabletLayout) 64 else 54)
         raised(primary, role)
         setSingleLine(false)
-        setPadding(dp(12), dp(10), dp(12), dp(12))
+        setPadding(dp(12), dp(8), dp(12), dp(15))
         setOnClickListener { action() }
     }
 
@@ -268,6 +268,26 @@ internal fun View.animateModalExit(durationMs: Long = ANIM_DURATION_MS, onEnd: (
         .withEndAction { onEnd() }
         .start()
 }
+
+/** A full-width answer with natural height and a single accessible tap target. */
+internal fun Context.studyAnswerRow(label: String, marker: String? = null, action: () -> Unit) =
+    android.widget.FrameLayout(this).apply {
+        addView(studyButton(label, action = action).apply {
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            textSize = if (tabletLayout) 19f else 17f
+            minHeight = dp(if (tabletLayout) 58 else 52)
+            setPaddingRelative(dp(if (marker == null) 14 else 43), dp(8), dp(12), dp(13))
+            contentDescription = if (marker == null) label else "$marker. $label"
+        }, android.widget.FrameLayout.LayoutParams(-1, -2))
+        if (marker != null) addView(textLabel(marker, 14f, true).apply {
+            gravity = Gravity.CENTER
+            setTextColor(muted)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, android.widget.FrameLayout.LayoutParams(dp(25), dp(24), Gravity.TOP or Gravity.START).apply {
+            marginStart = dp(10)
+            topMargin = dp(12)
+        })
+    }
 
 /** Reserve the same line height before, during, and after a transient status. */
 internal fun Context.fixedStatusLabel(lines: Int = 2, size: Float = 14f) =
@@ -379,6 +399,6 @@ internal fun Context.studyButton(value: String, primary: Boolean = false, tile: 
         gravity = android.view.Gravity.CENTER
         setSingleLine(false)
         if (tile) raised(primary, role, compact = true)
-        if (tile) setPadding(0, 0, 0, 0) else setPadding(dp(10), dp(10), dp(10), dp(10))
+        if (tile) setPadding(0, 0, 0, 0) else setPadding(dp(10), dp(8), dp(10), dp(14))
         if (tile) setAutoSizeTextTypeUniformWithConfiguration(12, maxTileSp, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
     }

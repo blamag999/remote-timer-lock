@@ -69,3 +69,12 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Phương án Chọn nghĩa căn trái, A/B/C ở cột nhỏ, hàng dài chỉ tăng chiều cao của chính nó được thử trong bản xem; chưa thay cách sinh câu, lựa chọn dạng bài hoặc chấm điểm của app chính.
 - Android SDK 34 build APK app chính và APK xem riêng đạt; xác minh chữ ký thử và bản xem dùng cùng package/chữ ký với preview trước, version code 8. Manifest bản xem: một Activity, không quyền, không dịch vụ. Bốn hình trích từ kho Fluent có giấy phép MIT kèm APK; app chính không đóng gói dữ liệu preview.
 - `sync-core.py --check`, kiểm tra cấu trúc chế độ tự động/Nâng cao và `git diff --check` đạt. Không ghi nhận nghiệm thu trên thiết bị thật; không merge, Actions hoặc OTA.
+
+## Android · Rà luồng V6 và chuẩn thiết kế
+
+- Đối chiếu mã khóa/Sẵn sàng/đang dùng, nhập mã/cấp giờ, sáu dạng bài, phản hồi/kết quả/xem lại, Giao diện và Hệ thống. Khóa, xác thực, cài đặt, logo và Server giữ bản trước. Chỉ sửa trình bày phần học trong lượt này.
+- Kiểm tra cấu trúc: hàng Chọn nghĩa vừa nội dung, tải ảnh và Ghi nhớ dành sẵn khung, tiến độ có nhãn gọn. Kiểm tra đối chiếu xác nhận thân hàm gửi đáp án và ô nhập không đổi; giữ đủ sáu dạng, nhánh ghép cặp cũ, nội dung đầy đủ và ID gửi đi.
+- Build app chính SDK 34 đạt. TimerState/Endpoint, PollPacing/WakeRecovery, Spelling, `sync-core.py --check`, hai bộ tái tạo ảnh kính và `git diff --check` đạt. Chưa chạy overlay thật, chữ 150–200% hay TalkBack trên thiết bị; không merge, Actions hoặc OTA.
+- Phản hồi ảnh điện thoại: ba cột nút kính trong Cài đặt làm chữ tràn; tab/hàng phẳng và danh sách chọn thay phần này ở app/preview. Clock dùng khung gọn và lưới góc 2×2; vẫn chỉnh số trực tiếp được. Kiểm tra cấu trúc cùng khối cài đặt app/preview và chế độ xếp dọc khi chữ lớn.
+- Ảnh các màn demo cho thấy điều hướng demo lấn hành động chính và tạo khoảng trống. Đưa điều hướng ra ngoài thẻ, chỉ dành dòng thông báo ở màn có thông báo, gọn tiêu đề/tiến độ và ô Chọn hình, thêm nghĩa mẫu trong phản hồi. Không sửa mẫu duyệt hoặc lưu ảnh người dùng vào repo.
+- Build cuối cùng SDK 34, xác minh chữ ký app chính và preview cùng khóa thử preview trước. Preview version code 10: một Activity, không quyền, đủ sáu dạng mô phỏng và một câu Chọn nghĩa dài. Chưa thử chạy trên thiết bị thật; các ảnh điện thoại được dùng để chẩn đoán phiên trước, không phải bằng chứng cho bản mới.

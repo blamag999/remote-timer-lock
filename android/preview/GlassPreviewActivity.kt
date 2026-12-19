@@ -29,7 +29,8 @@ class GlassPreviewActivity : Activity() {
     private val questions = listOf(
         Question(Kind.WORD_IMAGE, "clock", "Chọn hình phù hợp", "clock", listOf("star", "clock", "sun", "phone")),
         Question(Kind.IMAGE_WORD, "sun", "Nhìn hình và chọn từ", "sun", listOf("phone", "sun", "clock")),
-        Question(Kind.MEANING, "river", "", "con sông", listOf("ngọn núi", "con sông", "bầu trời")),
+        Question(Kind.MEANING, "river", "", "Dòng nước tự nhiên chảy qua đất liền và có thể đổ ra biển.",
+            listOf("Ngọn núi", "Dòng nước tự nhiên chảy qua đất liền và có thể đổ ra biển.", "Bầu trời")),
         Question(Kind.TYPE, "b _ _ k", "quyển sách", "book"),
         Question(Kind.ORDER, "xanh dương", "", "blue", listOf("u","b","e","l")),
         Question(Kind.RECALL, "tree", "cây", "tree"),
@@ -91,7 +92,8 @@ class GlassPreviewActivity : Activity() {
         width = actionGroupWidth(contentWidth)
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
+            gravity = if (page in setOf(Page.LOCKED, Page.PARENT_READY, Page.WALLET_READY, Page.RUNNING, Page.FEEDBACK))
+                Gravity.CENTER else Gravity.CENTER_HORIZONTAL
             setPadding(dp(12), dp(14), dp(12), dp(22))
             background = glassBackdrop()
         }
@@ -121,23 +123,10 @@ class GlassPreviewActivity : Activity() {
     }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
 
     private fun footer() {
-        line(status)
-        if (page != Page.MENU) action("Về danh sách màn") { show(Page.MENU) }
+        if (page in setOf(Page.PIN, Page.LESSON, Page.SETTINGS)) line(status, gap = 4)
+        if (page != Page.MENU) root.addView(settingsTab("Danh sách màn") { show(Page.MENU) },
+            LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(8) })
         stamp()
-    }
-
-    private fun choices(labels: List<String>, active: Int = -1, select: (Int) -> Unit) {
-        val grid = StudyGrid(this, gap = 6, minimum = 54, fixedColumns = labels.size, widthAlreadyLimited = true)
-        labels.forEachIndexed { i, label ->
-            grid.addView(studyButton(label, role = if (i == active) GlassRole.FORWARD else GlassRole.NEUTRAL) {
-                select(i)
-            }.apply {
-                isSelected = i == active
-                textSize = if (tabletLayout) 16f else 14f
-                setPadding(dp(4), dp(4), dp(4), dp(4))
-            })
-        }
-        line(grid, contentWidth, 6)
     }
 
     private fun show(next: Page) {
@@ -149,19 +138,21 @@ class GlassPreviewActivity : Activity() {
             Page.MENU -> {
                 line(lockHeader { section = 0; show(Page.SETTINGS) }, contentWidth, 0)
                 heading("Xem giao diện Android")
-                action("Màn khóa") { show(Page.LOCKED) }
-                action("Sẵn sàng · Cấp giờ", GlassRole.START) { show(Page.PARENT_READY) }
-                action("Sẵn sàng · Ví thưởng", GlassRole.LEARN) { if (balance == 0) balance = 15; show(Page.WALLET_READY) }
-                action("Đang sử dụng", GlassRole.FORWARD) { startRun(20) }
-                action("Học từ vựng", GlassRole.LEARN) { startLesson() }
-                action("Kết quả và xem lại") {
+                fun pageLink(name: String, description: String, run: () -> Unit) =
+                    line(settingsValueRow(name, description, run), contentWidth, 6)
+                pageLink("Màn khóa", "Khi hết giờ") { show(Page.LOCKED) }
+                pageLink("Sẵn sàng", "Phụ huynh cấp giờ") { show(Page.PARENT_READY) }
+                pageLink("Sẵn sàng", "Ví thưởng") { if (balance == 0) balance = 15; show(Page.WALLET_READY) }
+                pageLink("Đang sử dụng", "Đếm ngược") { startRun(20) }
+                pageLink("Học từ vựng", "Sáu dạng bài") { startLesson() }
+                pageLink("Kết quả và xem lại", "10 câu mẫu") {
                     if (results.isEmpty()) results.addAll(questions.mapIndexed { i, q ->
                         Result(q, if (i < 8) q.answer else "Chưa biết", i < 8)
                     })
                     show(Page.RESULT)
                 }
-                action("Nhập mã và cấp giờ") { show(Page.PIN) }
-                action("Cài đặt") { section = 0; show(Page.SETTINGS) }
+                pageLink("Nhập mã và cấp giờ", "Phụ huynh") { show(Page.PIN) }
+                pageLink("Cài đặt", "Giao diện và hệ thống") { section = 0; show(Page.SETTINGS) }
             }
             Page.LOCKED, Page.PARENT_READY, Page.WALLET_READY, Page.RUNNING -> home(next)
             Page.PIN -> pin()
@@ -181,7 +172,6 @@ class GlassPreviewActivity : Activity() {
             Page.LOCKED -> {
                 heading("Đã khóa")
                 action("Thử thách từ vựng", GlassRole.LEARN) { startLesson() }
-                if (balance > 0) action("Xem phút thưởng", GlassRole.START) { show(Page.WALLET_READY) }
                 action("Mở khóa") { show(Page.PIN) }
                 text("Hôm nay · $earned/30 phút", bold = true)
             }
@@ -275,13 +265,20 @@ class GlassPreviewActivity : Activity() {
             Kind.ORDER -> "Xếp chữ"
             Kind.RECALL -> "Ghi nhớ rồi nhập"
         }
-        heading(title)
-        text("${index + 1}/${questions.size}")
+        val heading = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        heading.addView(textLabel(title, if (tabletLayout) 21f else 19f, true), LinearLayout.LayoutParams(0, -2, 1f))
+        heading.addView(textLabel("${index + 1}/${questions.size}", 17f, true).apply {
+            contentDescription = "Câu ${index + 1} trên ${questions.size}"
+        })
+        line(heading, contentWidth, 0)
         line(ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = questions.size
             progress = index + 1
-        }, contentWidth)
-        if (q.hint.isNotEmpty()) text(q.hint, 16f)
+            progressTintList = android.content.res.ColorStateList.valueOf(accent)
+            progressBackgroundTintList = android.content.res.ColorStateList.valueOf(tint)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, contentWidth, 4)
+        if (q.hint.isNotEmpty() && q.kind !in setOf(Kind.WORD_IMAGE, Kind.IMAGE_WORD)) text(q.hint, 16f)
         if (q.kind == Kind.IMAGE_WORD) {
             card.addView(illustration(q.word).apply { contentDescription = "Hình gợi ý" }, dp(92), dp(92))
         } else if (q.kind != Kind.RECALL) text(q.word, 30f, true)
@@ -289,12 +286,15 @@ class GlassPreviewActivity : Activity() {
             Kind.WORD_IMAGE -> {
                 val tiles = StudyGrid(this, fixedColumns = 2, widthAlreadyLimited = true, minimum = 92)
                 q.choices.forEachIndexed { i, value ->
-                    tiles.addView(illustration(value).apply {
+                    val tile = FrameLayout(this).apply {
                         background = glassPanel(12)
-                        minimumHeight = dp(92)
+                        addView(illustration(value).apply { adjustViewBounds = false },
+                            FrameLayout.LayoutParams(-1, dp(if (tabletLayout) 100 else 88)))
+                        isFocusable = true
                         contentDescription = "Chọn hình ${i + 1}"
                         setOnClickListener { submit(q, value) }
-                    })
+                    }
+                    tiles.addView(tile)
                 }
                 line(tiles, contentWidth)
             }
@@ -363,18 +363,8 @@ class GlassPreviewActivity : Activity() {
                 q.choices.forEachIndexed { i, value ->
                     if (q.kind != Kind.MEANING) action(value) { submit(q, value) }
                     else {
-                        val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-                        val key = ('A' + i).toString()
-                        row.addView(textLabel(key, 14f, true).apply {
-                            gravity = Gravity.CENTER
-                            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                        }, dp(32), dp(48))
-                        row.addView(studyButton(value) { submit(q, value) }.apply {
-                            gravity = Gravity.START or Gravity.CENTER_VERTICAL
-                            contentDescription = "$key. $value"
-                            setPadding(dp(12), dp(8), dp(12), dp(8))
-                        }, LinearLayout.LayoutParams(0, -2, 1f))
-                        line(row, contentWidth.coerceAtMost(dp(440)), gap = 8)
+                        line(studyAnswerRow(value, ('A' + i).toString()) { submit(q, value) },
+                            contentWidth.coerceAtMost(dp(440)), gap = 8)
                     }
                 }
             }
@@ -386,7 +376,19 @@ class GlassPreviewActivity : Activity() {
         line(textLabel(if (r.given.isEmpty()) "Chưa biết" else if (r.right) "Đúng" else "Sai", 32f, true)
             .apply { gravity = Gravity.CENTER; setTextColor(if (r.right) successInk else if (r.given.isEmpty()) ink else errorInk) },
             contentWidth)
-        text(r.q.answer, 23f, true)
+        val feedbackWords = mapOf(
+            "clock" to ("đồng hồ" to "/klɒk/"), "sun" to ("mặt trời" to "/sʌn/"),
+            "river" to ("con sông" to "/ˈrɪvə/"), "book" to ("quyển sách" to "/bʊk/"),
+            "blue" to ("xanh dương" to "/bluː/"), "tree" to ("cây" to "/triː/"),
+            "bird" to ("con chim" to "/bɜːd/"), "bread" to ("bánh mì" to "/bred/"),
+            "phone" to ("điện thoại" to "/fəʊn/"), "fish" to ("cá" to "/fɪʃ/")
+        )
+        val english = if (r.q.kind == Kind.MEANING) r.q.word else r.q.answer
+        text(english, 26f, true)
+        feedbackWords[english]?.let { (meaning, pronunciation) ->
+            text(pronunciation, 15f)
+            text(meaning, 18f)
+        }
         action("Kế tiếp", GlassRole.FORWARD) {
             index++
             if (index == questions.size) {
@@ -426,22 +428,30 @@ class GlassPreviewActivity : Activity() {
 
     private fun settings() {
         heading("Cài đặt")
-        choices(listOf("Giao diện", "Hệ thống"), section) { section = it; show(Page.SETTINGS) }
+        val tabs = LinearLayout(this).apply { gravity = Gravity.CENTER }
+        listOf("Giao diện", "Hệ thống").forEachIndexed { i, name ->
+            val tab = settingsTab(name) { section = i; show(Page.SETTINGS) }.apply { isSelected = i == section }
+            tabs.addView(tab, LinearLayout.LayoutParams(0, -2, 1f).apply {
+                if (i == 1) marginStart = dp(6)
+            })
+        }
+        line(tabs, contentWidth)
         if (section == 0) {
             val prefs = preferences()
-            text("Bố cục", bold = true)
-            choices(listOf("Tự động", "Điện thoại", "Máy tính bảng"), prefs.getInt(DEVICE_LAYOUT, -1) + 1) {
-                prefs.edit().putInt(DEVICE_LAYOUT, it - 1).apply(); show(Page.SETTINGS)
+            fun pick(title: String, key: String, labels: List<String>, first: Int = 0) {
+                val current = (prefs.getInt(key, first) - first).coerceIn(labels.indices)
+                line(settingsValueRow(title, labels[current]) {
+                    pickSettingsValue(title, labels, current) {
+                        prefs.edit().putInt(key, it + first).apply()
+                        show(Page.SETTINGS)
+                    }
+                }, contentWidth, 6)
             }
-            text("Chủ đề", bold = true)
-            choices(listOf("Soft Blue", "Indigo", "Warm Neutral"), prefs.getInt("theme", 0)) {
-                prefs.edit().putInt("theme", it).apply(); show(Page.SETTINGS)
-            }
-            text("Chế độ", bold = true)
-            choices(listOf("Theo hệ thống", "Sáng", "Tối"), prefs.getInt("mode", AUTO_MODE)) {
-                prefs.edit().putInt("mode", it).apply(); show(Page.SETTINGS)
-            }
-            clockPreview()
+            pick("Bố cục", DEVICE_LAYOUT, listOf("Tự động", "Điện thoại", "Máy tính bảng"), -1)
+            pick("Chủ đề", "theme", listOf("Soft Blue", "Indigo", "Warm Neutral"))
+            pick("Chế độ", "mode", listOf("Theo hệ thống", "Sáng", "Tối"), AUTO_MODE)
+            text("Đồng hồ nổi", 20f, true)
+            line(clockAppearancePanel(canChange = { true }), contentWidth)
         } else {
             action("Cho phép sử dụng", GlassRole.START) { show(Page.GRANT) }
             text("Kết nối", 20f, true)
@@ -472,64 +482,5 @@ class GlassPreviewActivity : Activity() {
                 action("Chẩn đoán") { note("Mô phỏng: kết nối và bộ đếm bình thường.") }
             }
         }
-    }
-    private fun clockPreview() {
-        text("Đồng hồ nổi", 20f, true)
-        val prefs = preferences()
-        val frame = FrameLayout(this).apply {
-            background = rounded(cardSurface, 14)
-            minimumHeight = dp(116)
-            contentDescription = "Xem trước đồng hồ nổi"
-        }
-        val badge = textLabel("24:59", 18f, true).apply {
-            background = rounded(tint)
-            setPadding(dp(10), dp(8), dp(10), dp(8))
-        }
-        frame.addView(badge, FrameLayout.LayoutParams(-2, -2))
-        fun refresh() {
-            badge.textSize = prefs.getInt("size", 18).toFloat()
-            badge.alpha = prefs.getInt("opacity", 80) / 100f
-            badge.layoutParams = (badge.layoutParams as FrameLayout.LayoutParams).apply {
-                gravity = prefs.getInt("corner", Gravity.TOP or Gravity.END)
-                setMargins(dp(5), dp(5), dp(5), dp(5))
-            }
-        }
-        line(frame, contentWidth)
-        val locations = listOf(Gravity.TOP or Gravity.START, Gravity.TOP or Gravity.END,
-            Gravity.BOTTOM or Gravity.START, Gravity.BOTTOM or Gravity.END)
-        val icons = listOf(R.drawable.ic_clock_top_left, R.drawable.ic_clock_top_right,
-            R.drawable.ic_clock_bottom_left, R.drawable.ic_clock_bottom_right)
-        val grid = StudyGrid(this, tiles = true, widthAlreadyLimited = true)
-        val placed = mutableListOf<android.widget.Button>()
-        val names = listOf("Trên trái", "Trên phải", "Dưới trái", "Dưới phải")
-        for (i in locations.indices) {
-            val b = compactAction(icons[i], names[i]) {
-                prefs.edit().putInt("corner", locations[i]).apply()
-                for (j in placed.indices) placed[j].isSelected = j == i
-                refresh()
-            }
-            b.isSelected = prefs.getInt("corner", Gravity.TOP or Gravity.END) == locations[i]
-            placed.add(b)
-            grid.addView(b)
-        }
-        line(grid, contentWidth)
-        fun controls(key: String, title: String, initial: Int, lo: Int, hi: Int, delta: Int, unit: String) {
-            val row = LinearLayout(this).apply { gravity = Gravity.CENTER }
-            var value = prefs.getInt(key, initial)
-            val v = textLabel("$title · $value$unit", 15f).apply { gravity = Gravity.CENTER }
-            fun push(amount: Int) = stepButton(amount, if (amount < 0) "Giảm $title" else "Tăng $title") {
-                value = (value + amount).coerceIn(lo, hi)
-                prefs.edit().putInt(key, value).apply()
-                v.text = "$title · $value$unit"
-                refresh()
-            }
-            row.addView(push(-delta), dp(48), dp(48))
-            row.addView(v, LinearLayout.LayoutParams(0, -2, 1f))
-            row.addView(push(delta), dp(48), dp(48))
-            line(row)
-        }
-        controls("size", "Cỡ chữ", 18, 12, 32, 1, " sp")
-        controls("opacity", "Độ mờ", 80, 10, 100, 5, "%")
-        refresh()
     }
 }

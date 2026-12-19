@@ -78,7 +78,6 @@ class ParentActivity : Activity() {
         for ((page, item) in settingsPages) {
             page.visibility = if (page == selected) View.VISIBLE else View.GONE
             item.isSelected = page == selected
-            item.raised(item.isSelected)
         }
         settingsFooter?.visibility = if (selected?.tag == "Hệ thống") View.VISIBLE else View.GONE
         var parent = settingsPane.parent
@@ -457,19 +456,22 @@ class ParentActivity : Activity() {
             else button(value) { choose() }
             return
         }
+        val height = dp(if (tabletLayout) 104 else 88)
         val picture = android.widget.ImageView(this).apply {
-            contentDescription = description
+            contentDescription = if (caption.isBlank()) description else "$description · $caption"
             scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
         }
-        val slot = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            addView(picture, LinearLayout.LayoutParams(-1, dp(104)))
+        val slot = FrameLayout(this).apply {
+            minimumHeight = height
+            addView(picture, FrameLayout.LayoutParams(-1, height))
         }
         host.addView(slot, android.view.ViewGroup.LayoutParams(-1, -2))
-        val control = actionButton("Đang tải…") { choose?.invoke() }
-        control.isEnabled = false
-        slot.addView(control, LinearLayout.LayoutParams(-1, -2))
+        val control = actionButton("Đang tải…") { choose?.invoke() }.apply {
+            textSize = 14f
+            minHeight = height
+            isEnabled = false
+        }
+        slot.addView(control, FrameLayout.LayoutParams(-1, height))
         val page = layout
         val pool = imagePool ?: java.util.concurrent.Executors.newFixedThreadPool(2).also { imagePool = it }
         pool.execute {
@@ -479,17 +481,18 @@ class ParentActivity : Activity() {
                 if (isFinishing || isDestroyed || layout !== page) return@runOnUiThread
                 result.onSuccess {
                     picture.setImageBitmap(it)
-                    if (choose == null) control.visibility = View.GONE
-                    else {
-                        control.visibility = View.GONE
+                    control.visibility = View.GONE
+                    if (choose != null) {
                         picture.background = rounded(Color.WHITE, 14)
-                        slot.setPadding(dp(3), dp(3), dp(3), dp(3))
-                        picture.setPadding(dp(6), dp(6), dp(6), dp(6))
+                        picture.setPadding(dp(8), dp(6), dp(8), dp(6))
                         picture.isFocusable = true
                         picture.setOnClickListener { choose() }
                     }
                 }.onFailure {
                     picture.visibility = View.GONE
+                    // Loading and success share one geometry; only a full fallback caption
+                    // may need additional height when the actual image is unavailable.
+                    control.layoutParams = FrameLayout.LayoutParams(-1, -2)
                     control.text = caption.ifBlank { "Không tải được ảnh" }
                     control.isEnabled = caption.isNotBlank() && choose != null
                 }
@@ -546,34 +549,19 @@ class ParentActivity : Activity() {
             val correct = result.getBoolean("correct")
             val title = if (unknown) "Chưa biết" else if (correct) "Đúng" else "Sai"
             val color = if (unknown) accent else if (correct) successInk else errorInk
-            val icon = if (unknown) R.drawable.ic_glass_help else if (correct) {
-                R.drawable.ic_glass_check
-            } else R.drawable.ic_glass_wrong
             render(title, 420, learning = true, feedback = true)
-            val banner = LinearLayout(this).apply {
+            val banner = textLabel(title, if (tabletLayout) 34f else 30f, true).apply {
                 gravity = Gravity.CENTER
-                addView(android.widget.ImageView(context).apply {
-                    setImageResource(icon)
-                    setColorFilter(if (Color.luminance(color) < .35f) Color.WHITE else Color.BLACK)
-                    background = rounded(color, 24)
-                    setPadding(dp(8), dp(8), dp(8), dp(8))
-                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                }, LinearLayout.LayoutParams(dp(44), dp(44)))
-                addView(textLabel(title, 34f, true).apply {
-                    setTextColor(color)
-                    setPadding(dp(12), 0, 0, 0)
-                })
+                setTextColor(color)
                 accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE
             }
             layout.addView(banner, LinearLayout.LayoutParams(-1, -2).apply {
-                topMargin = dp(20)
-                bottomMargin = dp(16)
+                topMargin = dp(16)
+                bottomMargin = dp(12)
             })
-            if (animationsEnabled()) {
-                banner.scaleX = .92f
-                banner.scaleY = .92f
-                banner.animate().scaleX(1f).scaleY(1f).setDuration(140)
-                    .setInterpolator(android.view.animation.OvershootInterpolator(1.6f)).start()
+            if (correct && !unknown && animationsEnabled()) {
+                banner.alpha = .82f
+                banner.animate().alpha(1f).setDuration(150).start()
             }
             label(word, 32f, true)
             pronunciations[word]?.let { label(it, 21f) }
@@ -623,13 +611,12 @@ class ParentActivity : Activity() {
         heading.addView(kindTitle, LinearLayout.LayoutParams(0, -2, 1f))
         heading.addView(textLabel("${index + 1}/10", 19f, true).apply {
             setTextColor(accent)
-            contentDescription = (0 until studyMarks.length()).joinToString(", ") {
-                "${it + 1}/10 " + if (studyMarks.optBoolean(it)) "Đúng" else "Sai"
-            }.let { if (it.isEmpty()) text else "$it, $text" }
+            contentDescription = "Câu ${index + 1} trên 10"
         })
         layout.addView(heading, LinearLayout.LayoutParams(-1, -2))
         layout.addView(FrameLayout(this).apply {
             background = rounded(tint, 8)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             addView(View(context).apply { background = rounded(accent, 8) },
                 FrameLayout.LayoutParams(-1, -1))
             getChildAt(0).apply {
@@ -661,13 +648,32 @@ class ParentActivity : Activity() {
             StudyGrid(this, tiles, gap, minimum).also {
                 layout.addView(it, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
             }
+        fun answerStack() = column().also { answers ->
+            val space = resources.configuration.screenWidthDp - if (tabletLayout) 72 else 56
+            val maxWidth = if (tabletLayout) 440 else 416
+            layout.addView(answers, LinearLayout.LayoutParams(dp(space.coerceIn(1, maxWidth)), -2).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                topMargin = dp(8)
+            })
+        }
+        fun LinearLayout.answer(view: View) {
+            addView(view, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        }
         fun options(values: org.json.JSONArray) {
-            val group = grid(minimum = 72)
-            for (i in 0 until values.length()) {
-                val value = values.getString(i)
+            val labels = List(values.length()) { values.getString(it) }
+            val imageCount = labels.count(StudyIllustrations::supports)
+            val bodyWidth = dp((resources.configuration.screenWidthDp - (if (tabletLayout) 72 else 56))
+                .coerceIn(1, 640))
+            val halfWidth = ((actionGroupWidth(bodyWidth) - dp(8)) / 2 - dp(24)).coerceAtLeast(1)
+            val paint = textLabel("", if (tabletLayout) 22f else 18f, true).paint
+            val useList = imageCount in 1 until labels.size ||
+                (imageCount == 0 && labels.any { paint.measureText(it) > halfWidth * 1.7f })
+            val host = if (useList) answerStack() else grid(gap = 8, minimum = if (imageCount > 0) 88 else 54)
+            labels.forEachIndexed { i, value ->
                 if (StudyIllustrations.supports(value))
-                    studyImage(value, "Chọn hình ${i + 1}", caption(value), group) { submit(value) }
-                else group.addView(studyButton(value) { submit(value) })
+                    studyImage(value, "Chọn hình ${i + 1}", caption(value), host) { submit(value) }
+                else if (useList) (host as LinearLayout).answer(studyAnswerRow(value) { submit(value) })
+                else host.addView(studyButton(value) { submit(value) })
             }
         }
         fun actions(reset: () -> Unit, confirm: () -> Unit): (Boolean, Boolean) -> Unit {
@@ -748,20 +754,25 @@ class ParentActivity : Activity() {
                 showHint()
                 val word = label(question.getString("word"), 26f, true)
                 val page = layout
-                val entry = column().apply { gravity = Gravity.CENTER_HORIZONTAL }
-                layout.addView(entry)
+                val entry = column().apply {
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    visibility = View.INVISIBLE
+                }
+                val stage = FrameLayout(this).apply { addView(entry, FrameLayout.LayoutParams(-1, -2)) }
+                layout.addView(stage, LinearLayout.LayoutParams(-1, -2))
+                layout = entry
+                input()
+                layout = page
                 lateinit var ready: View
                 fun reveal() {
                     if (isFinishing || isDestroyed || layout !== page || answered || ready.visibility != View.VISIBLE) return
                     ready.visibility = View.GONE
-                    word.visibility = View.GONE
+                    word.visibility = View.INVISIBLE
+                    entry.visibility = View.VISIBLE
                     kindTitle.text = "Nhập từ"
-                    layout = entry
-                    input()
-                    layout = page
                 }
                 ready = studyButton("Đã ghi nhớ") { reveal() }
-                layout.addView(ready)
+                stage.addView(ready, FrameLayout.LayoutParams(-1, -2))
                 studyHandler.postDelayed({ reveal() }, 3000L)
             }
             "letters" -> {
@@ -796,21 +807,20 @@ class ParentActivity : Activity() {
                 val word = question.getString("word")
                 val prompt = LinearLayout(this).apply {
                     gravity = Gravity.CENTER
-                    addView(textLabel(word, 40f, true).apply {
+                    addView(textLabel(word, if (tabletLayout) 38f else 32f, true).apply {
                         gravity = Gravity.CENTER
                     }, LinearLayout.LayoutParams(-2, -2, 1f))
-                    addView(pronounceButton(word, hint = true), LinearLayout.LayoutParams(dp(64), dp(64)).apply {
-                        leftMargin = dp(12)
+                    addView(pronounceButton(word), LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+                        marginStart = dp(8)
                     })
                 }
                 layout.addView(prompt, LinearLayout.LayoutParams(-2, -2).apply {
-                    topMargin = dp(32)
-                    bottomMargin = dp(40)
+                    topMargin = dp(8)
+                    bottomMargin = dp(14)
                 })
                 val values = question.getJSONArray("options")
                 if (values.length() == 3) {
-                    val answers = StudyGrid(this, gap = 14, minimum = 72, fixedColumns = 1)
-                    layout.addView(answers, LinearLayout.LayoutParams(-1, -2))
+                    val answers = answerStack()
                     // Rotate repeated legacy choices without changing their submitted IDs.
                     for (position in 0 until values.length()) {
                         val i = if (singlePair) (position + index) % values.length() else position
@@ -819,26 +829,10 @@ class ParentActivity : Activity() {
                         if (StudyIllustrations.supports(value) && caption(value).isBlank()) {
                             studyImage(value, "Chọn hình ${position + 1}", "", answers) { submit(value) }
                         } else {
-                            val key = ('A' + position).toString()
-                            answers.addView(FrameLayout(this).apply {
-                                clipChildren = false
-                                addView(studyButton(meaning) { submit(value) }.apply {
-                                    textSize = 23f
-                                    setPadding(dp(56), dp(12), dp(56), dp(16))
-                                    contentDescription = "$key. $meaning"
-                                }, FrameLayout.LayoutParams(-1, -1))
-                                addView(textLabel(key, 18f, true).apply {
-                                    gravity = Gravity.CENTER
-                                    translationZ = dp(5).toFloat()
-                                    background = rounded(tint, 10)
-                                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                                }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.CENTER_VERTICAL).apply {
-                                    leftMargin = dp(14)
-                                })
-                            })
+                            answers.answer(studyAnswerRow(meaning, ('A' + position).toString()) { submit(value) })
                         }
                     }
-                    answers.addView(studyButton("Chưa biết") { submit("") })
+                    answers.answer(studyButton("Chưa biết") { submit("") })
                     return
                 } else options(values)
             }
@@ -1438,7 +1432,7 @@ class ParentActivity : Activity() {
                     setMargins(dp(5), 0, dp(5), 0)
                 } else LinearLayout.LayoutParams(-1, -2))
             }
-            val item = actionButton(group) { selectSettings(this) }
+            val item = settingsTab(group) { selectSettings(this) }
             settingsPages[this] = item
             settingsMenu.addView(item, LinearLayout.LayoutParams(0, -2, 1f).apply {
                 setMargins(dp(4), dp(8), dp(4), dp(12))
@@ -1458,98 +1452,7 @@ class ParentActivity : Activity() {
     private fun reveal(body: LinearLayout) = selectSettings(body)
 
     private fun floatingSettings() {
-        val positions = listOf(Gravity.TOP or Gravity.START, Gravity.TOP or Gravity.END,
-            Gravity.BOTTOM or Gravity.START, Gravity.BOTTOM or Gravity.END)
-        val names = listOf("Trên trái", "Trên phải", "Dưới trái", "Dưới phải")
-        val icons = listOf(R.drawable.ic_clock_top_left, R.drawable.ic_clock_top_right,
-            R.drawable.ic_clock_bottom_left, R.drawable.ic_clock_bottom_right)
-        val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        layout.addView(row)
-        val preview = textLabel("24:59", 18f, true).apply {
-            background = rounded(tint)
-            setPadding(dp(8), dp(8), dp(8), dp(8))
-        }
-        val previewFrame = FrameLayout(this).apply {
-            background = rounded(cardSurface, 14)
-            contentDescription = "Xem trước đồng hồ nổi"
-            addView(preview, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END))
-        }
-        row.addView(previewFrame, LinearLayout.LayoutParams(0, dp(106), 1f))
-        val grid = column()
-        row.addView(grid, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(6) })
-        val buttons = mutableListOf<android.widget.Button>()
-        fun refreshPreview() {
-            preview.textSize = prefs.getInt("size", 18).toFloat()
-            preview.alpha = prefs.getInt("opacity", 80) / 100f
-            val corner = prefs.getInt("corner", Gravity.TOP or Gravity.END)
-            preview.layoutParams = (preview.layoutParams as FrameLayout.LayoutParams).apply {
-                gravity = corner
-                setMargins(dp(5), dp(5), dp(5), dp(5))
-            }
-            buttons.forEachIndexed { index, b ->
-                b.isSelected = positions[index] == corner
-                b.clockPositionGlass()
-                b.foreground.setTint(
-                    (if (b.isSelected) GlassRole.FORWARD else GlassRole.NEUTRAL).textColor())
-            }
-            LockService.active?.refreshAppearance()
-        }
-        for (i in 0..1) {
-            val line = LinearLayout(this)
-            grid.addView(line, LinearLayout.LayoutParams(-2, -2).apply {
-                if (i == 1) topMargin = dp(6)
-            })
-            for (j in 0..1) {
-                val n = i * 2 + j
-                val b = actionButton("") {
-                    if (authorized) {
-                        prefs.edit().putInt("corner", positions[n]).apply()
-                        refreshPreview()
-                    }
-                }.apply {
-                    contentDescription = names[n]
-                    minWidth = 0
-                    minHeight = 0
-                    setPadding(0, 0, 0, 0)
-                    foregroundGravity = Gravity.CENTER
-                    foreground = getDrawable(icons[n])?.mutate()
-                }
-                line.addView(b, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
-                    if (j == 1) marginStart = dp(6)
-                })
-                buttons.add(b)
-            }
-        }
-        fun step(key: String, title: String, min: Int, max: Int, default: Int, delta: Int, unit: String) {
-            label("$title ($unit)")
-            val controls = LinearLayout(this).apply { gravity = Gravity.CENTER }
-            layout.addView(controls)
-            val input = textInput(InputType.TYPE_CLASS_NUMBER, prefs.getInt(key, default).toString()).apply {
-                gravity = Gravity.CENTER
-                contentDescription = title
-                filters = arrayOf(InputFilter.LengthFilter(3))
-                imeOptions = EditorInfo.IME_ACTION_DONE
-            }
-            fun save(value: Int) {
-                if (!authorized) return
-                val bounded = value.coerceIn(min, max)
-                prefs.edit().putInt(key, bounded).apply()
-                input.setText(bounded.toString())
-                refreshPreview()
-            }
-            controls.addView(stepButton(-delta, "− $title") { save((input.text.toString().toIntOrNull() ?: default)-delta) }, LinearLayout.LayoutParams(dp(48), -2))
-            controls.addView(input, LinearLayout.LayoutParams(dp(76), -2))
-            controls.addView(stepButton(delta, "+ $title") { save((input.text.toString().toIntOrNull() ?: default)+delta) }, LinearLayout.LayoutParams(dp(48), -2))
-            input.setOnFocusChangeListener { _, focused -> if (!focused) save(input.text.toString().toIntOrNull() ?: default) }
-            input.setOnEditorActionListener { _, action, _ ->
-                if (action == EditorInfo.IME_ACTION_DONE) {
-                    save(input.text.toString().toIntOrNull() ?: default); hideKeyboard(input); true
-                } else false
-            }
-        }
-        step("size", "Cỡ chữ", 12, 32, 18, 1, "sp")
-        step("opacity", "Độ mờ", 10, 100, 80, 5, "%")
-        refreshPreview()
+        layout.addView(clockAppearancePanel({ authorized }) { LockService.active?.refreshAppearance() })
     }
 
     private fun showSettings() {
@@ -1562,12 +1465,6 @@ class ParentActivity : Activity() {
         settingsPane = column()
         layout = root
         if (!isConfigured()) label("Thiết lập lần đầu · Bật trợ năng, nhập token rồi hoàn tất.", 15f)
-        if (isConfigured()) button("Cho phép sử dụng", true) {
-            if (!authorized || updating) return@button
-            settingsDraft = captureSettingsDraft?.invoke()
-            captureSettingsDraft = null
-            showGrant(fromSettings = true)
-        }
         val menuWidth = actionGroupWidth(dp((resources.configuration.screenWidthDp - 32).coerceIn(1, 420)))
         root.addView(settingsMenu, LinearLayout.LayoutParams(menuWidth, -2).apply {
             gravity = Gravity.CENTER_HORIZONTAL
@@ -1575,36 +1472,26 @@ class ParentActivity : Activity() {
         root.addView(settingsPane, LinearLayout.LayoutParams(-1, -2))
         val page = root
         layout = section("Giao diện")
-        fun choices(key: String, names: List<String>, firstValue: Int = 0, default: Int = firstValue) {
-            val group = StudyGrid(this, gap = 5, fixedColumns = names.size, minimum = 54)
-            layout.addView(group)
-            val current = (prefs.getInt(key, default) - firstValue).takeIf { it in names.indices }
-                ?: (default - firstValue)
-            names.forEachIndexed { i, name ->
-                val control = actionButton(name, i == current) {
-                    if (!authorized) return@actionButton
-                    prefs.edit().putInt(key, firstValue + i).apply()
-                    settingsDraft = captureSettingsDraft?.invoke()
-                    expanded = "Giao diện"
-                    applyPalette()
-                    LockService.active?.refreshAppearance()
-                    showSettings()
-                }.apply {
-                    contentDescription = name
-                    isSelected = i == current
-                    textSize = if (tabletLayout) 15f else 14f
-                    minWidth = 0
-                    setPadding(dp(4),0,dp(4),0)
+        fun choice(title: String, key: String, names: List<String>, firstValue: Int = 0) {
+            val current = (prefs.getInt(key, firstValue) - firstValue).coerceIn(names.indices)
+            val row = settingsValueRow(title, names[current]) {
+                if (!authorized) return@settingsValueRow
+                pickSettingsValue(title, names, current) { selected ->
+                    if (authorized) {
+                        prefs.edit().putInt(key, firstValue + selected).apply()
+                        settingsDraft = captureSettingsDraft?.invoke()
+                        expanded = "Giao diện"
+                        applyPalette()
+                        LockService.active?.refreshAppearance()
+                        showSettings()
+                    }
                 }
-                group.addView(control)
             }
+            layout.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         }
-        label("Bố cục")
-        choices(DEVICE_LAYOUT, listOf("Tự động", "Điện thoại", "Máy tính bảng"), firstValue = -1)
-        label("Chủ đề")
-        choices("theme", listOf("Soft Blue", "Indigo", "Warm Neutral"))
-        label("Chế độ")
-        choices("mode", listOf("Theo hệ thống", "Sáng", "Tối"), firstValue = AUTO_MODE)
+        choice("Bố cục", DEVICE_LAYOUT, listOf("Tự động", "Điện thoại", "Máy tính bảng"), firstValue = -1)
+        choice("Chủ đề", "theme", listOf("Soft Blue", "Indigo", "Warm Neutral"))
+        choice("Chế độ", "mode", listOf("Theo hệ thống", "Sáng", "Tối"), firstValue = AUTO_MODE)
         layout = section("Đồng hồ nổi")
         floatingSettings()
         layout = page
@@ -1716,6 +1603,12 @@ class ParentActivity : Activity() {
         intervalRow.addView(actionButton("Lưu", role = GlassRole.START) { saveInterval() })
 
         layout = section("Điều khiển")
+        if (isConfigured()) button("Cho phép sử dụng", true) {
+            if (!authorized || updating) return@button
+            settingsDraft = captureSettingsDraft?.invoke()
+            captureSettingsDraft = null
+            showGrant(fromSettings = true)
+        }
         label("Thời lượng mặc định khi cấp giờ", 16f, true)
         val defaultGrant = textInput(InputType.TYPE_CLASS_NUMBER,
             prefs.getInt("grant_default_minutes", 30).coerceIn(1, 60).toString()).apply {

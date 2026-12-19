@@ -1,5 +1,7 @@
 # Timer Lock Android · Chuẩn giao diện đã duyệt
 
+> **Chuẩn thị giác và nghiệm thu hiện hành:** [android-design-standard.md](android-design-standard.md). Nếu chi tiết thị giác cũ bên dưới mâu thuẫn, áp dụng chuẩn hiện hành.
+
 > **Chuẩn nghiệp vụ đích:** [learning-control-decisions.md](learning-control-decisions.md). Các mô tả cũ về tiến độ riêng theo máy/bộ, cấp thưởng trực tiếp, tiêu toàn bộ ví, timeout lượt học hoặc giới hạn cấp phép khác 60 phút chỉ là hiện trạng/lịch sử, không dùng làm yêu cầu triển khai. EDU-06 và quy tắc UI đã duyệt áp dụng theo hồ sơ quyết định.
 
 Phạm vi triển khai: [improvement-plan.md](improvement-plan.md); chuẩn chung: [unified-ui.md](unified-ui.md).
@@ -143,7 +145,7 @@ Thay thế quy tắc bố cục/feedback cũ: Thử thách từ vựng / Thử t
 
 ### Điều chỉnh sau RC3 được duyệt riêng cho Chọn nghĩa
 
-Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó cho bài Android tương tác mới. Ba nút A/B/C và nút Chưa biết cùng chiều rộng tối đa 440 dp, cao tối thiểu 72 dp, cách nhau 14 dp. Nghĩa dài xuống dòng, cả nhóm theo chiều cao nút lớn nhất. Bài cũ có một từ và ba mã ảnh dùng chú thích nếu có và gửi lại đúng mã ảnh.
+Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó cho bài Android tương tác mới. Ba hàng A/B/C cùng bề rộng tối đa 440 dp, chiều cao tự nhiên, ký hiệu ở đầu hàng và toàn hàng có thể chạm. Nghĩa dài xuống dòng chỉ tăng chiều cao hàng đó; giữ nút Chưa biết riêng ở dưới. Bài cũ có một từ và ba mã ảnh dùng chú thích nếu có và gửi lại đúng mã ảnh.
 
 ### Nút, bảng nội dung và phản hồi sau RC3
 
@@ -155,7 +157,7 @@ Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó 
 ## Tinh gọn cài đặt V6 sau duyệt
 
 - Nút chính 18 sp điện thoại, 22 sp tablet; chữ nội dung theo vai trò, không nhân tỉ lệ theo bề rộng. Bố cục tự động theo bề rộng cửa sổ, có ghi đè Điện thoại/Tablet. Theo hệ thống/Sáng/Tối giữ tương thích lựa chọn cũ.
-- Cài đặt giữ Giao diện và Hệ thống. Đồng hồ nổi xem trước trực tiếp vị trí 2×2, cỡ chữ và độ mờ. Hệ thống giữ kết nối cơ bản, quyền, cập nhật thủ công và cấu hình thời lượng cấp mặc định. URL thủ công, tùy chọn mạng, chu kỳ, ngoại lệ và chẩn đoán nằm trong Nâng cao.
+- Cài đặt giữ Giao diện và Hệ thống dưới dạng tab phẳng; Bố cục, Chủ đề, Chế độ trình bày hàng tên–giá trị và mở danh sách khi chạm. Đồng hồ nổi dùng khung gọn và xem trước trực tiếp vị trí 2×2, cỡ chữ và độ mờ. Hệ thống giữ kết nối cơ bản, quyền, cập nhật thủ công và cấu hình thời lượng cấp mặc định. URL thủ công, tùy chọn mạng, chu kỳ, ngoại lệ và chẩn đoán nằm trong Nâng cao.
 - Logo mẫu 1 là vòng đếm giờ có lỗ khóa. `android/preview/` dùng dữ liệu giả lập, không xin quyền hoặc kết nối TX3. Hàng Chọn nghĩa gọn là phương án trong bản xem, không thay logic và bố cục học trong app chính.
 
 ## Thiết kế nút kính trong đã duyệt
@@ -187,7 +189,7 @@ Dùng [bảng nút và biểu tượng tương tác](ui-baseline/RTL-android-gla
 
 ### Triển khai ở Android RC6
 
-Các nút Android dựng nền kính từ hàm chung `glassControl` trong `TimerUi.kt`. Lớp kính dùng alpha trên nền hiện tại, có gờ dưới, vệt phản chiếu ở mép trên và trạng thái lún khi nhấn. Nút phát âm và bốn nút vị trí đồng hồ dùng cùng nền kính. Nút chức năng mới gán màu theo vai trò qua `GlassRole`.
+Các nút Android dùng bộ dựng nền kính chung trong `TimerUi.kt` và `ReadyStartGlass.kt`. Lớp kính dùng alpha trên nền hiện tại, có gờ dưới, vệt phản chiếu ở mép trên và trạng thái lún khi nhấn. Nút phát âm và bốn nút vị trí đồng hồ dùng cùng nền kính. Nút chức năng mới gán màu theo vai trò qua `GlassRole`.
 
 Theo yêu cầu của chủ dự án, các bản Android sau RC5 kiểm tra bằng biên dịch và kiểm thử chức năng liên quan. Chỉ chụp ảnh kiểm thử giao diện khi được yêu cầu riêng.
 
