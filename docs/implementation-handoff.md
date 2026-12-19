@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** `rc`, nền `a4551cf`. Xem commit của phiên này bằng `git log -1 --oneline -- docs/implementation-handoff.md`.
-- **Đã làm và quyết định:** Nhập hai quy tắc từ `docs/rc4-handoff` (`928dedc`), không thay đổi chức năng. Server RC8 [2.3.98](https://github.com/blamag999/remote-timer-lock/releases/tag/server-v2.3.98) đã phát hành từ `a4551cf`. Luồng PIN và Remote Server online vẫn ở các nhánh riêng.
-- **Kiểm chứng:** Chỉ thay hai tệp Markdown. Giữ nguyên [52/52 bài kiểm thử Server RC8](../VERIFICATION.md) trên nền trước đó; phiên tài liệu không build, không chạy lại test và không phát hành.
-- **Việc tiếp theo và trở ngại:** Nghiệm thu Server RC8 trên TX3 thật sau khi sao lưu đầy đủ trạng thái. Giữ nguyên các tag; không chạy workflow hoặc cập nhật máy khi chưa có yêu cầu riêng.
+- **Mốc làm việc:** nhánh `task/RTL-SERVER-V5-GLASS` từ `rc` `eb49442`; Server RC8 đã phát hành từ `a4551cf`.
+- **Đã làm và quyết định:** tách menu và nội dung thành hai cột độc lập; phủ Glass nhẹ lên nút, bộ chọn và hộp thoại hiện có. Giữ cấu trúc V5, CSS màu hiện có, Android, API và dữ liệu học. Preview HTML dùng dữ liệu giả, không truy cập TX3.
+- **Kiểm chứng:** Chromium với HTML/CSS/JS ứng viên, 320/768/1200 px và ba giao diện sáng/tối: 18 tổ hợp, 90 lượt mở tab, không tràn toàn trang, không lỗi JS, không gửi mạng. Ở 1200 px khoảng trống Học tập từ 253 còn 14 CSS px; kiểm tra Esc trả focus ở cả ba chiều rộng. Ước tính tương phản chữ nút/bộ chọn trên hai đầu gradient thấp nhất 4,87:1; không phải audit WCAG toàn trang. 52/52 test Server, `node --check` và `git diff --check` đạt.
+- **Việc tiếp theo và trở ngại:** chờ duyệt ngoại hình, rồi kiểm chứng lại Server đang chạy cùng Preview V5 tại viewport/theme/state tương ứng. Chưa merge `rc`, chưa chạy Actions/OTA và chưa thử trên TX3 thật.
 
 ## Bắt đầu phiên mới
 

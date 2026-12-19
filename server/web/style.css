@@ -8,7 +8,7 @@ body {color-scheme:light dark;--canvas:light-dark(#edf3ef,#15201c);--paper:light
 .shell .brand {font-weight:650}
 .shell svg {width:17px;height:17px}
 .shell .content {padding:clamp(15px,4vw,30px);display:grid;gap:16px}
-.shell .content > .heading {margin-bottom:2px}
+.shell .page-content > .heading {margin-bottom:2px}
 .shell h1,.shell h2,.shell p {margin:0}
 .shell h1 {font-size:clamp(25px,4vw,36px);line-height:1.14;letter-spacing:-.033em}
 .shell h2 {font-size:20px;line-height:1.2}
@@ -69,7 +69,7 @@ body {margin:0;padding:clamp(10px,3vw,28px);background:var(--canvas)}
 .shell .presets button {min-width:76px;padding-inline:8px}
 .shell .presets input {width:100px;padding-inline:8px}
 
-.shell .content, .shell .content > *, .shell .picker-row { min-width: 0; }
+.shell .content, .shell .page-content, .shell .page-content > *, .shell .picker-row { min-width: 0; }
 .shell .command-header .picker-row {
   display: grid; grid-template-columns: minmax(0, 1fr) 26px 44px;
   width: min(100%, 320px);
@@ -148,8 +148,16 @@ body[data-mode="dark"] {color-scheme:dark}
 .shell button,.shell select,.shell input:not([type="checkbox"]) {min-height:48px;border-radius:14px}
 .shell :focus-visible {outline:3px solid var(--accent);outline-offset:2px}
 .shell {max-width:1100px}
-@media(min-width:900px){.shell .content {grid-template-columns:180px minmax(0,1fr)}.shell .dashboard-nav {grid-column:1;grid-row:1/span 20;flex-direction:column;align-self:start;border-bottom:0;border-right:1px solid var(--line);padding-right:12px}.shell .content > :not(.dashboard-nav){grid-column:2}}
-.shell .content > * {min-width:0}
+/* The sidebar and page stack occupy separate columns, not shared rows. */
+.shell .content, .shell .page-content {align-content:start}
+.shell .page-content {display:grid;gap:inherit;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px) {
+  .shell .content {grid-template-columns:180px minmax(0,1fr)}
+  .shell .dashboard-nav {
+    position:sticky;top:12px;flex-direction:column;align-self:start;
+    border-bottom:0;border-right:1px solid var(--line);padding-right:12px;
+  }
+}
 .shell .stats {overflow:auto}
 .shell .stats table {width:100%;text-align:right;border-collapse:collapse}
 .shell .stats :is(th,td) {padding:8px;border-bottom:1px solid var(--line);min-width:85px}
@@ -168,12 +176,6 @@ body {--success:light-dark(#166534,#86EFAC);--warning:light-dark(#92400E,#FCD34D
 .shell .compact[data-panel="learning"] .form-row {display:flex;flex-wrap:wrap}
 .shell .compact[data-panel="learning"] .form-row :is(select,input) {flex:1 1 120px}
 .shell .compact[data-panel="learning"] .form-row button {flex:auto}
-.shell .content {align-content:start}
-.shell .dashboard-nav {grid-row:1}
-@media(min-width:900px){
-  .shell .dashboard-nav {position:sticky;top:12px}
-  .shell .content > :not(.dashboard-nav) {grid-column:2}
-}
 .shell .badge,.shell .presets input.selected {color:var(--ink)}
 .shell .theme-preview .primary {padding:8px 12px;border-radius:14px}
 
@@ -241,4 +243,35 @@ body {--success:light-dark(#166534,#86EFAC);--warning:light-dark(#92400E,#FCD34D
   .shell .clock {font-size:22px}
   .shell .state-row h2 {font-size:14px}
   .shell .mode-pill button {padding:5px 8px}
+}
+
+/* Android-inspired glass: static sheen and edges on existing controls and dialog.
+   Keep the V5 panel geometry, theme tokens, focus and danger semantics. */
+.shell {
+  --glass-sheen:light-dark(rgb(255 255 255 / .64),rgb(255 255 255 / .10));
+  --glass-edge:light-dark(rgb(255 255 255 / .82),rgb(255 255 255 / .12));
+  --glass-shade:light-dark(rgb(15 23 42 / .04),rgb(0 0 0 / .16));
+}
+.shell button:not(.danger):not(.primary):not(:disabled),
+.shell select:not(:disabled),
+.shell .confirm {
+  background-image:linear-gradient(160deg,var(--glass-sheen),transparent 56%,var(--glass-shade));
+  box-shadow:inset 0 1px var(--glass-edge),inset 0 -1px var(--glass-shade);
+}
+.shell button.primary:not(:disabled) {
+  background-image:linear-gradient(160deg,rgb(255 255 255 / .035),transparent 55%,rgb(0 0 0 / .07));
+  box-shadow:inset 0 1px rgb(255 255 255 / .28),inset 0 -1px var(--glass-shade);
+}
+.shell .dashboard-nav button:not([aria-current]):not(:disabled),
+.shell .mode-pill button:not([aria-pressed="true"]):not(:disabled) {
+  background-image:none;box-shadow:none;
+}
+.shell .mode-pill button[aria-pressed="true"]:not(:disabled) {
+  box-shadow:inset 0 0 0 1px var(--accent),inset 0 2px var(--glass-edge);
+}
+@media (forced-colors:active) {
+  .shell button:not(:disabled), .shell select:not(:disabled), .shell .confirm {
+    background-image:none!important;box-shadow:none!important;
+  }
+  .shell .mode-pill button[aria-pressed="true"] {border:1px solid Highlight}
 }
