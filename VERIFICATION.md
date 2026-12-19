@@ -11,3 +11,9 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 
 - `:app:compileDebugKotlin`, kiểm thử bảng màu dùng chung, `scripts/sync-core.py --check` và `git diff --check` đạt.
 - Đối chiếu mã nguồn xác nhận giữ nguyên bộ vector đã duyệt, mã ứng dụng và cấu hình phiên bản. Chưa kiểm tra hiệu ứng trực tiếp trên thiết bị. Không chạy kiểm thử ảnh và chưa phát hành OTA.
+
+## Android RC7 · 2.3.97
+
+- Bản OTA Android lấy thay đổi kính, nền, thẻ và hộp thoại từ `acb65a8`. Giữ mã ứng dụng và kênh OTA RC6. Version code tăng lên 21. Server chỉ đổi metadata phiên bản để workflow xác minh.
+- `scripts/rc-version.sh`, `:app:assembleDebug`, `scripts/sync-core.py --check` và kiểm thử bảng màu đạt. AAPT xác nhận Android 2.3.97, version code 21.
+- Không chạy kiểm thử ảnh theo yêu cầu. Kiểm tra hiệu ứng trên điện thoại và máy tính bảng được dành cho đợt thử OTA. PIN và Remote Server nằm ngoài bản này.
