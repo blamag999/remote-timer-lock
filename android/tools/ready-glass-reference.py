@@ -49,7 +49,7 @@ def generate():
     mix = (x[:, :, None] + x0 - 49) / (815 - 49)
     background = np.clip((1 - mix) * left[:, None] + mix * right[:, None], 0, 255)
     difference = face - background
-    # The body is mostly opaque; unmatte the shadow outside the capsule so
+    # Recover the source texture first; unmatte the shadow outside the capsule so
     # the original light-blue card doesn't appear as a rectangle over the UI.
     corner_x = np.maximum(np.abs(x + x0 - 431.5) - 303.5, 0)
     corner_y = np.maximum(np.abs(y + y0 - 746) - 13, 0)
@@ -61,6 +61,17 @@ def generate():
                                  difference / np.maximum(255 - background, 1)), axis=2)
     alpha = np.clip(np.maximum.reduce([body * .94, shadow, alpha_min]) * vanishing_edge, 0, 1)
     fg = np.clip(background + difference / np.maximum(alpha[:, :, None], .001), 0, 255)
+    # Lower the optical density of the face only. Leave highlights, rim,
+    # green lower bevel and shadow anchored to the approved artwork.
+    # Do not unmatte again after lowering alpha: that would cancel the change.
+    def smoothstep(edge0, edge1, values):
+        t = np.clip((values - edge0) / (edge1 - edge0), 0, 1)
+        return t * t * (3 - 2 * t)
+
+    horizontal = smoothstep(27, 94, np.minimum(x, width - 1 - x))
+    vertical = smoothstep(14, 37, y) * (1 - smoothstep(92, 109, y))
+    clear_face = horizontal * vertical
+    alpha *= 1 - 0.54 * clear_face
     pixels = np.rint(np.dstack([fg, alpha * 255])).astype(np.uint8)
     out = Image.new("RGBA", (width + 2, height + 2))
     out.paste(Image.fromarray(pixels), (1, 1))

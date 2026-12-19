@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` sau `0bbb92d`, giữ `rc` tại Server RC9 `634dae1`.
-- **Đã làm và quyết định:** chỉ nút xanh **Bắt đầu** trên hai nhánh Sẵn sàng dùng nền 9-patch chiết từ ảnh duyệt, chế độ sáng và font chuẩn. Giữ bo góc, vệt sáng, bóng nguồn; chữ/icon, diện tích chạm, thứ tự hành động và callback vẫn native. Giữ lớp kính cũ ở chế độ tối, cỡ chữ lớn và các nút khác.
-- **Kiểm chứng:** tái tạo asset khớp bản đóng gói; SDK 34 build và xác minh chữ ký thử; TimerState/Endpoint, PollPacing/WakeRecovery, Spelling, đồng bộ lõi và `git diff --check` đạt. [Kết quả ảnh và giới hạn](../VERIFICATION.md).
-- **Việc tiếp theo và trở ngại:** duyệt nút xanh rồi mới nhân sang tím/xám và nghiệm thu overlay thật ở hai tình huống Sẵn sàng trên điện thoại/tablet. Không đổi Server, Learning, bộ đếm hoặc bản OTA; không merge và không chạy Actions.
+- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` sau `b3ea3f4`; giữ `rc` tại Server RC9 `634dae1`.
+- **Đã làm và quyết định:** giảm alpha mặt giữa của nút **Bắt đầu** từ khoảng 94% xuống 43%, chuyển tiếp mượt; giữ vệt sáng trên, gờ dưới, mép và bóng nguồn. Đây là hiệu chỉnh theo phản hồi, không phải mục tiêu trùng từng pixel nữa. Không đổi icon, chữ, chạm, nghiệp vụ, chế độ tối hay các nút khác.
+- **Kiểm chứng:** phạm vi, so tài nguyên cũ/mới và giới hạn nghiệm thu ghi ở [kết quả kiểm chứng](../VERIFICATION.md).
+- **Việc tiếp theo và trở ngại:** duyệt bản kính trong trước khi nhân sang tím/xám. Còn chụp overlay thật (phụ huynh cấp giờ và ví thưởng) trên điện thoại/tablet. Không merge, không chạy Actions, không OTA.
 
 
 ## Bắt đầu phiên mới

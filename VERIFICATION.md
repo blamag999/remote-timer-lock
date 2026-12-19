@@ -42,3 +42,9 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - `android/tools/ready-glass-reference.py --check`, SDK 34 build, chữ ký thử, TimerState/Endpoint, PollPacing/WakeRecovery, Spelling, `scripts/sync-core.py --check` và `git diff --check` đạt.
 - APK xem thử dùng package `io.github.blamag999.remotetimerlock.glasspreview2`, một Activity, không quyền, cài song song. Chưa nghiệm thu màn khóa thật, chế độ tối dùng nền cũ. Không đổi Server/release/OTA.
 - Chưa có ảnh chụp runtime đạt điều kiện từ emulator API 28 chạy phần mềm; không dùng ảnh đối chiếu tài nguyên thay cho ảnh runtime. Cần đối chiếu cả hai trạng thái Sẵn sàng sau khi duyệt vật liệu.
+
+## Android · Tinh chỉnh mặt kính trong
+
+- Tài nguyên 9-patch: alpha trung bình ở vùng giữa giảm từ 94% xuống 43%; pixel ở mép ngoài, vệt sáng phía trên và gờ/bóng đáy giữ nguyên. Tái tạo asset byte-pixel khớp kiểm tra `--check`; `sync-core.py --check` và `git diff --check` đạt.
+- So tài nguyên trên nền trắng và xanh nhạt. Ước tính tương phản chữ tối thiểu 5,28:1 trên nền thử, khoảng 4,88:1 khi giả lập trạng thái nhấn trên nền xanh. Đây là phép đo composite, không phải ảnh overlay chạy.
+- Build local SDK 34 và xác minh chữ ký thử đạt cho cả app chính và APK xem thử; 9-patch đóng gói bảo toàn alpha và pixel nhìn thấy. APK `io.github.blamag999.remotetimerlock.glasspreview3` có một Activity và không xin quyền. Không chạy emulator ở lượt này; không merge, Actions hay OTA.
