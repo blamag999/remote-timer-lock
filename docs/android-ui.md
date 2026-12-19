@@ -149,5 +149,5 @@ Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó 
 
 - Nút chính chuyển sắc, có cạnh dưới và hiệu ứng nhấn lún. Nút phụ có viền màu. Nút xếp dọc cùng nhóm theo chiều cao lớn nhất sau khi xuống dòng.
 - Màn hình đồng hồ và từng trang cài đặt dùng nền chung với đường chia theo hướng bố cục. Danh sách kết quả có đường chia cột trên màn hình rộng.
-- Chọn nghĩa dùng tiêu đề có mũi tên đóng, tiến độ bên phải và nút phát âm cạnh từ.
+- Chọn nghĩa có mũi tên đóng, tiến độ bên phải và nút loa 64 dp cạnh từ. Nút loa nhún nhẹ khi mở câu nếu hệ thống bật hoạt ảnh. Phản hồi và danh sách kết quả dùng chung biểu tượng loa với vùng chạm 60 dp và 48 dp. Cả ba dùng hiệu ứng gợn khi chạm.
 - Thay thời gian V6 cho mọi câu. Đúng hiện dấu ✓ xanh lá 0,5 giây, sai hiện dấu × đỏ 1,5 giây, chưa biết hiện dấu hỏi 2 giây. Hiện từ và nghĩa dưới thông báo. Chỉ phóng nhẹ khi hệ thống bật hoạt ảnh.

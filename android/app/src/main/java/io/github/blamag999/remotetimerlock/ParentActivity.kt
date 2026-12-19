@@ -406,9 +406,9 @@ class ParentActivity : Activity() {
                     contentDescription = if (unknown) "Chưa biết" else if (correct) "Đúng" else "Sai"
                     setTextColor(if (unknown) muted else if (correct) successInk else errorInk)
                 })
-                row.addView(actionButton("▶") {
-                    speech?.speak(word, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, word)
-                }.apply { contentDescription = "Phát âm $word"; minWidth = dp(48) }, LinearLayout.LayoutParams(dp(48), -2))
+                row.addView(pronounceButton(word), LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+                    leftMargin = dp(8)
+                })
                 host.addView(row, LinearLayout.LayoutParams(-1, -2))
                 host.addView(View(this).apply { setBackgroundColor(tint) }, LinearLayout.LayoutParams(-1, dp(1)))
             }
@@ -488,6 +488,38 @@ class ParentActivity : Activity() {
         }
     }
 
+    private fun pronounceButton(word: String, hint: Boolean = false) =
+        android.widget.ImageButton(this).apply {
+            setImageResource(R.drawable.ic_pronounce)
+            setColorFilter(onAccent)
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            val inset = dp(if (hint) 12 else 9)
+            setPadding(inset, inset, inset, inset)
+            val disc = rounded(accent, 32).apply { setStroke(dp(2), cardSurface) }
+            background = android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf((onAccent and 0x00FFFFFF) or 0x55000000),
+                disc, null
+            )
+            stateListAnimator = null
+            elevation = dp(if (hint) 6 else 3).toFloat()
+            contentDescription = "Phát âm $word"
+            setOnClickListener {
+                speech?.speak(word, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, word)
+            }
+            if (hint && animationsEnabled()) {
+                val pulse = android.view.animation.ScaleAnimation(
+                    .86f, 1f, .86f, 1f,
+                    android.view.animation.Animation.RELATIVE_TO_SELF, .5f,
+                    android.view.animation.Animation.RELATIVE_TO_SELF, .5f
+                ).apply {
+                    duration = 320
+                    repeatMode = android.view.animation.Animation.REVERSE
+                    repeatCount = 2
+                }
+                startAnimation(pulse)
+            }
+        }
+
     private fun sendAnswer(payload: org.json.JSONObject) {
         studyCall("answer", payload) { result ->
             prefs.edit().remove("pending_answer").apply()
@@ -526,11 +558,9 @@ class ParentActivity : Activity() {
             val detail = listOf(result.optString("pos"), result.optString("meaning"))
                 .filter { it.isNotBlank() }.joinToString(" · ")
             if (detail.isNotEmpty()) label(detail, 21f, true)
-            val speaker = actionButton("▶") {
-                speech?.speak(word, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, word)
-            }
-            speaker.contentDescription = "Phát âm $word"
-            layout.addView(speaker, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
+            layout.addView(pronounceButton(word), LinearLayout.LayoutParams(dp(60), dp(60)).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+            })
             val feedbackPage = layout
             button("Đóng") { finish() }
             feedbackPage.postOnAnimation {
@@ -724,15 +754,9 @@ class ParentActivity : Activity() {
                     addView(textLabel(word, 40f, true).apply {
                         gravity = Gravity.CENTER
                     }, LinearLayout.LayoutParams(-2, -2, 1f))
-                    addView(android.widget.ImageButton(context).apply {
-                        setImageResource(android.R.drawable.ic_lock_silent_mode_off)
-                        setColorFilter(accent)
-                        background = rounded(tint, 24)
-                        contentDescription = "Phát âm $word"
-                        setOnClickListener {
-                            speech?.speak(word, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, word)
-                        }
-                    }, LinearLayout.LayoutParams(dp(48), dp(48)).apply { leftMargin = dp(10) })
+                    addView(pronounceButton(word, hint = true), LinearLayout.LayoutParams(dp(64), dp(64)).apply {
+                        leftMargin = dp(12)
+                    })
                 }
                 layout.addView(prompt, LinearLayout.LayoutParams(-2, -2).apply {
                     topMargin = dp(32)

@@ -17,8 +17,10 @@ Sau `9013dae`, chỉ thay Android và tài liệu. Nút nổi, bảng liền m�
 
 ## Kiểm tra local
 
+Sau `92c2c5e`, cập nhật nút phát âm. Đã build lại APK, chạy lại kiểm thử Kotlin và kiểm tra tài nguyên loa trong APK. Chưa kiểm tra phát âm trên thiết bị. Kết quả Server bên dưới từ lần trước.
+
 - Build bằng `android/build-local-rc.sh` với SDK 34, xác minh chữ ký thử nghiệm v3 và metadata APK đạt. Còn cảnh báo SOFT_INPUT_ADJUST_RESIZE đã lỗi thời.
-- SHA-256 APK thử nghiệm `0e14d26caa3f22d7ee78ae4b9081256b296fa5270f8798d86bb5df22fffca5c8`.
+- SHA-256 APK thử nghiệm `208821c52cee8053a0dcff15d30ed3090ad4eae6c0a157c9a1ca0378098b0bd7`.
 - 200 đề ngẫu nhiên trên young và b1, gồm cả hồ sơ có từ đến hạn ôn, đều đủ 10 câu và không lặp lựa chọn giữa các câu Chọn nghĩa.
 - SpellingCheck đạt với từ ngắn, dài, sai từng vị trí, 100 giá trị khởi tạo gợi ý và các mốc 500/1500/2000 ms.
 - TimerStateCheck, PollPacingCheck, 47/47 kiểm thử Server, `scripts/sync-core.py --check`, `scripts/rc-version.sh` và `git diff --check` đạt.
