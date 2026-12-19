@@ -56,7 +56,7 @@ Thứ tự trong mỗi dòng là từ trên xuống. Cài đặt ở góc trên 
 | Phụ huynh cấp giờ | Sẵn sàng → thời lượng → **Bắt đầu**. Giữ lối vào Cài đặt |
 | Đang dùng | Còn lại → 24:35 → thanh tiến độ → **Tiếp tục** → Hôm nay, tổng thời gian và danh sách ứng dụng kèm thời lượng |
 
-Ẩn phần học và thưởng khi Learning tắt. Ẩn Học tiếp khi đủ hạn mức ngày. Khi đồng hồ chạy, mở app vào thẳng màn hình đang dùng, không hỏi mã. Hôm nay nằm cùng trang. Đồng hồ nổi chỉ hiện mm:ss. Dưới một phút, tăng độ rõ, chuyển cam và nháy nhẹ mỗi 4–5 giây.
+Ẩn phần học và thưởng khi Learning tắt. Ẩn Học tiếp khi đủ hạn mức ngày. Khi đồng hồ chạy, mở app vào thẳng màn hình đang dùng, không hỏi mã. Hôm nay nằm cùng trang. Đồng hồ nổi chỉ hiện mm:ss. Dưới một phút, dùng cảnh báo tại mục Thiết kế nút kính trong đã duyệt.
 
 ## Học từ vựng
 
@@ -151,3 +151,23 @@ Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó 
 - Màn hình đồng hồ và từng trang cài đặt dùng nền chung với đường chia theo hướng bố cục. Danh sách kết quả có đường chia cột trên màn hình rộng.
 - Chọn nghĩa có mũi tên đóng, tiến độ bên phải và nút loa 64 dp cạnh từ. Nút loa nhún nhẹ khi mở câu nếu hệ thống bật hoạt ảnh. Phản hồi và danh sách kết quả dùng chung biểu tượng loa với vùng chạm 60 dp và 48 dp. Cả ba dùng hiệu ứng gợn khi chạm.
 - Thay thời gian V6 cho mọi câu. Đúng hiện dấu ✓ xanh lá 0,5 giây, sai hiện dấu × đỏ 1,5 giây, chưa biết hiện dấu hỏi 2 giây. Hiện từ và nghĩa dưới thông báo. Chỉ phóng nhẹ khi hệ thống bật hoạt ảnh.
+
+## Thiết kế nút kính trong đã duyệt
+
+[Ảnh duyệt nút kính trong](ui-baseline/RTL-android-glass-buttons.png) bổ sung [Preview V6](ui-baseline/RTL-android-preview-v6.html). Áp dụng ảnh duyệt cho vật liệu nút, bảng màu theo chức năng và khung Hôm nay. Dùng V6 để đối chiếu các hình dạng điều khiển, trong đó có cụm vị trí đồng hồ.
+
+- Nút có mặt kính màu bán trong suốt, vệt phản chiếu sáng ở mép trên, cạnh dưới có chiều sâu và bóng nhẹ. Khi nhấn, cạnh dưới mỏng lại và mặt kính sẫm hơn. Khi có tiêu điểm bàn phím, dùng viền riêng. Giữ nhãn dễ đọc ở cả chế độ sáng và tối.
+- Tím dùng cho học từ vựng và phát âm, xanh lá cho Bắt đầu, xanh dương cho Kế tiếp và hành động tiến tới, xám cho Cài đặt và Đóng. Các trạng thái đúng, sai và chưa biết luôn kèm dấu hiệu hình dạng hoặc nhãn chữ.
+- Khung Hôm nay chỉ có viền mỏng 1 dp, nền trong, căn giữa. Số **xx/30** lớn và đậm hơn phần chữ cùng dòng. Khung là thông tin tĩnh.
+- Từ **0:59**, đồng hồ đổi pha cảnh báo mỗi giây đến hết giờ. Đồng hồ nổi luân phiên nền đỏ trầm và nền cam có viền vàng, giữ số dễ đọc. Đồng hồ toàn màn hình đổi màu cả số và vòng tiến độ. Khi hệ thống tắt hoạt ảnh, giữ màu cảnh báo tĩnh.
+- Bốn vị trí đồng hồ theo đúng hình học V6. Mỗi nút có hình khung màn hình 24 dp và một ô nhỏ nằm ở góc tương ứng. Bố trí 2×2, vùng chạm tối thiểu 48×48 dp và có nhãn trợ năng theo từng góc.
+
+### Danh mục biểu tượng Android
+
+| Màn hình | Biểu tượng và ý nghĩa |
+| --- | --- |
+| Màn hình chính và đồng hồ | Khóa (Đã khóa), cuốn sách (Thử thách từ vựng), tam giác phát (Bắt đầu), bánh răng (Cài đặt), đồng hồ màu cam (Sắp hết giờ) |
+| Câu hỏi và phản hồi | Mũi tên trái (Quay lại), loa (Phát âm), dấu ✓ (Đúng), dấu × trong huy hiệu (Sai), dấu ? (Chưa biết), mũi tên phải (Kế tiếp), dấu × trung tính (Đóng) |
+| Giao diện | Chế độ theo hệ thống, mặt trời (Sáng), mặt trăng (Tối) |
+| Đồng hồ nổi | Màn hình có dấu ở góc Trên trái, Trên phải, Dưới trái và Dưới phải. Dấu cộng và trừ dùng cho cỡ chữ, độ mờ và các bước tăng giảm thời gian |
+| Hệ thống | Trợ năng, Media, Bảo mật, tải xuống (Cập nhật) và thùng rác (Xóa mục đã chọn) |

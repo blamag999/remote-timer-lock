@@ -584,20 +584,19 @@ class LockService : AccessibilityService() {
             val display = "${remaining / 60}:${seconds.toString().padStart(2, '0')}$warning"
             if (label.text != display) label.text = display
             val urgent = remaining in 1..59
-            val pulse = urgent && animationsEnabled() &&
-                (remaining == 59 || remaining == 45 || remaining == 30 || remaining == 15 || remaining == 5)
-            label.alpha = maxOf(preferences().getInt("opacity", 80) / 100f, if (urgent) .85f else 0f)
+            val pulse = urgent && remaining % 2 == 1 && animationsEnabled()
+            label.alpha = if (urgent) 1f else preferences().getInt("opacity", 80) / 100f
             val style = level * 2 + if (pulse) 1 else 0
             if (style != counterStyle) {
                 counterStyle = style
                 label.setTextColor(if (level == 0) ink else Color.WHITE)
                 val background = label.background as GradientDrawable
                 background.setColor(when (level) {
-                    2 -> if (pulse) Color.rgb(165, 48, 62) else Color.rgb(127, 28, 39)
+                    2 -> if (pulse) Color.rgb(168, 62, 0) else Color.rgb(127, 28, 39)
                     1 -> Color.rgb(122, 70, 0)
                     else -> tint
                 })
-                background.setStroke(if (pulse) dp(1) else 0, Color.rgb(255, 202, 117))
+                background.setStroke(if (pulse) dp(2) else 0, Color.rgb(255, 202, 117))
             }
             handler.postDelayed(displayTick, (timer.millisLeft() - 1L).coerceAtLeast(0L) % 1000L + 1L)
         } else if (overlay == null && overlayRetryAt > now) {

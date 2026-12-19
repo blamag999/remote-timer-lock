@@ -33,6 +33,7 @@ internal val muted get() = palette[3]
 internal val accent get() = palette[5]
 internal val tint get() = palette[7]
 internal val successInk get() = palette[8]
+internal val warningInk get() = palette[9]
 internal val errorInk get() = palette[10]
 
 internal fun Context.applyPalette() {
@@ -105,6 +106,29 @@ internal fun Button.raised(primary: Boolean) {
     stateListAnimator = null
     elevation = context.dp(if (primary) 4 else 2).toFloat()
     setTextColor(if (primary) onAccent else accent)
+}
+
+internal fun Button.clockPositionGlass() {
+    val color = if (isSelected) accent else muted
+    fun translucent(alpha: Int) = (color and 0x00FFFFFF) or (alpha shl 24)
+    fun face(pressed: Boolean, focused: Boolean): LayerDrawable {
+        val front = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(translucent(if (pressed) 64 else 14), translucent(if (pressed) 48 else 32))).apply {
+            cornerRadius = context.dp(12).toFloat()
+            setStroke(context.dp(if (focused || isSelected) 2 else 1),
+                if (focused) ink else translucent(if (isSelected) 190 else 92))
+        }
+        val depth = context.dp(2)
+        return LayerDrawable(arrayOf(context.rounded(translucent(48), 12), front)).apply {
+            setLayerInset(0, 0, if (pressed) depth else 0, 0, 0)
+            setLayerInset(1, 0, if (pressed) depth else 0, 0, if (pressed) 0 else depth)
+        }
+    }
+    background = StateListDrawable().apply {
+        addState(intArrayOf(android.R.attr.state_pressed), face(true, false))
+        addState(intArrayOf(android.R.attr.state_focused), face(false, true))
+        addState(intArrayOf(), face(false, false))
+    }
 }
 
 internal fun LinearLayout.divided() {

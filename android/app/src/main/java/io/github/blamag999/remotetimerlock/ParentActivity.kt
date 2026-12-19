@@ -142,7 +142,7 @@ class ParentActivity : Activity() {
                     box.inset(pen.strokeWidth, pen.strokeWidth)
                     pen.color = tint
                     canvas.drawOval(box, pen)
-                    pen.color = accent
+                    pen.color = clockLabel?.currentTextColor ?: accent
                     canvas.drawArc(box, -90f, level * .036f, false, pen)
                 }
                 override fun onLevelChange(level: Int): Boolean { invalidateSelf(); return true }
@@ -199,6 +199,15 @@ class ParentActivity : Activity() {
         }
         val seconds = (left + 999L) / 1000L
         label.text = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+        val clockColor = when {
+            seconds >= 60 -> accent
+            seconds % 2 == 1L && animationsEnabled() -> warningInk
+            else -> errorInk
+        }
+        if (label.currentTextColor != clockColor) {
+            label.setTextColor(clockColor)
+            ring.invalidate()
+        }
         val granted = LockService.active?.initialMinutes ?: 0
         ring.progress = (left / (60L * granted.coerceAtLeast(1))).toInt()
         val now = System.currentTimeMillis()
@@ -1384,6 +1393,8 @@ class ParentActivity : Activity() {
         val positions = listOf(Gravity.TOP or Gravity.START, Gravity.TOP or Gravity.END,
             Gravity.BOTTOM or Gravity.START, Gravity.BOTTOM or Gravity.END)
         val names = listOf("Trên trái", "Trên phải", "Dưới trái", "Dưới phải")
+        val icons = listOf(R.drawable.ic_clock_top_left, R.drawable.ic_clock_top_right,
+            R.drawable.ic_clock_bottom_left, R.drawable.ic_clock_bottom_right)
         val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         layout.addView(row)
         val preview = textLabel("24:59", 18f, true).apply {
@@ -1401,20 +1412,34 @@ class ParentActivity : Activity() {
             preview.gravity = corner
             buttons.forEachIndexed { index, b ->
                 b.isSelected = positions[index] == corner
-                b.raised(b.isSelected)
-                b.setTextColor(if (b.isSelected) onAccent else ink)
+                b.clockPositionGlass()
+                b.foreground.setTint(if (b.isSelected) accent else muted)
             }
             LockService.active?.refreshAppearance()
         }
         for (i in 0..1) {
             val line = LinearLayout(this)
-            grid.addView(line)
+            grid.addView(line, LinearLayout.LayoutParams(-2, -2).apply {
+                if (i == 1) topMargin = dp(6)
+            })
             for (j in 0..1) {
-                val n = i*2+j
-                val b = actionButton(listOf("↖", "↗", "↙", "↘")[n]) {
-                    if (authorized) { prefs.edit().putInt("corner", positions[n]).apply(); refreshPreview() }
-                }.apply { contentDescription = names[n]; minWidth = dp(48); setPadding(0,0,0,0) }
-                line.addView(b, LinearLayout.LayoutParams(dp(48), -2))
+                val n = i * 2 + j
+                val b = actionButton("") {
+                    if (authorized) {
+                        prefs.edit().putInt("corner", positions[n]).apply()
+                        refreshPreview()
+                    }
+                }.apply {
+                    contentDescription = names[n]
+                    minWidth = 0
+                    minHeight = 0
+                    setPadding(0, 0, 0, 0)
+                    foregroundGravity = Gravity.CENTER
+                    foreground = getDrawable(icons[n])?.mutate()
+                }
+                line.addView(b, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+                    if (j == 1) marginStart = dp(6)
+                })
                 buttons.add(b)
             }
         }
