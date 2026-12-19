@@ -11,8 +11,8 @@ android {
         applicationId 'io.github.blamag999.remotetimerlock'
         minSdk 28
         targetSdk 34
-        versionCode 19
-        versionName '2.3.95'
+        versionCode 20
+        versionName '2.3.96'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

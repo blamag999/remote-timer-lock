@@ -71,62 +71,84 @@ internal fun Context.textLabel(value: String, size: Float = 16f, bold: Boolean =
         if (bold) setTypeface(typeface, Typeface.BOLD)
     }
 
-private fun Int.shade(factor: Float): Int {
-    fun channel(v: Int) = (v * factor).toInt().coerceIn(0, 255)
-    return Color.rgb(channel(Color.red(this)), channel(Color.green(this)), channel(Color.blue(this)))
+internal enum class GlassRole(private val tintColor: Long, private val lightText: Long, private val darkText: Long) {
+    NEUTRAL(0xFF7688A7, 0xFF374866, 0xFFD7E4FB),
+    LEARN(0xFF7F3AEC, 0xFF5423A4, 0xFFDCC5FF),
+    START(0xFF18A365, 0xFF115735, 0xFFADFFD0),
+    FORWARD(0xFF2083FF, 0xFF103E93, 0xFFBCD7FF),
+    ACCENT(0, 0, 0);
+
+    fun color(): Int = if (this == ACCENT) accent else tintColor.toInt()
+
+    fun textColor(): Int =
+        if (this == ACCENT) ink else if (Color.luminance(surface) < .35f) darkText.toInt() else lightText.toInt()
 }
 
-internal fun Button.raised(primary: Boolean) {
-    val radius = context.dp(16).toFloat()
-    fun face(pressed: Boolean, focused: Boolean): LayerDrawable {
-        val edge = if (primary) accent.shade(.70f) else tint
-        val top = if (primary) accent.shade(1.10f) else cardSurface
-        val bottom = if (primary) accent.shade(.91f) else cardSurface
-        val front = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(if (pressed) bottom else top, bottom)).apply {
-            cornerRadius = radius
-            setStroke(context.dp(if (focused) 2 else 1),
-                if (focused) ink else if (primary) 0x55FFFFFF else accent)
+private fun Int.withAlpha(alpha: Int) = (this and 0x00FFFFFF) or (alpha shl 24)
+
+internal fun Context.glassControl(role: GlassRole, raised: Boolean, radius: Int = 16): StateListDrawable {
+    val tone = role.color()
+    val depth = dp(if (raised) 4 else 3)
+    val light = Color.luminance(surface) >= .35f
+    fun face(pressed: Boolean, focused: Boolean, enabled: Boolean): LayerDrawable {
+        val recessed = if (pressed) depth else 0
+        val lowerEdge = tone.withAlpha(if (enabled) 108 else 48)
+        val rim = rounded(Color.TRANSPARENT, radius).apply {
+            setStroke(dp(if (focused) 2 else 1), if (focused) ink else lowerEdge)
         }
-        return LayerDrawable(arrayOf(context.rounded(edge, 16), front)).apply {
-            val depth = context.dp(if (primary) 4 else 2)
-            setLayerInset(0, 0, if (pressed) depth else 0, 0, 0)
-            setLayerInset(1, 0, if (pressed) depth else 0, 0, if (pressed) 0 else depth)
+        val bevel = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(
+            Color.TRANSPARENT, tone.withAlpha(10), tone.withAlpha(if (enabled) 115 else 55)
+        )).apply { cornerRadius = dp(radius).toFloat() }
+        val face = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(
+            Color.WHITE.withAlpha(if (light) 126 else 42),
+            tone.withAlpha(if (pressed) 66 else 34),
+            tone.withAlpha(if (pressed) 86 else 62),
+            tone.withAlpha(if (pressed) 74 else 38)
+        )).apply {
+            cornerRadius = dp(radius).toFloat()
+            setStroke(dp(1), tone.withAlpha(if (raised) 150 else 108))
+            if (!enabled) alpha = 120
+        }
+        val glint = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(
+            Color.WHITE.withAlpha(if (pressed || !enabled) 42 else 156),
+            Color.WHITE.withAlpha(if (pressed) 4 else 24),
+            Color.TRANSPARENT
+        )).apply {
+            cornerRadius = dp(radius - 3).toFloat()
+        }
+        return LayerDrawable(arrayOf(bevel, rim, face, glint)).apply {
+            val upperInset = dp(if (focused) 2 else 1) + recessed
+            setLayerInset(0, dp(1), recessed, dp(1), dp(1))
+            setLayerInset(1, 0, recessed, 0, 0)
+            setLayerInset(2, dp(1), upperInset, dp(1), if (pressed) dp(1) else depth)
+            setLayerInset(3, dp(3), upperInset + dp(1), dp(3), 0)
+            setLayerGravity(3, android.view.Gravity.TOP or android.view.Gravity.FILL_HORIZONTAL)
+            setLayerHeight(3, dp(if (pressed) 10 else 14))
         }
     }
+    return StateListDrawable().apply {
+        addState(intArrayOf(-android.R.attr.state_enabled), face(false, false, false))
+        addState(intArrayOf(android.R.attr.state_pressed), face(true, false, true))
+        addState(intArrayOf(android.R.attr.state_focused), face(false, true, true))
+        addState(intArrayOf(), face(false, false, true))
+    }
+}
+
+internal fun Button.raised(primary: Boolean, role: GlassRole = if (primary) GlassRole.ACCENT else GlassRole.NEUTRAL,
+                           radius: Int = 16) {
     backgroundTintList = null
-    background = StateListDrawable().apply {
-        addState(intArrayOf(android.R.attr.state_pressed), face(true, false))
-        addState(intArrayOf(android.R.attr.state_focused), face(false, true))
-        addState(intArrayOf(), face(false, false))
-    }
+    background = context.glassControl(role, primary, radius)
     stateListAnimator = null
     elevation = context.dp(if (primary) 4 else 2).toFloat()
-    setTextColor(if (primary) onAccent else accent)
+    setTextColor(android.content.res.ColorStateList(
+        arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
+        intArrayOf(muted, role.textColor())
+    ))
+    compoundDrawableTintList = textColors
 }
 
-internal fun Button.clockPositionGlass() {
-    val color = if (isSelected) accent else muted
-    fun translucent(alpha: Int) = (color and 0x00FFFFFF) or (alpha shl 24)
-    fun face(pressed: Boolean, focused: Boolean): LayerDrawable {
-        val front = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(translucent(if (pressed) 64 else 14), translucent(if (pressed) 48 else 32))).apply {
-            cornerRadius = context.dp(12).toFloat()
-            setStroke(context.dp(if (focused || isSelected) 2 else 1),
-                if (focused) ink else translucent(if (isSelected) 190 else 92))
-        }
-        val depth = context.dp(2)
-        return LayerDrawable(arrayOf(context.rounded(translucent(48), 12), front)).apply {
-            setLayerInset(0, 0, if (pressed) depth else 0, 0, 0)
-            setLayerInset(1, 0, if (pressed) depth else 0, 0, if (pressed) 0 else depth)
-        }
-    }
-    background = StateListDrawable().apply {
-        addState(intArrayOf(android.R.attr.state_pressed), face(true, false))
-        addState(intArrayOf(android.R.attr.state_focused), face(false, true))
-        addState(intArrayOf(), face(false, false))
-    }
-}
+internal fun Button.clockPositionGlass() = raised(isSelected,
+    if (isSelected) GlassRole.FORWARD else GlassRole.NEUTRAL, radius = 12)
 
 internal fun LinearLayout.divided() {
     dividerDrawable = object : android.graphics.drawable.ColorDrawable((ink and 0x00FFFFFF) or 0x28000000) {
@@ -136,31 +158,78 @@ internal fun LinearLayout.divided() {
     showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
 }
 
-// Match direct actions after text wrapping, including accessibility font sizes.
+internal fun Context.actionGroupWidth(available: Int): Int =
+    minOf((available * .80f).toInt(), dp(if (tabletLayout) 440 else 336)).coerceAtLeast(0)
+
+// Reserve side margins and match direct actions after text wrapping.
 internal class ActionColumn(context: Context) : LinearLayout(context) {
     init { orientation = VERTICAL }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val buttons = (0 until childCount).map { getChildAt(it) }.filterIsInstance<Button>()
             .filter { it.visibility != GONE && it.layoutParams.width == LayoutParams.MATCH_PARENT }
+        val params = buttons.map { it.layoutParams as LayoutParams }
+        val originalHeights = params.map { it.height }
+        if (MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED && params.isNotEmpty()) {
+            val margins = params.maxOf { it.leftMargin + it.rightMargin }
+            val width = context.actionGroupWidth(MeasureSpec.getSize(widthMeasureSpec) -
+                paddingLeft - paddingRight - margins)
+            params.forEach {
+                it.width = width
+                it.gravity = android.view.Gravity.CENTER_HORIZONTAL
+            }
+        }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-        if (buttons.size < 2) return
-        val tallest = buttons.maxOf { it.measuredHeight }
-        if (buttons.all { it.measuredHeight == tallest }) return
-        val heights = buttons.map { it.layoutParams.height }
-        buttons.forEach { it.layoutParams.height = tallest }
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-        buttons.forEachIndexed { i, button -> button.layoutParams.height = heights[i] }
+        if (buttons.size > 1) {
+            val tallest = buttons.maxOf { it.measuredHeight }
+            if (buttons.any { it.measuredHeight != tallest }) {
+                params.forEach { it.height = tallest }
+                super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            }
+        }
+        params.forEachIndexed { index, param ->
+            param.width = LayoutParams.MATCH_PARENT
+            param.height = originalHeights[index]
+        }
     }
 }
 
-internal fun Context.actionButton(value: String, primary: Boolean = false, action: () -> Unit) =
+internal fun TextView.approvedIcon(id: Int) {
+    if (id == 0) return
+    setCompoundDrawablesRelativeWithIntrinsicBounds(id, 0, 0, 0)
+    compoundDrawableTintList = textColors
+    compoundDrawablePadding = context.dp(6)
+}
+
+private fun approvedActionIcon(label: String): Int = when (label) {
+    "Thử thách từ vựng", "Thử thách tiếp", "Học từ vựng" -> R.drawable.ic_glass_book
+    "Bắt đầu" -> R.drawable.ic_glass_play
+    "Cài đặt" -> R.drawable.ic_glass_gear
+    "Quay lại" -> R.drawable.ic_glass_back
+    "Kế tiếp", "Tiếp tục" -> R.drawable.ic_glass_next
+    "Đóng" -> R.drawable.ic_glass_close
+    "Chưa biết" -> R.drawable.ic_glass_help
+    "Sáng" -> R.drawable.ic_glass_sun
+    "Tối" -> R.drawable.ic_glass_moon
+    "+" -> R.drawable.ic_glass_plus
+    "−" -> R.drawable.ic_glass_minus
+    "Tải và cài đặt" -> R.drawable.ic_glass_download
+    "Xóa" -> R.drawable.ic_glass_trash
+    else -> 0
+}
+
+internal fun Context.actionButton(value: String, primary: Boolean = false,
+                                  role: GlassRole = if (primary) GlassRole.ACCENT else GlassRole.NEUTRAL,
+                                  action: () -> Unit) =
     Button(this).apply {
         text = value
         isAllCaps = false
         textSize = 16f * uiScale()
         setTypeface(typeface, Typeface.BOLD)
         minHeight = dp(if (tabletLayout) 64 else 54)
-        raised(primary)
+        raised(primary, role)
+        approvedIcon(approvedActionIcon(value))
+        setSingleLine(false)
         setPadding(dp(12), dp(10), dp(12), dp(12))
         setOnClickListener { action() }
     }
@@ -244,8 +313,9 @@ internal fun Context.rewardStepper(host: android.widget.LinearLayout, maximum: I
     row.addView(step(-5), dp(60), dp(54))
     row.addView(amount, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
     row.addView(step(5), dp(60), dp(54))
-    host.addView(actionButton("Bắt đầu", true) { start(minutes) },
-        android.widget.LinearLayout.LayoutParams(-1, -2))
+    val actions = ActionColumn(this)
+    actions.addView(actionButton("Bắt đầu", true, GlassRole.START) { start(minutes) })
+    host.addView(actions, LinearLayout.LayoutParams(-1, -2))
 }
 
 // Measure against the actual parent width, including split screen and window insets.
@@ -254,7 +324,8 @@ internal class StudyGrid(
     private val tiles: Boolean = false,
     gap: Int = if (tiles) 6 else 12,
     private val minimum: Int = 48,
-    private val fixedColumns: Int = 2
+    private val fixedColumns: Int = 2,
+    private val widthAlreadyLimited: Boolean = false
 ) : android.view.ViewGroup(context) {
     private var columns = 2
     private var cellWidth = 0
@@ -266,7 +337,8 @@ internal class StudyGrid(
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val tile = minOf(width, context.dp(if (tablet) 60 else 48))
         columns = if (tiles) ((width + spacing) / (tile + spacing)).coerceAtLeast(1) else fixedColumns
-        cellWidth = if (tiles) tile else ((width - (columns - 1) * spacing) / columns).coerceAtLeast(0)
+        val contentWidth = if (widthAlreadyLimited) width else context.actionGroupWidth(width)
+        cellWidth = if (tiles) tile else ((contentWidth - (columns - 1) * spacing) / columns).coerceAtLeast(0)
         val exact = MeasureSpec.makeMeasureSpec(cellWidth, MeasureSpec.EXACTLY)
         cellHeight = context.dp(if (tablet) maxOf(minimum, 60) else minimum)
         if (!tiles) for (i in 0 until childCount) {
@@ -293,8 +365,10 @@ internal class StudyGrid(
     }
 }
 
-internal fun Context.studyButton(value: String, primary: Boolean = false, tile: Boolean = false, action: () -> Unit) =
-    actionButton(value, primary, action).apply {
+internal fun Context.studyButton(value: String, primary: Boolean = false, tile: Boolean = false,
+                                 role: GlassRole = if (primary) GlassRole.ACCENT else GlassRole.NEUTRAL,
+                                 action: () -> Unit) =
+    actionButton(value, primary, role, action).apply {
         minWidth = 0
         val tablet = tabletLayout
         minHeight = dp(if (tablet) 60 else 48)

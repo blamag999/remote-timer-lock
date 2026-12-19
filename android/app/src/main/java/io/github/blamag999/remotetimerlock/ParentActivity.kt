@@ -80,7 +80,6 @@ class ParentActivity : Activity() {
             page.visibility = if (page == selected) View.VISIBLE else View.GONE
             item.isSelected = page == selected
             item.raised(item.isSelected)
-            item.setTextColor(if (item.isSelected) onAccent else ink)
         }
         settingsFooter?.visibility = if (selected?.tag == "Hệ thống") View.VISIBLE else View.GONE
         var parent = settingsPane.parent
@@ -295,7 +294,7 @@ class ParentActivity : Activity() {
             render("Thử thách từ vựng", 680, learning = true)
             if (data.has("learner_id")) {
                 walletControls(data)
-                button("Thử thách từ vựng", true) { showStudy() }
+                button("Thử thách từ vựng", true, GlassRole.LEARN) { showStudy() }
             } else label(data.optString("message"))
             button("Quay lại") { finish() }
         }
@@ -447,7 +446,7 @@ class ParentActivity : Activity() {
                 gravity = Gravity.CENTER_HORIZONTAL
                 topMargin = dp(16)
             })
-            if (result.has("score")) actions.addView(studyButton("Thử thách tiếp", true) { showStudy() })
+            if (result.has("score")) actions.addView(studyButton("Thử thách tiếp", true, role = GlassRole.LEARN) { showStudy() })
             actions.addView(studyButton("Đóng") { finish() })
             layout = root
         }
@@ -501,16 +500,12 @@ class ParentActivity : Activity() {
 
     private fun pronounceButton(word: String, hint: Boolean = false) =
         android.widget.ImageButton(this).apply {
-            setImageResource(R.drawable.ic_pronounce)
-            setColorFilter(onAccent)
+            setImageResource(R.drawable.ic_glass_speaker)
+            setColorFilter(GlassRole.LEARN.textColor())
             scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
             val inset = dp(if (hint) 12 else 9)
             setPadding(inset, inset, inset, inset)
-            val disc = rounded(accent, 32).apply { setStroke(dp(2), cardSurface) }
-            background = android.graphics.drawable.RippleDrawable(
-                android.content.res.ColorStateList.valueOf((onAccent and 0x00FFFFFF) or 0x55000000),
-                disc, null
-            )
+            background = glassControl(GlassRole.LEARN, raised = true, radius = 16)
             stateListAnimator = null
             elevation = dp(if (hint) 6 else 3).toFloat()
             contentDescription = "Phát âm $word"
@@ -552,12 +547,15 @@ class ParentActivity : Activity() {
             val correct = result.getBoolean("correct")
             val title = if (unknown) "Chưa biết" else if (correct) "Đúng" else "Sai"
             val color = if (unknown) accent else if (correct) successInk else errorInk
-            val symbol = if (unknown) "?" else if (correct) "✓" else "×"
+            val icon = if (unknown) R.drawable.ic_glass_help else if (correct) {
+                R.drawable.ic_glass_check
+            } else R.drawable.ic_glass_wrong
             render(title, 420, learning = true, feedback = true)
-            val banner = textLabel("$symbol  $title", 34f, true).apply {
+            val banner = textLabel(title, 34f, true).apply {
                 gravity = Gravity.CENTER
                 background = rounded(color, 20)
                 setTextColor(if (unknown) onAccent else cardSurface)
+                approvedIcon(icon)
                 setPadding(dp(12), dp(18), dp(12), dp(18))
                 contentDescription = title
                 accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE
@@ -581,7 +579,7 @@ class ParentActivity : Activity() {
             layout.addView(pronounceButton(word), LinearLayout.LayoutParams(speakerSize, speakerSize).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
             })
-            button("Kế tiếp", true) {
+            button("Kế tiếp", true, GlassRole.FORWARD) {
                 if ((LockService.active?.countdownMillis() ?: 0L) > 0L) {
                     showClock()
                     return@button
@@ -827,8 +825,7 @@ class ParentActivity : Activity() {
                                 addView(textLabel(key, 18f, true).apply {
                                     gravity = Gravity.CENTER
                                     translationZ = dp(5).toFloat()
-                                    background = rounded(0x38FFFFFF, 10)
-                                    setTextColor(onAccent)
+                                    background = rounded(tint, 10)
                                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                                 }, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.CENTER_VERTICAL).apply {
                                     leftMargin = dp(14)
@@ -973,8 +970,10 @@ class ParentActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(0, dp(4), 0, dp(10))
             if (close == null) addView(appLogoView(if (studyPage) 32 else 48))
-            else addView(textLabel("←", 28f, true).apply {
-                gravity = Gravity.CENTER
+            else addView(android.widget.ImageButton(context).apply {
+                setImageResource(R.drawable.ic_glass_back)
+                setColorFilter(GlassRole.NEUTRAL.textColor())
+                background = glassControl(GlassRole.NEUTRAL, raised = false, radius = 12)
                 contentDescription = "Đóng"
                 setOnClickListener { close() }
             }, LinearLayout.LayoutParams(dp(48), dp(48)))
@@ -1006,9 +1005,11 @@ class ParentActivity : Activity() {
             layout.addView(it)
         }
 
-    private fun button(value: String, primary: Boolean = false, action: () -> Unit): android.widget.Button {
-        val control = if (studyPage) studyButton(value, primary, action = action)
-            else actionButton(value, primary, action)
+    private fun button(value: String, primary: Boolean = false,
+                       role: GlassRole = if (primary) GlassRole.ACCENT else GlassRole.NEUTRAL,
+                       action: () -> Unit): android.widget.Button {
+        val control = if (studyPage) studyButton(value, primary, role = role, action = action)
+            else actionButton(value, primary, role, action)
         layout.addView(control, LinearLayout.LayoutParams(-1, -2).apply {
             topMargin = dp(12)
         })
@@ -1413,7 +1414,8 @@ class ParentActivity : Activity() {
             buttons.forEachIndexed { index, b ->
                 b.isSelected = positions[index] == corner
                 b.clockPositionGlass()
-                b.foreground.setTint(if (b.isSelected) accent else muted)
+                b.foreground.setTint(
+                    (if (b.isSelected) GlassRole.FORWARD else GlassRole.NEUTRAL).textColor())
             }
             LockService.active?.refreshAppearance()
         }
@@ -1493,21 +1495,20 @@ class ParentActivity : Activity() {
             captureSettingsDraft = null
             showGrant(fromSettings = true)
         }
-        root.addView(settingsMenu, LinearLayout.LayoutParams(dp((resources.configuration.screenWidthDp - 32).coerceIn(1, 350)), -2).apply {
+        val menuWidth = actionGroupWidth(dp((resources.configuration.screenWidthDp - 32).coerceIn(1, 420)))
+        root.addView(settingsMenu, LinearLayout.LayoutParams(menuWidth, -2).apply {
             gravity = Gravity.CENTER_HORIZONTAL
         })
         root.addView(settingsPane, LinearLayout.LayoutParams(-1, -2))
         val page = root
         layout = section("Giao diện")
-        fun choices(key: String, names: List<String>, icons: List<String>? = null,
-                    firstValue: Int = 0, default: Int = firstValue) {
+        fun choices(key: String, names: List<String>, firstValue: Int = 0, default: Int = firstValue) {
             val group = StudyGrid(this, gap = 5, fixedColumns = names.size, minimum = 54)
             layout.addView(group)
             val current = (prefs.getInt(key, default) - firstValue).takeIf { it in names.indices }
                 ?: (default - firstValue)
             names.forEachIndexed { i, name ->
-                val title = icons?.let { "${it[i]}  $name" } ?: name
-                val control = actionButton(title, i == current) {
+                val control = actionButton(name, i == current) {
                     if (!authorized) return@actionButton
                     prefs.edit().putInt(key, firstValue + i).apply()
                     settingsDraft = captureSettingsDraft?.invoke()
@@ -1520,7 +1521,7 @@ class ParentActivity : Activity() {
                     isSelected = i == current
                     textSize = 13f * uiScale()
                     minWidth = 0
-                    setPadding(dp(3),0,dp(3),0)
+                    setPadding(dp(4),0,dp(4),0)
                 }
                 group.addView(control)
             }
@@ -1531,7 +1532,7 @@ class ParentActivity : Activity() {
         label("Chủ đề")
         choices("theme", listOf("Soft Blue", "Indigo", "Warm Neutral"))
         label("Chế độ")
-        choices("mode", listOf("Sáng", "Tối"), listOf("☀", "☾"), firstValue = LIGHT_MODE)
+        choices("mode", listOf("Sáng", "Tối"), firstValue = LIGHT_MODE)
         layout = section("Đồng hồ nổi")
         floatingSettings()
         layout = page
@@ -1559,7 +1560,7 @@ class ParentActivity : Activity() {
         layout.addView(wifi)
         label("Chỉ bật trên Wi-Fi tin cậy. Nếu WARP chặn LAN, hãy kiểm tra quyền mạng cục bộ. URL HTTP thủ công gửi token dạng rõ.", 14f)
         val checkStatus = compactStatus()
-        val check = actionButton("Kiểm tra kết nối") {
+        val check = actionButton("Kiểm tra kết nối", role = GlassRole.FORWARD) {
             if (!authorized || localOnly.isChecked) return@actionButton
             val address = url.text.toString().trim().ifEmpty { "auto" }
             if (address.startsWith("https://")) {
@@ -1618,7 +1619,7 @@ class ParentActivity : Activity() {
             LockService.active?.refreshSettings()
             return true
         }
-        intervalRow.addView(actionButton("Lưu") { saveInterval() })
+        intervalRow.addView(actionButton("Lưu", role = GlassRole.START) { saveInterval() })
 
         layout = page
         showLockAndUpdate()
@@ -1823,17 +1824,18 @@ class ParentActivity : Activity() {
         layout.addView(permissionRow)
         val media = getSystemService(android.app.NotificationManager::class.java)
             .isNotificationListenerAccessGranted(ComponentName(this, MediaPauseAccess::class.java))
-        fun permission(icon: String, title: String, granted: Boolean, action: () -> Unit) {
-            permissionRow.addView(actionButton("$icon ${if (granted) "✓" else "×"}", false, action).apply {
+        fun permission(icon: Int, title: String, granted: Boolean, action: () -> Unit) {
+            permissionRow.addView(actionButton(if (granted) "Bật" else "Tắt", action = action).apply {
                 contentDescription = "$title: ${if (granted) "Bật" else "Tắt"}"
                 setTextColor(if (granted) successInk else errorInk)
+                approvedIcon(icon)
                 minWidth = 0
             }, LinearLayout.LayoutParams(0, -2, 1f))
         }
-        permission("♫", "Quyền điều khiển media", media) {
+        permission(R.drawable.ic_glass_media, "Quyền điều khiển media", media) {
             openSystem(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
-        permission("⚙", "Trợ năng", LockService.active != null) {
+        permission(R.drawable.ic_glass_access, "Trợ năng", LockService.active != null) {
             openSystem(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
         showDeviceAdmin(permissionRow)
@@ -1843,7 +1845,7 @@ class ParentActivity : Activity() {
         layout = section("Cập nhật")
         label("Phiên bản hiện tại: ${apkVersion()}")
         val status = compactStatus()
-        val update = actionButton("Tải và cài đặt", true) {
+        val update = actionButton("Tải và cài đặt", true, GlassRole.START) {
             if (!authorized || updating) return@actionButton
             val release = availableApk ?: return@actionButton
             if (!packageManager.canRequestPackageInstalls()) {
@@ -1878,7 +1880,7 @@ class ParentActivity : Activity() {
             }
         }
         update.visibility = if (availableApk == null) android.view.View.INVISIBLE else android.view.View.VISIBLE
-        button("Kiểm tra cập nhật") {
+        button("Kiểm tra cập nhật", role = GlassRole.FORWARD) {
             if (!authorized || updating) return@button
             updating = true
             status.text = "Đang kiểm tra…"
@@ -1937,7 +1939,7 @@ class ParentActivity : Activity() {
         }
         val receiver = ComponentName(this, TimerAdminReceiver::class.java)
         if (manager.isAdminActive(receiver)) {
-            host.addView(actionButton("▣ ✓") {
+            host.addView(actionButton("Bật") {
                 AlertDialog.Builder(this).setTitle("Tắt bảo vệ chống gỡ?")
                     .setMessage("Sau đó bạn có thể gỡ ứng dụng trong Cài đặt hệ thống.")
                     .setNegativeButton("Hủy", null)
@@ -1948,14 +1950,14 @@ class ParentActivity : Activity() {
                             authenticate()
                         }
                     }.show()
-            }.apply { contentDescription = "Chống gỡ cài đặt: Bật"; setTextColor(successInk); minWidth = 0 },
+            }.apply { contentDescription = "Chống gỡ cài đặt: Bật"; setTextColor(successInk); approvedIcon(R.drawable.ic_glass_shield); minWidth = 0 },
                 LinearLayout.LayoutParams(0, -2, 1f))
         } else {
-            host.addView(actionButton("▣ ×") {
+            host.addView(actionButton("Tắt") {
                 openSystem(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
                     .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, receiver)
                     .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, getString(R.string.admin_description)))
-            }.apply { contentDescription = "Chống gỡ cài đặt: Tắt"; setTextColor(errorInk); minWidth = 0 },
+            }.apply { contentDescription = "Chống gỡ cài đặt: Tắt"; setTextColor(errorInk); approvedIcon(R.drawable.ic_glass_shield); minWidth = 0 },
                 LinearLayout.LayoutParams(0, -2, 1f))
         }
     }

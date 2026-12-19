@@ -590,6 +590,8 @@ class LockService : AccessibilityService() {
             if (style != counterStyle) {
                 counterStyle = style
                 label.setTextColor(if (level == 0) ink else Color.WHITE)
+                if (urgent) label.approvedIcon(R.drawable.ic_glass_timer)
+                else label.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0)
                 val background = label.background as GradientDrawable
                 background.setColor(when (level) {
                     2 -> if (pulse) Color.rgb(168, 62, 0) else Color.rgb(127, 28, 39)
@@ -654,8 +656,9 @@ class LockService : AccessibilityService() {
         }
         panel.addView(textLabel(headline, (layoutWidth * .065f).coerceIn(26f, 42f), true).apply {
             gravity = Gravity.CENTER
+            if (headline == "Đã khóa") approvedIcon(R.drawable.ic_glass_lock)
         }, LinearLayout.LayoutParams(contentWidth, -2))
-        val actions = StudyGrid(this, gap = 8, fixedColumns = 1)
+        val actions = StudyGrid(this, gap = 8, fixedColumns = 1, widthAlreadyLimited = true)
         if (study) {
             if (studyBalance > 0) {
                 val controls = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -688,7 +691,8 @@ class LockService : AccessibilityService() {
                 }
                 panel.addView(feedback)
             }
-            actions.addView(studyButton(if (studyBalance > 0) "Thử thách tiếp" else "Thử thách từ vựng", studyBalance == 0) {
+            actions.addView(studyButton(if (studyBalance > 0) "Thử thách tiếp" else "Thử thách từ vựng",
+                studyBalance == 0, role = GlassRole.LEARN) {
                 openParent(ParentActivity.STUDY)
             })
             val today = textLabel("", 16f).apply {
@@ -713,7 +717,8 @@ class LockService : AccessibilityService() {
                 topMargin = dp(8)
             })
         }
-        actions.addView(studyButton(if (offered > 0) "Bắt đầu" else "Mở khóa", !study) {
+        actions.addView(studyButton(if (offered > 0) "Bắt đầu" else "Mở khóa", !study,
+            role = if (offered > 0) GlassRole.START else GlassRole.FORWARD) {
             if (timer.offered > 0) startUsage() else openParent(ParentActivity.GRANT)
         })
         actions.addView(studyButton("Cài đặt") { openParent(ParentActivity.SETTINGS) })

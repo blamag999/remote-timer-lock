@@ -175,3 +175,12 @@ Dùng [bảng nút và biểu tượng tương tác](ui-baseline/RTL-android-gla
 | Giao diện | Mặt trời (Sáng), mặt trăng (Tối) |
 | Đồng hồ nổi | Màn hình có dấu ở góc Trên trái, Trên phải, Dưới trái và Dưới phải. Dấu cộng và trừ dùng cho cỡ chữ, độ mờ và các bước tăng giảm thời gian |
 | Hệ thống | Trợ năng, Media, Bảo mật, tải xuống (Cập nhật) và thùng rác (Xóa mục đã chọn) |
+
+### Triển khai ở Android RC6
+
+Các nút Android dựng nền kính từ hàm chung `glassControl` trong `TimerUi.kt`. Lớp kính dùng alpha trên nền hiện tại, có gờ dưới, vệt phản chiếu ở mép trên và trạng thái lún khi nhấn. Nút phát âm và bốn nút vị trí đồng hồ dùng cùng nền kính. Nút chức năng mới gán màu theo vai trò qua `GlassRole`.
+
+Theo yêu cầu của chủ dự án, các bản Android sau RC5 kiểm tra bằng biên dịch và kiểm thử chức năng liên quan. Chỉ chụp ảnh kiểm thử giao diện khi được yêu cầu riêng.
+
+- Căn giữa các nút thao tác, kể cả Quay lại, với nhóm rộng tối đa 80% vùng nội dung và có trần theo bố cục. Nút cùng nhóm dùng cùng chiều rộng và chiều cao sau khi xuống dòng. Nút biểu tượng nhỏ giữ vùng chạm theo chuẩn. Nhãn, hình và màu phân biệt chức năng.
+- Chuyển hình trong bảng tương tác đã duyệt thành vector dùng trong ứng dụng. Các chức năng đã có biểu tượng phải dùng đúng hình trong bảng. Giữ bốn hình vị trí đồng hồ theo V6.

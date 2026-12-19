@@ -21,6 +21,9 @@
 - Không rút gọn làm mất nghĩa, cảnh báo bảo mật, thông tin lỗi hoặc khả năng truy cập. Biểu tượng +/- cần nhãn trợ năng rõ ràng; không dựa riêng vào màu sắc.
 - Rà soát toàn bộ text UI thay đổi trước bàn giao; loại bỏ nội dung dư thừa, kiểm tra xuống dòng trên màn hình nhỏ. Khi đổi câu chữ đã duyệt, đồng bộ tài liệu thiết kế liên quan.
 
+- Nút Android phải căn giữa, chừa lề hai bên và có chiều rộng giới hạn. Cấm kéo nút thao tác hết chiều ngang trang, kể cả nút Quay lại. Các nút trong cùng nhóm phải đồng kích thước sau khi xuống dòng.
+- Nút Android dùng chung nền kính 3D bán trong suốt và màu theo vai trò đã duyệt. Dùng biểu tượng vector trong bảng chuẩn cho chức năng đã có. Giữ nhãn trợ năng và dấu hiệu chọn hoặc tiêu điểm bên cạnh màu.
+
 ## Tối ưu token
 - Tìm vị trí bằng `rg`/tìm kiếm trước khi mở tệp; chỉ đọc đúng khoảng dòng cần sửa, không đọc toàn bộ tệp lớn (>200 dòng) hoặc `README.md` khi bản đồ và lệnh dưới đây đã đủ.
 - Không đọc `docs/*-mockup.html` hoặc `docs/verification-archive.md` trừ khi được yêu cầu sửa mockup/tra cứu lịch sử; luôn giữ chúng trong `.ignore`, `.cursorignore`, `.claudeignore`.
@@ -64,4 +67,4 @@ Read and follow `docs/web-ui-standard.md` before any Web UI change. Owner-approv
 - Server: `docs/ui-baseline/RTL-server-preview-v5.html`.
 - Android: `docs/ui-baseline/RTL-android-preview-v6.html`.
 - Preserve these approved HTML files; replace only with explicit user approval. Do not derive the reference from the implementation or substitute an older preview.
-- Follow `docs/ui-copy.md` for approved terminology. Before release, compare actual application screenshots (Android device/emulator or running Server browser) against the corresponding HTML at matching logical viewport, theme and state. Archive screenshots and QA findings. Build or logic tests alone do not establish visual acceptance. If runtime capture is unavailable, report `BLOCKED_VISUAL_QA`.
+- Follow `docs/ui-copy.md` for approved terminology. For Android, the owner waived screenshot-based visual QA for future releases. Use the approved design references for implementation and run relevant build and behavior checks. Capture Android screenshots only when requested. For Server releases, compare running browser screenshots against the approved HTML at matching viewport, theme and state. Archive Server screenshots and findings, or report `BLOCKED_VISUAL_QA` if capture is unavailable.
