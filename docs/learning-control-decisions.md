@@ -9,7 +9,7 @@ TX3 là nguồn dữ liệu chính. learner_id ổn định, một bé nhiều t
 ## EDU-04 — Assessment-first adaptive learning
 - Không flashcard trước kiểm tra; không bắt buộc bắt đầu Starters. Mỗi lượt 10 từ khác nhau, câu hỏi trước, sau trả lời hiện đúng/sai, nghĩa và phát âm nếu có. Có Chưa biết; không tính đoán/skip là đúng. Học tiếp tạo lượt mới thích ứng, không ép làm lại nguyên bài cũ.
 - Ban đầu lấy mẫu phân tầng trong bộ đã chọn (ví dụ 3 Starters/4 Movers/3 Flyers trong bộ 1); điều chỉnh theo bằng chứng, không áp dụng tỷ lệ này cho B1. Sau đó ưu tiên thích ứng: mặc định 4 chưa đánh giá, 3 sai/yếu, 3 đến hạn; linh hoạt theo dữ liệu, không cố định tỷ lệ cấp độ.
-- Sáu dạng: từ→hình, hình→từ, điền chữ, ghi nhớ→nhập từ, xếp chữ, ghép cặp. Chọn nghĩa tiếng Việt là fallback khi thiếu hình, không phụ thuộc dịch vụ ngoài. Ghi nhớ→nhập từ chỉ củng cố, không chứng minh kiến thức trước đó. Ghép cặp tính theo từng từ, tổng mẫu số đúng 10 từ. Dùng từ đơn, hình có nguồn hợp lệ, nghĩa/từ loại theo dữ liệu đã rà soát.
+- Sáu dạng: từ→hình, hình→từ, điền chữ, ghi nhớ→nhập từ, xếp chữ, chọn nghĩa tiếng Việt. Ghi nhớ→nhập từ chỉ củng cố, không chứng minh kiến thức trước đó. Mỗi bài vẫn tính trên 10 từ. Dùng từ đơn, hình có nguồn hợp lệ, nghĩa/từ loại theo dữ liệu đã rà soát.
 - Chưa đánh giá khác rank 0 chưa thuộc. Rank 0–5, khoảng ôn tương ứng 1/3/7/14/30/60 ngày. Đúng khi đến hạn tăng rank; cùng ngày không tăng nhiều lần; sai/chưa biết giảm một rank (sàn 0) và ôn sớm. Rank 5 cần bằng chứng nhiều ngày và nhiều dạng, không chỉ nhận diện hình. Từ đã thuộc vẫn ôn. Phân biệt nhận diện nghĩa và chính tả.
 - Không replay cùng lượt để kiếm thưởng; server tạo/chấm/ghi tiến độ, Android hiển thị/gửi đáp án. Không Learning trên Windows.
 
@@ -51,3 +51,7 @@ R01–R04 đã duyệt trước; R05–R10 và L01–L12 được duyệt ngày 
 
 ## DESIGN FREEZE — 17/12/2026
 Toàn bộ đề xuất trên đã được người dùng duyệt. Không mở rộng tính năng trong chu kỳ này; chỉ triển khai theo hợp đồng, kiểm thử và sửa lỗi có bằng chứng. Thay đổi nghiệp vụ mới cần duyệt riêng. Chưa phải nghiệm thu mã nguồn.
+
+### Điều chỉnh sau RC3
+
+Bài tương tác mới thay ba lượt ghép cặp bằng các câu Chọn nghĩa trộn vào bài. Mỗi câu có một nghĩa đúng và hai nghĩa nhiễu lấy trong kho đang dùng, trộn vị trí và không lặp nghĩa giữa các câu Chọn nghĩa cùng bài. Kho thiếu nghĩa phân biệt thì giảm số câu dạng này. Vẫn có thể thêm câu Chọn nghĩa khi ôn tập. Giữ nguyên đề đã lưu, giao thức, điểm và thưởng. Bài không tương tác vẫn hỗ trợ ghép nhóm.

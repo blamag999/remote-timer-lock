@@ -69,7 +69,7 @@ Thanh trên có Đóng bên trái, tiến độ 3/10 ở giữa, Cài đặt bê
 | Điền chữ | Các ô chữ, chọn chữ còn thiếu |
 | Ghi nhớ → Nhập từ | Hiện từ khoảng 3 giây, ẩn rồi cho nhập |
 | Xếp chữ | Chạm lần lượt, có Xóa và Xác nhận |
-| Ghép cặp | Ghép ba từ với ba ảnh |
+| Chọn nghĩa | Một từ tiếng Anh ở giữa, ba nút nghĩa tiếng Việt xếp dọc, chọn để chấm ngay |
 
 Chỉ dùng hình học từ nguồn trực tuyến có quyền sử dụng, không dùng ảnh AI hoặc emoji. Thiếu hình thì dùng nghĩa tiếng Việt phù hợp. Sau mỗi câu hiện Chính xác! hoặc Chưa đúng, đáp án dạng Apple · Quả táo, loa và **Tiếp**. Câu cuối dùng **Kết quả**.
 
@@ -140,3 +140,7 @@ Toàn bộ cải tiến UX và yêu cầu bổ sung trên đã được người
 
 ## Baseline Android Preview V6 — 18/12/2026
 Thay thế quy tắc bố cục/feedback cũ: Thử thách từ vựng / Thử thách tiếp; đáp án lựa chọn gửi ngay, điền chữ/xếp chữ/ghép cặp cần xác nhận; tự chuyển sau 1,5 giây đúng, 2 giây sai/chưa biết. Màn kết quả độc lập, một thẻ điểm/thưởng/số đúng-sai-chưa biết, danh sách 10 từ 2 cột khi đủ rộng và 1 cột trên điện thoại; nút cuối căn giữa. Không thêm tổng quan, thời gian, phần trăm, nút ôn câu sai. Cài đặt hai trang Giao diện (chủ đề, chế độ icon, đồng hồ xem trước, vị trí 2×2, cỡ chữ/độ mờ stepper, mã quản lý) và Hệ thống (kết nối, điều khiển, quyền và chẩn đoán, cập nhật). Không đưa Học tập vào Cài đặt. Giữ nghiệp vụ và quyền hiện hành. Dùng UI Copy đã duyệt; không thêm nhãn.
+
+### Điều chỉnh sau RC3 được duyệt riêng cho Chọn nghĩa
+
+Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó cho bài Android tương tác mới. Ba nút rộng bằng nhau, tối đa 440 dp, cao tối thiểu 58 dp, cách nhau 12 dp. Nghĩa dài xuống dòng, cả nhóm theo chiều cao nút lớn nhất. Bài cũ có một từ và ba mã ảnh dùng chú thích nếu có và gửi lại đúng mã ảnh.

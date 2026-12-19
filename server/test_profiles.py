@@ -121,6 +121,22 @@ class Profiles(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.admin("migrate", device=self.keys[0], confirm=True)
 
+    def test_meaning_choices_resume_and_reward(self):
+        lesson = self.call(0, "start", feedback=True)
+        rid = lesson["id"]
+        questions = lesson["questions"]
+        self.assertEqual(questions, self.call(0, "start", feedback=True)["questions"])
+        answers = [v for w, v in self.r.profiles[self.ident]["lesson"]["answers"]]
+        index = next(i for i, q in enumerate(questions) if q["kind"] == "meaning")
+        answers[index] = next(v for v in questions[index]["options"] if v != answers[index])
+        for i, value in enumerate(answers):
+            feedback = self.call(0, "answer", id=rid, index=i, value=value)
+            self.assertEqual(feedback["correct"], i != index)
+        result = self.call(0, "submit", id=rid, answers=answers)
+        self.assertEqual(result["score"], 9)
+        self.assertEqual(result, self.call(0, "submit", id=rid, answers=answers))
+        self.assertEqual(self.r.funds(self.ident)["balance"], 5)
+
     def test_partial_feedback_is_immutable_and_unscored(self):
         lesson = self.call(0, "start", feedback=True)
         profile = self.r.profiles[self.ident]

@@ -7,6 +7,31 @@ from devices import DeviceRegistry, KINDS, Learning, advance
 
 
 class LearningTest(unittest.TestCase):
+    def test_interactive_meaning_options(self):
+        study = Learning(Path(__file__).parents[1] / "learning/cambridge.json")
+        study.banks["small"] = dict.fromkeys(list(study.bank("young"))[:10], "")
+        for i, word in enumerate(study.banks["small"]):
+            study.details[word] = f"Nghĩa {i}"
+        for bank in ("young", "b1", "small"):
+            for _ in range(10):
+                lesson = study.lesson({}, 100000, bank, interactive=True)
+                self.assertEqual(len(set(w for w, _ in lesson["answers"])), 10)
+                used = set()
+                for q, (word, answer) in zip(lesson["questions"], lesson["answers"]):
+                    self.assertNotEqual(q["kind"], "pairs")
+                    if q["kind"] != "meaning":
+                        continue
+                    self.assertEqual(q["word"], word)
+                    self.assertEqual(answer, study.details[word].strip())
+                    self.assertEqual(q["options"].count(answer), 1)
+                    self.assertEqual(len(q["options"]), 3)
+                    for option in q["options"]:
+                        key = option.strip().casefold()
+                        self.assertTrue(key)
+                        self.assertNotIn(key, used)
+                        used.add(key)
+                self.assertGreaterEqual(len(used), 9)
+
     def test_cambridge(self):
         study = Learning(Path(__file__).parents[1] / "learning/cambridge.json")
         for bank, count in (("young", 1190), ("b1", 2809)):

@@ -335,23 +335,41 @@ class Learning:
                     if slot is not None:
                         words[slot] = w
         words.sort(key=lambda w: progress.get(w, {}).get("level", -1))
-        pictures = [w for w in words if pool[w]][:3] if len(illustrated) >= 4 else []
-        tasks = list(zip(pictures, ("word_image", "image_word", "pairs")))
-        matched = []
+        # Keep grouped image matching for non-interactive clients only.
+        picture_kinds = ("word_image", "image_word") if interactive else ("word_image", "image_word", "pairs")
+        pictures = [w for w in words if pool[w]][:len(picture_kinds)] if len(illustrated) >= 4 else []
+        tasks = list(zip(pictures, picture_kinds))
+        meaning_words = set()
+        distractors = []
         if interactive:
-            for w in words:
-                if pool[w] and not any(w in g and set(matched).intersection(g) for g in CONFUSION_GROUPS):
-                    matched.append(w)
-                if len(matched) == 3:
+            # Reserve distinct correct meanings before drawing distractors without replacement.
+            available = {}
+            for w in pool:
+                value = self.details.get(w, "").strip()
+                if value:
+                    available[value.casefold()] = value
+            limit = min(3, len(available) // 3)
+            for w in sorted(words, key=lambda w: not pool[w]):
+                if len(meaning_words) == limit:
                     break
-            if len(matched) < 3 or len(illustrated) < 4:
-                matched = []
-            singles = [w for w in words if pool[w] and w not in matched][:2] if len(illustrated) >= 4 else []
-            pictures = matched + singles
-            tasks = list(zip(singles, ("word_image", "image_word")))
+                key = self.details.get(w, "").strip().casefold()
+                if w not in pictures and key in available:
+                    meaning_words.add(w)
+                    del available[key]
+            targets = {self.details.get(w, "").strip().casefold() for w in words}
+            extras = [v for k, v in available.items() if k not in targets]
+            # Small banks can borrow meanings from other exercises in the same lesson.
+            small_bank = len(extras) < 2 * len(meaning_words)
+            if small_bank:
+                extras = list(available.values())
+            distractors = random.sample(extras, min(2 * len(words), len(extras)))
+            adaptive_slots = 0 if small_bank else len(distractors) // 2 - len(meaning_words)
         text_kinds = ["missing", "letters", "recall"]
         for word in words:
             if word in pictures:
+                continue
+            if word in meaning_words:
+                tasks.append((word, "meaning"))
                 continue
             kind = "recall"
             if pool[word] or self.details.get(word):
@@ -366,12 +384,6 @@ class Learning:
             tasks[-1] = (tasks[-1][0], "recall")
         random.shuffle(tasks)
         questions, answers = [], []
-        if matched:
-            choices = random.sample([pool[w] for w in matched], 3)
-            for word in matched:
-                questions.append(dict(kind="pairs", word=word, options=choices,
-                                      captions={v: captions.get(v, "") for v in choices}))
-                answers.append([word, pool[word]])
         reinforced = False
         for word, kind in tasks:
             image = pool[word]
@@ -385,16 +397,19 @@ class Learning:
                 others = [w for w in illustrated if w not in excluded]
                 if len(others) < 3:
                     others = [w for w in illustrated if w != word]
-            if interactive and not image and (kind == "recall" and word not in progress and reinforced
-                    or progress.get(word, {}).get("level", 0) >= 2 and not progress[word].get("meaning_correct")):
-                meaning = self.details[word]
-                options = sorted(set(self.details.values()) - {meaning})
-                if len(options) >= 3:
-                    kind = "meaning"
-                    question = dict(kind=kind, word=word, options=random.sample(
-                        [meaning] + random.sample(options, 3), 4))
-                    answer = meaning
-            if kind == "word_image":
+            if (interactive and not image and kind != "meaning" and adaptive_slots > 0
+                    and self.details[word].strip().casefold() in available
+                    and (kind == "recall" and word not in progress and reinforced
+                         or progress.get(word, {}).get("level", 0) >= 2 and not progress[word].get("meaning_correct"))):
+                del available[self.details[word].strip().casefold()]
+                adaptive_slots -= 1
+                kind = "meaning"
+            if kind == "meaning":
+                answer = self.details[word].strip()
+                choices = [answer, distractors.pop(), distractors.pop()]
+                random.shuffle(choices)
+                question = dict(kind=kind, word=word, options=choices)
+            elif kind == "word_image":
                 question = dict(kind=kind, word=word, options=random.sample(
                     [image] + random.sample([pool[w] for w in others], 3), 4))
                 answer = image

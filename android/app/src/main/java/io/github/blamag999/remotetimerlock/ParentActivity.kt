@@ -522,7 +522,10 @@ class ParentActivity : Activity() {
             return
         }
         val question = lesson.getJSONArray("questions").getJSONObject(index)
-        val kind = question.getString("kind")
+        val rawKind = question.getString("kind")
+        // Old interactive lessons store three image IDs but grade only the current word.
+        val singlePair = rawKind == "pairs" && !question.has("words")
+        val kind = if (singlePair) "meaning" else rawKind
         render("Thử thách từ vựng", 680, learning = true)
         val heading = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         val kindTitle = textLabel(when (kind) {
@@ -670,12 +673,33 @@ class ParentActivity : Activity() {
                 repaint()
             }
             "meaning" -> {
-                label(question.getString("word"), 26f, true)
-                options(question.getJSONArray("options"))
+                label(question.getString("word"), 30f, true).apply {
+                    setPadding(0, dp(24), 0, dp(18))
+                }
+                val values = question.getJSONArray("options")
+                if (values.length() == 3) {
+                    val answers = StudyGrid(this, gap = 12, minimum = 58, fixedColumns = 1)
+                    val width = (resources.configuration.screenWidthDp - 32).coerceIn(1, 440)
+                    layout.addView(answers, LinearLayout.LayoutParams(dp(width), -2).apply {
+                        gravity = Gravity.CENTER_HORIZONTAL
+                        bottomMargin = dp(12)
+                    })
+                    // Rotate repeated legacy choices without changing their submitted IDs.
+                    for (position in 0 until values.length()) {
+                        val i = if (singlePair) (position + index) % values.length() else position
+                        val value = values.getString(i)
+                        val meaning = caption(value).ifBlank { value }
+                        if (StudyIllustrations.supports(value) && caption(value).isBlank()) {
+                            studyImage(value, "Chọn hình ${position + 1}", "", answers) { submit(value) }
+                        } else {
+                            answers.addView(studyButton(meaning) { submit(value) })
+                        }
+                    }
+                } else options(values)
             }
             "pairs" -> {
-                // Interactive lessons send one word per answer. Grouped lessons expect paths in word order.
-                val words = question.optJSONArray("words") ?: org.json.JSONArray().put(question.getString("word"))
+                // Preserve older grouped drafts whose answers are graded together.
+                val words = question.getJSONArray("words")
                 val values = question.getJSONArray("options")
                 val pairs = grid(gap = 10, minimum = 58)
                 val matches = IntArray(words.length()) { -1 }
