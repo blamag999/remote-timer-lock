@@ -232,14 +232,15 @@ internal class StudyGrid(
     private var cellWidth = 0
     private var cellHeight = 0
     private val spacing = context.dp(gap)
+    private val tablet = context.resources.getBoolean(R.bool.tablet_edition)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
-        val tile = context.dp(48)
+        val tile = minOf(width, context.dp(if (tablet) 60 else 48))
         columns = if (tiles) ((width + spacing) / (tile + spacing)).coerceAtLeast(1) else fixedColumns
         cellWidth = if (tiles) tile else ((width - (columns - 1) * spacing) / columns).coerceAtLeast(0)
         val exact = MeasureSpec.makeMeasureSpec(cellWidth, MeasureSpec.EXACTLY)
-        cellHeight = context.dp(minimum)
+        cellHeight = context.dp(if (tablet) maxOf(minimum, 60) else minimum)
         if (!tiles) for (i in 0 until childCount) {
             val child = getChildAt(i)
             child.measure(exact, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
@@ -267,11 +268,13 @@ internal class StudyGrid(
 internal fun Context.studyButton(value: String, primary: Boolean = false, tile: Boolean = false, action: () -> Unit) =
     actionButton(value, primary, action).apply {
         minWidth = 0
-        minHeight = dp(48)
-        textSize = if (tile) 21f else 16f
+        val tablet = resources.getBoolean(R.bool.tablet_edition)
+        minHeight = dp(if (tablet) 60 else 48)
+        val maxTileSp = if (tablet) 26 else 21
+        textSize = if (tile) maxTileSp.toFloat() else if (tablet) 20f else 16f
         gravity = android.view.Gravity.CENTER
         setSingleLine(false)
         setTypeface(typeface, Typeface.BOLD)
         if (tile) setPadding(0, 0, 0, 0) else setPadding(dp(10), dp(10), dp(10), dp(10))
-        if (tile) setAutoSizeTextTypeUniformWithConfiguration(12, 21, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+        if (tile) setAutoSizeTextTypeUniformWithConfiguration(12, maxTileSp, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
     }

@@ -64,7 +64,7 @@ private fun <T> readRelease(initial: URL, limit: Long, read: (InputStream, () ->
     error("Too many redirects")
 }
 
-internal fun findApkRelease(installed: String): ApkRelease? {
+internal fun findApkRelease(installed: String, channel: String): ApkRelease? {
     val catalogLimit = 4 * 1024 * 1024
     val catalog = readRelease(URL("https://api.github.com/repos/$repository/releases?per_page=50"),
         catalogLimit.toLong()) { input, checkTransfer ->
@@ -80,7 +80,7 @@ internal fun findApkRelease(installed: String): ApkRelease? {
         require(size < bytes.size)
         JSONArray(String(bytes, 0, size, Charsets.UTF_8))
     }
-    val pattern = Regex("android-v(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})")
+    val pattern = Regex("${Regex.escape(channel)}-v(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})")
     val current = installed.split('.').map(String::toInt)
     require(current.size == 3)
     var bestVersion = current
@@ -93,7 +93,7 @@ internal fun findApkRelease(installed: String): ApkRelease? {
             release.optBoolean("prerelease", true)) continue
         val version = match.groupValues.drop(1).map(String::toInt)
         if (compareValuesBy(version, bestVersion, { it[0] }, { it[1] }, { it[2] }) <= 0) continue
-        val name = "timer-lock-android-v${tag.removePrefix("android-v")}.apk"
+        val name = "timer-lock-$channel-v${tag.removePrefix("$channel-v")}.apk"
         val url = "https://github.com/$repository/releases/download/$tag/$name"
         val assets = release.optJSONArray("assets") ?: continue
         if ((0 until assets.length()).any {

@@ -55,3 +55,7 @@ Bộ thiếu nhi có 1.190 từ, B1 có 2.809 từ. 1.109 từ chung được t�
 - **Nguồn chính để đối chiếu từ và cấp độ** — [Starters, Movers và Flyers Word List 2025](https://www.cambridgeenglish.org/Images/739104-starters-movers-flyers-word-list-2025.pdf).
 - **Tài liệu tham khảo để đối chiếu nghĩa theo chủ đề** — [Movers Picture Book](https://www.cambridgeenglish.org/images/199238-young-learners-movers-word-list-picture-book.pdf), [Movers Picture Book 2018](https://www.cambridgeenglish.org/images/396159-yle-movers-word-list-picture-book-2018.pdf) và [Flyers Picture Book](https://www.cambridgeenglish.org/images/245852-yle-flyers-word-list-picture-book.pdf). Dùng ảnh tự tạo hoặc ảnh có giấy phép phù hợp và lưu nguồn ảnh.
 - **Nguồn bộ 2** — [B1 Preliminary Vocabulary List](https://www.cambridgeenglish.org/Images/506887-b1-preliminary-vocabulary-list.pdf).
+
+### Phiên âm trên Android
+
+Phiên âm tiếng Anh Mỹ có sẵn ngoại tuyến trong `android/app/src/main/res/raw/study_pronunciation.tsv`. Bảng dùng dữ liệu CMUdict chuyển sang IPA và bổ sung các mục từ còn thiếu của kho hiện tại. Giấy phép nằm cùng bảng. Từ mới có thể phát qua giọng tiếng Anh Mỹ của Android; thêm dòng phiên âm tương ứng khi cập nhật kho từ.

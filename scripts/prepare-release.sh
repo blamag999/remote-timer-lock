@@ -39,7 +39,7 @@ case "${1:-}" in
         unset ANDROID_SIGNING_P12_B64
         tools="$ANDROID_HOME/build-tools/34.0.0"
         apk="delivery/timer-lock-android-v$version.apk"
-        "$tools/zipalign" -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$work/aligned.apk"
+        "$tools/zipalign" -f 4 android/app/build/outputs/apk/phone/release/app-phone-release-unsigned.apk "$work/aligned.apk"
         "$tools/apksigner" sign --v2-signing-enabled true --v3-signing-enabled true \
             --ks "$work/android.p12" --ks-type PKCS12 --ks-key-alias timer-lock-android \
             --ks-pass env:ANDROID_SIGNING_PASSWORD --out "$apk" "$work/aligned.apk"

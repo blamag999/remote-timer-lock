@@ -48,6 +48,7 @@ Danh mục bắt buộc; mã ổn định, X là giá trị động. Mục [Bỏ
 | L17 | Đang tải… |
 | L18 | Không tải được ảnh |
 | L19 | Đạt giới hạn ngày |
+| L20 | Kế tiếp |
 | L20 | +X phút |
 
 ## Cài đặt

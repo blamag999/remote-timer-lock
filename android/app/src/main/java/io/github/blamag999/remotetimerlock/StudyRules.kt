@@ -19,9 +19,3 @@ internal fun spellingHint(pattern: String, seed: Int): String {
     for (index in positions.shuffled(kotlin.random.Random(seed)).take(extra)) hint[index] = '_'
     return String(hint)
 }
-
-internal fun feedbackDurationMs(correct: Boolean, unknown: Boolean): Long = when {
-    unknown -> 2000L
-    correct -> 500L
-    else -> 1500L
-}

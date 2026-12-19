@@ -327,9 +327,11 @@ class ParentActivity : Activity() {
                     }
                 }.getOrNull()
                 val draft = runCatching { org.json.JSONObject(prefs.getString("pending_answer", "").orEmpty()) }.getOrNull()
+                val pendingIndex = draft?.optInt("index", -1) ?: -1
                 if (draft != null && draft.optString("id") == result.getString("id") &&
-                    draft.optInt("index") == studyAnswers.length()) sendAnswer(draft)
-                else {
+                    pendingIndex >= 0 && pendingIndex in (studyAnswers.length() - 1)..studyAnswers.length()) {
+                    sendAnswer(draft)
+                } else {
                     prefs.edit().remove("pending_answer").apply()
                     showStudyQuestion()
                 }
@@ -520,15 +522,22 @@ class ParentActivity : Activity() {
             }
         }
 
+    private val pronunciations by lazy {
+        resources.openRawResource(R.raw.study_pronunciation).bufferedReader(Charsets.UTF_8).useLines { lines ->
+            lines.associate { it.substringBefore('\t') to it.substringAfter('\t') }
+        }
+    }
+
     private fun sendAnswer(payload: org.json.JSONObject) {
         studyCall("answer", payload) { result ->
-            prefs.edit().remove("pending_answer").apply()
             if (!result.has("correct")) {
+                prefs.edit().remove("pending_answer").apply()
                 studyHome()
                 return@studyCall
             }
-            studyAnswers.put(result.getString("value"))
-            studyMarks.put(result.getBoolean("correct"))
+            val index = payload.getInt("index")
+            studyAnswers.put(index, result.getString("value"))
+            studyMarks.put(index, result.getBoolean("correct"))
             val word = result.getString("word")
             val unknown = result.getString("value").isBlank()
             val correct = result.getBoolean("correct")
@@ -555,20 +564,24 @@ class ParentActivity : Activity() {
                     .setInterpolator(android.view.animation.OvershootInterpolator(1.6f)).start()
             }
             label(word, 32f, true)
+            pronunciations[word]?.let { label(it, 21f) }
             val detail = listOf(result.optString("pos"), result.optString("meaning"))
                 .filter { it.isNotBlank() }.joinToString(" · ")
             if (detail.isNotEmpty()) label(detail, 21f, true)
-            layout.addView(pronounceButton(word), LinearLayout.LayoutParams(dp(60), dp(60)).apply {
+            val speakerSize = dp(if (tabletEdition) 72 else 60)
+            layout.addView(pronounceButton(word), LinearLayout.LayoutParams(speakerSize, speakerSize).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
             })
-            val feedbackPage = layout
-            button("Đóng") { finish() }
-            feedbackPage.postOnAnimation {
-                studyHandler.postDelayed({
-                    if (!isFinishing && !isDestroyed && layout === feedbackPage &&
-                        (LockService.active?.countdownMillis() ?: 0L) <= 0L) showStudyQuestion()
-                }, feedbackDurationMs(correct, unknown))
+            button("Kế tiếp", true) {
+                if ((LockService.active?.countdownMillis() ?: 0L) > 0L) {
+                    showClock()
+                    return@button
+                }
+                speech?.stop()
+                prefs.edit().remove("pending_answer").apply()
+                showStudyQuestion()
             }
+            button("Đóng") { finish() }
         }
     }
 
@@ -660,15 +673,35 @@ class ParentActivity : Activity() {
         fun input(pattern: String? = null) {
             val field = textInput(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS).apply {
                 gravity = Gravity.CENTER
+                textSize = if (tabletEdition) 24f else 20f
+                minHeight = dp(if (tabletEdition) 64 else 52)
+                imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+                background = android.graphics.drawable.StateListDrawable().apply {
+                    addState(intArrayOf(android.R.attr.state_focused),
+                        rounded(cardSurface, 8).apply { setStroke(dp(3), accent) })
+                    addState(intArrayOf(),
+                        rounded(cardSurface, 8).apply { setStroke(dp(2), muted) })
+                }
+                setPadding(dp(12), dp(10), dp(12), dp(10))
                 if (pattern == null) filters = arrayOf(InputFilter.LengthFilter(24))
             }
-            layout.addView(field, LinearLayout.LayoutParams(dp(260), -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
+            layout.addView(field, LinearLayout.LayoutParams(dp(minOf(if (tabletEdition) 380 else 260,
+                (resources.configuration.screenWidthDp - 48).coerceAtLeast(1))), -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
             fun answer(): String? {
                 val value = field.text.toString()
                 return if (pattern == null) value.takeIf { it.isNotBlank() } else spellingAnswer(pattern, value)
             }
             val confirm = button("Xác nhận", true) {
                 answer()?.let { hideKeyboard(field); submit(it) }
+            }
+            field.setOnEditorActionListener { _, action, event ->
+                val enter = event?.keyCode == android.view.KeyEvent.KEYCODE_ENTER ||
+                    event?.keyCode == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER
+                if (enter && event?.action == android.view.KeyEvent.ACTION_DOWN) return@setOnEditorActionListener true
+                if (action == android.view.inputmethod.EditorInfo.IME_ACTION_DONE || enter) {
+                    if (confirm.isEnabled) confirm.performClick()
+                    true
+                } else false
             }
             fun refresh() {
                 confirm.isEnabled = answer() != null
@@ -907,6 +940,7 @@ class ParentActivity : Activity() {
     }
 
     private var studyPage = false
+    private val tabletEdition get() = resources.getBoolean(R.bool.tablet_edition)
 
     private fun render(title: String, maxWidth: Int = 480, learning: Boolean = false, close: (() -> Unit)? = null, feedback: Boolean = false) {
         settingsBack = null
@@ -914,7 +948,9 @@ class ParentActivity : Activity() {
         layout = column().apply {
             if (studyPage) gravity = Gravity.CENTER_HORIZONTAL
         }
-        val width = (resources.configuration.screenWidthDp - 32).coerceIn(1, maxWidth)
+        val gutter = if (tabletEdition) 48 else 32
+        val contentLimit = if (tabletEdition) (maxWidth * 1.35f).toInt() else maxWidth
+        val width = (resources.configuration.screenWidthDp - gutter).coerceIn(1, contentLimit)
         setContentView(ScrollView(this).apply {
             setBackgroundColor(if (learning && accent == 0xFF2563EB.toInt()) Color.rgb(226, 244, 255) else surface)
             isFillViewport = true
@@ -956,7 +992,7 @@ class ParentActivity : Activity() {
     }
 
     private fun label(value: String, size: Float = 16f, bold: Boolean = false): TextView =
-        textLabel(value, size, bold).also {
+        textLabel(value, if (tabletEdition) size * 1.15f else size, bold).also {
             it.setPadding(0, dp(7), 0, dp(7))
             if (studyPage) it.gravity = Gravity.CENTER
             layout.addView(it)
@@ -1817,7 +1853,7 @@ class ParentActivity : Activity() {
             updating = true
             status.text = "Đang kiểm tra…"
             worker.execute {
-                val result = runCatching { findApkRelease(apkVersion()) }
+                val result = runCatching { findApkRelease(apkVersion(), getString(R.string.android_release_channel)) }
                 runOnUiThread {
                     updating = false
                     if (isFinishing || isDestroyed || !authorized || !status.isAttachedToWindow) return@runOnUiThread

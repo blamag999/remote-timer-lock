@@ -1,14 +1,9 @@
-# Android và Server RC4 · 2.3.94
+# Android điện thoại và máy tính bảng · Sau RC4
 
-Nguồn từ `3026858`, Android versionCode 18. Giữ nguyên Windows, quy trình OTA, API và cách tính thưởng. [Lịch sử RC3](docs/verification-archive.md).
+Nguồn thử nghiệm dựa trên RC4 (2.3.94, commit `8e512bb`). Hai bản vẫn dùng phiên bản nguồn 2.3.94. Xem kết quả kiểm thử RC4 trong commit gốc.
 
-## Kiểm thử local
-
-- Server đạt 47/47. SpellingCheck, TimerStateCheck và PollPacingCheck đạt.
-- `scripts/rc-version.sh`, `scripts/sync-core.py --check` và `git diff --check` đạt.
-- APK thử nghiệm SDK 34, chữ ký v3 và metadata đạt. SHA-256 local `b873a75948f3a1586ef7990eea449cf7a89b61dc6c412e77ed84b95bc387302d`. Bản OTA cần chữ ký phát hành riêng.
-- Người dùng bỏ yêu cầu chụp ảnh. Chưa xác minh giao diện, phát âm và cập nhật trực tiếp trên thiết bị.
-
-## Cập nhật thử nghiệm
-
-Sao lưu trạng thái Server trước khi cập nhật. Cập nhật Server rồi Android để nhận bộ đáp án mới khi bắt đầu bài mới. Bài đang làm vẫn dùng đề cũ.
+- Gradle 8.9 chạy thành công `:app:compilePhoneDebugKotlin` và `:app:compileTabletDebugKotlin`. Manifest sau khi hợp nhất có mã ứng dụng riêng cho mỗi bản.
+- AAPT2 liên kết tài nguyên cả hai bản. Ba bài kiểm thử Kotlin độc lập SpellingCheck, TimerStateCheck và PollPacingCheck đều đạt.
+- 43 bài kiểm thử Server ngoài nhóm OTA đạt với Python chạy ở chế độ UTF-8. Hai bài OTA gặp giới hạn quyền tạo liên kết trên Windows trong lần chạy đầy đủ.
+- Đối chiếu 2.891 mục phiên âm với hai danh mục đang dùng. `scripts/sync-core.py --check` và `git diff --check` đạt.
+- BLOCKED_VISUAL_QA. Chưa cài và mở hai bản trên thiết bị để kiểm tra bố cục, thao tác Enter và âm thanh TTS. Chưa phát hành APK hoặc chạy OTA.

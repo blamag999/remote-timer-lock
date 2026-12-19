@@ -20,7 +20,7 @@
         <intent><action android:name="android.intent.action.DIAL" /></intent>
         <intent><action android:name="android.intent.action.DIAL_EMERGENCY" /></intent>
     </queries>
-    <application android:label="Remote Timer Lock"
+    <application android:label="@string/edition_name"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@android:style/Theme.Material.NoActionBar"
@@ -33,7 +33,7 @@
         </activity>
         <receiver android:name=".InstallResult" android:exported="false" />
         <provider android:name=".ApkUpdateProvider"
-            android:authorities="io.github.blamag999.remotetimerlock.update"
+            android:authorities="@string/update_authority"
             android:exported="false" android:grantUriPermissions="true" />
         <receiver android:name=".TimerAdminReceiver" android:exported="true"
             android:label="@string/admin_label" android:description="@string/admin_description"
@@ -45,14 +45,14 @@
         </receiver>
         <service android:name=".MediaPauseAccess"
             android:exported="true"
-            android:label="Remote Timer Lock"
+            android:label="@string/edition_name"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
         <service android:name=".LockService" android:exported="true"
-            android:label="Remote Timer Lock"
+            android:label="@string/edition_name"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />

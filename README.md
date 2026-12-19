@@ -144,10 +144,16 @@ Android cần JDK 17, Gradle 8.9 và SDK 34. Windows dùng .NET SDK 8. Khi sửa
 python3 -m unittest discover -s server -v
 python3 scripts/sync-core.py --check --test-dir /tmp/timer-check
 dotnet run --project /tmp/timer-check
-gradle -p android :app:assembleDebug
+gradle -p android :app:compilePhoneDebugKotlin :app:compileTabletDebugKotlin
 dotnet build windows/TimerLock.Windows.csproj
 ```
 
-Trên Windows có thể dùng `android/build-offline.ps1`. Thiết kế đích đã duyệt: [phạm vi cải tiến](docs/improvement-plan.md), [Design System đa nền tảng](docs/unified-ui.md), [Android và Learning](docs/android-ui.md). Đây là chuẩn triển khai, không phải mô tả tính năng đã phát hành. Mockup HTML cũ không còn là nguồn chuẩn.
+`android/app/src/main` chứa mã dùng chung. `android/app/src/tablet` chứa cấu hình riêng của bản máy tính bảng.
+
+- Điện thoại dùng mã ứng dụng hiện tại và luồng cập nhật `android-vX.Y.Z`. Tác vụ đóng gói là `:app:assemblePhoneRelease`.
+- Máy tính bảng dùng mã ứng dụng kết thúc bằng `.tablet`, có phiên bản riêng. Tác vụ đóng gói là `:app:assembleTabletRelease`. Bản phát hành tablet dùng tag `android-tablet-vX.Y.Z` và gói `timer-lock-android-tablet-vX.Y.Z.apk`, ký bằng cùng chứng thư qua các lần cập nhật tablet.
+- Khi chuyển từ RC4 sang ứng dụng tablet, đăng ký thiết bị và cấp lại quyền cho ứng dụng mới. Chọn hồ sơ học trên Server để tiếp tục tiến độ. Chỉ kích hoạt dịch vụ khóa của một bản trên mỗi thiết bị.
+
+Trên Windows có thể dùng `android/build-offline.ps1` để đóng gói bản điện thoại. Thiết kế đích đã duyệt: [phạm vi cải tiến](docs/improvement-plan.md), [Design System đa nền tảng](docs/unified-ui.md), [Android và Learning](docs/android-ui.md). Đây là chuẩn triển khai, không phải mô tả tính năng đã phát hành. Mockup HTML cũ không còn là nguồn chuẩn.
 
 </details>

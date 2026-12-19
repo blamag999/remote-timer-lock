@@ -1,0 +1,6 @@
+<resources>
+    <bool name="tablet_edition">true</bool>
+    <string name="edition_name" translatable="false">Remote Timer Lock Tablet</string>
+    <string name="update_authority" translatable="false">io.github.blamag999.remotetimerlock.tablet.update</string>
+    <string name="android_release_channel" translatable="false">android-tablet</string>
+</resources>

@@ -31,8 +31,5 @@ fun main() {
             }
         }
     }
-    check(feedbackDurationMs(true, false) == 500L)
-    check(feedbackDurationMs(false, false) == 1500L)
-    check(feedbackDurationMs(false, true) == 2000L)
     println("Spelling and feedback checks passed")
 }
