@@ -36,7 +36,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle --no-daemon -p android :app:assemblePhoneRelease
+      - run: gradle --no-daemon -p android :app:assembleRelease
       - name: Sign and verify APK
         env:
           ANDROID_SIGNING_P12_B64: ${{ secrets.ANDROID_SIGNING_P12_B64 }}

@@ -49,6 +49,8 @@ Danh mục bắt buộc; mã ổn định, X là giá trị động. Mục [Bỏ
 | L18 | Không tải được ảnh |
 | L19 | Đạt giới hạn ngày |
 | L20 | Kế tiếp |
+
+Trong **Cài đặt → Giao diện**, mục **Bố cục** dùng hai nhãn **Điện thoại** và **Máy tính bảng**.
 | L20 | +X phút |
 
 ## Cài đặt

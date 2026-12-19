@@ -67,7 +67,7 @@ class ParentActivity : Activity() {
     private val settingsPages = linkedMapOf<LinearLayout, android.widget.Button>()
     private var settingsFooter: LinearLayout? = null
     private var selectedSettings: LinearLayout? = null
-    private val splitSettings get() = resources.configuration.screenWidthDp >= 760
+    private val splitSettings get() = tabletLayout && resources.configuration.screenWidthDp >= 760
 
     private fun column() = ActionColumn(this)
 
@@ -112,7 +112,7 @@ class ParentActivity : Activity() {
         destination = SETTINGS
         render("Timer Lock", 960)
         val page = layout
-        val wide = resources.configuration.screenWidthDp >= 820
+        val wide = tabletLayout && resources.configuration.screenWidthDp >= 820
         val columns = LinearLayout(this).apply {
             background = rounded(cardSurface, 18)
             divided()
@@ -350,7 +350,7 @@ class ParentActivity : Activity() {
             render("Kết quả", 820, learning = true)
             val root = layout
             val screen = resources.configuration.screenWidthDp
-            val compact = screen <= 540
+            val compact = !tabletLayout || screen <= 540
             val inset = if (compact) 12 else 20
             val card = column().apply {
                 background = rounded(cardSurface, 14)
@@ -568,7 +568,7 @@ class ParentActivity : Activity() {
             val detail = listOf(result.optString("pos"), result.optString("meaning"))
                 .filter { it.isNotBlank() }.joinToString(" · ")
             if (detail.isNotEmpty()) label(detail, 21f, true)
-            val speakerSize = dp(if (tabletEdition) 72 else 60)
+            val speakerSize = dp(if (tabletLayout) 72 else 60)
             layout.addView(pronounceButton(word), LinearLayout.LayoutParams(speakerSize, speakerSize).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
             })
@@ -673,8 +673,8 @@ class ParentActivity : Activity() {
         fun input(pattern: String? = null) {
             val field = textInput(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS).apply {
                 gravity = Gravity.CENTER
-                textSize = if (tabletEdition) 24f else 20f
-                minHeight = dp(if (tabletEdition) 64 else 52)
+                textSize = if (tabletLayout) 24f else 20f
+                minHeight = dp(if (tabletLayout) 64 else 52)
                 imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
                 background = android.graphics.drawable.StateListDrawable().apply {
                     addState(intArrayOf(android.R.attr.state_focused),
@@ -685,7 +685,7 @@ class ParentActivity : Activity() {
                 setPadding(dp(12), dp(10), dp(12), dp(10))
                 if (pattern == null) filters = arrayOf(InputFilter.LengthFilter(24))
             }
-            layout.addView(field, LinearLayout.LayoutParams(dp(minOf(if (tabletEdition) 380 else 260,
+            layout.addView(field, LinearLayout.LayoutParams(dp(minOf(if (tabletLayout) 380 else 260,
                 (resources.configuration.screenWidthDp - 48).coerceAtLeast(1))), -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
             fun answer(): String? {
                 val value = field.text.toString()
@@ -940,7 +940,6 @@ class ParentActivity : Activity() {
     }
 
     private var studyPage = false
-    private val tabletEdition get() = resources.getBoolean(R.bool.tablet_edition)
 
     private fun render(title: String, maxWidth: Int = 480, learning: Boolean = false, close: (() -> Unit)? = null, feedback: Boolean = false) {
         settingsBack = null
@@ -948,8 +947,8 @@ class ParentActivity : Activity() {
         layout = column().apply {
             if (studyPage) gravity = Gravity.CENTER_HORIZONTAL
         }
-        val gutter = if (tabletEdition) 48 else 32
-        val contentLimit = if (tabletEdition) (maxWidth * 1.35f).toInt() else maxWidth
+        val gutter = if (tabletLayout) 48 else 32
+        val contentLimit = if (tabletLayout) (maxWidth * 1.35f).toInt() else maxWidth
         val width = (resources.configuration.screenWidthDp - gutter).coerceIn(1, contentLimit)
         setContentView(ScrollView(this).apply {
             setBackgroundColor(if (learning && accent == 0xFF2563EB.toInt()) Color.rgb(226, 244, 255) else surface)
@@ -992,7 +991,7 @@ class ParentActivity : Activity() {
     }
 
     private fun label(value: String, size: Float = 16f, bold: Boolean = false): TextView =
-        textLabel(value, if (tabletEdition) size * 1.15f else size, bold).also {
+        textLabel(value, size, bold).also {
             it.setPadding(0, dp(7), 0, dp(7))
             if (studyPage) it.gravity = Gravity.CENTER
             layout.addView(it)
@@ -1475,10 +1474,10 @@ class ParentActivity : Activity() {
         root.addView(settingsPane, LinearLayout.LayoutParams(-1, -2))
         val page = root
         layout = section("Giao diện")
-        fun choices(key: String, names: List<String>, icons: List<String>? = null) {
+        fun choices(key: String, names: List<String>, icons: List<String>? = null, default: Int = 0) {
             val group = StudyGrid(this, gap = 5, fixedColumns = names.size, minimum = 54)
             layout.addView(group)
-            val current = prefs.getInt(key, 0).coerceIn(0, names.lastIndex)
+            val current = prefs.getInt(key, default).coerceIn(0, names.lastIndex)
             names.forEachIndexed { i, name ->
                 val control = actionButton(icons?.get(i) ?: name, i == current) {
                     if (!authorized) return@actionButton
@@ -1491,13 +1490,16 @@ class ParentActivity : Activity() {
                 }.apply {
                     contentDescription = name
                     isSelected = i == current
-                    textSize = if (icons == null) 13f else 22f
+                    textSize = (if (icons == null) 13f else 22f) * uiScale()
                     minWidth = 0
                     setPadding(dp(3),0,dp(3),0)
                 }
                 group.addView(control)
             }
         }
+        label("Bố cục")
+        choices(DEVICE_LAYOUT, listOf("Điện thoại", "Máy tính bảng"),
+            default = if (tabletLayout) 1 else 0)
         label("Chủ đề")
         choices("theme", listOf("Soft Blue", "Indigo", "Warm Neutral"))
         label("Chế độ")
@@ -1853,7 +1855,7 @@ class ParentActivity : Activity() {
             updating = true
             status.text = "Đang kiểm tra…"
             worker.execute {
-                val result = runCatching { findApkRelease(apkVersion(), getString(R.string.android_release_channel)) }
+                val result = runCatching { findApkRelease(apkVersion()) }
                 runOnUiThread {
                     updating = false
                     if (isFinishing || isDestroyed || !authorized || !status.isAttachedToWindow) return@runOnUiThread

@@ -55,8 +55,15 @@ internal fun Context.rounded(color: Int, radius: Int = 12) = GradientDrawable().
     cornerRadius = dp(radius).toFloat()
 }
 
+internal const val DEVICE_LAYOUT = "device_layout"
+
+internal val Context.tabletLayout: Boolean
+    get() = preferences().getInt(DEVICE_LAYOUT,
+        if (resources.configuration.smallestScreenWidthDp >= 600) 1 else 0) == 1
+
 internal fun Context.uiScale(): Float =
-    (0.875f + (resources.configuration.screenWidthDp - 320) / 1600f).coerceIn(0.875f, 1.18f)
+    (0.875f + (resources.configuration.screenWidthDp - 320) / 1600f).coerceIn(0.875f, 1.18f) *
+        if (tabletLayout) 1.15f else 1f
 
 internal fun Context.textLabel(value: String, size: Float = 16f, bold: Boolean = false) =
     TextView(this).apply {
@@ -131,7 +138,7 @@ internal fun Context.actionButton(value: String, primary: Boolean = false, actio
         isAllCaps = false
         textSize = 16f * uiScale()
         setTypeface(typeface, Typeface.BOLD)
-        minHeight = dp(54)
+        minHeight = dp(if (tabletLayout) 64 else 54)
         raised(primary)
         setPadding(dp(12), dp(10), dp(12), dp(12))
         setOnClickListener { action() }
@@ -232,7 +239,7 @@ internal class StudyGrid(
     private var cellWidth = 0
     private var cellHeight = 0
     private val spacing = context.dp(gap)
-    private val tablet = context.resources.getBoolean(R.bool.tablet_edition)
+    private val tablet = context.tabletLayout
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
@@ -268,7 +275,7 @@ internal class StudyGrid(
 internal fun Context.studyButton(value: String, primary: Boolean = false, tile: Boolean = false, action: () -> Unit) =
     actionButton(value, primary, action).apply {
         minWidth = 0
-        val tablet = resources.getBoolean(R.bool.tablet_edition)
+        val tablet = tabletLayout
         minHeight = dp(if (tablet) 60 else 48)
         val maxTileSp = if (tablet) 26 else 21
         textSize = if (tile) maxTileSp.toFloat() else if (tablet) 20f else 16f

@@ -3,8 +3,6 @@ plugins {
     id 'org.jetbrains.kotlin.android' version '1.9.24'
 }
 
-def tabletVersionName = '2.3.94'
-
 android {
     namespace 'io.github.blamag999.remotetimerlock'
     compileSdk 34
@@ -15,16 +13,6 @@ android {
         targetSdk 34
         versionCode 18
         versionName '2.3.94'
-    }
-    flavorDimensions 'device'
-    productFlavors {
-        phone { dimension 'device' }
-        tablet {
-            dimension 'device'
-            applicationIdSuffix '.tablet'
-            versionCode 18
-            versionName tabletVersionName
-        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
