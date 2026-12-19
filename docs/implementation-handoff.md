@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` sau `b3ea3f4`; giữ `rc` tại Server RC9 `634dae1`.
-- **Đã làm và quyết định:** giảm alpha mặt giữa của nút **Bắt đầu** từ khoảng 94% xuống 43%, chuyển tiếp mượt; giữ vệt sáng trên, gờ dưới, mép và bóng nguồn. Đây là hiệu chỉnh theo phản hồi, không phải mục tiêu trùng từng pixel nữa. Không đổi icon, chữ, chạm, nghiệp vụ, chế độ tối hay các nút khác.
-- **Kiểm chứng:** phạm vi, so tài nguyên cũ/mới và giới hạn nghiệm thu ghi ở [kết quả kiểm chứng](../VERIFICATION.md).
-- **Việc tiếp theo và trở ngại:** duyệt bản kính trong trước khi nhân sang tím/xám. Còn chụp overlay thật (phụ huynh cấp giờ và ví thưởng) trên điện thoại/tablet. Không merge, không chạy Actions, không OTA.
+- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` sau `1c93b47`; giữ `rc` tại Server RC9 `634dae1`.
+- **Đã làm và quyết định:** mở rộng kính trong theo bảng vai trò đã duyệt; nút lớn chỉ có chữ đậm phản chiếu nhẹ, nút nhỏ một icon. + xanh lam và − xám, vẫn cùng kích thước và giữ thao tác; đáp án ngang hàng dùng chung màu, trạng thái chọn có viền. Giữ nền kính xanh đã duyệt; theo V6 đặt bánh răng ở đầu, tách thời lượng cấp khỏi tiêu đề, căn đều nhóm nút và ẩn dòng phản hồi rỗng. Không đổi timer, quyền, xử lý đáp án hay Server.
+- **Kiểm chứng:** xem [kết quả kiểm chứng](../VERIFICATION.md).
+- **Việc tiếp theo và trở ngại:** nghiệm thu app thật ở màn Sẵn sàng, Cài đặt và Học tập trên điện thoại/tablet. Chỉ APK xem riêng; không merge, không Actions, không OTA.
 
 
 ## Bắt đầu phiên mới

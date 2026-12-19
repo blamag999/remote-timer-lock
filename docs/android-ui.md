@@ -157,6 +157,9 @@ Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó 
 [Ảnh duyệt nút kính trong](ui-baseline/RTL-android-glass-buttons.png) bổ sung [Preview V6](ui-baseline/RTL-android-preview-v6.html). Áp dụng ảnh duyệt cho vật liệu nút, bảng màu theo chức năng và khung Hôm nay. Dùng V6 để đối chiếu các hình dạng điều khiển, trong đó có cụm vị trí đồng hồ.
 
 - Nút có mặt kính màu bán trong suốt, vệt phản chiếu sáng ở mép trên, cạnh dưới có chiều sâu và bóng nhẹ. Khi nhấn, cạnh dưới mỏng lại và mặt kính sẫm hơn. Khi có tiêu điểm bàn phím, dùng viền riêng. Giữ nhãn dễ đọc ở cả chế độ sáng và tối.
+- Nút hành động lớn chỉ có **chữ căn giữa**, độ đậm 750 và phản chiếu mảnh dưới nét. Nút chức năng nhỏ chỉ có **một biểu tượng** căn giữa, vùng chạm tối thiểu 48 dp và nhãn trợ năng. Không thay chữ/số có ý nghĩa của ô ghép chữ hoặc đáp án bằng icon.
+- Nút +/− dùng vector, không lặp ký tự bên cạnh; cộng xanh lam nhạt và trừ xám, cùng kích thước. Các lựa chọn ngang hàng dùng cùng màu trừ lựa chọn đang được đánh dấu, giữ viền/trạng thái không chỉ dựa vào màu.
+- Màn Sẵn sàng theo V6: bánh răng ở đầu bên phải; nếu phụ huynh cấp giờ, hiển thị thời lượng riêng dưới tiêu đề, rồi nút Bắt đầu. Nếu có phút thưởng, giữ Hôm nay ngay dưới tiêu đề, tiếp theo Thử thách tiếp và bộ chọn phút/Bắt đầu. Các nút chính căn giữa, cùng bề rộng. Không chừa dòng trống cho phản hồi chưa xuất hiện.
 - Tím dùng cho học từ vựng và phát âm, xanh lá cho Bắt đầu, xanh dương cho Kế tiếp và hành động tiến tới, xám cho Cài đặt và Đóng. Các trạng thái đúng, sai và chưa biết luôn kèm dấu hiệu hình dạng hoặc nhãn chữ.
 - Khung Hôm nay chỉ có viền mỏng 1 dp, nền trong, căn giữa. Số **xx/30** lớn và đậm hơn phần chữ cùng dòng. Khung là thông tin tĩnh.
 - Từ **0:59**, đồng hồ đổi pha cảnh báo mỗi giây đến hết giờ. Đồng hồ nổi luân phiên nền đỏ trầm và nền cam có viền vàng, giữ số dễ đọc. Đồng hồ toàn màn hình đổi màu cả số và vòng tiến độ. Khi hệ thống tắt hoạt ảnh, giữ màu cảnh báo tĩnh.
@@ -164,13 +167,13 @@ Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó 
 
 ### Chuẩn cho nút chức năng mới
 
-Dùng [bảng nút và biểu tượng tương tác](ui-baseline/RTL-android-glass-icons.html) để đối chiếu hình dạng, màu và trạng thái. Tái sử dụng biểu tượng cho cùng một chức năng. Nút mới dùng màu theo vai trò đã định, nhãn ngắn và vùng chạm tối thiểu 48×48 dp. Nút chỉ có biểu tượng phải có nhãn trợ năng. Kiểm tra tương phản trên cả nền Sáng và Tối, viền tiêu điểm bàn phím và trạng thái nhấn. Giữ trạng thái chọn bằng viền hoặc dấu hiệu hình dạng, kể cả khi tắt hoạt ảnh.
+Dùng [bảng nút và biểu tượng tương tác](ui-baseline/RTL-android-glass-icons.html) để đối chiếu hình dạng, màu và trạng thái. Khi dùng nút chỉ có biểu tượng, tái sử dụng biểu tượng cho cùng một chức năng. Nút mới dùng màu theo vai trò đã định, nhãn ngắn và vùng chạm tối thiểu 48×48 dp. Nút chỉ có biểu tượng phải có nhãn trợ năng. Kiểm tra tương phản trên cả nền Sáng và Tối, viền tiêu điểm bàn phím và trạng thái nhấn. Giữ trạng thái chọn bằng viền hoặc dấu hiệu hình dạng, kể cả khi tắt hoạt ảnh.
 
 ### Danh mục biểu tượng Android
 
 | Màn hình | Biểu tượng và ý nghĩa |
 | --- | --- |
-| Màn hình chính và đồng hồ | Khóa (Đã khóa), cuốn sách (Thử thách từ vựng), tam giác phát (Bắt đầu), bánh răng (Cài đặt), đồng hồ màu cam (Sắp hết giờ) |
+| Màn hình chính và đồng hồ | Khóa (Đã khóa), cuốn sách (Thử thách từ vựng), bánh răng (Cài đặt), đồng hồ màu cam (Sắp hết giờ) |
 | Câu hỏi và phản hồi | Mũi tên trái (Quay lại), loa (Phát âm), dấu ✓ (Đúng), dấu × trong huy hiệu (Sai), dấu ? (Chưa biết), mũi tên phải (Kế tiếp), dấu × trung tính (Đóng) |
 | Giao diện | Mặt trời (Sáng), mặt trăng (Tối) |
 | Đồng hồ nổi | Màn hình có dấu ở góc Trên trái, Trên phải, Dưới trái và Dưới phải. Dấu cộng và trừ dùng cho cỡ chữ, độ mờ và các bước tăng giảm thời gian |
@@ -183,10 +186,10 @@ Các nút Android dựng nền kính từ hàm chung `glassControl` trong `Timer
 Theo yêu cầu của chủ dự án, các bản Android sau RC5 kiểm tra bằng biên dịch và kiểm thử chức năng liên quan. Chỉ chụp ảnh kiểm thử giao diện khi được yêu cầu riêng.
 
 - Căn giữa các nút thao tác, kể cả Quay lại, với nhóm rộng tối đa 80% vùng nội dung và có trần theo bố cục. Nút cùng nhóm dùng cùng chiều rộng và chiều cao sau khi xuống dòng. Nút biểu tượng nhỏ giữ vùng chạm theo chuẩn. Nhãn, hình và màu phân biệt chức năng.
-- Chuyển hình trong bảng tương tác đã duyệt thành vector dùng trong ứng dụng. Các chức năng đã có biểu tượng phải dùng đúng hình trong bảng. Giữ bốn hình vị trí đồng hồ theo V6.
+- Chuyển hình trong bảng tương tác đã duyệt thành vector dùng trong ứng dụng. Các nút chỉ dùng biểu tượng phải dùng đúng hình trong bảng. Giữ bốn hình vị trí đồng hồ theo V6.
 
 ### Dựng lớp kính và bề mặt sau RC6
 
-`MirrorGlass.kt` dựng mặt kính bán trong, gờ dưới có chiều sâu, vệt phản chiếu cong ở mép trên và vệt sáng mảnh ở mép dưới. Khi nhấn, mặt kính hạ gần gờ dưới và ánh phản chiếu dịu đi. Tiêu điểm bàn phím dùng một viền riêng. Hình dạng, màu chức năng và nhãn vẫn được tách riêng để dùng cùng bộ biểu tượng vector đã duyệt ở cả hai bố cục.
+`ReadyStartGlass.kt` dùng nền 9-patch trong suốt, chuyển màu theo vai trò, giữ cùng viền, bóng đáy và bố cục. Khi nhấn, mặt kính hạ nhẹ. Tiêu điểm bàn phím và lựa chọn có viền riêng. Màn tối dùng cùng chất liệu với mức sáng thấp hơn. Không thêm blur nền thời gian thực.
 
 Màn hình chính, thẻ học tập, thẻ cài đặt và thẻ đồng hồ dùng nền cùng bảng màu. Hộp thoại của ứng dụng dùng cùng kiểu thẻ và nút, với nhóm thao tác căn giữa. Hộp thoại do Android quản lý (quyền hệ thống và cài đặt APK) tuân theo giao diện hệ điều hành.

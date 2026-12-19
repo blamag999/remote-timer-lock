@@ -8,6 +8,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.provider.Settings
 import android.view.View
+import android.view.Gravity
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.widget.Button
@@ -72,7 +73,7 @@ internal fun Context.textLabel(value: String, size: Float = 16f, bold: Boolean =
 internal enum class GlassRole(private val tintColor: Long, private val lightText: Long, private val darkText: Long) {
     NEUTRAL(0xFF7688A7, 0xFF374866, 0xFFD7E4FB),
     LEARN(0xFF7F3AEC, 0xFF5423A4, 0xFFDCC5FF),
-    START(0xFF18A365, 0xFF115735, 0xFFADFFD0),
+    START(0xFF18A365, 0xFF09680B, 0xFFADFFD0),
     FORWARD(0xFF2083FF, 0xFF103E93, 0xFFBCD7FF),
     ACCENT(0, 0, 0);
 
@@ -83,11 +84,13 @@ internal enum class GlassRole(private val tintColor: Long, private val lightText
 }
 
 internal fun Button.raised(primary: Boolean, role: GlassRole = if (primary) GlassRole.ACCENT else GlassRole.NEUTRAL,
-                           radius: Int = 16) {
+                           compact: Boolean = false) {
+    val p = intArrayOf(paddingStart, paddingTop, paddingEnd, paddingBottom)
     backgroundTintList = null
-    background = context.glassControl(role, primary, radius)
+    background = context.referenceButtonGlass(role, compact, primary)
+    setPaddingRelative(p[0], p[1], p[2], p[3])
     stateListAnimator = null
-    elevation = context.dp(if (primary) 4 else 2).toFloat()
+    elevation = 0f // The source skin already includes a contact shadow.
     setTextColor(android.content.res.ColorStateList(
         arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
         intArrayOf(muted, role.textColor())
@@ -95,21 +98,16 @@ internal fun Button.raised(primary: Boolean, role: GlassRole = if (primary) Glas
     compoundDrawableTintList = textColors
 }
 
-// Apply only to the Sẵn sàng review screen; callbacks/accessibility remain native.
-internal fun Button.readyGlass(role: GlassRole, primary: Boolean) {
-    if (role == GlassRole.START && Color.luminance(surface) >= .35f &&
-        resources.configuration.fontScale <= 1.2f) {
-        approvedReadyStartGlass()
-        return
-    }
-    background = context.glassControl(role, primary, radius = 22, readyPreview = true)
-    elevation = context.dp(if (primary) 6 else 4).toFloat()
-    outlineAmbientShadowColor = role.color()
-    outlineSpotShadowColor = role.color()
-}
-
 internal fun Button.clockPositionGlass() = raised(isSelected,
-    if (isSelected) GlassRole.FORWARD else GlassRole.NEUTRAL, radius = 12)
+    if (isSelected) GlassRole.FORWARD else GlassRole.NEUTRAL, compact = true)
+
+internal fun Button.glassLettering() {
+    val density = resources.displayMetrics.density
+    typeface = Typeface.create(Typeface.DEFAULT, 750, false)
+    val reflectedLight = if (Color.luminance(surface) < .35f) 0x33354565 else 0xCCFFFFFF.toInt()
+    // A narrow lower-edge reflection reads as etched lettering, not a drop shadow.
+    setShadowLayer(.7f * density, 0f, .75f * density, reflectedLight)
+}
 
 internal fun LinearLayout.divided() {
     dividerDrawable = object : android.graphics.drawable.ColorDrawable((ink and 0x00FFFFFF) or 0x28000000) {
@@ -162,23 +160,6 @@ internal fun TextView.approvedIcon(id: Int) {
     compoundDrawablePadding = context.dp(6)
 }
 
-private fun approvedActionIcon(label: String): Int = when (label) {
-    "Thử thách từ vựng", "Thử thách tiếp", "Học từ vựng" -> R.drawable.ic_glass_book
-    "Bắt đầu" -> R.drawable.ic_glass_play
-    "Cài đặt" -> R.drawable.ic_glass_gear
-    "Quay lại" -> R.drawable.ic_glass_back
-    "Kế tiếp", "Tiếp tục" -> R.drawable.ic_glass_next
-    "Đóng" -> R.drawable.ic_glass_close
-    "Chưa biết" -> R.drawable.ic_glass_help
-    "Sáng" -> R.drawable.ic_glass_sun
-    "Tối" -> R.drawable.ic_glass_moon
-    "+" -> R.drawable.ic_glass_plus
-    "−" -> R.drawable.ic_glass_minus
-    "Tải và cài đặt" -> R.drawable.ic_glass_download
-    "Xóa" -> R.drawable.ic_glass_trash
-    else -> 0
-}
-
 internal fun Context.actionButton(value: String, primary: Boolean = false,
                                   role: GlassRole = if (primary) GlassRole.ACCENT else GlassRole.NEUTRAL,
                                   action: () -> Unit) =
@@ -186,14 +167,32 @@ internal fun Context.actionButton(value: String, primary: Boolean = false,
         text = value
         isAllCaps = false
         textSize = 16f * uiScale()
-        setTypeface(typeface, Typeface.BOLD)
+        glassLettering()
         minHeight = dp(if (tabletLayout) 64 else 54)
         raised(primary, role)
-        approvedIcon(approvedActionIcon(value))
         setSingleLine(false)
         setPadding(dp(12), dp(10), dp(12), dp(12))
         setOnClickListener { action() }
     }
+
+internal fun Context.compactAction(
+    icon: Int, label: String, role: GlassRole = GlassRole.NEUTRAL, action: () -> Unit
+) = actionButton("", role = role, action = action).apply {
+    require(label.isNotBlank())
+    raised(primary = false, role = role, compact = true)
+    contentDescription = label
+    minWidth = dp(48)
+    minHeight = dp(48)
+    setPadding(0, 0, 0, 0)
+    foregroundGravity = Gravity.CENTER
+    foreground = getDrawable(icon)?.mutate()?.apply { setTintList(textColors) }
+}
+
+internal fun Context.stepButton(delta: Int, label: String, action: () -> Unit) =
+    compactAction(
+        if (delta < 0) R.drawable.ic_glass_minus else R.drawable.ic_glass_plus,
+        label, if (delta < 0) GlassRole.NEUTRAL else GlassRole.FORWARD, action
+    )
 
 internal fun Context.appLogoView(sizeDp: Int = 40): ImageView =
     ImageView(this).apply {
@@ -262,24 +261,45 @@ internal fun View.animateModalExit(durationMs: Long = ANIM_DURATION_MS, onEnd: (
         .start()
 }
 
+internal fun Context.lockHeader(openSettings: () -> Unit) = LinearLayout(this).apply {
+    gravity = Gravity.CENTER_VERTICAL
+    addView(appLogoView(36).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO },
+        LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginEnd = dp(8) })
+    addView(textLabel("Remote Timer Lock", 17f, true).apply {
+        maxLines = 2
+        ellipsize = android.text.TextUtils.TruncateAt.END
+    }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) })
+    addView(compactAction(R.drawable.ic_glass_gear, "Cài đặt", action = openSettings), dp(48), dp(48))
+}
+
+internal fun Context.readyDurationLabel(minutes: Int) =
+    textLabel(String.format(java.util.Locale.ROOT, "%02d:00", minutes), 38f, true).apply {
+        gravity = Gravity.CENTER
+        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        contentDescription = "Thời lượng: $minutes phút"
+    }
+
 internal fun Context.rewardStepper(host: android.widget.LinearLayout, maximum: Int,
-                                   readyPreview: Boolean = false, start: (Int) -> Unit) {
+                                   matchHostWidth: Boolean = false, start: (Int) -> Unit) {
     var minutes = maximum
     val row = android.widget.LinearLayout(this).apply { gravity = android.view.Gravity.CENTER }
     host.addView(row, android.widget.LinearLayout.LayoutParams(-1, -2))
     val amount = textLabel("$minutes phút", 20f, true).apply { gravity = android.view.Gravity.CENTER }
-    fun step(delta: Int) = actionButton(if (delta < 0) "−" else "+") {
+    fun step(delta: Int) = stepButton(delta, if (delta < 0) "−5 phút" else "+5 phút") {
         minutes = (minutes + delta).coerceIn(5, maximum)
         amount.text = "$minutes phút"
-    }.apply { contentDescription = if (delta < 0) "−5 phút" else "+5 phút" }
+    }
     row.addView(step(-5), dp(60), dp(54))
     row.addView(amount, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
     row.addView(step(5), dp(60), dp(54))
-    val actions = ActionColumn(this)
-    actions.addView(actionButton("Bắt đầu", true, GlassRole.START) { start(minutes) }.apply {
-        if (readyPreview) readyGlass(GlassRole.START, primary = true)
-    })
-    host.addView(actions, LinearLayout.LayoutParams(-1, -2))
+    val startButton = actionButton("Bắt đầu", true, GlassRole.START) { start(minutes) }
+    if (matchHostWidth) {
+        host.addView(startButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+    } else {
+        val actions = ActionColumn(this)
+        actions.addView(startButton)
+        host.addView(actions, LinearLayout.LayoutParams(-1, -2))
+    }
 }
 
 // Measure against the actual parent width, including split screen and window insets.
@@ -340,7 +360,7 @@ internal fun Context.studyButton(value: String, primary: Boolean = false, tile: 
         textSize = if (tile) maxTileSp.toFloat() else if (tablet) 20f else 16f
         gravity = android.view.Gravity.CENTER
         setSingleLine(false)
-        setTypeface(typeface, Typeface.BOLD)
+        if (tile) raised(primary, role, compact = true)
         if (tile) setPadding(0, 0, 0, 0) else setPadding(dp(10), dp(10), dp(10), dp(10))
         if (tile) setAutoSizeTextTypeUniformWithConfiguration(12, maxTileSp, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
     }

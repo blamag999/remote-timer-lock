@@ -48,3 +48,10 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Tài nguyên 9-patch: alpha trung bình ở vùng giữa giảm từ 94% xuống 43%; pixel ở mép ngoài, vệt sáng phía trên và gờ/bóng đáy giữ nguyên. Tái tạo asset byte-pixel khớp kiểm tra `--check`; `sync-core.py --check` và `git diff --check` đạt.
 - So tài nguyên trên nền trắng và xanh nhạt. Ước tính tương phản chữ tối thiểu 5,28:1 trên nền thử, khoảng 4,88:1 khi giả lập trạng thái nhấn trên nền xanh. Đây là phép đo composite, không phải ảnh overlay chạy.
 - Build local SDK 34 và xác minh chữ ký thử đạt cho cả app chính và APK xem thử; 9-patch đóng gói bảo toàn alpha và pixel nhìn thấy. APK `io.github.blamag999.remotetimerlock.glasspreview3` có một Activity và không xin quyền. Không chạy emulator ở lượt này; không merge, Actions hay OTA.
+
+## Android · Bộ nút kính, phân vai và chữ khắc
+
+- Nguồn nút xanh giữ nguyên; tái tạo bộ 9-patch cho màu và kích thước còn lại đạt. Đối chiếu tài nguyên nền sáng/tối với hai trạng thái thường/nhấn: tương phản chữ thấp nhất ước tính 5,07:1 trên các nền thử. Đây là phép đo composite, không phải đo ảnh runtime.
+- +/− ở ví thưởng, cấp giờ và cài đặt đồng hồ dùng một vector, giữ nhãn trợ năng và callback. Các nút chữ không nối icon; điều khiển nhỏ giữ vùng chạm tối thiểu 48 dp. Chữ trọng lượng 750, phản chiếu hẹp dưới nét; lựa chọn/tiêu điểm có viền.
+- Đối chiếu mã nguồn với Android V6: bánh răng được đưa lên thanh đầu, thời lượng cấp hiển thị riêng, các nút chính dùng chung bề rộng. Giữ Hôm nay ngay dưới tiêu đề khi có phút thưởng; dòng phản hồi rỗng không lấy chỗ. Chưa xác minh kích thước bằng ảnh overlay trên máy thật. Server V5 không đổi.
+- Build local ứng viên và APK xem riêng bằng SDK 34, xác minh cùng chữ ký thử của preview trước và toàn bộ tám tài nguyên 9-patch đóng gói. TimerState/Endpoint, PollPacing/WakeRecovery, Spelling và đồng bộ lõi đạt. Tính bề rộng trên cấu hình 320–1024 dp cho cụm nút 208–440 dp; chưa chụp overlay thật hay kiểm TalkBack trên máy. APK xem riêng không quyền, không OTA.

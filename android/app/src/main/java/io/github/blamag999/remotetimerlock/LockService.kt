@@ -644,17 +644,16 @@ class LockService : AccessibilityService() {
             background = glassPanel(26)
             elevation = dp(5).toFloat()
         }
-        panel.addView(appLogoView(72), LinearLayout.LayoutParams(dp(72), dp(72)).apply {
-            bottomMargin = dp(14)
-        })
         val contentWidth = dp((panelWidth - 36).coerceIn(1, 560))
         val buttonWidth = actionGroupWidth(contentWidth)
+        panel.addView(lockHeader { openParent(ParentActivity.SETTINGS) },
+            LinearLayout.LayoutParams(contentWidth, -2).apply { bottomMargin = dp(14) })
 
         val offered = timer.offered
         val study = offered == 0 && endpoint != null && studyBalance >= 0
         val readyPreview = offered > 0 || (study && studyBalance > 0)
         val headline = when {
-            offered > 0 -> "Sẵn sàng · $offered phút"
+            offered > 0 -> "Sẵn sàng"
             study && studyBalance > 0 -> "Sẵn sàng"
             timer.outcome == "ended" -> "Hết giờ"
             else -> "Đã khóa"
@@ -664,18 +663,36 @@ class LockService : AccessibilityService() {
             if (headline == "Đã khóa") approvedIcon(R.drawable.ic_glass_lock)
         }, LinearLayout.LayoutParams(contentWidth, -2))
         val afterHeadline = panel.childCount
+        if (offered > 0) panel.addView(readyDurationLabel(offered),
+            LinearLayout.LayoutParams(contentWidth, -2).apply { topMargin = dp(4) })
         val actions = StudyGrid(this, gap = if (readyPreview) 10 else 8,
             fixedColumns = 1, widthAlreadyLimited = true)
         if (study) {
+            val learning = studyButton(if (studyBalance > 0) "Thử thách tiếp" else "Thử thách từ vựng",
+                studyBalance == 0, role = GlassRole.LEARN) {
+                openParent(ParentActivity.STUDY)
+            }
             if (studyBalance > 0) {
+                panel.addView(learning, LinearLayout.LayoutParams(buttonWidth, -2).apply {
+                    topMargin = dp(12)
+                })
                 val controls = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-                panel.addView(controls, LinearLayout.LayoutParams(contentWidth.coerceAtMost(dp(340)), -2))
-                val feedback = textLabel("")
+                panel.addView(controls, LinearLayout.LayoutParams(buttonWidth, -2).apply {
+                    topMargin = dp(8)
+                })
+                val feedback = textLabel("").apply {
+                    visibility = View.GONE
+                    accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+                }
+                fun displayFeedback(message: String) {
+                    feedback.text = message
+                    feedback.visibility = View.VISIBLE
+                }
                 val owner = learner
-                rewardStepper(controls, studyBalance, readyPreview = readyPreview) { minutes ->
+                rewardStepper(controls, studyBalance, matchHostWidth = true) { minutes ->
                     if (spending || timer.offered > 0 || owner != learner) return@rewardStepper
                     spending = true
-                    feedback.text = "Đang xử lý…"
+                    displayFeedback("Đang xử lý…")
                     val payload = org.json.JSONObject().put("learner_id", owner)
                         .put("request_id", nonce()).put("minutes", minutes)
                     val target = endpoint
@@ -690,20 +707,16 @@ class LockService : AccessibilityService() {
                                     refresh()
                                 }
                             } else {
-                                feedback.text = receipt?.optString("message") ?: "Mất kết nối"
+                                displayFeedback(receipt?.optString("message") ?: "Mất kết nối")
                                 requestPoll(immediate = true)
                             }
                         }
                     }
                 }
                 panel.addView(feedback)
+            } else {
+                actions.addView(learning)
             }
-            actions.addView(studyButton(if (studyBalance > 0) "Thử thách tiếp" else "Thử thách từ vựng",
-                studyBalance == 0, role = GlassRole.LEARN) {
-                openParent(ParentActivity.STUDY)
-            }.apply {
-                if (readyPreview) readyGlass(GlassRole.LEARN, primary = false)
-            })
             val today = textLabel("", 16f).apply {
                 text = android.text.SpannableStringBuilder("Hôm nay · ").apply {
                     val numberStart = length
@@ -730,11 +743,6 @@ class LockService : AccessibilityService() {
         actions.addView(studyButton(if (offered > 0) "Bắt đầu" else "Mở khóa", !study,
             role = if (offered > 0) GlassRole.START else GlassRole.FORWARD) {
             if (timer.offered > 0) startUsage() else openParent(ParentActivity.GRANT)
-        }.apply {
-            if (offered > 0) readyGlass(GlassRole.START, primary = true)
-        })
-        actions.addView(studyButton("Cài đặt") { openParent(ParentActivity.SETTINGS) }.apply {
-            if (readyPreview) readyGlass(GlassRole.NEUTRAL, primary = false)
         })
         panel.addView(actions, LinearLayout.LayoutParams(buttonWidth, -2).apply { topMargin = dp(16) })
         val scroll = ScrollView(this).apply {

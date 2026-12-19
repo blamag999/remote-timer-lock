@@ -503,10 +503,10 @@ class ParentActivity : Activity() {
             setColorFilter(GlassRole.LEARN.textColor())
             scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
             val inset = dp(if (hint) 12 else 9)
+            background = referenceButtonGlass(GlassRole.LEARN, compact = true, emphasized = true)
             setPadding(inset, inset, inset, inset)
-            background = glassControl(GlassRole.LEARN, raised = true, radius = 16)
             stateListAnimator = null
-            elevation = dp(if (hint) 6 else 3).toFloat()
+            elevation = 0f
             contentDescription = "Phát âm $word"
             setOnClickListener {
                 speech?.speak(word, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, word)
@@ -667,7 +667,7 @@ class ParentActivity : Activity() {
                 val value = values.getString(i)
                 if (StudyIllustrations.supports(value))
                     studyImage(value, "Chọn hình ${i + 1}", caption(value), group) { submit(value) }
-                else group.addView(studyButton(value, true) { submit(value) })
+                else group.addView(studyButton(value) { submit(value) })
             }
         }
         fun actions(reset: () -> Unit, confirm: () -> Unit): (Boolean, Boolean) -> Unit {
@@ -822,7 +822,7 @@ class ParentActivity : Activity() {
                             val key = ('A' + position).toString()
                             answers.addView(FrameLayout(this).apply {
                                 clipChildren = false
-                                addView(studyButton(meaning, true) { submit(value) }.apply {
+                                addView(studyButton(meaning) { submit(value) }.apply {
                                     textSize = 21f
                                     setPadding(dp(56), dp(12), dp(56), dp(16))
                                     contentDescription = "$key. $meaning"
@@ -859,9 +859,14 @@ class ParentActivity : Activity() {
 
                         for (view in listOf(left, right)) {
                             val marked = if (view === left) i == active || matches.getOrNull(i)?.let { it >= 0 } == true else owner >= 0
+                            val selectionChanged = view.isSelected != marked
                             view.isSelected = marked
-                            view.background = rounded(if (marked) tint else cardSurface, 14).apply {
-                                setStroke(dp(if (view === left && i == active) 2 else 1), if (marked) accent else muted)
+                            if (view is android.widget.Button) {
+                                if (selectionChanged) view.raised(marked, if (marked) GlassRole.FORWARD else GlassRole.NEUTRAL)
+                            } else {
+                                view.background = rounded(if (marked) tint else cardSurface, 14).apply {
+                                    setStroke(dp(1), if (marked) accent else muted)
+                                }
                             }
                         }
                     }
@@ -1035,7 +1040,9 @@ class ParentActivity : Activity() {
             else addView(android.widget.ImageButton(context).apply {
                 setImageResource(R.drawable.ic_glass_back)
                 setColorFilter(GlassRole.NEUTRAL.textColor())
-                background = glassControl(GlassRole.NEUTRAL, raised = false, radius = 12)
+                background = referenceButtonGlass(GlassRole.NEUTRAL, compact = true, emphasized = false)
+                setPadding(dp(10), dp(10), dp(10), dp(10))
+                stateListAnimator = null
                 contentDescription = "Đóng"
                 setOnClickListener { close() }
             }, LinearLayout.LayoutParams(dp(48), dp(48)))
@@ -1325,10 +1332,10 @@ class ParentActivity : Activity() {
             gravity = Gravity.CENTER
             setText("30")
         }
-        fun step(delta: Int) = actionButton(if (delta < 0) "−" else "+") {
+        fun step(delta: Int) = stepButton(delta, if (delta < 0) "−15 phút" else "+15 phút") {
             val value = number.text.toString().toIntOrNull()?.coerceIn(1, 60) ?: 30
             number.setText((value + delta).coerceIn(1, 60).toString())
-        }.apply { contentDescription = if (delta < 0) "−15 phút" else "+15 phút" }
+        }
         row.addView(step(-15), dp(60), dp(54))
         row.addView(number, LinearLayout.LayoutParams(0, dp(54), 1f))
         row.addView(step(15), dp(60), dp(54))
@@ -1524,11 +1531,9 @@ class ParentActivity : Activity() {
                 input.setText(bounded.toString())
                 refreshPreview()
             }
-            controls.addView(actionButton("−") { save((input.text.toString().toIntOrNull() ?: default)-delta) }
-                .apply { contentDescription = "− $title"; minWidth = dp(48) }, LinearLayout.LayoutParams(dp(48), -2))
+            controls.addView(stepButton(-delta, "− $title") { save((input.text.toString().toIntOrNull() ?: default)-delta) }, LinearLayout.LayoutParams(dp(48), -2))
             controls.addView(input, LinearLayout.LayoutParams(dp(76), -2))
-            controls.addView(actionButton("+") { save((input.text.toString().toIntOrNull() ?: default)+delta) }
-                .apply { contentDescription = "+ $title"; minWidth = dp(48) }, LinearLayout.LayoutParams(dp(48), -2))
+            controls.addView(stepButton(delta, "+ $title") { save((input.text.toString().toIntOrNull() ?: default)+delta) }, LinearLayout.LayoutParams(dp(48), -2))
             input.setOnFocusChangeListener { _, focused -> if (!focused) save(input.text.toString().toIntOrNull() ?: default) }
             input.setOnEditorActionListener { _, action, _ ->
                 if (action == EditorInfo.IME_ACTION_DONE) {
@@ -1865,9 +1870,9 @@ class ParentActivity : Activity() {
         for (id in exceptions.sortedBy { installed[it] ?: it }) {
             val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
             row.addView(textLabel(installed[id] ?: id), LinearLayout.LayoutParams(0, -2, 1f))
-            row.addView(actionButton("Xóa") { if (authorized) saveExceptions(exceptions - id) }.apply {
-                contentDescription = "Xóa ${installed[id] ?: id}"
-            })
+            row.addView(compactAction(R.drawable.ic_glass_trash, "Xóa ${installed[id] ?: id}") {
+                if (authorized) saveExceptions(exceptions - id)
+            }, dp(48), dp(48))
             layout.addView(row)
         }
         layout.addView(android.widget.CheckBox(this).apply { setTextColor(ink);
@@ -1883,12 +1888,8 @@ class ParentActivity : Activity() {
         val media = getSystemService(android.app.NotificationManager::class.java)
             .isNotificationListenerAccessGranted(ComponentName(this, MediaPauseAccess::class.java))
         fun permission(icon: Int, title: String, granted: Boolean, action: () -> Unit) {
-            permissionRow.addView(actionButton(if (granted) "Bật" else "Tắt", action = action).apply {
-                contentDescription = "$title: ${if (granted) "Bật" else "Tắt"}"
-                setTextColor(if (granted) successInk else errorInk)
-                approvedIcon(icon)
-                minWidth = 0
-            }, LinearLayout.LayoutParams(0, -2, 1f))
+            permissionRow.addView(permissionControl(icon, title, granted, action),
+                LinearLayout.LayoutParams(0, -2, 1f))
         }
         permission(R.drawable.ic_glass_media, "Quyền điều khiển media", media) {
             openSystem(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
@@ -1985,6 +1986,22 @@ class ParentActivity : Activity() {
         }
     }
 
+    private fun permissionControl(icon: Int, title: String, granted: Boolean, action: () -> Unit) =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            val badge = if (granted) "Bật" else "Tắt"
+            addView(compactAction(icon, "$title: $badge",
+                if (granted) GlassRole.FORWARD else GlassRole.NEUTRAL, action).apply {
+                isSelected = granted
+            }, LinearLayout.LayoutParams(dp(48), dp(48)))
+            addView(textLabel(badge, 13f).apply {
+                gravity = Gravity.CENTER
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                setTextColor(if (granted) successInk else errorInk)
+            })
+        }
+
     private fun showDeviceAdmin(host: LinearLayout) {
         val manager = getSystemService(DevicePolicyManager::class.java)
         if (manager == null || !packageManager.hasSystemFeature(PackageManager.FEATURE_DEVICE_ADMIN)) {
@@ -1997,7 +2014,7 @@ class ParentActivity : Activity() {
         }
         val receiver = ComponentName(this, TimerAdminReceiver::class.java)
         if (manager.isAdminActive(receiver)) {
-            host.addView(actionButton("Bật") {
+            host.addView(permissionControl(R.drawable.ic_glass_shield, "Chống gỡ cài đặt", true) {
                 showGlassDialog("Tắt bảo vệ chống gỡ?",
                     message = "Sau đó bạn có thể gỡ ứng dụng trong Cài đặt hệ thống.",
                     confirm = "Tắt bảo vệ") {
@@ -2007,14 +2024,14 @@ class ParentActivity : Activity() {
                         authenticate()
                     }
                 }
-            }.apply { contentDescription = "Chống gỡ cài đặt: Bật"; setTextColor(successInk); approvedIcon(R.drawable.ic_glass_shield); minWidth = 0 },
+            },
                 LinearLayout.LayoutParams(0, -2, 1f))
         } else {
-            host.addView(actionButton("Tắt") {
+            host.addView(permissionControl(R.drawable.ic_glass_shield, "Chống gỡ cài đặt", false) {
                 openSystem(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
                     .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, receiver)
                     .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, getString(R.string.admin_description)))
-            }.apply { contentDescription = "Chống gỡ cài đặt: Tắt"; setTextColor(errorInk); approvedIcon(R.drawable.ic_glass_shield); minWidth = 0 },
+            },
                 LinearLayout.LayoutParams(0, -2, 1f))
         }
     }
