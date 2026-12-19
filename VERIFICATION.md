@@ -6,3 +6,8 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Android 14 ở 320 dp cài và mở được APK debug. Kiểm tra bằng cây giao diện: Sáng và Tối cùng chiều rộng và chiều cao, nhóm nằm giữa. Nút Quay lại rộng 230 dp, căn giữa.
 - Bộ 21 vector theo bảng duyệt được liên kết trong mã nguồn, cùng bốn hình vị trí đồng hồ V6.
 - Không kiểm thử bằng ảnh theo yêu cầu chủ dự án. Chưa đo tọa độ bố cục máy tính bảng của RC6 vì phiên máy ảo kết thúc trong lần kiểm tra.
+
+## Nhánh hoàn thiện kính sau RC6
+
+- `:app:compileDebugKotlin`, kiểm thử bảng màu dùng chung, `scripts/sync-core.py --check` và `git diff --check` đạt.
+- Đối chiếu mã nguồn xác nhận giữ nguyên bộ vector đã duyệt, mã ứng dụng và cấu hình phiên bản. Chưa kiểm tra hiệu ứng trực tiếp trên thiết bị. Không chạy kiểm thử ảnh và chưa phát hành OTA.

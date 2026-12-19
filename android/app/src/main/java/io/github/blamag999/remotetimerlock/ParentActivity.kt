@@ -1,7 +1,6 @@
 package io.github.blamag999.remotetimerlock
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.app.Dialog
 import android.app.admin.DevicePolicyManager
 import android.content.ActivityNotFoundException
@@ -113,7 +112,7 @@ class ParentActivity : Activity() {
         val page = layout
         val wide = tabletLayout && resources.configuration.screenWidthDp >= 820
         val columns = LinearLayout(this).apply {
-            background = rounded(cardSurface, 18)
+            background = glassPanel()
             divided()
             orientation = if (wide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
         }
@@ -361,7 +360,7 @@ class ParentActivity : Activity() {
             val compact = !tabletLayout || screen <= 540
             val inset = if (compact) 12 else 20
             val card = column().apply {
-                background = rounded(cardSurface, 14)
+                background = glassPanel(18)
                 setPadding(dp(inset), dp(12), dp(inset), dp(12))
             }
             root.addView(card, LinearLayout.LayoutParams(-1, -2))
@@ -551,13 +550,19 @@ class ParentActivity : Activity() {
                 R.drawable.ic_glass_check
             } else R.drawable.ic_glass_wrong
             render(title, 420, learning = true, feedback = true)
-            val banner = textLabel(title, 34f, true).apply {
+            val banner = LinearLayout(this).apply {
                 gravity = Gravity.CENTER
-                background = rounded(color, 20)
-                setTextColor(if (unknown) onAccent else cardSurface)
-                approvedIcon(icon)
-                setPadding(dp(12), dp(18), dp(12), dp(18))
-                contentDescription = title
+                addView(android.widget.ImageView(context).apply {
+                    setImageResource(icon)
+                    setColorFilter(if (Color.luminance(color) < .35f) Color.WHITE else Color.BLACK)
+                    background = rounded(color, 24)
+                    setPadding(dp(8), dp(8), dp(8), dp(8))
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }, LinearLayout.LayoutParams(dp(44), dp(44)))
+                addView(textLabel(title, 34f, true).apply {
+                    setTextColor(color)
+                    setPadding(dp(12), 0, 0, 0)
+                })
                 accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE
             }
             layout.addView(banner, LinearLayout.LayoutParams(-1, -2).apply {
@@ -890,11 +895,63 @@ class ParentActivity : Activity() {
     }
 
     private fun confirmClose(lesson: org.json.JSONObject) {
-        AlertDialog.Builder(this).setTitle("Đóng")
-            .setNegativeButton("Hủy", null)
-            .setPositiveButton("Xác nhận") { _, _ ->
-                studyCall("cancel", org.json.JSONObject().put("id", lesson.getString("id"))) { finish() }
-            }.show()
+        showGlassDialog("Đóng") {
+            studyCall("cancel", org.json.JSONObject().put("id", lesson.getString("id"))) { finish() }
+        }
+    }
+
+    private fun showGlassDialog(title: String, message: String? = null,
+                                choices: List<String> = emptyList(), confirm: String = "Xác nhận",
+                                onConfirm: (BooleanArray) -> Unit) {
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val checked = BooleanArray(choices.size)
+        val card = column().apply {
+            background = glassPanel(24)
+            setPadding(dp(20), dp(20), dp(20), dp(20))
+            accessibilityPaneTitle = title
+            addView(textLabel(title, 22f, true).apply { gravity = Gravity.CENTER })
+            message?.let {
+                addView(textLabel(it).apply { setPadding(0, dp(12), 0, 0) })
+            }
+            if (choices.isNotEmpty()) {
+                val list = column().apply {
+                    choices.forEachIndexed { index, choice ->
+                        addView(android.widget.CheckBox(this@ParentActivity).apply {
+                            text = choice
+                            setTextColor(ink)
+                            buttonTintList = android.content.res.ColorStateList(
+                                arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                                intArrayOf(accent, muted)
+                            )
+                            minHeight = dp(48)
+                            setOnCheckedChangeListener { _, selected -> checked[index] = selected }
+                        })
+                    }
+                }
+                val listHeight = (resources.configuration.screenHeightDp * .40f).toInt().coerceAtLeast(48)
+                if (choices.size * 48 > listHeight) {
+                    addView(ScrollView(this@ParentActivity).apply { addView(list) },
+                        LinearLayout.LayoutParams(-1, dp(listHeight)))
+                } else addView(list)
+            }
+            addView(actionButton(confirm, true, GlassRole.FORWARD) {
+                dialog.dismiss()
+                onConfirm(checked)
+            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
+            addView(actionButton("Hủy") { dialog.dismiss() },
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        }
+        dialog.setContentView(ScrollView(this).apply { addView(card) })
+        dialog.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            addFlags(WindowManager.LayoutParams.FLAG_SECURE or WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            setDimAmount(.30f)
+        }
+        dialog.show()
+        val width = (resources.configuration.screenWidthDp - 32).coerceIn(1, 420)
+        dialog.window?.setLayout(dp(width), WindowManager.LayoutParams.WRAP_CONTENT)
+        card.animateModalEnter()
     }
 
     override fun onResume() {
@@ -952,12 +1009,17 @@ class ParentActivity : Activity() {
         studyPage = learning
         layout = column().apply {
             if (studyPage) gravity = Gravity.CENTER_HORIZONTAL
+            if (feedback || learning && close != null) {
+                background = glassPanel(24)
+                elevation = dp(4).toFloat()
+                setPadding(dp(12), dp(12), dp(12), dp(24))
+            }
         }
         val gutter = if (tabletLayout) 48 else 32
         val contentLimit = if (tabletLayout) (maxWidth * 1.35f).toInt() else maxWidth
         val width = (resources.configuration.screenWidthDp - gutter).coerceIn(1, contentLimit)
         setContentView(ScrollView(this).apply {
-            setBackgroundColor(if (learning && accent == 0xFF2563EB.toInt()) Color.rgb(226, 244, 255) else surface)
+            background = glassBackdrop()
             isFillViewport = true
             addView(FrameLayout(this@ParentActivity).apply {
                 setPadding(0, dp(26), 0, dp(26))
@@ -1097,7 +1159,7 @@ class ParentActivity : Activity() {
         val dialogW = dp((screenW - 32).coerceIn(1, 400))
         val inset = dp(if (screenW <= 400) 20 else 24)
         val card = column().apply {
-            background = rounded(surface, 24)
+            background = glassPanel(24)
             elevation = dp(12).toFloat()
             setPadding(inset, inset, inset, inset)
         }
@@ -1364,7 +1426,7 @@ class ParentActivity : Activity() {
         val page = existing ?: LinearLayout(this).apply {
             orientation = if (splitSettings) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
             tag = group
-            background = rounded(cardSurface, 18)
+            background = glassPanel()
             divided()
             repeat(if (splitSettings) 2 else 1) {
                 addView(column().apply { divided() }, if (splitSettings) LinearLayout.LayoutParams(0, -2, 1f).apply {
@@ -1787,17 +1849,13 @@ class ParentActivity : Activity() {
                 .filter { it.activityInfo.packageName != packageName && it.activityInfo.packageName !in home }
                 .associate { it.activityInfo.packageName to it.loadLabel(packageManager).toString() }
             val candidates = installed.filterKeys { it !in exceptions }.entries.sortedBy { it.value }
-            val checked = BooleanArray(candidates.size)
-            AlertDialog.Builder(this).setTitle("Ứng dụng trên thiết bị")
-                .setMultiChoiceItems(candidates.map { it.value }.toTypedArray(), checked) { _, index, selected ->
-                    checked[index] = selected
-                }
-                .setNegativeButton("Hủy", null)
-                .setPositiveButton("Thêm") { _, _ ->
-                    if (!authorized) return@setPositiveButton
+            showGlassDialog("Ứng dụng trên thiết bị", choices = candidates.map { it.value },
+                confirm = "Thêm") { checked ->
+                if (authorized) {
                     val additions = candidates.filterIndexed { index, _ -> checked[index] }.map { it.key }
                     saveExceptions(exceptions + additions)
-                }.show()
+                }
+            }
         }
         if (exceptions.isEmpty()) label("Chưa có ứng dụng ngoại lệ.", 14f)
         val installed = exceptions.associateWith { pkg ->
@@ -1940,16 +1998,15 @@ class ParentActivity : Activity() {
         val receiver = ComponentName(this, TimerAdminReceiver::class.java)
         if (manager.isAdminActive(receiver)) {
             host.addView(actionButton("Bật") {
-                AlertDialog.Builder(this).setTitle("Tắt bảo vệ chống gỡ?")
-                    .setMessage("Sau đó bạn có thể gỡ ứng dụng trong Cài đặt hệ thống.")
-                    .setNegativeButton("Hủy", null)
-                    .setPositiveButton("Tắt bảo vệ") { _, _ ->
-                        if (authorized) {
-                            manager.removeActiveAdmin(receiver)
-                            authorized = false
-                            authenticate()
-                        }
-                    }.show()
+                showGlassDialog("Tắt bảo vệ chống gỡ?",
+                    message = "Sau đó bạn có thể gỡ ứng dụng trong Cài đặt hệ thống.",
+                    confirm = "Tắt bảo vệ") {
+                    if (authorized) {
+                        manager.removeActiveAdmin(receiver)
+                        authorized = false
+                        authenticate()
+                    }
+                }
             }.apply { contentDescription = "Chống gỡ cài đặt: Bật"; setTextColor(successInk); approvedIcon(R.drawable.ic_glass_shield); minWidth = 0 },
                 LinearLayout.LayoutParams(0, -2, 1f))
         } else {

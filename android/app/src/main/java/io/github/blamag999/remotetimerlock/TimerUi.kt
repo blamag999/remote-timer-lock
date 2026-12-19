@@ -2,8 +2,6 @@ package io.github.blamag999.remotetimerlock
 
 import android.animation.ValueAnimator
 import android.content.Context
-import android.graphics.drawable.LayerDrawable
-import android.graphics.drawable.StateListDrawable
 import android.widget.LinearLayout
 import android.graphics.Color
 import android.graphics.Typeface
@@ -82,56 +80,6 @@ internal enum class GlassRole(private val tintColor: Long, private val lightText
 
     fun textColor(): Int =
         if (this == ACCENT) ink else if (Color.luminance(surface) < .35f) darkText.toInt() else lightText.toInt()
-}
-
-private fun Int.withAlpha(alpha: Int) = (this and 0x00FFFFFF) or (alpha shl 24)
-
-internal fun Context.glassControl(role: GlassRole, raised: Boolean, radius: Int = 16): StateListDrawable {
-    val tone = role.color()
-    val depth = dp(if (raised) 4 else 3)
-    val light = Color.luminance(surface) >= .35f
-    fun face(pressed: Boolean, focused: Boolean, enabled: Boolean): LayerDrawable {
-        val recessed = if (pressed) depth else 0
-        val lowerEdge = tone.withAlpha(if (enabled) 108 else 48)
-        val rim = rounded(Color.TRANSPARENT, radius).apply {
-            setStroke(dp(if (focused) 2 else 1), if (focused) ink else lowerEdge)
-        }
-        val bevel = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(
-            Color.TRANSPARENT, tone.withAlpha(10), tone.withAlpha(if (enabled) 115 else 55)
-        )).apply { cornerRadius = dp(radius).toFloat() }
-        val face = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(
-            Color.WHITE.withAlpha(if (light) 126 else 42),
-            tone.withAlpha(if (pressed) 66 else 34),
-            tone.withAlpha(if (pressed) 86 else 62),
-            tone.withAlpha(if (pressed) 74 else 38)
-        )).apply {
-            cornerRadius = dp(radius).toFloat()
-            setStroke(dp(1), tone.withAlpha(if (raised) 150 else 108))
-            if (!enabled) alpha = 120
-        }
-        val glint = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(
-            Color.WHITE.withAlpha(if (pressed || !enabled) 42 else 156),
-            Color.WHITE.withAlpha(if (pressed) 4 else 24),
-            Color.TRANSPARENT
-        )).apply {
-            cornerRadius = dp(radius - 3).toFloat()
-        }
-        return LayerDrawable(arrayOf(bevel, rim, face, glint)).apply {
-            val upperInset = dp(if (focused) 2 else 1) + recessed
-            setLayerInset(0, dp(1), recessed, dp(1), dp(1))
-            setLayerInset(1, 0, recessed, 0, 0)
-            setLayerInset(2, dp(1), upperInset, dp(1), if (pressed) dp(1) else depth)
-            setLayerInset(3, dp(3), upperInset + dp(1), dp(3), 0)
-            setLayerGravity(3, android.view.Gravity.TOP or android.view.Gravity.FILL_HORIZONTAL)
-            setLayerHeight(3, dp(if (pressed) 10 else 14))
-        }
-    }
-    return StateListDrawable().apply {
-        addState(intArrayOf(-android.R.attr.state_enabled), face(false, false, false))
-        addState(intArrayOf(android.R.attr.state_pressed), face(true, false, true))
-        addState(intArrayOf(android.R.attr.state_focused), face(false, true, true))
-        addState(intArrayOf(), face(false, false, true))
-    }
 }
 
 internal fun Button.raised(primary: Boolean, role: GlassRole = if (primary) GlassRole.ACCENT else GlassRole.NEUTRAL,

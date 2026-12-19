@@ -30,6 +30,7 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.ScrollView
@@ -635,16 +636,19 @@ class LockService : AccessibilityService() {
 
     private fun showLock() {
         val layoutWidth = resources.configuration.screenWidthDp
+        val panelWidth = (layoutWidth - 24).coerceIn(1, 640)
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(18), dp(16), dp(18), dp(16))
+            setPadding(dp(18), dp(24), dp(18), dp(24))
+            background = glassPanel(26)
+            elevation = dp(5).toFloat()
         }
         panel.addView(appLogoView(72), LinearLayout.LayoutParams(dp(72), dp(72)).apply {
             bottomMargin = dp(14)
         })
-        val contentWidth = dp((layoutWidth * .86f).toInt().coerceAtMost(560))
-        val buttonWidth = dp((layoutWidth * .55f).toInt().coerceIn(140, 280))
+        val contentWidth = dp((panelWidth - 36).coerceIn(1, 560))
+        val buttonWidth = actionGroupWidth(contentWidth)
 
         val offered = timer.offered
         val study = offered == 0 && endpoint != null && studyBalance >= 0
@@ -726,8 +730,11 @@ class LockService : AccessibilityService() {
         val scroll = ScrollView(this).apply {
             isFillViewport = true
             isClickable = true
-            setBackgroundColor(surface)
-            addView(panel)
+            background = glassBackdrop()
+            addView(FrameLayout(this@LockService).apply {
+                setPadding(0, dp(12), 0, dp(12))
+                addView(panel, FrameLayout.LayoutParams(dp(panelWidth), -2, Gravity.CENTER))
+            })
         }
         val params = WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,

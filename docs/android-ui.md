@@ -184,3 +184,9 @@ Theo yêu cầu của chủ dự án, các bản Android sau RC5 kiểm tra bằ
 
 - Căn giữa các nút thao tác, kể cả Quay lại, với nhóm rộng tối đa 80% vùng nội dung và có trần theo bố cục. Nút cùng nhóm dùng cùng chiều rộng và chiều cao sau khi xuống dòng. Nút biểu tượng nhỏ giữ vùng chạm theo chuẩn. Nhãn, hình và màu phân biệt chức năng.
 - Chuyển hình trong bảng tương tác đã duyệt thành vector dùng trong ứng dụng. Các chức năng đã có biểu tượng phải dùng đúng hình trong bảng. Giữ bốn hình vị trí đồng hồ theo V6.
+
+### Dựng lớp kính và bề mặt sau RC6
+
+`MirrorGlass.kt` dựng mặt kính bán trong, gờ dưới có chiều sâu, vệt phản chiếu cong ở mép trên và vệt sáng mảnh ở mép dưới. Khi nhấn, mặt kính hạ gần gờ dưới và ánh phản chiếu dịu đi. Tiêu điểm bàn phím dùng một viền riêng. Hình dạng, màu chức năng và nhãn vẫn được tách riêng để dùng cùng bộ biểu tượng vector đã duyệt ở cả hai bố cục.
+
+Màn hình chính, thẻ học tập, thẻ cài đặt và thẻ đồng hồ dùng nền cùng bảng màu. Hộp thoại của ứng dụng dùng cùng kiểu thẻ và nút, với nhóm thao tác căn giữa. Hộp thoại do Android quản lý (quyền hệ thống và cài đặt APK) tuân theo giao diện hệ điều hành.
