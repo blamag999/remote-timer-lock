@@ -139,8 +139,29 @@
           <input type="number" id="minutes" inputmode="numeric" aria-label="Thời gian sử dụng" min="1" max="60" value="30" required>
           <button type="button" id="plus" aria-label="+15 phút">+</button>
         </div>
-        <button class="primary" id="send" disabled>Cho phép sử dụng</button>
+        <div class="inline-actions">
+          <button class="primary" id="send" disabled>Cho phép sử dụng</button>
+          <button type="button" id="issue-away-pin" hidden>Tạo PIN Ra ngoài</button>
+          <button type="button" id="revoke-access-pins" hidden>Thu hồi PIN</button>
+        </div>
       </form>
+      <p id="pin-feedback" role="status"></p>
+      <dialog id="access-pin-dialog" aria-labelledby="access-pin-title">
+        <form method="dialog">
+          <h2 id="access-pin-title">PIN mở khóa</h2>
+          <p id="access-pin-detail"></p>
+          <ul id="access-pin-list"></ul>
+          <button autofocus>Đóng</button>
+        </form>
+      </dialog>
+      <dialog id="revoke-pin-dialog" aria-labelledby="revoke-pin-title">
+        <form method="dialog">
+          <h2 id="revoke-pin-title">Thu hồi PIN</h2>
+          <p>Thu hồi tất cả PIN chưa dùng trên máy chủ cho thiết bị này?</p>
+          <button value="cancel" autofocus>Hủy</button>
+          <button value="revoke" class="danger">Thu hồi</button>
+        </form>
+      </dialog>
     </section>
     <section data-panel="history" class="history" aria-labelledby="history-title">
       <div class="heading"><h2 id="history-title">Lịch sử lệnh</h2><p>30 ngày</p></div>

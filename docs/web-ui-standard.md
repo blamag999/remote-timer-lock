@@ -17,3 +17,7 @@ Status: visual design accepted by owner; production implementation and runtime a
 
 ## Change gate
 Before changing Web UI, read this standard and approved preview. Reuse components, do not redesign accepted sections. Generate interactive offline mock preview from proposed layout; owner approves visual changes before packaging. Keep mock data separate from production. Test desktop/mobile widths 320/768/1200, six theme combinations, long names/tokens, all device states, keyboard and touch, dialog focus, assignment success/failure, no layout shift, no console errors, and existing server/API regressions. Verify WCAG AA contrast. Record evidence and remaining limitations. No Actions, release, OTA or merge without owner authorization. Preview approval is not production acceptance.
+
+## PIN Android đã duyệt
+
+Trên Tổng quan, giữ bộ chọn phút đã duyệt. Thiết bị Android hỗ trợ PIN dùng **Tạo PIN cấp giờ**, **Tạo PIN Ra ngoài** và **Thu hồi PIN**. Hiện mã qua hộp thoại và xác nhận trước khi thu hồi. Nút Khóa cũng kết thúc Ra ngoài. Thiết bị cũ giữ nút Cho phép sử dụng.

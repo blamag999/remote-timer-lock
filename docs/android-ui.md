@@ -175,3 +175,7 @@ Dùng [bảng nút và biểu tượng tương tác](ui-baseline/RTL-android-gla
 | Giao diện | Mặt trời (Sáng), mặt trăng (Tối) |
 | Đồng hồ nổi | Màn hình có dấu ở góc Trên trái, Trên phải, Dưới trái và Dưới phải. Dấu cộng và trừ dùng cho cỡ chữ, độ mờ và các bước tăng giảm thời gian |
 | Hệ thống | Trợ năng, Media, Bảo mật, tải xuống (Cập nhật) và thùng rác (Xóa mục đã chọn) |
+
+### PIN mở khóa Android
+
+Màn hình khóa có **Nhập PIN**. Màn hình nhập dùng bàn phím số, hỗ trợ Enter và có **Dùng PIN dự phòng** khi không liên lạc được TX3. Hiện **Ra ngoài** khi không có hạn giờ. Phụ huynh dùng **Tắt Ra ngoài** trong Cài đặt để kết thúc. **URL ngoài mạng** nằm trong Kết nối và chỉ nhận HTTPS.

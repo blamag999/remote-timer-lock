@@ -26,7 +26,7 @@ internal class UsageOutbox(context: Context) {
             JSONArray(prefs.getString("queue", "[]")) else JSONArray()
         if (points.isEmpty() && prefs.getString("binding", null) == binding) return oldestBatch(old)
         val queue = JSONArray()
-        val start = (old.length() + points.size - 128).coerceAtLeast(0)
+        val start = (old.length() + points.size - 4096).coerceAtLeast(0)
         for (index in start until old.length()) queue.put(old.getJSONArray(index))
         var sequence = prefs.getLong("sequence", 0)
         for (point in points) {

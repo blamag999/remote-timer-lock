@@ -110,6 +110,12 @@ class ParentActivity : Activity() {
         authDialog = null
         leavingForSettings = false
         destination = SETTINGS
+        if (LockService.active?.away == true) {
+            render("Ra ngoài")
+            button("Tiếp tục", true) { finish() }
+            button("Cài đặt") { authenticate() }
+            return
+        }
         render("Timer Lock", 960)
         val page = layout
         val wide = tabletLayout && resources.configuration.screenWidthDp >= 820
@@ -237,14 +243,62 @@ class ParentActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         window.statusBarColor = surface
         window.navigationBarColor = surface
-        destination = intent.getStringExtra(DESTINATION).takeIf { it == GRANT || it == STUDY } ?: SETTINGS
+        destination = intent.getStringExtra(DESTINATION).takeIf { it == GRANT || it == STUDY || it == ACCESS } ?: SETTINGS
+        if (destination == ACCESS) {
+            showAccessPin()
+            return
+        }
         if (destination == STUDY) {
             showStudy()
             return
         }
-        if (!intent.hasExtra(DESTINATION) && (LockService.active?.countdownMillis() ?: 0L) > 0L)
+        if (!intent.hasExtra(DESTINATION) &&
+            ((LockService.active?.countdownMillis() ?: 0L) > 0L || LockService.active?.away == true))
             showClock()
         else authenticate()
+    }
+
+    private fun showAccessPin() {
+        render("Nhập PIN")
+        val field = field("PIN", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD)
+        field.transformationMethod = PasswordTransformationMethod.getInstance()
+        field.filters = arrayOf(InputFilter.LengthFilter(6))
+        field.imeOptions = EditorInfo.IME_ACTION_DONE
+        val status = compactStatus()
+        var busy = false
+        fun redeem(backup: Boolean) {
+            if (busy) return
+            val pin = field.text.toString()
+            if (!pin.matches(Regex("[0-9]{6}"))) {
+                status.text = "Nhập PIN 6 số."
+                return
+            }
+            val service = LockService.active
+            if (service == null) {
+                status.text = "Dịch vụ khóa chưa sẵn sàng."
+                return
+            }
+            busy = true
+            hideKeyboard(field)
+            status.text = "Đang xác nhận…"
+            service.redeemPin(pin, backup) { error ->
+                if (isFinishing || isDestroyed) return@redeemPin
+                busy = false
+                if (error == null) finish() else status.text = error
+            }
+        }
+        button("Mở khóa", true) { redeem(false) }
+        button("Dùng PIN dự phòng") { redeem(true) }
+        button("Đóng") { finish() }
+        field.setOnEditorActionListener { _, action, event ->
+            val enter = event?.keyCode == KeyEvent.KEYCODE_ENTER ||
+                event?.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+            if (enter && event?.action == KeyEvent.ACTION_DOWN) return@setOnEditorActionListener true
+            if (action == EditorInfo.IME_ACTION_DONE || enter) {
+                redeem(false)
+                true
+            } else false
+        }
     }
 
     private var studyAnswers = org.json.JSONArray()
@@ -1487,6 +1541,12 @@ class ParentActivity : Activity() {
         settingsPane = column()
         layout = root
         if (!isConfigured()) label("Thiết lập lần đầu · Bật trợ năng, nhập token rồi hoàn tất.", 15f)
+        if (LockService.active?.away == true) button("Tắt Ra ngoài", true) {
+            if (authorized) {
+                LockService.active?.endAway()
+                finish()
+            }
+        }
         if (isConfigured()) button("Cho phép sử dụng", true) {
             if (!authorized || updating) return@button
             settingsDraft = captureSettingsDraft?.invoke()
@@ -1591,36 +1651,71 @@ class ParentActivity : Activity() {
             }
         }
         layout.addView(check)
-        val pollLabel = label("Chu kỳ liên lạc với máy chủ (giây): ${pollSeconds()}")
-        label("Chu kỳ mới")
-        val intervalRow = LinearLayout(this)
-        layout.addView(intervalRow)
-        val interval = textInput(InputType.TYPE_CLASS_NUMBER, draft?.interval.orEmpty()).apply {
-            contentDescription = "Chu kỳ mới, giây"
-            filters = arrayOf(InputFilter.LengthFilter(3))
-        }
-        intervalRow.addView(interval, LinearLayout.LayoutParams(dp(76), -2))
-        label("10–120 giây", 14f)
-        val pollStatus = compactStatus(1)
-        fun saveInterval(): Boolean {
-            val seconds = interval.text.toString().toIntOrNull()
-            if (seconds == null || seconds !in 10..120) {
-                pollStatus.text = "Nhập từ 10 đến 120 giây."
-                return false
+        if (isConfigured() && previousToken.isNotEmpty()) {
+            val remoteUrl = field("URL ngoài mạng", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI,
+                prefs.getString("remote_access_url", "").orEmpty())
+            val remoteStatus = compactStatus()
+            var checkingRemote = false
+            button("Lưu URL ngoài mạng") {
+                if (!authorized || checkingRemote) return@button
+                val value = remoteUrl.text.toString().trim()
+                if (value.isEmpty()) {
+                    remoteStatus.text = if (prefs.edit().remove("remote_access_url").commit()) {
+                        LockService.active?.requestPoll(immediate = true)
+                        "Đã bỏ URL ngoài mạng."
+                    } else "Chưa lưu được URL."
+                    return@button
+                }
+                val endpoint = runCatching { Endpoint.parse(value, previousToken) }.getOrNull()
+                if (endpoint == null || endpoint.cleartext) {
+                    remoteStatus.text = "Nhập URL HTTPS."
+                    return@button
+                }
+                checkingRemote = true
+                remoteStatus.text = "Đang kiểm tra TX3…"
+                worker.execute {
+                    val valid = runCatching { checkRemoteAccess(endpoint) }.isSuccess
+                    runOnUiThread {
+                        checkingRemote = false
+                        if (!authorized || isFinishing || !remoteStatus.isAttachedToWindow ||
+                            prefs.getString("token", null) != previousToken) return@runOnUiThread
+                        remoteStatus.text = when {
+                            !valid -> "Chưa xác minh được TX3 qua URL ngoài mạng."
+                            prefs.edit().putString("remote_access_url", endpoint.url).commit() -> {
+                                LockService.active?.requestPoll(immediate = true)
+                                "Đã lưu URL ngoài mạng."
+                            }
+                            else -> "Chưa lưu được URL."
+                        }
+                    }
+                }
             }
-            if (!prefs.edit().putInt("poll_seconds", seconds).commit()) {
-                pollStatus.text = "Chưa lưu được chu kỳ."
-                return false
-            }
-            interval.text.clear()
-            pollLabel.text = "Chu kỳ liên lạc với máy chủ (giây): $seconds"
-            pollStatus.text = "Đã lưu chu kỳ $seconds giây."
-            LockService.active?.refreshSettings()
-            return true
         }
-        intervalRow.addView(actionButton("Lưu") { saveInterval() })
+        label("Kiểm tra lệnh khóa mỗi 120 giây.", 14f)
 
         layout = page
+        if (isConfigured()) {
+            button("Tạo PIN dự phòng") {
+                if (!authorized || updating) return@button
+                if (!prefs.contains("pin")) {
+                    android.widget.Toast.makeText(this, "Đặt mã quản lý trước.", android.widget.Toast.LENGTH_SHORT).show()
+                    return@button
+                }
+                AlertDialog.Builder(this).setTitle("Tạo PIN dự phòng")
+                    .setMessage("Mã mới thay mã cũ và cấp 30 phút khi dùng.")
+                    .setNegativeButton("Hủy", null)
+                    .setPositiveButton("Tạo") { _, _ ->
+                        if (!authorized) return@setPositiveButton
+                        val code = SecureRandom().nextInt(1_000_000).toString().padStart(6, '0')
+                        val salt = nonce()
+                        if (prefs.edit().putString("backup_salt", salt)
+                                .putString("backup_verifier", sign(salt, code)).commit()) {
+                            AlertDialog.Builder(this).setTitle("PIN dự phòng")
+                                .setMessage(code).setPositiveButton("Đóng", null).show()
+                        } else android.widget.Toast.makeText(this, "Chưa lưu được PIN.", android.widget.Toast.LENGTH_SHORT).show()
+                    }.show()
+            }
+        }
         showLockAndUpdate()
         val protection = section("Mã quản lý")
         layout = protection
@@ -1630,7 +1725,7 @@ class ParentActivity : Activity() {
         val repeatCode = field("Nhập lại mã", PASSWORD, "", 260)
         repeatCode.filters = arrayOf(InputFilter.LengthFilter(32))
         captureSettingsDraft = {
-            SettingsDraft(url.text.toString(), token.text.toString(), interval.text.toString(), code.text.toString(), wifi.isChecked)
+            SettingsDraft(url.text.toString(), token.text.toString(), code.text.toString(), wifi.isChecked)
         }
         label(if (hasCredential) "8–32 ký tự. Bỏ trống để giữ mã hiện tại."
             else "8–32 ký tự. Có thể bỏ trống.", 14f)
@@ -1707,16 +1802,19 @@ class ParentActivity : Activity() {
             if (value.isNotEmpty() && value != repeatCode.text.toString()) {
                 reveal(protection); codeStatus.text = "Sai mã"; return@button
             }
-            if (interval.text.isNotEmpty() && !saveInterval()) { reveal(remote); return@button }
             val directWifi = wifi.isChecked && endpoint?.cleartext == true
             val changed = endpoint?.url.orEmpty() != previousUrl || endpoint?.token.orEmpty() != previousToken
             val edit = prefs.edit().putBoolean("configured", true)
             if (directWifi) edit.putString("direct_wifi_url", endpoint?.url)
             else edit.remove("direct_wifi_url")
-            if (changed) edit.remove("paused_ms").remove("timer_at").remove("diagnostics").putLong("last_exit", System.currentTimeMillis())
+            if (changed) edit.remove("paused_ms").remove("timer_at").remove("diagnostics")
+                .remove("access_away").remove("access_away_run").remove("access_away_elapsed")
+                .remove("access_request").remove("access_attempt")
+                .putLong("last_exit", System.currentTimeMillis())
             if (endpoint == null) edit.remove("device_name").remove("url").remove("token")
             else edit.putString("url", endpoint.url).putString("token", endpoint.token)
-            if (endpoint?.token.orEmpty() != previousToken) edit.remove("applied").remove("source")
+            if (endpoint?.token.orEmpty() != previousToken)
+                edit.remove("applied").remove("source").remove("remote_access_url")
             if (value.isNotEmpty()) {
                 val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
                 edit.putString("pin", Base64.encodeToString(salt + derive(value, salt), Base64.NO_WRAP))
@@ -1910,7 +2008,7 @@ class ParentActivity : Activity() {
         showSettings()
     }
 
-    private data class SettingsDraft(val url: String, val token: String, val interval: String, val code: String, val wifi: Boolean)
+    private data class SettingsDraft(val url: String, val token: String, val code: String, val wifi: Boolean)
 
     private fun openSystem(intent: Intent) {
         leavingForSettings = true
@@ -1964,6 +2062,7 @@ class ParentActivity : Activity() {
         internal const val DESTINATION = "destination"
         internal const val SETTINGS = "settings"
         internal const val GRANT = "grant"
+        internal const val ACCESS = "access"
         internal const val STUDY = "study"
         private const val PASSWORD = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         private var retryAt = 0L

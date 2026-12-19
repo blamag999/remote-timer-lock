@@ -29,10 +29,21 @@ function minutesSelected() {
   return custom.valueAsNumber;
 }
 
+function pinDevice() {
+  return devices.find(device => device.id === deviceId)?.pin_mode === true;
+}
+
 function updateControls() {
   const value = minutesSelected();
   custom.classList.add("selected");
   send.disabled = busy || !connected || !deviceId || !Number.isInteger(value) || value < 1 || value > 60;
+  const usesPin = pinDevice();
+  send.textContent = usesPin ? "Tạo PIN cấp giờ" : "Cho phép sử dụng";
+  for (const id of ["issue-away-pin", "revoke-access-pins"]) {
+    const button = get(id);
+    button.hidden = !usesPin;
+    button.disabled = busy || !connected;
+  }
   lock.disabled = busy || !connected || !deviceId;
   picker.disabled = busy || !devices.length;
   get("usage-device").disabled = picker.disabled;
@@ -53,6 +64,7 @@ function chooseDevice(id) {
   hideToken();
   get("unpair-confirm").close();
   get("pair-feedback").textContent = "";
+  get("pin-feedback").textContent = "";
   custom.value = "30";
   get("status").textContent = "Đang kết nối…";
   get("device-state").textContent = "Chưa có dữ liệu";
@@ -126,7 +138,8 @@ function showHistory() {
     const row = body.insertRow();
     for (const value of [format.format(entry.created * 1000), entry.name,
       entry.reason === "vocabulary" ? "Thưởng học từ vựng · " + entry.minutes + " phút" :
-        entry.minutes ? "Cho phép " + entry.minutes + " phút" : "Khóa ngay", states[entry.state]]) {
+        entry.reason === "away" ? "Ra ngoài" :
+          entry.minutes ? "Cho phép " + entry.minutes + " phút" : "Khóa ngay", states[entry.state]]) {
       const text = document.createElement("span");
       text.textContent = value;
       row.insertCell().append(text);
@@ -194,12 +207,13 @@ function showStatus(status) {
   get("status").classList.toggle("offline", !status.online);
   let state = "Đã khóa", seconds = 0;
   if (!status.online) state = "Chưa có dữ liệu";
+  else if (status.away) state = "Ra ngoài";
   else if (status.stage === "waiting") { state = "Sẵn sàng"; seconds = status.offered * 60; }
   else if (status.stage === "running" && status.remaining > 0) {
     state = status.paused ? "Tạm dừng" : "Đang sử dụng";
     seconds = status.remaining;
   }
-  get("countdown").textContent = status.online
+  get("countdown").textContent = status.away ? "—:—" : status.online
     ? String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0")
     : "—:—";
   updateConnectionName(get("device-name"), {...status, name:devices.find(d => d.id === deviceId)?.name || ""});
@@ -374,6 +388,49 @@ async function command(minutes) {
   }
 }
 
+async function manageAccessPins(kind, minutes = 0) {
+  if (busy || !connected || !pinDevice()) return;
+  const feedback = get("pin-feedback");
+  feedback.textContent = "";
+  busy = true;
+  revision++;
+  updateControls();
+  try {
+    const response = await fetch("/api/access-pins", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({device: deviceId, kind, minutes}),
+      signal: AbortSignal.timeout(8000), cache: "no-store"
+    });
+    if (!response.ok) throw new Error("request_failed");
+    const result = await response.json();
+    if (result.error === "too_many_codes") {
+      feedback.textContent = "Đã đạt giới hạn PIN chưa dùng.";
+      return;
+    }
+    if (kind === "revoke") {
+      feedback.textContent = "Đã thu hồi PIN chưa dùng.";
+      return;
+    }
+    const list = get("access-pin-list");
+    list.replaceChildren(...result.codes.map(pin => {
+      const row = document.createElement("li");
+      const code = document.createElement("code");
+      code.textContent = pin;
+      row.append(code);
+      return row;
+    }));
+    get("access-pin-detail").textContent = kind === "away"
+      ? "Ra ngoài · Dùng một lần" : minutes + " phút mỗi mã · Dùng một lần";
+    get("access-pin-dialog").showModal();
+  } catch {
+    feedback.textContent = "Chưa rõ yêu cầu đã lưu. Kiểm tra trước khi tạo lại.";
+  } finally {
+    busy = false;
+    updateControls();
+    refresh();
+  }
+}
+
 async function manage(path, body, creating) {
   if (busy) return;
   busy = true;
@@ -524,7 +581,22 @@ for (const [id, step] of [["minus", -15], ["plus", 15]]) {
 custom.addEventListener("input", updateControls);
 get("grant-form").addEventListener("submit", event => {
   event.preventDefault();
-  if (!send.disabled) command(minutesSelected());
+  if (send.disabled) return;
+  if (pinDevice()) manageAccessPins("timed", minutesSelected());
+  else command(minutesSelected());
+});
+get("issue-away-pin").addEventListener("click", () => manageAccessPins("away"));
+get("access-pin-dialog").addEventListener("close", () => {
+  get("access-pin-list").replaceChildren();
+  get("send").focus();
+});
+const revokePinDialog = get("revoke-pin-dialog");
+get("revoke-access-pins").addEventListener("click", () => {
+  revokePinDialog.returnValue = "cancel";
+  revokePinDialog.showModal();
+});
+revokePinDialog.addEventListener("close", () => {
+  if (revokePinDialog.returnValue === "revoke") manageAccessPins("revoke");
 });
 lock.addEventListener("click", () => command(0));
 get("more").addEventListener("click", () => { historyLimit += 10; showHistory(); });

@@ -44,6 +44,21 @@ sudo tailscale serve status
 
 **Trang quản trị không có mật khẩu.** Chỉ cấp quyền truy cập cổng quản trị cho thiết bị của phụ huynh trong Tailscale.
 
+## PIN Android và truy cập ngoài mạng
+
+Cập nhật Server TX3 trước Android để máy có thể xác thực PIN ngay sau khi cập nhật.
+
+- **Tổng quan → Tạo PIN cấp giờ** tạo 3 PIN 6 số cho Android đã ghép và đã báo hỗ trợ PIN. Mỗi mã cấp đúng số phút đã chọn, dùng một lần và không tự hết hạn. Sao lưu các mã lúc tạo hoặc dùng **Thu hồi PIN** để hủy toàn bộ mã chưa dùng trên Server của thiết bị.
+- **Tạo PIN Ra ngoài** tạo 1 mã riêng. Máy vẫn ghi sử dụng từng ứng dụng khi mất mạng. Dùng **Khóa** trên Server hoặc **Tắt Ra ngoài** trong Cài đặt Android để kết thúc. Máy vẫn giữ chế độ khi đổi mạng.
+- Tạo **PIN dự phòng** trong Cài đặt Android sau khi đặt mã quản lý. Mã này được tạo trên máy, dùng một lần để cấp 30 phút và thay mã dự phòng cũ. Bé chọn **Dùng PIN dự phòng** ở màn hình Nhập PIN khi không liên lạc được TX3.
+- Android gửi yêu cầu xác thực khi nhập PIN. Thời lượng được đếm tại máy và giữ quy tắc tạm dừng khi tắt màn hình. Máy đưa thống kê vào hàng đợi cục bộ, gửi khi lượt kết thúc và thử lại khi có mạng. Hàng đợi giữ tối đa 4.096 mẫu chưa được xác nhận trên mỗi thiết bị. Nhịp kiểm tra lệnh khóa là 120 giây khi kết nối ổn định và dịch vụ được Android chạy. Windows và Android cũ vẫn dùng luồng cấp lệnh tương thích.
+
+### Cloudflare Tunnel dẫn về TX3
+
+Chạy `cloudflared` trên TX3, đặt một tên miền phụ HTTPS và dùng [mẫu ingress](server/cloudflared.example.yml). Thay UUID, đường dẫn chứng thực, hostname và IP LAN bằng thông tin của bạn. Cổng origin phải là **cổng thiết bị 8766** (hoặc `device_port` đã cấu hình). Mẫu chỉ chuyển ba đường dẫn `access-check`, `access-redeem` và `poll`; các đường dẫn khác trả 404. Giữ cổng quản trị 8765 trong Tailscale của phụ huynh. [Tài liệu cấu hình ingress](https://developers.cloudflare.com/tunnel/features/locally-managed-tunnels/configuration-file/).
+
+Sau khi ghép Android với TX3 trong LAN, vào **Cài đặt → Kết nối → URL ngoài mạng**, nhập HTTPS của Tunnel và bấm **Lưu URL ngoài mạng**. Ứng dụng xác minh token và mã ghép hiện tại với TX3 trước khi lưu. PIN và kiểm tra lệnh khóa ưu tiên HTTPS này, rồi thử đường LAN khi không kết nối được Tunnel. TX3 giữ PIN và thống kê. Cần TX3 và Tunnel đang hoạt động để xác minh PIN từ xa.
+
 ## Ghép thiết bị
 
 1. Trên trang quản trị, mở **Quản lý thiết bị**. Đặt tên dễ nhận biết và tạo token ngẫu nhiên dài, riêng cho từng máy.
@@ -125,7 +140,7 @@ Trong bản nguồn sau 2.3.0, **Kiểm tra kết nối LAN** hỗ trợ cả IP
 <summary>Bảo trì TX3 và Android</summary>
 
 - Cập nhật TX3 bằng `sudo sh server/install.sh`. Xem nhật ký bằng `sudo journalctl -u remote-timer-lock -n 50`. Gỡ bằng `sudo sh server/uninstall.sh`.
-- Android mặc định liên lạc mỗi 30 giây, chỉnh từ 10–120 giây. Khi nghỉ, client giãn chu kỳ lên 120 giây.
+- Android hỗ trợ PIN kiểm tra lệnh khóa mỗi 120 giây. Xác thực PIN và gửi thống kê sau lượt dùng được kích hoạt theo thao tác hoặc trạng thái máy.
 - Trong **Khi máy khóa**, chọn ứng dụng ngoại lệ hoặc tạm dừng media. Nếu đã bật bảo vệ chống gỡ, chọn **Chuẩn bị gỡ** trước khi gỡ ứng dụng.
 - Nếu Android dừng tiến trình, đồng hồ khôi phục khi trợ năng kết nối lại trong cùng lần khởi động. Nếu dịch vụ dừng khi đang đếm, thời gian gián đoạn vẫn tính vào lượt.
 

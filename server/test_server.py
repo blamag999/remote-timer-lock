@@ -148,6 +148,52 @@ class ControllerTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.controller.poll(dict(self.payload(), paused=True))
 
+    def test_access_pin_batch_is_persistent_single_use_and_independent_of_poll(self):
+        token = "test-device"
+        legacy = self.controller.issue(15)
+        self.assertNotIn("command", self.controller.poll(dict(self.payload(), pin_mode=True)))
+        self.assertEqual(self.poll()["command"]["id"], legacy)
+        pins = self.controller.issue_pins("timed", 30, token)["codes"]
+        self.assertEqual(len(set(pins)), 3)
+        self.now += 31 * 86400
+        self.controller = Controller(self.state, lambda: self.now)
+        request = {"pin": pins[0], "request_id": "c" * 32}
+        self.assertEqual(self.controller.redeem_pin(request, "another-device"), {"error": "invalid_pin"})
+        accepted = self.controller.redeem_pin(request, token)
+        self.assertEqual((accepted["kind"], accepted["minutes"]), ("timed", 30))
+        self.controller = Controller(self.state, lambda: self.now)
+        self.assertEqual(self.controller.redeem_pin(request, token), accepted)
+        self.assertEqual(self.controller.redeem_pin(dict(request, request_id="d" * 32), token),
+                         {"error": "invalid_pin"})
+        self.assertNotIn("command", self.controller.poll(dict(self.payload(), pin_mode=True)))
+        lock = self.controller.issue(0)
+        self.assertEqual(self.controller.poll(dict(self.payload(), pin_mode=True))["command"]["id"], lock)
+        self.assertEqual(self.controller.redeem_pin(request, token), {"error": "invalid_pin"})
+        second = {"pin": pins[1], "request_id": "e" * 32}
+        self.assertEqual(self.controller.redeem_pin(second, token), {"error": "lock_pending"})
+        self.controller.poll(dict(self.payload(applied=lock), pin_mode=True))
+        self.assertEqual(self.controller.redeem_pin(second, token)["minutes"], 30)
+        self.controller.issue_pins("revoke", 0, token)
+        self.assertEqual(self.controller.redeem_pin(dict(second, pin=pins[2]), token),
+                         {"error": "invalid_pin"})
+
+    def test_away_pin_records_usage_without_a_time_budget(self):
+        token = "test-device"
+        pin, = self.controller.issue_pins("away", 0, token)["codes"]
+        accepted = self.controller.redeem_pin({"pin": pin, "request_id": "c" * 32}, token)
+        self.assertEqual(accepted["kind"], "away")
+        source = accepted["id"]
+        run = "d" * 32
+        body = dict(self.payload(applied=source, source=source, stage="running"),
+                    pin_mode=True, away=True, poll_seconds=120,
+                    usage_samples=[[1, run, 0, "App", source], [2, run, 60000, None, source]])
+        self.assertEqual(self.controller.poll(body)["usage_ack"], 2)
+        self.assertTrue(self.controller.status()["away"])
+        self.assertEqual(self.controller.usage[run]["apps"]["App"], 60000)
+        self.controller.poll(dict(body, away=False, stage="locked", outcome="locked"))
+        self.assertFalse(self.controller.status()["away"])
+        self.assertEqual(self.controller.usage[run]["apps"]["App"], 60000)
+
     def test_usage_budget_across_restarts_and_duplicate_batches(self):
         seq = 0
         for minutes in (5, 10):
@@ -449,6 +495,27 @@ class ControllerTest(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError) as replay:
             urllib.request.urlopen(req, timeout=3)
         self.assertEqual(replay.exception.code, 401)
+
+        pin_client = secrets.token_hex(16)
+        auth_origin = "https://" + host
+        pin_device = registry.create("PIN test", "pin-test")
+        self.assertEqual(call("/api/register", {"client": pin_client}, "pin-test", listener=device)[0], 200)
+        self.assertEqual(call("/api/access-check", {"client": pin_client}, "pin-test", listener=device)[0], 200)
+        self.assertEqual(call("/api/access-check", {"client": "a" * 32}, "pin-test", listener=device)[0], 409)
+        self.assertEqual(call("/api/access-check", {"client": pin_client}, "pin-test")[0], 404)
+        report = dict(self.payload(), client=pin_client, pin_mode=True, poll_seconds=120)
+        self.assertEqual(call("/api/poll", report, "pin-test", listener=device)[0], 200)
+        create_pin = dict(device=pin_device["id"], kind="timed", minutes=30)
+        self.assertEqual(call("/api/access-pins", create_pin)[0], 403)
+        self.assertEqual(call("/api/access-pins", create_pin, listener=device)[0], 404)
+        status, body = call("/api/access-pins", create_pin, origin=auth_origin)
+        self.assertEqual(status, 200)
+        pins = json.loads(body)["codes"]
+        redeem = dict(client=pin_client, pin=pins[0], request_id=secrets.token_hex(16))
+        self.assertEqual(call("/api/access-redeem", redeem, "pin-test")[0], 404)
+        self.assertEqual(call("/api/access-redeem", redeem, "bad", listener=device)[0], 401)
+        status, body = call("/api/access-redeem", redeem, "pin-test", listener=device)
+        self.assertEqual((status, json.loads(body)["minutes"]), (200, 30))
 
         self.assertEqual(call("/")[0], 200)
         self.assertEqual(call("/api/status?device=" + first["id"])[0], 200)

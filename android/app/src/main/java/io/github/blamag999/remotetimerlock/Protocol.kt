@@ -16,9 +16,9 @@ internal data class PollResponse(val command: Command?, val usageAck: Long, val 
 
 internal data class Command(val id: Long, val minutes: Int, val validUntil: Long, val reward: Boolean = false)
 internal data class Report(val applied: Long, val remaining: Int, val offered: Int,
-    val source: Long, val outcome: String, val version: String, val pollSeconds: Int, val paused: Boolean, val interactive: Boolean) {
+    val source: Long, val outcome: String, val version: String, val pollSeconds: Int, val paused: Boolean, val interactive: Boolean, val away: Boolean) {
     val stage: String
-        get() = TimerRules.stage(offered, remaining)
+        get() = if (away) "running" else TimerRules.stage(offered, remaining)
 }
 
 internal fun nonce(): String = UUID.randomUUID().toString().replace("-", "")
@@ -45,6 +45,7 @@ internal fun Context.poll(endpoint: Endpoint, client: String, session: String, r
         .put("apk_version", report.version).put("poll_seconds", report.pollSeconds)
         .put("source", report.source).put("outcome", report.outcome).put("stage", report.stage)
         .put("paused", report.paused).put("interactive", report.interactive)
+        .put("pin_mode", true).put("away", report.away)
     if (diagnostic != null) body.put("diagnostic", diagnostic)
     if (samples.length() > 0) body.put("usage_samples", samples)
     val started = SystemClock.elapsedRealtime()
@@ -63,6 +64,11 @@ internal fun Context.poll(endpoint: Endpoint, client: String, session: String, r
     if (minutes == 0) return PollResponse(Command(id, 0, Long.MAX_VALUE), usageAck, errorAck, name)
     return PollResponse(Command(id, minutes, started + lifetime, command.optBoolean("reward")), usageAck, errorAck, name)
 }
+
+internal fun Context.redeemAccessPin(endpoint: Endpoint, pin: String, requestId: String): JSONObject =
+    request(endpoint, "/api/access-redeem",
+        JSONObject().put("client", clientId()).put("pin", pin).put("request_id", requestId),
+        preferences().getString("direct_wifi_url", null) == endpoint.url)
 
 internal fun Context.vpnActive(): Boolean = runCatching {
     val manager = getSystemService(ConnectivityManager::class.java)
@@ -85,7 +91,29 @@ internal fun Context.directWifiNetwork(endpoint: Endpoint? = null): Network? {
     return selectLan(candidates, manager.activeNetwork)
 }
 
+internal fun Context.checkRemoteAccess(endpoint: Endpoint) {
+    require(!endpoint.cleartext)
+    val reply = post(endpoint, "/api/access-check", JSONObject().put("client", clientId()), false)
+    require(reply.optBoolean("paired"))
+}
+
 private fun Context.request(endpoint: Endpoint, path: String, body: JSONObject, directWifi: Boolean): JSONObject {
+    // Both addresses must reach the same TX3. PIN redemption and usage samples can be replayed
+    // after a transport failure because TX3 recognizes their existing request/sample IDs.
+    if (path == "/api/poll" || path == "/api/access-redeem") {
+        val url = preferences().getString("remote_access_url", null)
+        val remote = url?.let { Endpoint.parse(it, endpoint.token) }
+        if (remote != null && !remote.cleartext && remote.url != endpoint.url) {
+            try {
+                return post(remote, path, body, false)
+            } catch (error: javax.net.ssl.SSLException) {
+                throw error
+            } catch (_: java.io.IOException) {
+                // Continue through the existing LAN transport if the tunnel cannot be reached.
+            }
+        }
+    }
+
     if (endpoint.url != "auto") return post(endpoint, path, body, directWifi)
     val saved = endpoint.next
     endpoint.next = null
@@ -150,6 +178,7 @@ private fun Context.post(endpoint: Endpoint, path: String, body: JSONObject, dir
         connection.doOutput = true
         connection.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
         val status = connection.responseCode
+        if (status in 502..504 || status in 521..524) throw java.io.IOException("HTTP $status")
         val stream = if (status == 200) connection.inputStream else connection.errorStream
         val data = stream?.bufferedReader(Charsets.UTF_8)?.use {
             val buffer = CharArray(if (path.startsWith("/api/study-")) 16385 else 2049)
@@ -177,9 +206,6 @@ private fun Context.post(endpoint: Endpoint, path: String, body: JSONObject, dir
         connection.disconnect()
     }
 }
-
-internal fun Context.pollSeconds(): Int =
-    preferences().getInt("poll_seconds", 30).coerceIn(10, 120)
 
 internal fun Context.apkVersion(): String =
     packageManager.getPackageInfo(packageName, 0).versionName.orEmpty().ifEmpty { "unknown" }

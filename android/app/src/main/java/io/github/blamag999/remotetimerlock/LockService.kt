@@ -67,6 +67,20 @@ class LockService : AccessibilityService() {
     private val outbox by lazy { UsageOutbox(applicationContext) }
     private val appLabels = LruCache<String, String>(24)
     private var usageRun: String? = null
+    internal var away = false
+        private set
+    private var awayElapsed = 0L
+    private var awayStarted = -1L
+    private var redeeming = false
+    private var backupFailures = 0
+    private var backupRetryAt = 0L
+    private var usageUpload = false
+    private val lockPollSeconds = 120
+    private val usageCheckpoint = Runnable {
+        sampleUsage(force = true)
+        persistUsage()
+        scheduleUsageCheckpoint()
+    }
     private var usageSource = 0L
     private val usagePoints = ArrayList<UsagePoint>()
     private var lastUsageApp: String? = null
@@ -163,6 +177,11 @@ class LockService : AccessibilityService() {
         if (!changed && !unlocked) return
         screenOn = on
         if (changed) {
+            if (away) {
+                awayElapsed = elapsedAway()
+                awayStarted = if (on) SystemClock.elapsedRealtime() else -1L
+                persistAwayElapsed()
+            }
             timer.setScreenOn(on)
             saveTimer()
         }
@@ -175,7 +194,8 @@ class LockService : AccessibilityService() {
             if (unlocked && counter != null) hideOverlay()
         }
         refresh()
-        requestPoll()
+        scheduleUsageCheckpoint()
+        if (!on) persistUsage()
     }
 
     private val screen = object : BroadcastReceiver() {
@@ -286,6 +306,15 @@ class LockService : AccessibilityService() {
             usageRun = prefs.getString("paused_run", null) ?: nonce()
             usageSource = timer.source
         }
+        usageUpload = prefs.getBoolean("usage_upload_pending", false)
+        away = restore && prefs.getBoolean("access_away", false)
+        awayElapsed = if (away) prefs.getLong("access_away_elapsed", 0) else 0L
+        awayStarted = if (away && screenOn) SystemClock.elapsedRealtime() else -1L
+        if (away) {
+            usageRun = prefs.getString("access_away_run", null) ?: nonce()
+            usageSource = prefs.getLong("source", 0).coerceAtMost(applied)
+        }
+        scheduleUsageCheckpoint()
         saveTimer()
         pacing.reset()
         cancelScheduledPoll()
@@ -299,8 +328,160 @@ class LockService : AccessibilityService() {
 
     internal fun countdownMillis(): Long = timer.millisLeft()
 
-    internal fun prepareLocal(minutes: Int) {
+    private fun elapsedAway(): Long =
+        awayElapsed + if (awayStarted < 0L) 0L else SystemClock.elapsedRealtime() - awayStarted
+
+    private fun persistAwayElapsed() {
+        if (away) preferences().edit().putLong("access_away_elapsed", elapsedAway()).apply()
+    }
+
+    private fun scheduleUsageCheckpoint() {
+        handler.removeCallbacks(usageCheckpoint)
+        if (screenOn && usageRun != null) handler.postDelayed(usageCheckpoint, 60_000L)
+    }
+
+    private fun queueUsageUpload() {
+        usageUpload = true
+        preferences().edit().putBoolean("usage_upload_pending", true).apply()
+    }
+
+    private fun persistUsage() {
+        val target = endpoint ?: return
+        if (usagePoints.isEmpty()) return
+        val points = usagePoints.toList()
+        usagePoints.clear()
+        worker.execute {
+            if (runCatching { outbox.pending(target, points) }.isFailure) {
+                handler.post {
+                    if (active === this && endpoint == target) usagePoints.addAll(0, points)
+                }
+            }
+        }
+    }
+
+    private fun beginAccess(kind: String, minutes: Int, id: Long, backup: Boolean): Boolean {
+        if (away || timer.millisLeft() > 0L || (!backup && id <= applied)) return false
+        val openEnded = kind == "away"
+        if (!openEnded && (kind != "timed" || minutes !in 1..60)) return false
+        val run = nonce()
+        val prefs = preferences()
+        val edit = prefs.edit().putLong("source", id).remove("access_attempt").remove("access_request")
+        if (!backup) edit.putLong("applied", id)
+        if (backup) edit.remove("backup_salt").remove("backup_verifier")
+        if (openEnded) {
+            edit.putBoolean("access_away", true).putString("access_away_run", run)
+                .putLong("access_away_elapsed", 0L).remove("paused_ms")
+        } else {
+            edit.putLong("paused_ms", minutes * 60_000L)
+                .putLong("timer_at", if (screenOn) SystemClock.elapsedRealtime() else -1L)
+                .putInt("paused_boot", Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT, -1))
+                .putInt("paused_minutes", minutes).putString("paused_run", run)
+        }
+        if (!edit.commit()) return false
+        if (!backup) applied = id
+        timer.prepare(minutes, id)
+        if (!openEnded) timer.start()
+        away = openEnded
+        awayElapsed = 0L
+        awayStarted = if (away && screenOn) SystemClock.elapsedRealtime() else -1L
+        initialMinutes = minutes
+        warningLevel = 0
+        warningUntil = 0L
+        usageRun = run
+        usageSource = id
+        scheduleUsageCheckpoint()
+        refresh()
+        return true
+    }
+
+    internal fun redeemPin(pin: String, backup: Boolean, complete: (String?) -> Unit) {
+        if (redeeming || away || timer.millisLeft() > 0L) {
+            complete("Máy đang có lượt sử dụng.")
+            return
+        }
+        val prefs = preferences()
+        if (backup) {
+            val now = SystemClock.elapsedRealtime()
+            if (now < backupRetryAt) {
+                complete("Thử lại sau ít phút.")
+                return
+            }
+            val salt = prefs.getString("backup_salt", null)
+            val verifier = prefs.getString("backup_verifier", null)
+            if (salt != null && verifier != null && sign(salt, pin) == verifier) {
+                backupFailures = 0
+                complete(if (beginAccess("timed", 30, 0L, true)) null else "Chưa mở được máy.")
+            } else {
+                if (++backupFailures >= 5) {
+                    backupRetryAt = now + 60_000L
+                    backupFailures = 0
+                }
+                complete("PIN dự phòng không hợp lệ.")
+            }
+            return
+        }
+        val target = endpoint
+        if (target == null) {
+            complete("Chưa kết nối máy chủ.")
+            return
+        }
+        val attempt = sign(target.token, "access-attempt:$pin")
+        val request = prefs.getString("access_request", null)
+            ?.takeIf { prefs.getString("access_attempt", null) == attempt } ?: nonce()
+        if (!prefs.edit().putString("access_attempt", attempt).putString("access_request", request).commit()) {
+            complete("Chưa lưu được yêu cầu.")
+            return
+        }
+        redeeming = true
+        val binding = session
+        worker.execute {
+            val result = runCatching { redeemAccessPin(target, pin, request) }
+            handler.post {
+                redeeming = false
+                if (active !== this || session != binding) {
+                    complete("Kết nối thiết bị đã thay đổi.")
+                    return@post
+                }
+                val reply = result.getOrNull()
+                if (reply == null) {
+                    complete("Chưa kết nối máy chủ. Thử lại cùng PIN hoặc dùng PIN dự phòng.")
+                    return@post
+                }
+                val error = reply.optString("error")
+                if (error.isNotEmpty()) {
+                    prefs.edit().remove("access_attempt").remove("access_request").apply()
+                    complete(when (error) {
+                        "try_later" -> "Thử lại sau ít phút."
+                        "lock_pending" -> "Máy đang chờ lệnh khóa."
+                        else -> "PIN sai hoặc đã dùng."
+                    })
+                    return@post
+                }
+                complete(if (beginAccess(reply.optString("kind"), reply.optInt("minutes"),
+                        reply.optLong("id"), false)) null else "Chưa mở được máy.")
+            }
+        }
+    }
+
+    internal fun endAway() {
+        if (!away || !preferences().edit().remove("access_away").remove("access_away_run")
+                .remove("access_away_elapsed").commit()) return
         sampleUsage(end = true)
+        away = false
+        awayStarted = -1L
+        timer.lock("locked")
+        queueUsageUpload()
+        scheduleUsageCheckpoint()
+        refresh()
+        requestPoll(immediate = true)
+    }
+
+    internal fun prepareLocal(minutes: Int) {
+        if (away) endAway()
+        if (usageRun != null) {
+            sampleUsage(end = true)
+            queueUsageUpload()
+        }
         timer.prepare(minutes)
         preferences().edit().remove("source").remove("paused_ms").apply()
         refresh()
@@ -344,6 +525,7 @@ class LockService : AccessibilityService() {
         usageRun = nonce()
         usageSource = timer.source
         saveTimer()
+        scheduleUsageCheckpoint()
         refresh()
         requestPoll()
     }
@@ -371,7 +553,7 @@ class LockService : AccessibilityService() {
         if (inFlight) {
             reportAgain = true
         } else {
-            schedulePoll(if (immediate) 0L else pacing.eventDelay(SystemClock.elapsedRealtime(), pollSeconds()))
+            schedulePoll(if (immediate) 0L else pacing.eventDelay(SystemClock.elapsedRealtime(), lockPollSeconds))
         }
     }
 
@@ -393,19 +575,20 @@ class LockService : AccessibilityService() {
         val client = runCatching { clientId() }.getOrNull()
         if (client == null) {
             pacing.failed(SystemClock.elapsedRealtime())
-            schedulePoll(pacing.delay(TimerRules.interval(pollSeconds(), screenOn)))
+            schedulePoll(pacing.delay(lockPollSeconds))
             return
         }
         inFlight = true
         val requestSession = session
         val diagnostic = nextError()
         val report = Report(applied, timer.remaining(), timer.offered, timer.source, timer.outcome, version,
-            TimerRules.interval(pollSeconds(), screenOn), timer.paused, screenOn)
+            lockPollSeconds, timer.paused, screenOn, away)
         sampleUsage(force = true)
-        val points = usagePoints.toList()
-        usagePoints.clear()
+        persistUsage()
+        val includeUsage = usageUpload || usageRun == null
         worker.execute {
-            val samples = runCatching { outbox.pending(target, points) }.getOrElse { JSONArray() }
+            val samples = if (includeUsage) runCatching { outbox.pending(target, emptyList()) }
+                .getOrElse { JSONArray() } else JSONArray()
             val result = runCatching { poll(target, client, requestSession, report, samples, diagnostic) }
             result.getOrNull()?.let { response ->
                 if (response.usageAck > 0) runCatching { outbox.acknowledge(response.usageAck) }
@@ -427,6 +610,7 @@ class LockService : AccessibilityService() {
                 if (issue != null) pacing.failed(SystemClock.elapsedRealtime()) else pacing.succeeded()
                 if (issue is PairingError) {
                     pairingError = issue.message
+                    if (away) endAway()
                     if (timer.source != 0L) {
                         sampleUsage(end = true)
                         timer.lock("locked")
@@ -458,10 +642,16 @@ class LockService : AccessibilityService() {
                         }
                     }
                 }
-                val sendAgain = reportAgain
+                val moreUsage = includeUsage && result.isSuccess && samples.length() == 16
+                if (usageUpload && includeUsage && result.isSuccess && !moreUsage && !reportAgain) {
+                    usageUpload = false
+                    preferences().edit().remove("usage_upload_pending").apply()
+                }
+                val sendAgain = reportAgain || moreUsage
                 reportAgain = false
-                if (sendAgain) requestPoll()
-                else schedulePoll(pacing.delay(TimerRules.interval(pollSeconds(), screenOn)))
+                if (moreUsage) schedulePoll(500)
+                else if (sendAgain) requestPoll()
+                else schedulePoll(pacing.delay(lockPollSeconds))
             }
         }
     }
@@ -476,9 +666,17 @@ class LockService : AccessibilityService() {
 
     private fun apply(command: Command) {
         if (command.id <= applied || SystemClock.elapsedRealtime() >= command.validUntil) return
+        if (command.minutes > 0 && !command.reward) return
         val source = if (command.minutes > 0) command.id else timer.source
-        if (!preferences().edit().putLong("applied", command.id).putLong("source", source).remove("paused_ms").commit()) return
-        sampleUsage(end = true)
+        if (!preferences().edit().putLong("applied", command.id).putLong("source", source).remove("paused_ms")
+                .remove("access_away").remove("access_away_run").remove("access_away_elapsed").commit()) return
+        if (usageRun != null) {
+            sampleUsage(end = true)
+            queueUsageUpload()
+        }
+        away = false
+        awayStarted = -1L
+        scheduleUsageCheckpoint()
         applied = command.id
         timer.command(command.minutes, command.id)
         if (command.reward) startUsage() else refresh()
@@ -505,7 +703,7 @@ class LockService : AccessibilityService() {
     private fun sampleUsage(force: Boolean = false, end: Boolean = false) {
         val run = usageRun ?: return
         val left = timer.millisLeft()
-        val finished = end || left == 0L
+        val finished = end || (!away && left == 0L)
         val app = foreground?.takeIf { !finished && screenOn && !parentInForeground &&
             it !in essential && it !in home &&
             !getSystemService(KeyguardManager::class.java).isKeyguardLocked }
@@ -516,20 +714,29 @@ class LockService : AccessibilityService() {
             usagePoints.removeAt(0)
             usagePoints[0] = usagePoints[0].copy(app = null)
         }
-        val used = TimerRules.usageTime(initialMinutes, left)
+        val used = if (away) elapsedAway() else TimerRules.usageTime(initialMinutes, left)
+        if (away && !finished) persistAwayElapsed()
         val name = app?.let(::applicationLabel)
         today.record(run, used, name)
         usagePoints.add(UsagePoint(run, used, name, usageSource))
-        if (finished) usageRun = null
+        if (finished) {
+            usageRun = null
+            persistUsage()
+        } else if (usagePoints.size >= 12) persistUsage()
     }
 
     private fun refresh() {
         handler.removeCallbacks(displayTick)
         if (active !== this) return
         sampleUsage()
-        if (timer.expire()) { saveTimer(); requestPoll() }
+        if (timer.expire()) {
+            saveTimer()
+            queueUsageUpload()
+            scheduleUsageCheckpoint()
+            requestPoll(immediate = true)
+        }
         val remaining = timer.remaining()
-        val open = remaining > 0
+        val open = away || remaining > 0
         if (wasOpen && !open && preferences().getBoolean("pause_media", false)) {
             pauseActiveMedia()
         }
@@ -544,10 +751,10 @@ class LockService : AccessibilityService() {
             unlockPending = true
             handler.postDelayed(checkUnlock, requireNotNull(recovery.unlockDelay(true, true)))
         }
-        if (!screenOn || !isConfigured() || parentInForeground || (!open && foreground in exceptions && foreground !in home) ||
+        if (away || !screenOn || !isConfigured() || parentInForeground || (!open && foreground in exceptions && foreground !in home) ||
             locked || foreground in essential) {
             hideOverlay()
-            if (open && screenOn) handler.postDelayed(displayTick, timer.millisLeft().coerceAtLeast(1L))
+            if (!away && open && screenOn) handler.postDelayed(displayTick, timer.millisLeft().coerceAtLeast(1L))
             return
         }
         val mode = when {
@@ -713,8 +920,8 @@ class LockService : AccessibilityService() {
                 topMargin = dp(8)
             })
         }
-        actions.addView(studyButton(if (offered > 0) "Bắt đầu" else "Mở khóa", !study) {
-            if (timer.offered > 0) startUsage() else openParent(ParentActivity.GRANT)
+        actions.addView(studyButton(if (offered > 0) "Bắt đầu" else "Nhập PIN", !study) {
+            if (timer.offered > 0) startUsage() else openParent(ParentActivity.ACCESS)
         })
         actions.addView(studyButton("Cài đặt") { openParent(ParentActivity.SETTINGS) })
         panel.addView(actions, LinearLayout.LayoutParams(buttonWidth, -2).apply { topMargin = dp(16) })
@@ -812,7 +1019,11 @@ class LockService : AccessibilityService() {
     }
 
     private fun stop() {
-        if (active === this) active = null
+        if (active === this) {
+            sampleUsage(force = true)
+            persistUsage()
+            active = null
+        }
         handler.removeCallbacksAndMessages(null)
         pollAt = Long.MAX_VALUE
         reportAgain = false
@@ -844,7 +1055,7 @@ class LockService : AccessibilityService() {
     override fun onDestroy() {
         stop()
         onStudyConnected = null
-        worker.shutdownNow()
+        worker.shutdown()
         super.onDestroy()
     }
 

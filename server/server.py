@@ -118,8 +118,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         paths = {"admin": ("/api/command", "/api/devices", "/api/device-name", "/api/device-token", "/api/device-unpair",
-                           "/api/update-check", "/api/update-install", "/api/webapp", "/api/profiles", "/api/study-config"),
-                 "device": ("/api/poll", "/api/register", "/api/identify", "/api/study-cancel", "/api/study-answer", "/api/study-wallet", "/api/study-consume", "/api/study-start", "/api/study-submit")}
+                           "/api/update-check", "/api/update-install", "/api/webapp", "/api/profiles", "/api/study-config", "/api/access-pins"),
+                 "device": ("/api/poll", "/api/register", "/api/identify", "/api/study-cancel", "/api/study-answer", "/api/study-wallet", "/api/study-consume", "/api/study-start", "/api/study-submit", "/api/access-redeem", "/api/access-check")}
         if self.path not in paths[self.server.role]:
             return self.reply(404, {"error": "not_found"})
         if self.server.role == "admin":
@@ -148,14 +148,15 @@ class Handler(BaseHTTPRequestHandler):
                     auth = "Bearer " + self.signed[0]
                 status, result = self.server.registry.device_request(
                     auth, body.get("client"), self.path == "/api/register", body,
-                    self.path[11:] if self.path.startswith("/api/study-") else None)
+                    self.path[5:] if self.path in ("/api/access-redeem", "/api/access-check")
+                    else self.path[11:] if self.path.startswith("/api/study-") else None)
                 if status == 401:
                     return self.reply(status, {"error": "unauthorized"})
                 if status == 409:
                     return self.reply(status, {"error": "token_in_use"})
                 if status == 412:
                     return self.reply(status, {"error": "pairing_required"})
-                if getattr(self, "signed", None) and self.path == "/api/poll":
+                if getattr(self, "signed", None) and self.path in ("/api/poll", "/api/access-redeem"):
                     result = dict(result, next_ticket=self.server.registry.renew(self.signed[0]))
                 return self.reply(200, result)
             if self.path == "/api/webapp":
@@ -174,6 +175,9 @@ class Handler(BaseHTTPRequestHandler):
             device_id = body["device"]
             if not isinstance(device_id, str):
                 raise ValueError("Invalid device")
+            if self.path == "/api/access-pins":
+                result = self.server.registry.issue_pins(device_id, body["kind"], body.get("minutes", 0))
+                return self.reply(200 if result is not None else 404, result or {})
             if self.path == "/api/study-config":
                 result = self.server.registry.set_learning(device_id, body["enabled"], body.get("bank", "young"))
                 return self.reply(200 if result else 404, result or {})

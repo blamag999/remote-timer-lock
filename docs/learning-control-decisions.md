@@ -59,3 +59,7 @@ Bài tương tác mới thay ba lượt ghép cặp bằng các câu Chọn ngh�
 ### Điền chữ trên Android sau RC3
 
 Nhập toàn bộ từ rồi xác nhận. Ẩn khoảng một nửa số chữ (làm tròn lên), giữ ít nhất một chữ gợi ý với từ từ hai chữ trở lên. Vị trí phụ thay đổi theo mã bài và số câu, giữ nguyên khi quay lại. Android kiểm tra các vị trí đã biết trong đề gốc, bao gồm các chữ ẩn thêm. Nếu khớp thì gửi ký tự ở vị trí Server cần chấm. Nếu sai ở vị trí khác thì gửi nguyên từ sai để không thể khớp đáp án một ký tự. Không đổi giao thức, dữ liệu bài hoặc thưởng.
+
+## PIN mở khóa Android và Ra ngoài · Đã duyệt
+
+TX3 phát hành ba PIN dùng một lần cho mỗi lần cấp phút trên một thiết bị Android, hoặc một PIN Ra ngoài. Mã chưa dùng giữ hiệu lực đến khi được thu hồi. Máy dùng yêu cầu xác thực trực tiếp và bắt đầu lượt ngay khi nhận kết quả. Giữ nhịp thưa cho khóa từ xa và kết thúc Ra ngoài, lưu thống kê khi mất kết nối và gửi khi lượt kết thúc. Không tự khóa theo vị trí nhà. PIN dự phòng tại máy cấp 30 phút và dùng một lần. Android/Windows cũ giữ lệnh tương thích.

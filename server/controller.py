@@ -1,6 +1,9 @@
+import hashlib
+import hmac
 import json
 import os
 import re
+import secrets
 import tempfile
 import threading
 import time
@@ -53,6 +56,10 @@ class Controller:
         self.sample_sequence = saved.get("sample_sequence", 0)
         self.last_sample = saved.get("last_sample")
         self.storage_failed = False
+        self.access_codes = saved.get("access_codes", {})
+        self.access_receipt = saved.get("access_receipt")
+        self.pin_attempts = []
+        self.pin_mode = saved.get("pin_mode", False)
 
     def check_storage(self):
         if self.storage_failed:
@@ -62,7 +69,9 @@ class Controller:
         try:
             write_atomic(self.path, dict(sequence=self.sequence, pending=self.pending, history=self.history,
                                           last_state=self.last_state, usage=self.usage, learning=self.learning,
-                                          sample_sequence=self.sample_sequence, last_sample=self.last_sample))
+                                          sample_sequence=self.sample_sequence, last_sample=self.last_sample,
+                                          access_codes=self.access_codes, access_receipt=self.access_receipt,
+                                          pin_mode=self.pin_mode))
         except OSError:
             self.storage_failed = True
             raise
@@ -105,6 +114,71 @@ class Controller:
             self.last_state = "pending"
             self.save()
             return self.sequence
+
+    @staticmethod
+    def pin_digest(token, pin):
+        return hmac.new(token.encode(), ("access-pin:" + pin).encode(), hashlib.sha256).hexdigest()
+
+    def issue_pins(self, kind, minutes, token):
+        with self.lock:
+            self.check_storage()
+            if kind == "revoke":
+                self.access_codes.clear()
+                self.save()
+                return {"codes": []}
+            if kind not in ("timed", "away") or type(minutes) is not int or not (
+                    1 <= minutes <= 60 if kind == "timed" else minutes == 0):
+                raise ValueError("Invalid access mode")
+            count = 3 if kind == "timed" else 1
+            if len(self.access_codes) + count > 30:
+                return {"error": "too_many_codes"}
+            codes = []
+            while len(codes) < count:
+                pin = f"{secrets.randbelow(1_000_000):06d}"
+                digest = self.pin_digest(token, pin)
+                if digest in self.access_codes or digest == (self.access_receipt or {}).get("digest"):
+                    continue
+                self.access_codes[digest] = {"kind": kind, "minutes": minutes}
+                codes.append(pin)
+            self.save()
+            return {"codes": codes}
+
+    def redeem_pin(self, body, token):
+        pin, request = body.get("pin"), body.get("request_id")
+        if not isinstance(pin, str) or not re.fullmatch("[0-9]{6}", pin) or not (
+                isinstance(request, str) and NONCE.fullmatch(request)):
+            raise ValueError("Invalid access PIN")
+        digest = self.pin_digest(token, pin)
+        with self.lock:
+            self.check_storage()
+            now = self.clock()
+            previous = self.access_receipt
+            if previous and previous["request"] == request and hmac.compare_digest(previous["digest"], digest):
+                if previous["id"] != self.sequence:
+                    return {"error": "invalid_pin"}
+                return {k: previous[k] for k in ("id", "kind", "minutes")}
+            self.pin_attempts = [at for at in self.pin_attempts if now - at < 60]
+            if len(self.pin_attempts) >= 5:
+                return {"error": "try_later"}
+            grant = self.access_codes.get(digest)
+            if grant is None:
+                self.pin_attempts.append(now)
+                return {"error": "invalid_pin"}
+            if self.pending and not self.pending["minutes"]:
+                return {"error": "lock_pending"}
+            if self.pending:
+                old_entry = self.history_entry(self.pending["id"])
+                if old_entry:
+                    old_entry["state"] = "replaced"
+                self.pending = None
+            self.sequence += 1
+            self.access_receipt = dict(grant, request=request, digest=digest, id=self.sequence)
+            del self.access_codes[digest]
+            self.history.insert(0, dict(id=self.sequence, minutes=grant["minutes"], reason=grant["kind"],
+                                        state="running", created=now))
+            self.last_state = "applied"
+            self.save()
+            return dict(grant, id=self.sequence)
 
     @staticmethod
     def validate_samples(samples):
@@ -153,7 +227,7 @@ class Controller:
             if prev_name in apps or len(apps) < 100:
                 duration = min(distance, interval * 1000)
                 grant = self.history_entry(source) if source else None
-                if grant:
+                if grant and grant.get("reason") != "away":
                     # One grant can span several runs after a service restart.
                     used = sum(sum(item["apps"].values()) for item in self.usage.values()
                                if item["source"] == source)
@@ -170,6 +244,8 @@ class Controller:
         stage, outcome, source = body["stage"], body["outcome"], body["source"]
         version = body.get("client_version", body.get("apk_version"))
         platform = body.get("platform", "android")
+        pin_mode = platform == "android" and body.get("pin_mode") is True
+        away = pin_mode and body.get("away") is True
         interval = body.get("poll_seconds")
         paused = body.get("paused", False)
         samples = body.get("usage_samples", [])
@@ -193,11 +269,14 @@ class Controller:
             self.check_storage()
             now = self.clock()
             changed = self.refresh(now)
+            if self.pin_mode != pin_mode:
+                self.pin_mode = pin_mode
+                changed = True
             if samples:
                 changed = self.record_samples(samples, interval, now) or changed
             interactive = body.get("interactive")
             report = dict(interactive=interactive if type(interactive) is bool else (False if paused else None), seen=now, stage=stage, remaining=remaining, paused=paused, offered=offered,
-                          apk_version=version, poll_seconds=interval, platform=platform)
+                          apk_version=version, poll_seconds=interval, platform=platform, pin_mode=pin_mode, away=away)
             entry = self.history_entry(source)
             for previous in self.history:
                 if previous["minutes"] and previous["id"] != source and previous["state"] in ("waiting", "running"):
@@ -227,7 +306,7 @@ class Controller:
             if samples:
                 result["usage_ack"] = self.sample_sequence
             cmd = self.pending
-            if cmd and cmd["id"] > applied:
+            if cmd and cmd["id"] > applied and (not pin_mode or not cmd["minutes"]):
                 result["command"] = {"id": cmd["id"], "minutes": cmd["minutes"]}
                 if cmd["minutes"]:
                     result["command"]["valid_ms"] = max(1, int(
@@ -264,6 +343,7 @@ class Controller:
                         offered=report["offered"] if online else None, state=self.last_state,
                         apk_version=report.get("apk_version") if report else None,
                         platform=report.get("platform") if report else None,
+                        away=bool(report and report.get("away") and online),
                         usage=[dict(entry, apps=dict(entry["apps"])) for entry in sorted(
                             self.usage.values(), key=lambda entry: entry["seen"], reverse=True)[:20]],
                         poll_seconds=interval, last_seen=report["seen"] if report else None,
@@ -283,6 +363,10 @@ class Controller:
                     entry["state"] = "unpaired"
             self.pending = None
             self.report = None
+            self.access_codes.clear()
+            self.access_receipt = None
+            self.pin_attempts.clear()
+            self.pin_mode = False
             self.sample_sequence = 0
             self.last_sample = None
             self.last_state = "none"

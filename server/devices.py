@@ -655,7 +655,7 @@ class DeviceRegistry:
                         2 * interval + 10 if interval else ONLINE_SECONDS)
                     rows.append(dict(self.public(entry), **self.study_summary(controller),
                                      online=online, last_seen=last_seen,
-                                     platform=report.get("platform")))
+                                     platform=report.get("platform"), pin_mode=controller.pin_mode))
             return rows
 
     def get(self, key):
@@ -666,6 +666,13 @@ class DeviceRegistry:
         with self.lock:
             entry = self.entries.get(key)
             return entry.get("token_value") if entry else None
+
+    def issue_pins(self, key, kind, minutes):
+        with self.lock:
+            entry = self.entries.get(key)
+            if not entry or not entry.get("client") or not self.controllers[key].pin_mode:
+                return None
+            return self.controllers[key].issue_pins(kind, minutes, entry["token_value"])
 
     def disconnect(self, key):
         with self.lock:
@@ -748,6 +755,10 @@ class DeviceRegistry:
                 self.entries[key] = updated
             if registering:
                 return 200, {"paired": True, "name": entry["name"]}
+            if study == "access-check":
+                return 200, {"paired": True}
+            if study == "access-redeem":
+                return 200, self.controllers[key].redeem_pin(body, token)
             if study:
                 return self.learning_request(key, study, body)
             result = self.controllers[key].poll(body)
