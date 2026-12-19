@@ -692,7 +692,15 @@ class LockService : AccessibilityService() {
             actions.addView(studyButton(if (studyBalance > 0) "Thử thách tiếp" else "Thử thách từ vựng", studyBalance == 0) {
                 openParent(ParentActivity.STUDY)
             })
-            panel.addView(textLabel("Hôm nay · $studyEarned/30 phút"))
+            val today = textLabel("Hôm nay · $studyEarned/30 phút", 18f, true).apply {
+                gravity = Gravity.CENTER
+                background = rounded(tint, 16)
+                setPadding(dp(16), dp(8), dp(16), dp(8))
+            }
+            panel.addView(today, LinearLayout.LayoutParams(contentWidth, -2).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                topMargin = dp(8)
+            })
         }
         actions.addView(studyButton(if (offered > 0) "Bắt đầu" else "Mở khóa", !study) {
             if (timer.offered > 0) startUsage() else openParent(ParentActivity.GRANT)
