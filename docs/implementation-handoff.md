@@ -1,6 +1,21 @@
-# RTL-UNIFIED-FINALIZATION-01 · 17/12/2026
+# Bàn giao triển khai Remote Timer Lock
 
-**HOLD** · Nhánh `task/RTL-UNIFIED-UI-FINALIZATION-01`. Mốc đầu `d957dac`, đối chiếu main `b83e051`. Đã lấy tài liệu đã duyệt và logic POS, nhóm ảnh dễ nhầm từ main. Giữ riêng EDU-02. Không đổi dữ liệu trong learning/. Quyết định mới trong learning-control-decisions.md ưu tiên hơn hướng dẫn cũ.
+## Trạng thái phiên gần nhất
+
+- **Mốc làm việc:** `rc`, nền `a4551cf`. Xem commit của phiên này bằng `git log -1 --oneline -- docs/implementation-handoff.md`.
+- **Đã làm và quyết định:** Nhập hai quy tắc từ `docs/rc4-handoff` (`928dedc`), không thay đổi chức năng. Server RC8 [2.3.98](https://github.com/blamag999/remote-timer-lock/releases/tag/server-v2.3.98) đã phát hành từ `a4551cf`. Luồng PIN và Remote Server online vẫn ở các nhánh riêng.
+- **Kiểm chứng:** Chỉ thay hai tệp Markdown. Giữ nguyên [52/52 bài kiểm thử Server RC8](../VERIFICATION.md) trên nền trước đó; phiên tài liệu không build, không chạy lại test và không phát hành.
+- **Việc tiếp theo và trở ngại:** Nghiệm thu Server RC8 trên TX3 thật sau khi sao lưu đầy đủ trạng thái. Giữ nguyên các tag; không chạy workflow hoặc cập nhật máy khi chưa có yêu cầu riêng.
+
+## Bắt đầu phiên mới
+
+1. Chạy `git status -sb`, `git fetch origin refs/heads/rc:refs/remotes/origin/rc` và `git log -1 --oneline origin/rc`. Đối chiếu nhánh đang làm, HEAD từ xa và thay đổi chưa commit trước khi tiếp tục.
+2. Chỉ mở tài liệu liên quan trong bản đồ của [AGENTS.md](../AGENTS.md). Dùng [VERIFICATION.md](../VERIFICATION.md) để kế thừa kết quả còn đúng mốc; không dùng kết quả build thay cho nghiệm thu thiết bị.
+3. Cuối phiên cập nhật đúng bốn dòng ở trên, lưu và xác minh commit trên nhánh đang làm.
+
+## Bối cảnh lịch sử · 17/12/2026
+
+**Trạng thái ở mốc cũ: HOLD** · Nhánh `task/RTL-UNIFIED-UI-FINALIZATION-01`. Mốc đầu `d957dac`, đối chiếu main `b83e051`. Đã lấy tài liệu đã duyệt và logic POS, nhóm ảnh dễ nhầm từ main. Giữ riêng EDU-02. Không đổi dữ liệu trong learning/. Quyết định mới trong learning-control-decisions.md ưu tiên hơn hướng dẫn cũ.
 
 ## Checklist bàn giao
 
@@ -48,3 +63,4 @@
 - 5683f3e QA verify six palettes, cancellation, expiry, Unicode and distinct reinforcement tasks
 - ffa163e UI-04 guard learner selection during refresh and hide study controls for Windows
 - 3533e10 UI-02 restore progress marks and retry pending answers after successful polls
+

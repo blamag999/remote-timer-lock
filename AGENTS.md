@@ -1,5 +1,10 @@
 # Quy tắc làm việc
 
+## Hai quy tắc bắt buộc cho mọi phiên
+
+1. **Bàn giao sau mỗi phiên.** Đầu phiên đọc mục “Trạng thái phiên gần nhất” trong [bàn giao](docs/implementation-handoff.md), đối chiếu nhánh, HEAD và thay đổi chưa commit bằng Git. Trước khi kết thúc, kể cả khi bị chặn, cập nhật mục này theo bốn dòng có sẵn. Giữ việc còn dở, quyết định và giới hạn phê duyệt. Nếu không có thay đổi chức năng, ghi rõ. Cập nhật [kết quả kiểm chứng](VERIFICATION.md) khi có kết quả mới. Commit và push bàn giao lên nhánh đang làm, xác minh SHA từ xa. Nếu chưa lưu được, nêu rõ phần còn ở local và cách tiếp tục trong trả lời cuối.
+2. **Tối ưu token trong suốt phiên.** Tìm đúng vị trí rồi chỉ đọc phần liên quan. Tận dụng kết quả đã xác minh còn hiệu lực, giới hạn đầu ra lệnh, chỉ trích lỗi cần xử lý. Trả lời ngắn gọn, dẫn liên kết thay vì chép lại tài liệu hoặc log. Không bỏ qua kiểm thử cần thiết, yêu cầu an toàn hay bước bàn giao để tiết kiệm token.
+
 ## Trao đổi và duyệt phương án
 - Khi người dùng yêu cầu rà soát, trao đổi hoặc đề xuất để duyệt, chỉ phân tích hiện trạng, mô phỏng khi cần và trình bày phương án cùng đánh đổi. Chờ người dùng duyệt trước khi sửa mã, dữ liệu, nghiệp vụ hoặc giao diện của phần đang bàn.
 - Phạm vi đã được duyệt trước đó có thể tiếp tục độc lập trong khi một đề xuất khác đang chờ duyệt.
