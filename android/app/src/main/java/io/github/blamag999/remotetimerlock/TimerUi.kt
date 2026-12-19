@@ -97,6 +97,11 @@ internal fun Button.raised(primary: Boolean, role: GlassRole = if (primary) Glas
 
 // Apply only to the Sẵn sàng review screen; callbacks/accessibility remain native.
 internal fun Button.readyGlass(role: GlassRole, primary: Boolean) {
+    if (role == GlassRole.START && Color.luminance(surface) >= .35f &&
+        resources.configuration.fontScale <= 1.2f) {
+        approvedReadyStartGlass()
+        return
+    }
     background = context.glassControl(role, primary, radius = 22, readyPreview = true)
     elevation = context.dp(if (primary) 6 else 4).toFloat()
     outlineAmbientShadowColor = role.color()

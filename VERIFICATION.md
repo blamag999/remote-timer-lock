@@ -35,3 +35,10 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Linux: 52/52 bài Server, `node --check server/web/app.js`, `git diff --check` và `scripts/rc-version.sh` đạt. Không build Android.
 - Chromium qua HTTPS cục bộ với trạng thái thử: 5 tab ở 320/768/1200 CSS px không tràn toàn trang; khoảng cách trên Học tập 14 px. Đối chiếu cấu trúc 1200 px sáng: [V5 đã duyệt](docs/qa/server-rc9/approved-v5-learning-1200.png) và [Server RC9 chạy cục bộ](docs/qa/server-rc9/rc9-server-v5-learning-1200.png).
 - Chưa nghiệm thu TX3 thực. Chỉ phát hành Server; trạng thái gói xem GitHub Releases.
+
+## Android · Thử lớp kính nút Bắt đầu theo ảnh duyệt
+
+- Đối chiếu tài nguyên 9-patch đã đóng gói trong APK với vùng ảnh duyệt 744 × 144 px, nền kiểm tra #F7F8FA: sai khác trung bình 0,091/255 trên 55.100 pixel mặt kính; loại chữ/icon gốc và vùng bán trong suốt. Đây là phép đo lớp kính, không phải so khớp toàn bộ nút.
+- `android/tools/ready-glass-reference.py --check`, SDK 34 build, chữ ký thử, TimerState/Endpoint, PollPacing/WakeRecovery, Spelling, `scripts/sync-core.py --check` và `git diff --check` đạt.
+- APK xem thử dùng package `io.github.blamag999.remotetimerlock.glasspreview2`, một Activity, không quyền, cài song song. Chưa nghiệm thu màn khóa thật, chế độ tối dùng nền cũ. Không đổi Server/release/OTA.
+- Chưa có ảnh chụp runtime đạt điều kiện từ emulator API 28 chạy phần mềm; không dùng ảnh đối chiếu tài nguyên thay cho ảnh runtime. Cần đối chiếu cả hai trạng thái Sẵn sàng sau khi duyệt vật liệu.

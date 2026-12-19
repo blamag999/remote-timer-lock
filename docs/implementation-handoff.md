@@ -2,10 +2,11 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` từ `rc` `634dae1`; Server RC9 đã phát hành, không thay đổi.
-- **Đã làm và quyết định:** chỉ màn Sẵn sàng dùng gờ phản chiếu kép, cạnh đáy đậm hơn, bóng theo màu chức năng và khung Hôm nay rõ hơn. Giữ nút, icon, tương tác native và thứ tự hành động. Không đổi Learning, Cài đặt, bộ đếm, quyền khóa hay API.
-- **Kiểm chứng:** build APK kiểm thử cục bộ với Android SDK 34 và khóa thử nghiệm, kiểm chữ ký và metadata; TimerState/Endpoint, PollPacing/WakeRecovery, Spelling, đồng bộ lõi và `git diff --check` đạt. APK kiểm thử chính không phải OTA và không thay bản Android RC7 đã phát hành. Bản xem riêng RTL Glass Preview được ký bằng khóa thử, trùng bộ vẽ nút, chỉ có một Activity; package `io.github.blamag999.remotetimerlock.glasspreview`, không quyền, không kết nối, không ghi đè app chính.
-- **Việc tiếp theo và trở ngại:** đối chiếu ảnh [Glass đã duyệt](ui-baseline/RTL-android-glass-buttons.png) và bố cục [V6](ui-baseline/RTL-android-preview-v6.html) với app trên điện thoại/tablet; emulator API 28 đã khởi động và cài fixture, nhưng fixture chưa gắn được dịch vụ Trợ năng để chụp đúng màn Sẵn sàng. Không lưu ảnh lỗi làm bằng chứng nghiệm thu; dùng APK xem riêng trên máy thử để duyệt vật liệu trước, rồi chụp overlay production. Không merge `rc`, không Actions/OTA, không mở rộng ra màn khác khi chưa duyệt.
+- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` sau `0bbb92d`, giữ `rc` tại Server RC9 `634dae1`.
+- **Đã làm và quyết định:** chỉ nút xanh **Bắt đầu** trên hai nhánh Sẵn sàng dùng nền 9-patch chiết từ ảnh duyệt, chế độ sáng và font chuẩn. Giữ bo góc, vệt sáng, bóng nguồn; chữ/icon, diện tích chạm, thứ tự hành động và callback vẫn native. Giữ lớp kính cũ ở chế độ tối, cỡ chữ lớn và các nút khác.
+- **Kiểm chứng:** tái tạo asset khớp bản đóng gói; SDK 34 build và xác minh chữ ký thử; TimerState/Endpoint, PollPacing/WakeRecovery, Spelling, đồng bộ lõi và `git diff --check` đạt. [Kết quả ảnh và giới hạn](../VERIFICATION.md).
+- **Việc tiếp theo và trở ngại:** duyệt nút xanh rồi mới nhân sang tím/xám và nghiệm thu overlay thật ở hai tình huống Sẵn sàng trên điện thoại/tablet. Không đổi Server, Learning, bộ đếm hoặc bản OTA; không merge và không chạy Actions.
+
 
 ## Bắt đầu phiên mới
 
