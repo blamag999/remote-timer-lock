@@ -692,14 +692,24 @@ class LockService : AccessibilityService() {
             actions.addView(studyButton(if (studyBalance > 0) "Thử thách tiếp" else "Thử thách từ vựng", studyBalance == 0) {
                 openParent(ParentActivity.STUDY)
             })
-            val today = textLabel("Hôm nay · $studyEarned/30 phút", 18f, true).apply {
+            val today = textLabel("", 16f).apply {
+                text = android.text.SpannableStringBuilder("Hôm nay · ").apply {
+                    val numberStart = length
+                    append("$studyEarned/30")
+                    setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+                        numberStart, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    setSpan(android.text.style.RelativeSizeSpan(1.35f),
+                        numberStart, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    append(" phút")
+                }
                 gravity = Gravity.CENTER
+                maxWidth = contentWidth
                 background = rounded(Color.TRANSPARENT, 8).apply {
                     setStroke(dp(1), (muted and 0x00FFFFFF) or 0x55000000)
                 }
                 setPadding(dp(16), dp(8), dp(16), dp(8))
             }
-            panel.addView(today, LinearLayout.LayoutParams(contentWidth, -2).apply {
+            panel.addView(today, LinearLayout.LayoutParams(-2, -2).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
                 topMargin = dp(8)
             })
