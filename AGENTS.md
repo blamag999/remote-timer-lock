@@ -1,5 +1,9 @@
 # Quy tắc làm việc
 
+## Trao đổi và duyệt phương án
+- Khi người dùng yêu cầu rà soát, trao đổi hoặc đề xuất để duyệt, chỉ phân tích hiện trạng, mô phỏng khi cần và trình bày phương án cùng đánh đổi. Chờ người dùng duyệt trước khi sửa mã, dữ liệu, nghiệp vụ hoặc giao diện của phần đang bàn.
+- Phạm vi đã được duyệt trước đó có thể tiếp tục độc lập trong khi một đề xuất khác đang chờ duyệt.
+
 ## Kiểm thử & phát hành
 - Chạy test trực tiếp trên máy làm việc (kể cả Codex Cloud); cấm chạy test qua GitHub Actions.
 - GitHub Actions (`.github/workflows/`) chỉ chạy thủ công (`workflow_dispatch`) để build/đóng gói/phát hành khi người dùng cho phép rõ ràng từng thao tác. Quyền chạy test ≠ quyền build APK/gói bàn giao.
