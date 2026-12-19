@@ -658,7 +658,7 @@ class LockService : AccessibilityService() {
             timer.outcome == "ended" -> "Hết giờ"
             else -> "Đã khóa"
         }
-        panel.addView(textLabel(headline, (layoutWidth * .065f).coerceIn(26f, 42f), true).apply {
+        panel.addView(textLabel(headline, if (tabletLayout) 32f else 28f, true).apply {
             gravity = Gravity.CENTER
             if (headline == "Đã khóa") approvedIcon(R.drawable.ic_glass_lock)
         }, LinearLayout.LayoutParams(contentWidth, -2))

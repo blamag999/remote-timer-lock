@@ -35,11 +35,18 @@ internal val successInk get() = palette[8]
 internal val warningInk get() = palette[9]
 internal val errorInk get() = palette[10]
 
+internal const val AUTO_MODE = 0
 internal const val LIGHT_MODE = 1
 internal const val DARK_MODE = 2
 
 internal fun Context.applyPalette() {
-    val dark = preferences().getInt("mode", LIGHT_MODE) == DARK_MODE
+    val dark = when (preferences().getInt("mode", AUTO_MODE)) {
+        DARK_MODE -> true
+        LIGHT_MODE -> false
+        else -> (resources.configuration.uiMode and
+            android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+    }
     palette = palettes[preferences().getInt("theme", 0).coerceIn(0, 2) * 2 + if (dark) 1 else 0]
 }
 
@@ -55,17 +62,18 @@ internal fun Context.rounded(color: Int, radius: Int = 12) = GradientDrawable().
 internal const val DEVICE_LAYOUT = "device_layout"
 
 internal val Context.tabletLayout: Boolean
-    get() = preferences().getInt(DEVICE_LAYOUT,
-        if (resources.configuration.smallestScreenWidthDp >= 600) 1 else 0) == 1
+    get() = when (preferences().getInt(DEVICE_LAYOUT, -1)) {
+        0 -> false
+        1 -> true
+        else -> resources.configuration.screenWidthDp >= 600
+    }
 
-internal fun Context.uiScale(): Float =
-    (0.875f + (resources.configuration.screenWidthDp - 320) / 1600f).coerceIn(0.875f, 1.18f) *
-        if (tabletLayout) 1.15f else 1f
+internal fun Context.contentSp(size: Float): Float = size + if (tabletLayout && size in 14f..18f) 1f else 0f
 
 internal fun Context.textLabel(value: String, size: Float = 16f, bold: Boolean = false) =
     TextView(this).apply {
         text = value
-        textSize = size * uiScale()
+        textSize = contentSp(size)
         setTextColor(ink)
         if (bold) setTypeface(typeface, Typeface.BOLD)
     }
@@ -166,7 +174,7 @@ internal fun Context.actionButton(value: String, primary: Boolean = false,
     Button(this).apply {
         text = value
         isAllCaps = false
-        textSize = 18f * uiScale()
+        textSize = if (tabletLayout) 22f else 18f
         glassLettering()
         minHeight = dp(if (tabletLayout) 64 else 54)
         raised(primary, role)
@@ -283,7 +291,7 @@ internal fun Context.lockHeader(openSettings: () -> Unit) = LinearLayout(this).a
 }
 
 internal fun Context.readyDurationLabel(minutes: Int) =
-    textLabel(String.format(java.util.Locale.ROOT, "%02d:00", minutes), 38f, true).apply {
+    textLabel(String.format(java.util.Locale.ROOT, "%02d:00", minutes), if (tabletLayout) 46f else 38f, true).apply {
         gravity = Gravity.CENTER
         typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
         contentDescription = "Thời lượng: $minutes phút"

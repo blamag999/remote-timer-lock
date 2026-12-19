@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` sau `6207f70`; giữ `rc` tại Server RC9 `634dae1`.
-- **Đã làm và quyết định:** chữ nút lớn dày hơn (850) và tăng 2sp theo bố cục; giữ phong cách kính, vùng chạm và nút nhỏ chỉ icon. Dành vùng trạng thái cố định màn Sẵn sàng, nhập mã và Cài đặt; nếu không có thông báo chỉ xóa nội dung, không ẩn khung. Không sửa logo, timer, quyền, câu hỏi hay Server.
-- **Kiểm chứng:** xem [kết quả kiểm chứng](../VERIFICATION.md).
-- **Việc tiếp theo và trở ngại:** xác nhận chữ cỡ lớn và tọa độ nút ở các trạng thái trên điện thoại/tablet. Không merge, không Actions, không OTA.
+- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` sau `6cceecd`; giữ `rc` tại Server RC9 `634dae1`.
+- **Đã làm và quyết định:** logo mẫu 1 dạng vector; chữ theo vai trò, bố cục tự động theo bề rộng và tùy chọn Theo hệ thống. Xem trước đồng hồ ngay khi chỉnh; gom URL/Wi-Fi/chu kỳ, ngoại lệ và chẩn đoán vào Nâng cao. Giữ quyền cần thiết và cập nhật thủ công; có thời lượng cấp mặc định 1–60 phút.
+- **Kiểm chứng:** xem [kết quả kiểm chứng](../VERIFICATION.md). Bản xem đủ luồng nằm riêng tại `android/preview/` và không vào gói Android chính.
+- **Việc tiếp theo và trở ngại:** nghiệm thu overlay, font lớn, ghép máy và bố cục tablet trên thiết bị thật. Hàng Chọn nghĩa gọn chỉ minh họa trong preview; không đổi đề, chấm điểm/thưởng. Không merge, Actions hoặc OTA.
 
 
 ## Bắt đầu phiên mới

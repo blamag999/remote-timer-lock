@@ -152,6 +152,12 @@ Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó 
 - Chọn nghĩa có mũi tên đóng, tiến độ bên phải và nút loa 64 dp cạnh từ. Nút loa nhún nhẹ khi mở câu nếu hệ thống bật hoạt ảnh. Phản hồi và danh sách kết quả dùng chung biểu tượng loa với vùng chạm 60 dp và 48 dp. Cả ba dùng hiệu ứng gợn khi chạm.
 - Thay thời gian V6 cho mọi câu. Đúng hiện dấu ✓ xanh lá 0,5 giây, sai hiện dấu × đỏ 1,5 giây, chưa biết hiện dấu hỏi 2 giây. Hiện từ và nghĩa dưới thông báo. Chỉ phóng nhẹ khi hệ thống bật hoạt ảnh.
 
+## Tinh gọn cài đặt V6 sau duyệt
+
+- Nút chính 18 sp điện thoại, 22 sp tablet; chữ nội dung theo vai trò, không nhân tỉ lệ theo bề rộng. Bố cục tự động theo bề rộng cửa sổ, có ghi đè Điện thoại/Tablet. Theo hệ thống/Sáng/Tối giữ tương thích lựa chọn cũ.
+- Cài đặt giữ Giao diện và Hệ thống. Đồng hồ nổi xem trước trực tiếp vị trí 2×2, cỡ chữ và độ mờ. Hệ thống giữ kết nối cơ bản, quyền, cập nhật thủ công và cấu hình thời lượng cấp mặc định. URL thủ công, tùy chọn mạng, chu kỳ, ngoại lệ và chẩn đoán nằm trong Nâng cao.
+- Logo mẫu 1 là vòng đếm giờ có lỗ khóa. `android/preview/` dùng dữ liệu giả lập, không xin quyền hoặc kết nối TX3. Hàng Chọn nghĩa gọn là phương án trong bản xem, không thay logic và bố cục học trong app chính.
+
 ## Thiết kế nút kính trong đã duyệt
 
 [Ảnh duyệt nút kính trong](ui-baseline/RTL-android-glass-buttons.png) bổ sung [Preview V6](ui-baseline/RTL-android-preview-v6.html). Áp dụng ảnh duyệt cho vật liệu nút, bảng màu theo chức năng và khung Hôm nay. Dùng V6 để đối chiếu các hình dạng điều khiển, trong đó có cụm vị trí đồng hồ.

@@ -61,3 +61,11 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Chữ nút tăng 2 sp ở màn thao tác, 18 sp trên điện thoại và 22 sp trên tablet; độ đậm 850. Giữ mặt kính và bố cục V6. Không sửa logo hoặc bộ nút icon nhỏ.
 - Kiểm tra cấu trúc vùng thông báo cố định: ví thưởng hai dòng dưới toàn bộ nút; Cài đặt ba dòng sau nút Lưu; nhập mã hai dòng. Chỉ thay nội dung, không bật/tắt vùng. Kiểm tra đồng bộ lõi và `git diff --check` đạt.
 - Build local SDK 34 app chính và bản xem riêng; bản xem thử version code 7, cùng package và chữ ký với bản xem thử trước, chỉ một Activity và không xin quyền. Chưa đo vị trí trên thiết bị thật, không merge/Actions/OTA.
+
+## Android · Logo mẫu 1, cài đặt tinh gọn và bản xem đủ luồng
+
+- So mã nguồn: tự động theo bề rộng và chế độ hệ thống; giữ tương thích giá trị Điện thoại/Tablet và Sáng/Tối đã lưu. Vùng Nâng cao không xóa cấu hình; thiếu token lần đầu vẫn hiện trường nhập. Quyền và kiểm tra OTA tiếp tục dùng luồng hiện hành.
+- Logo vector trên thanh đầu và adaptive launcher. Bản xem tách khỏi gói chính, điều hướng qua khóa, cấp giờ, ví thưởng, đang dùng, sáu dạng bài mô phỏng, phản hồi/kết quả/xem lại và hai trang cài đặt; không kết nối TX3 hay đổi dữ liệu thật.
+- Phương án Chọn nghĩa căn trái, A/B/C ở cột nhỏ, hàng dài chỉ tăng chiều cao của chính nó được thử trong bản xem; chưa thay cách sinh câu, lựa chọn dạng bài hoặc chấm điểm của app chính.
+- Android SDK 34 build APK app chính và APK xem riêng đạt; xác minh chữ ký thử và bản xem dùng cùng package/chữ ký với preview trước, version code 8. Manifest bản xem: một Activity, không quyền, không dịch vụ. Bốn hình trích từ kho Fluent có giấy phép MIT kèm APK; app chính không đóng gói dữ liệu preview.
+- `sync-core.py --check`, kiểm tra cấu trúc chế độ tự động/Nâng cao và `git diff --check` đạt. Không ghi nhận nghiệm thu trên thiết bị thật; không merge, Actions hoặc OTA.

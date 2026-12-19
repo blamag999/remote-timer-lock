@@ -1328,7 +1328,7 @@ class ParentActivity : Activity() {
         val number = textInput(InputType.TYPE_CLASS_NUMBER).apply {
             contentDescription = "Thời gian sử dụng"
             gravity = Gravity.CENTER
-            setText("30")
+            setText(prefs.getInt("grant_default_minutes", 30).coerceIn(1, 60).toString())
         }
         fun step(delta: Int) = stepButton(delta, if (delta < 0) "−15 phút" else "+15 phút") {
             val value = number.text.toString().toIntOrNull()?.coerceIn(1, 60) ?: 30
@@ -1426,7 +1426,7 @@ class ParentActivity : Activity() {
     }
 
     private fun section(title: String, open: Boolean = false): LinearLayout {
-        val group = if (title in listOf("Giao diện", "Đồng hồ nổi", "Mã quản lý")) "Giao diện" else "Hệ thống"
+        val group = if (title in listOf("Giao diện", "Đồng hồ nổi")) "Giao diện" else "Hệ thống"
         val existing = settingsPages.keys.firstOrNull { it.tag == group }
         val page = existing ?: LinearLayout(this).apply {
             orientation = if (splitSettings) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
@@ -1446,7 +1446,7 @@ class ParentActivity : Activity() {
             settingsPane.addView(this)
             if (expanded == group || (open && selectedSettings == null)) selectedSettings = this
         }
-        val secondColumn = title in listOf("Đồng hồ nổi", "Điều khiển", "Quyền và chẩn đoán")
+        val secondColumn = title in listOf("Đồng hồ nổi", "Điều khiển", "Quyền")
         val container = page.getChildAt(if (splitSettings && secondColumn) 1 else 0) as LinearLayout
         return column().apply {
             setPadding(dp(12), dp(10), dp(12), dp(10))
@@ -1469,7 +1469,12 @@ class ParentActivity : Activity() {
             background = rounded(tint)
             setPadding(dp(8), dp(8), dp(8), dp(8))
         }
-        row.addView(preview, LinearLayout.LayoutParams(0, dp(106), 1f))
+        val previewFrame = FrameLayout(this).apply {
+            background = rounded(cardSurface, 14)
+            contentDescription = "Xem trước đồng hồ nổi"
+            addView(preview, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END))
+        }
+        row.addView(previewFrame, LinearLayout.LayoutParams(0, dp(106), 1f))
         val grid = column()
         row.addView(grid, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(6) })
         val buttons = mutableListOf<android.widget.Button>()
@@ -1477,7 +1482,10 @@ class ParentActivity : Activity() {
             preview.textSize = prefs.getInt("size", 18).toFloat()
             preview.alpha = prefs.getInt("opacity", 80) / 100f
             val corner = prefs.getInt("corner", Gravity.TOP or Gravity.END)
-            preview.gravity = corner
+            preview.layoutParams = (preview.layoutParams as FrameLayout.LayoutParams).apply {
+                gravity = corner
+                setMargins(dp(5), dp(5), dp(5), dp(5))
+            }
             buttons.forEachIndexed { index, b ->
                 b.isSelected = positions[index] == corner
                 b.clockPositionGlass()
@@ -1584,7 +1592,7 @@ class ParentActivity : Activity() {
                 }.apply {
                     contentDescription = name
                     isSelected = i == current
-                    textSize = 14f * uiScale()
+                    textSize = if (tabletLayout) 15f else 14f
                     minWidth = 0
                     setPadding(dp(4),0,dp(4),0)
                 }
@@ -1592,12 +1600,11 @@ class ParentActivity : Activity() {
             }
         }
         label("Bố cục")
-        choices(DEVICE_LAYOUT, listOf("Điện thoại", "Máy tính bảng"),
-            default = if (tabletLayout) 1 else 0)
+        choices(DEVICE_LAYOUT, listOf("Tự động", "Điện thoại", "Máy tính bảng"), firstValue = -1)
         label("Chủ đề")
         choices("theme", listOf("Soft Blue", "Indigo", "Warm Neutral"))
         label("Chế độ")
-        choices("mode", listOf("Sáng", "Tối"), firstValue = LIGHT_MODE)
+        choices("mode", listOf("Theo hệ thống", "Sáng", "Tối"), firstValue = AUTO_MODE)
         layout = section("Đồng hồ nổi")
         floatingSettings()
         layout = page
@@ -1608,9 +1615,16 @@ class ParentActivity : Activity() {
         val draft = settingsDraft
         settingsDraft = null
         prefs.getString("device_name", null)?.takeIf { it.isNotBlank() }?.let { label("Thiết bị · $it", bold = true) }
+        val advanced = column().apply { visibility = View.GONE }
+        fun openAdvanced() {
+            advanced.visibility = View.VISIBLE
+            reveal(remote)
+        }
+        if (isConfigured()) layout = advanced
         val token = field("Token", PASSWORD, draft?.token.orEmpty(), 300)
         token.filters = arrayOf(InputFilter.LengthFilter(128))
         label("Nhập token để tìm TX3 khi lưu. Để trống token để giữ cấu hình đã lưu.", 14f)
+        layout = advanced
         val url = field("URL thủ công", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI,
             draft?.url ?: previousUrl.takeUnless { it == "auto" }.orEmpty(), 360)
         url.hint = "Tự động tìm trong LAN"
@@ -1624,6 +1638,7 @@ class ParentActivity : Activity() {
         }
         layout.addView(wifi)
         label("Chỉ bật trên Wi-Fi tin cậy. Nếu WARP chặn LAN, hãy kiểm tra quyền mạng cục bộ. URL HTTP thủ công gửi token dạng rõ.", 14f)
+        layout = remote
         val checkStatus = compactStatus()
         val check = actionButton("Kiểm tra kết nối", role = GlassRole.FORWARD) {
             if (!authorized || localOnly.isChecked) return@actionButton
@@ -1635,6 +1650,7 @@ class ParentActivity : Activity() {
             val secret = token.text.toString().trim().ifEmpty { previousToken }
             val direct = wifi.isChecked
             if (secret.isBlank() || (address != "auto" && address != previousUrl && token.text.isBlank())) {
+                if (isConfigured()) openAdvanced()
                 checkStatus.text = "Nhập token thiết bị."
                 return@actionButton
             }
@@ -1657,6 +1673,19 @@ class ParentActivity : Activity() {
             }
         }
         layout.addView(check)
+        val advancedToggle = button("Nâng cao") {
+            advanced.visibility = if (advanced.visibility == View.GONE) View.VISIBLE else View.GONE
+        }
+        advancedToggle.accessibilityDelegate = object : View.AccessibilityDelegate() {
+            override fun onInitializeAccessibilityNodeInfo(
+                host: View, info: android.view.accessibility.AccessibilityNodeInfo
+            ) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.isSelected = advanced.visibility == View.VISIBLE
+            }
+        }
+        layout.addView(advanced)
+        layout = advanced
         val pollLabel = label("Chu kỳ liên lạc với máy chủ (giây): ${pollSeconds()}")
         label("Chu kỳ mới")
         val intervalRow = LinearLayout(this)
@@ -1686,8 +1715,27 @@ class ParentActivity : Activity() {
         }
         intervalRow.addView(actionButton("Lưu", role = GlassRole.START) { saveInterval() })
 
+        layout = section("Điều khiển")
+        label("Thời lượng mặc định khi cấp giờ", 16f, true)
+        val defaultGrant = textInput(InputType.TYPE_CLASS_NUMBER,
+            prefs.getInt("grant_default_minutes", 30).coerceIn(1, 60).toString()).apply {
+            contentDescription = "Thời lượng mặc định, phút"
+            filters = arrayOf(InputFilter.LengthFilter(2))
+        }
+        layout.addView(defaultGrant)
+        val grantStatus = compactStatus(1)
+        button("Lưu thời lượng", role = GlassRole.FORWARD) {
+            if (authorized) {
+                val minutes = defaultGrant.text.toString().toIntOrNull()
+                if (minutes == null || minutes !in 1..60) grantStatus.text = "Nhập từ 1 đến 60 phút."
+                else {
+                    prefs.edit().putInt("grant_default_minutes", minutes).apply()
+                    grantStatus.text = "Mặc định: $minutes phút."
+                }
+            }
+        }
         layout = page
-        showLockAndUpdate()
+        showLockAndUpdate(advanced)
         val protection = section("Mã quản lý")
         layout = protection
         val hasCredential = prefs.contains("pin")
@@ -1744,7 +1792,7 @@ class ParentActivity : Activity() {
             val enteredUrl = url.text.toString().trim()
             val enteredToken = token.text.toString().trim()
             if (enteredUrl.isNotEmpty() && enteredUrl != previousUrl && enteredToken.isEmpty()) {
-                reveal(remote)
+                openAdvanced()
                 status.text = "Nhập lại token khi đổi địa chỉ thủ công."
                 return@button
             }
@@ -1752,7 +1800,7 @@ class ParentActivity : Activity() {
                 if (localOnly.isChecked || (enteredUrl.isEmpty() && enteredToken.isEmpty() && previousToken.isEmpty())) null else Endpoint.parse(
                     enteredUrl.ifEmpty { "auto" }, enteredToken.ifEmpty { previousToken })
             } catch (_: Exception) {
-                reveal(remote)
+                openAdvanced()
                 status.text = "Dùng URL HTTP với IP LAN riêng hoặc URL HTTPS, cùng token thiết bị."
                 return@button
             }
@@ -1765,7 +1813,7 @@ class ParentActivity : Activity() {
             if (value.isNotEmpty() && value != repeatCode.text.toString()) {
                 reveal(protection); codeStatus.text = "Sai mã"; return@button
             }
-            if (interval.text.isNotEmpty() && !saveInterval()) { reveal(remote); return@button }
+            if (interval.text.isNotEmpty() && !saveInterval()) { openAdvanced(); return@button }
             val directWifi = wifi.isChecked && endpoint?.cleartext == true
             val changed = endpoint?.url.orEmpty() != previousUrl || endpoint?.token.orEmpty() != previousToken
             val edit = prefs.edit().putBoolean("configured", true)
@@ -1831,9 +1879,9 @@ class ParentActivity : Activity() {
         layout = root
     }
 
-    private fun showLockAndUpdate() {
+    private fun showLockAndUpdate(advanced: LinearLayout) {
         val page = layout
-        layout = section("Điều khiển")
+        layout = advanced
         val exceptions = prefs.getStringSet("lock_exceptions", emptySet()).orEmpty()
         label("Chọn ứng dụng ngoại lệ")
         button("Mở danh sách") {
@@ -1873,7 +1921,7 @@ class ParentActivity : Activity() {
                 if (authorized) prefs.edit().putBoolean("pause_media", enabled).apply()
             }
         })
-        layout = section("Quyền và chẩn đoán", LockService.active == null)
+        layout = section("Quyền", LockService.active == null)
         val permissionRow = LinearLayout(this).apply { gravity = Gravity.CENTER }
         layout.addView(permissionRow)
         val media = getSystemService(android.app.NotificationManager::class.java)
@@ -1889,6 +1937,7 @@ class ParentActivity : Activity() {
             openSystem(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
         showDeviceAdmin(permissionRow)
+        layout = advanced
         label("Chẩn đoán", 16f, true)
         showServiceStatus()
         layout = page
