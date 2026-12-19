@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` sau `1c93b47`; giữ `rc` tại Server RC9 `634dae1`.
-- **Đã làm và quyết định:** mở rộng kính trong theo bảng vai trò đã duyệt; nút lớn chỉ có chữ đậm phản chiếu nhẹ, nút nhỏ một icon. + xanh lam và − xám, vẫn cùng kích thước và giữ thao tác; đáp án ngang hàng dùng chung màu, trạng thái chọn có viền. Giữ nền kính xanh đã duyệt; theo V6 đặt bánh răng ở đầu, tách thời lượng cấp khỏi tiêu đề, căn đều nhóm nút và ẩn dòng phản hồi rỗng. Không đổi timer, quyền, xử lý đáp án hay Server.
+- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` sau `6207f70`; giữ `rc` tại Server RC9 `634dae1`.
+- **Đã làm và quyết định:** chữ nút lớn dày hơn (850) và tăng 2sp theo bố cục; giữ phong cách kính, vùng chạm và nút nhỏ chỉ icon. Dành vùng trạng thái cố định màn Sẵn sàng, nhập mã và Cài đặt; nếu không có thông báo chỉ xóa nội dung, không ẩn khung. Không sửa logo, timer, quyền, câu hỏi hay Server.
 - **Kiểm chứng:** xem [kết quả kiểm chứng](../VERIFICATION.md).
-- **Việc tiếp theo và trở ngại:** nghiệm thu app thật ở màn Sẵn sàng, Cài đặt và Học tập trên điện thoại/tablet. Chỉ APK xem riêng; không merge, không Actions, không OTA.
+- **Việc tiếp theo và trở ngại:** xác nhận chữ cỡ lớn và tọa độ nút ở các trạng thái trên điện thoại/tablet. Không merge, không Actions, không OTA.
 
 
 ## Bắt đầu phiên mới

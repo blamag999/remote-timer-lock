@@ -103,7 +103,7 @@ internal fun Button.clockPositionGlass() = raised(isSelected,
 
 internal fun Button.glassLettering() {
     val density = resources.displayMetrics.density
-    typeface = Typeface.create(Typeface.DEFAULT, 750, false)
+    typeface = Typeface.create(Typeface.DEFAULT, 850, false)
     val reflectedLight = if (Color.luminance(surface) < .35f) 0x33354565 else 0xCCFFFFFF.toInt()
     // A narrow lower-edge reflection reads as etched lettering, not a drop shadow.
     setShadowLayer(.7f * density, 0f, .75f * density, reflectedLight)
@@ -166,7 +166,7 @@ internal fun Context.actionButton(value: String, primary: Boolean = false,
     Button(this).apply {
         text = value
         isAllCaps = false
-        textSize = 16f * uiScale()
+        textSize = 18f * uiScale()
         glassLettering()
         minHeight = dp(if (tabletLayout) 64 else 54)
         raised(primary, role)
@@ -260,6 +260,16 @@ internal fun View.animateModalExit(durationMs: Long = ANIM_DURATION_MS, onEnd: (
         .withEndAction { onEnd() }
         .start()
 }
+
+/** Reserve the same line height before, during, and after a transient status. */
+internal fun Context.fixedStatusLabel(lines: Int = 2, size: Float = 14f) =
+    textLabel("", size).apply {
+        setLines(lines)
+        gravity = Gravity.TOP or Gravity.START
+        ellipsize = android.text.TextUtils.TruncateAt.END
+        setTextColor(muted)
+        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+    }
 
 internal fun Context.lockHeader(openSettings: () -> Unit) = LinearLayout(this).apply {
     gravity = Gravity.CENTER_VERTICAL
@@ -357,7 +367,7 @@ internal fun Context.studyButton(value: String, primary: Boolean = false, tile: 
         val tablet = tabletLayout
         minHeight = dp(if (tablet) 60 else 48)
         val maxTileSp = if (tablet) 26 else 21
-        textSize = if (tile) maxTileSp.toFloat() else if (tablet) 20f else 16f
+        textSize = if (tile) maxTileSp.toFloat() else if (tablet) 22f else 18f
         gravity = android.view.Gravity.CENTER
         setSingleLine(false)
         if (tile) raised(primary, role, compact = true)

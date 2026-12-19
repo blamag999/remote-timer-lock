@@ -55,3 +55,9 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - +/− ở ví thưởng, cấp giờ và cài đặt đồng hồ dùng một vector, giữ nhãn trợ năng và callback. Các nút chữ không nối icon; điều khiển nhỏ giữ vùng chạm tối thiểu 48 dp. Chữ trọng lượng 750, phản chiếu hẹp dưới nét; lựa chọn/tiêu điểm có viền.
 - Đối chiếu mã nguồn với Android V6: bánh răng được đưa lên thanh đầu, thời lượng cấp hiển thị riêng, các nút chính dùng chung bề rộng. Giữ Hôm nay ngay dưới tiêu đề khi có phút thưởng; dòng phản hồi rỗng không lấy chỗ. Chưa xác minh kích thước bằng ảnh overlay trên máy thật. Server V5 không đổi.
 - Build local ứng viên và APK xem riêng bằng SDK 34, xác minh cùng chữ ký thử của preview trước và toàn bộ tám tài nguyên 9-patch đóng gói. TimerState/Endpoint, PollPacing/WakeRecovery, Spelling và đồng bộ lõi đạt. Tính bề rộng trên cấu hình 320–1024 dp cho cụm nút 208–440 dp; chưa chụp overlay thật hay kiểm TalkBack trên máy. APK xem riêng không quyền, không OTA.
+
+## Android · Chữ rõ hơn và thông báo không đẩy nút
+
+- Chữ nút tăng 2 sp ở màn thao tác, 18 sp trên điện thoại và 22 sp trên tablet; độ đậm 850. Giữ mặt kính và bố cục V6. Không sửa logo hoặc bộ nút icon nhỏ.
+- Kiểm tra cấu trúc vùng thông báo cố định: ví thưởng hai dòng dưới toàn bộ nút; Cài đặt ba dòng sau nút Lưu; nhập mã hai dòng. Chỉ thay nội dung, không bật/tắt vùng. Kiểm tra đồng bộ lõi và `git diff --check` đạt.
+- Build local SDK 34 app chính và bản xem riêng; bản xem thử version code 7, cùng package và chữ ký với bản xem thử trước, chỉ một Activity và không xin quyền. Chưa đo vị trí trên thiết bị thật, không merge/Actions/OTA.

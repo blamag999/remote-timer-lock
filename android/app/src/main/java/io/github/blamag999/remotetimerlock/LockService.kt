@@ -667,6 +667,9 @@ class LockService : AccessibilityService() {
             LinearLayout.LayoutParams(contentWidth, -2).apply { topMargin = dp(4) })
         val actions = StudyGrid(this, gap = if (readyPreview) 10 else 8,
             fixedColumns = 1, widthAlreadyLimited = true)
+        val rewardStatus = if (study && studyBalance > 0) fixedStatusLabel().apply {
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        } else null
         if (study) {
             val learning = studyButton(if (studyBalance > 0) "Thử thách tiếp" else "Thử thách từ vựng",
                 studyBalance == 0, role = GlassRole.LEARN) {
@@ -680,19 +683,11 @@ class LockService : AccessibilityService() {
                 panel.addView(controls, LinearLayout.LayoutParams(buttonWidth, -2).apply {
                     topMargin = dp(8)
                 })
-                val feedback = textLabel("").apply {
-                    visibility = View.GONE
-                    accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-                }
-                fun displayFeedback(message: String) {
-                    feedback.text = message
-                    feedback.visibility = View.VISIBLE
-                }
                 val owner = learner
                 rewardStepper(controls, studyBalance, matchHostWidth = true) { minutes ->
                     if (spending || timer.offered > 0 || owner != learner) return@rewardStepper
                     spending = true
-                    displayFeedback("Đang xử lý…")
+                    rewardStatus?.text = "Đang xử lý…"
                     val payload = org.json.JSONObject().put("learner_id", owner)
                         .put("request_id", nonce()).put("minutes", minutes)
                     val target = endpoint
@@ -707,13 +702,12 @@ class LockService : AccessibilityService() {
                                     refresh()
                                 }
                             } else {
-                                displayFeedback(receipt?.optString("message") ?: "Mất kết nối")
+                                rewardStatus?.text = receipt?.optString("message") ?: "Mất kết nối"
                                 requestPoll(immediate = true)
                             }
                         }
                     }
                 }
-                panel.addView(feedback)
             } else {
                 actions.addView(learning)
             }
@@ -745,6 +739,9 @@ class LockService : AccessibilityService() {
             if (timer.offered > 0) startUsage() else openParent(ParentActivity.GRANT)
         })
         panel.addView(actions, LinearLayout.LayoutParams(buttonWidth, -2).apply { topMargin = dp(16) })
+        rewardStatus?.let {
+            panel.addView(it, LinearLayout.LayoutParams(buttonWidth, -2).apply { topMargin = dp(6) })
+        }
         val scroll = ScrollView(this).apply {
             isFillViewport = true
             isClickable = true

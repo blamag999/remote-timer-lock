@@ -823,7 +823,7 @@ class ParentActivity : Activity() {
                             answers.addView(FrameLayout(this).apply {
                                 clipChildren = false
                                 addView(studyButton(meaning) { submit(value) }.apply {
-                                    textSize = 21f
+                                    textSize = 23f
                                     setPadding(dp(56), dp(12), dp(56), dp(16))
                                     contentDescription = "$key. $meaning"
                                 }, FrameLayout.LayoutParams(-1, -1))
@@ -1085,10 +1085,10 @@ class ParentActivity : Activity() {
         return control
     }
 
-    private fun compactStatus(lines: Int = 2): TextView = label("", 14f).apply {
-        setLines(lines)
-        setTextColor(muted)
-        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+    private fun compactStatus(lines: Int = 2): TextView = fixedStatusLabel(lines).also {
+        it.setPadding(0, dp(7), 0, dp(7))
+        if (studyPage) it.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        layout.addView(it)
     }
 
     private fun textInput(type: Int, value: String = "") = EditText(this).apply {
@@ -1200,11 +1200,9 @@ class ParentActivity : Activity() {
         credential.contentDescription = "Mã quản lý"
         card.addView(credential, LinearLayout.LayoutParams(-1, -2))
 
-        val status = textLabel("", 16f).apply {
+        val status = fixedStatusLabel(size = 16f).apply {
             setTextColor(errorInk)
-            minLines = 2
             setPadding(0, dp(10), 0, dp(6))
-            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
         card.addView(status)
 
@@ -1257,7 +1255,7 @@ class ParentActivity : Activity() {
 
         confirmButton = actionButton("Xác nhận", true) { submitCredential() }.apply {
             minHeight = dp(54)
-            textSize = 16f
+            textSize = 18f
         }
         card.addView(confirmButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
 
@@ -1268,7 +1266,7 @@ class ParentActivity : Activity() {
             if (clockLabel == null) finish()
         }.apply {
             minHeight = dp(54)
-            textSize = 16f
+            textSize = 18f
         }
         card.addView(cancelButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
 
@@ -1586,7 +1584,7 @@ class ParentActivity : Activity() {
                 }.apply {
                     contentDescription = name
                     isSelected = i == current
-                    textSize = 13f * uiScale()
+                    textSize = 14f * uiScale()
                     minWidth = 0
                     setPadding(dp(4),0,dp(4),0)
                 }
@@ -1719,15 +1717,7 @@ class ParentActivity : Activity() {
         }
         settingsFooter = column().also { settingsPane.addView(it) }
         layout = requireNotNull(settingsFooter)
-        val status = compactStatus()
-        status.visibility = View.GONE
-        status.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                status.visibility = if (s.isNullOrEmpty()) View.GONE else View.VISIBLE
-            }
-            override fun afterTextChanged(s: Editable?) = Unit
-        })
+        val status = fixedStatusLabel(lines = 3).apply { setPadding(0, dp(7), 0, dp(7)) }
         code.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -1833,6 +1823,7 @@ class ParentActivity : Activity() {
                 }
             }
         }
+        layout.addView(status)
         layout = root
         button("Quay lại") { finish() }
         selectSettings(selectedSettings ?: settingsPages.keys.firstOrNull())
