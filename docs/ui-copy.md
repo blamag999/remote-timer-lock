@@ -252,3 +252,8 @@ Dùng lại N10 Đã thuộc. Định dạng JSON, CSV, TSV; APKG ngoài chu k�
 | N49 | Nhập lại mã |
 | N50 | Thử thách tiếp |
 | N51 | Thử thách từ vựng |
+
+## Hạn mức ôn và thống kê ngày
+
+- Đã hết từ phù hợp hôm nay.
+- Hôm nay · X bài hoàn thành · Y từ đã đánh giá · Z từ ôn lại · Đúng lần đầu P%

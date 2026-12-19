@@ -185,6 +185,10 @@ class CatalogRedirect(urllib.request.HTTPRedirectHandler):
         raise ValueError("Catalog redirects are disabled")
 
 
+class DailyStudyLimit(ValueError):
+    pass
+
+
 class Learning:
     def __init__(self, cache):
         self.version = ""
@@ -297,34 +301,43 @@ class Learning:
     def bank(self, name):
         return self.banks.get(name, {}).copy()
 
-    def lesson(self, progress, now, name="young", interactive=False):
-        pool = self.bank(name)
+    def lesson(self, progress, now, name="young", interactive=False, daily=None):
         day = int((now + 25200) // 86400)
+        daily = daily or {"rounds": 0, "words": {}}
+        encountered = daily["words"]
+        repeats = {word for word, row in encountered.items() if row["count"] == 1
+                   and row["wrong"] and row["repeat_after"] <= daily["rounds"]}
+        pool = self.bank(name)
         for word, row in progress.items():
-            if word in self.words and (row["due"] <= day or row["level"] <= 0):
+            if word in self.words and row["due"] <= day:
                 pool[word] = self.words[word]
-        if len(pool) < 10:
-            raise ValueError("Chưa có dữ liệu")
+        pool.update({word: self.words[word] for word in repeats if word in self.words})
         if interactive:
             pool = {w: image if image.startswith("art/") else "" for w, image in pool.items()
                     if self.details.get(w) or image.startswith("art/")}
-            if len(pool) < 10:
-                raise ValueError("Chưa có dữ liệu")
+        if len(pool) < 10:
+            raise ValueError("Chưa có dữ liệu")
+        eligible = [word for word in pool if word not in encountered or word in repeats]
+        if len(eligible) < 10:
+            raise DailyStudyLimit("Đã hết từ phù hợp hôm nay.")
         illustrated = [w for w in pool if pool[w]]
         captions = {pool[w]: self.details[w] for w in illustrated if w in self.details}
-        candidates = random.sample(list(pool), len(pool))
-        new = [w for w in candidates if w not in progress]
-        weak = [w for w in candidates if w in progress and progress[w]["level"] <= 0]
-        due = [w for w in candidates if w in progress and progress[w]["level"] > 0
+        candidates = random.sample(eligible, len(eligible))
+        new = [w for w in candidates if w not in progress and w not in repeats]
+        weak = [w for w in candidates if w in repeats or (w in progress and progress[w]["level"] <= 0
+                and progress[w]["due"] <= day)]
+        due = [w for w in candidates if w in progress and w not in repeats and progress[w]["level"] > 0
                and progress[w]["due"] <= day]
-        for group in (weak, due):
-            group.sort(key=lambda w: progress[w]["due"])
+        weak.sort(key=lambda w: (w not in repeats, progress.get(w, {}).get("due", day)))
+        due.sort(key=lambda w: progress[w]["due"])
+        early = [w for w in candidates if w in progress and w not in repeats and progress[w]["due"] > day]
+        early.sort(key=lambda w: progress[w].get("seen", -1))
         if not progress and name == "young":
             chosen = [w for level, n in (("starters", 3), ("movers", 4), ("flyers", 3))
                       for w in [v for v in new if self.levels[v] == level][:n]]
         else:
             chosen = new[:4] + weak[:3] + due[:3]
-        words = list(dict.fromkeys(chosen + due + weak + new + candidates))[:10]
+        words = list(dict.fromkeys(chosen + due + weak + new + early))[:10]
         if not progress:
             for w in candidates:
                 if sum(bool(pool[v]) for v in words) >= (5 if interactive else 3):
@@ -480,6 +493,8 @@ class DeviceRegistry:
                 saved = json.loads(path.read_text("utf8"))
                 if saved["id"] == lesson["id"]:
                     lesson["draft"] = saved["draft"]
+                    if "draft_day" in saved:
+                        lesson["draft_day"] = saved["draft_day"]
         self.study = Learning(previous_state.with_name("cambridge-vocabulary.json"))
         self.relay = None
         self.versions = {}
@@ -839,6 +854,71 @@ class DeviceRegistry:
             return {}
         return dict(learner_id=ident, **self.funds(ident, day))
 
+    @staticmethod
+    def daily_study(profile, day):
+        saved = profile.get("daily_study")
+        if saved is not None and saved["day"] == day:
+            return saved
+        daily = {"day": day, "rounds": 0, "words": {}}
+        if saved is not None:
+            return daily
+
+        # Upgrade profiles in place without counting restored historical practice as new attempts.
+        events = []
+        for event in reversed(profile["events"]):
+            if (event["at"] + 25200) // 86400 < day:
+                break
+            events.append(event)
+        rounds = {}
+        for event in reversed(events):
+            rounds.setdefault(event["round_id"], []).append(event)
+        for items in rounds.values():
+            daily["rounds"] += 1
+            words = set()
+            for event in items:
+                word = event["word_id"]
+                if word not in words:
+                    words.add(word)
+                    DeviceRegistry.note_daily_word(daily, word, event["kind"], event["correct"], True)
+        for word, progress in profile["progress"].items():
+            if progress["seen"] == day and word not in daily["words"]:
+                daily["words"][word] = {"count": 1, "wrong": False, "repeat_after": daily["rounds"] + 1}
+        return daily
+
+    @staticmethod
+    def note_daily_word(daily, word, kind, correct, completed):
+        row = daily["words"].setdefault(word, {"count": 0})
+        row["count"] += 1
+        row["wrong"] = not correct
+        row["repeat_after"] = daily["rounds"] + 1
+        if completed:
+            row["assessed"] = True
+            if row["count"] >= 2:
+                row["reviewed"] = True
+            elif kind != "recall":
+                row["first_correct"] = correct
+
+    def settle_study_day(self, profile, lesson, answers, day, completed):
+        daily = copy.deepcopy(self.daily_study(profile, day))
+        if completed:
+            daily["rounds"] += 1
+        answer_days = lesson.get("draft_day", [])
+        for index, (question, (word, expected), value) in enumerate(
+                zip(lesson["questions"], lesson["answers"], answers)):
+            answer_day = answer_days[index] if index < len(answer_days) else lesson.get("opened_day", day)
+            if not lesson.get("interactive") or answer_day == day:
+                correct = expected.casefold() == value.strip().casefold()
+                self.note_daily_word(daily, word, question["kind"], correct, completed)
+        profile["daily_study"] = daily
+
+    def today_study_stats(self, profile):
+        daily = self.daily_study(profile, self.day())
+        rows = list(daily["words"].values())
+        first = [row["first_correct"] for row in rows if "first_correct" in row]
+        return dict(rounds=daily["rounds"], assessed=sum(bool(row.get("assessed")) for row in rows),
+                    reviewed=sum(bool(row.get("reviewed")) for row in rows),
+                    first_correct=sum(first), first_total=len(first))
+
     def stats(self, profile, words):
         progress = profile["progress"]
         rows = [progress[w] for w in words if w in progress]
@@ -865,10 +945,10 @@ class DeviceRegistry:
         return dict(study_enabled=self.study_enabled(state), learner_id=ident,
                     study_bank=profile.get("bank", state.get("bank", "young")), study_progress=banks)
 
-    @staticmethod
-    def cancel(profile, key=None):
+    def cancel(self, profile, key=None, *, day=None):
         lesson = profile.get("lesson")
         if lesson and (key is None or lesson["device"] == key):
+            self.settle_study_day(profile, lesson, lesson.get("draft", []), self.day() if day is None else day, False)
             profile.setdefault("incomplete", []).append(lesson["id"])
             del profile["lesson"]
 
@@ -908,7 +988,9 @@ class DeviceRegistry:
                 groups = {**self.study.banks, "all": self.study.words.keys() | profile["progress"].keys()}
                 for level in set(self.study.levels.values()):
                     groups.setdefault(level, {w for w, l in self.study.levels.items() if l == level})
-                return {k: self.stats(profile, v) for k, v in groups.items()}
+                result = {k: self.stats(profile, v) for k, v in groups.items()}
+                result["all"]["today"] = self.today_study_stats(profile)
+                return result
             elif action in ("assign", "migrate"):
                 key = body["device"]
                 if not isinstance(key, str) or key not in self.controllers:
@@ -1158,12 +1240,18 @@ class DeviceRegistry:
                 interactive = body.get("feedback") is True
                 if (not lesson or lesson["device"] != key or body.get("new") is True
                         or lesson.get("interactive", False) != interactive):
-                    self.cancel(profile)
+                    self.cancel(profile, day=day)
+                    profile["daily_study"] = self.daily_study(profile, day)
                     try:
-                        lesson = self.study.lesson(profile["progress"], now, profile["bank"], interactive)
+                        lesson = self.study.lesson(profile["progress"], now, profile["bank"],
+                                                   interactive, profile["daily_study"])
+                    except DailyStudyLimit as error:
+                        self.commit_profile(ident, profile)
+                        return 200, dict(message=str(error))
                     except ValueError:
+                        self.commit_profile(ident, profile)
                         return 200, dict(message="Chưa có dữ liệu")
-                    lesson.update(interactive=interactive, draft=[])
+                    lesson.update(interactive=interactive, draft=[], draft_day=[], opened_day=day)
                     lesson.update(device=key, sequence=c.sequence)
                     profile["lesson"] = lesson
                     self.commit_profile(ident, profile)
@@ -1181,7 +1269,7 @@ class DeviceRegistry:
             if not lesson or rid != lesson["id"] or lesson["device"] != key:
                 return 200, dict(message="Chưa có dữ liệu")
             if action == "cancel":
-                self.cancel(profile, key)
+                self.cancel(profile, key, day=day)
                 self.commit_profile(ident, profile)
                 return 200, {}
             if action == "answer":
@@ -1191,9 +1279,11 @@ class DeviceRegistry:
                         or index > len(draft) or not isinstance(value, str) or len(value) > 128):
                     raise ValueError()
                 if index == len(draft):
+                    answer_days = lesson.setdefault("draft_day", [lesson.get("opened_day", day)] * len(draft))
                     draft.append(value)
+                    answer_days.append(day)
                     # Keep per-answer writes independent of accumulated learning history.
-                    write_atomic(self.draft_path(ident), dict(id=rid, draft=draft))
+                    write_atomic(self.draft_path(ident), dict(id=rid, draft=draft, draft_day=answer_days))
                     self.profiles[ident] = profile
                 word, expected = lesson["answers"][index]
                 return 200, dict(word=word, value=draft[index], meaning=lesson["meanings"].get(word, ""),
@@ -1206,6 +1296,7 @@ class DeviceRegistry:
             if not isinstance(answers, list) or len(answers) != 10 or any(
                     not isinstance(value, str) or len(value) > 128 for value in answers):
                 raise ValueError("Invalid answers")
+            self.settle_study_day(profile, lesson, answers, day, True)
             score = self.record(profile, lesson, answers, now, day)
             reward = 5 if score >= 8 and wallet["used"] < 30 else 0
             profile.update(day=day, earned=wallet["used"]+reward)

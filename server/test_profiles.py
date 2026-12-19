@@ -225,6 +225,99 @@ class Profiles(unittest.TestCase):
         self.assertIn("message", self.call(0, "submit", id=start["id"], answers=[""]*10))
         self.assertEqual(self.r.funds(self.ident)["used"], 0)
 
+    def test_daily_limit_separates_review_with_a_completed_round(self):
+        def start(device=0):
+            lesson = self.call(device, "start")
+            draft = self.r.profiles[self.ident]["lesson"]
+            return lesson["id"], dict(draft["answers"])
+
+        first_id, first = start()
+        questions = self.r.profiles[self.ident]["lesson"]["questions"]
+        independent = [w for w, question in zip(first, questions) if question["kind"] != "recall"]
+        word = independent[0]
+        answers = ["" if w == word else expected for w, expected in first.items()]
+        result = self.call(0, "submit", id=first_id, answers=answers)
+        self.assertEqual((result["score"], result["reward"]), (9, 5))
+        self.assertEqual(self.call(0, "submit", id=first_id, answers=answers), result)
+        self.assertEqual(self.admin("stats")["all"]["today"],
+                         dict(rounds=1, assessed=10, reviewed=0,
+                              first_total=len(independent), first_correct=len(independent)-1))
+
+        # A different device shares the learner's current day and sees no word from round one.
+        second_id, second = start(1)
+        self.assertFalse(first.keys() & second.keys())
+        self.call(1, "submit", id=second_id, answers=list(second.values()))
+        self.restart()
+
+        third_id, third = start()
+        self.assertEqual(first.keys() & third.keys(), {word})
+        self.call(0, "submit", id=third_id,
+                  answers=["" if w == word else expected for w, expected in third.items()])
+        self.complete(1)
+        _, fifth = start()
+        self.assertNotIn(word, fifth)
+
+        today = self.admin("stats")["all"]["today"]
+        self.assertEqual(today["rounds"], 4)
+        self.assertEqual(today["assessed"], 39)
+        self.assertEqual(today["reviewed"], 1)
+        self.assertLessEqual(today["first_correct"], today["first_total"])
+        self.assertEqual(self.r.funds(self.ident)["balance"], 20)
+
+    def test_abandoned_answer_counts_once_and_does_not_advance_the_gap(self):
+        lesson = self.call(0, "start", feedback=True)
+        answer = self.call(0, "answer", id=lesson["id"], index=0, value="")
+        self.assertFalse(answer["correct"])
+        self.assertEqual(self.call(0, "answer", id=lesson["id"], index=0, value="other"), answer)
+        self.restart()
+        self.assertEqual(self.call(0, "start", feedback=True)["draft"], [""])
+
+        other = self.call(1, "start", feedback=True)
+        self.assertNotIn(answer["word"], dict(self.r.profiles[self.ident]["lesson"]["answers"]))
+        self.call(1, "cancel", id=other["id"])
+        skipped = self.call(0, "start")
+        self.assertNotIn(answer["word"], dict(self.r.profiles[self.ident]["lesson"]["answers"]))
+        draft = self.r.profiles[self.ident]["lesson"]
+        self.assertEqual(self.admin("stats")["all"]["today"]["assessed"], 0)
+        self.call(0, "submit", id=skipped["id"], answers=[expected for _, expected in draft["answers"]])
+        self.call(1, "start", feedback=True)
+        self.assertIn(answer["word"], dict(self.r.profiles[self.ident]["lesson"]["answers"]))
+        self.assertEqual(self.r.profiles[self.ident]["daily_study"]["words"][answer["word"]]["count"], 1)
+
+    def test_old_profile_builds_daily_state_from_completed_events(self):
+        self.complete()
+        before = self.admin("stats")["all"]["today"]
+        profile = self.r.profiles[self.ident].copy()
+        assessed = set(profile["progress"])
+        del profile["daily_study"]
+        self.r.commit_profile(self.ident, profile)
+        self.restart()
+        self.assertEqual(self.admin("stats")["all"]["today"], before)
+        self.call(0, "start")
+        self.assertFalse(assessed & dict(self.r.profiles[self.ident]["lesson"]["answers"]).keys())
+
+    def test_daily_limit_reports_exhaustion_and_resets_at_vietnam_midnight(self):
+        words = list(self.r.study.bank("young"))[:10]
+        self.r.study.banks["young"] = {word: self.r.study.words[word] for word in words}
+        self.complete()
+        start = self.call(0, "start")
+        self.assertEqual(start["message"], "Đã hết từ phù hợp hôm nay.")
+        self.assertEqual(self.admin("stats")["all"]["today"]["assessed"], 10)
+        self.now += 1
+        self.assertEqual(self.admin("stats")["all"]["today"]["assessed"], 0)
+        self.assertEqual(len(self.call(0, "start")["questions"]), 10)
+
+    def test_midnight_draft_counts_answer_on_its_actual_day(self):
+        lesson = self.call(0, "start", feedback=True)
+        answer = self.call(0, "answer", id=lesson["id"], index=0, value="")
+        self.now += 1
+        self.restart()
+        second = self.call(0, "answer", id=lesson["id"], index=1, value="")
+        self.call(0, "cancel", id=lesson["id"])
+        words = self.r.profiles[self.ident]["daily_study"]["words"]
+        self.assertNotIn(answer["word"], words)
+        self.assertEqual(words[second["word"]]["count"], 1)
+
     def test_day_change_keeps_issued_command_and_expires_unused_funds(self):
         self.complete()
         self.complete()

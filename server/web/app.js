@@ -655,6 +655,7 @@ async function profileRequest(action, fields = {}) {
 
 async function renderProfile() {
   const p = profiles.find(row => row.id === learner.value);
+  get("study-today").hidden = true;
   get("stats").replaceChildren();
   get("wallet").textContent = p ? [
     "Khả dụng " + p.balance + " phút", "Hôm nay " + p.used + "/30 phút"
@@ -668,6 +669,19 @@ async function renderProfile() {
   if (!p) return;
   const stats = await profileRequest("stats", {learner_id:p.id});
   if (p.id !== learner.value) return;
+  const today = stats.all?.today;
+  if (today) {
+    const firstAccuracy = today.first_total
+      ? Math.round(today.first_correct * 100 / today.first_total) + "%"
+      : "—";
+    get("study-today").textContent = [
+      "Hôm nay · " + today.rounds + " bài hoàn thành",
+      today.assessed + " từ đã đánh giá",
+      today.reviewed + " từ ôn lại",
+      "Đúng lần đầu " + firstAccuracy
+    ].join(" · ");
+    get("study-today").hidden = false;
+  }
   const labels = {all:"Toàn bộ", young:"Starters – Flyers", b1:"B1 Preliminary",
     starters:"Starters", movers:"Movers", flyers:"Flyers"};
   get("stats").replaceChildren();

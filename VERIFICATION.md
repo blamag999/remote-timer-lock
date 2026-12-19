@@ -17,3 +17,8 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Bản OTA Android lấy thay đổi kính, nền, thẻ và hộp thoại từ `acb65a8`. Giữ mã ứng dụng và kênh OTA RC6. Version code tăng lên 21. Server chỉ đổi metadata phiên bản để workflow xác minh.
 - `scripts/rc-version.sh`, `:app:assembleDebug`, `scripts/sync-core.py --check` và kiểm thử bảng màu đạt. AAPT xác nhận Android 2.3.97, version code 21.
 - Không chạy kiểm thử ảnh theo yêu cầu. Kiểm tra hiệu ứng trên điện thoại và máy tính bảng được dành cho đợt thử OTA. PIN và Remote Server nằm ngoài bản này.
+
+## TX3 sau Android RC7 · Giới hạn lặp từ
+
+- 48 bài kiểm thử Server ngoài nhóm OTA đạt. Bài hồi quy kiểm tra trần hai lần, bài xen giữa, hai thiết bị cùng hồ sơ, khôi phục draft sau khởi động lại, phát lại yêu cầu, đổi ngày UTC+7 và dữ liệu hồ sơ cũ. Bài kiểm thử thưởng vẫn đạt ngưỡng 8/10, thưởng 5 phút và trần 30 phút/ngày.
+- `node --check server/web/app.js` và `git diff --check` đạt. Chưa triển khai trên TX3 thật hoặc phát hành OTA.

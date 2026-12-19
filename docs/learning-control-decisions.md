@@ -59,3 +59,10 @@ Bài tương tác mới thay ba lượt ghép cặp bằng các câu Chọn ngh�
 ### Điền chữ trên Android sau RC3
 
 Nhập toàn bộ từ rồi xác nhận. Ẩn khoảng một nửa số chữ (làm tròn lên), giữ ít nhất một chữ gợi ý với từ từ hai chữ trở lên. Vị trí phụ thay đổi theo mã bài và số câu, giữ nguyên khi quay lại. Android kiểm tra các vị trí đã biết trong đề gốc, bao gồm các chữ ẩn thêm. Nếu khớp thì gửi ký tự ở vị trí Server cần chấm. Nếu sai ở vị trí khác thì gửi nguyên từ sai để không thể khớp đáp án một ký tự. Không đổi giao thức, dữ liệu bài hoặc thưởng.
+
+## Giới hạn lặp trong ngày · Đã duyệt
+
+- TX3 tính theo hồ sơ và ngày UTC+7, dùng chung giữa thiết bị và bộ từ. Mỗi lượt giữ 10 từ khác nhau. Tối đa hai câu hỏi được trả lời cho cùng một từ trong ngày. Chỉ ôn lần hai nếu lần đầu sai hoặc Chưa biết và đã hoàn thành ít nhất một bài xen giữa.
+- Giữ tỷ lệ thích ứng 4 từ mới / 3 từ yếu / 3 đến hạn làm mặc định sau lượt khảo sát. Ưu tiên từ hợp lệ còn lại nếu một nhóm thiếu. Chỉ lấy từ chưa xuất hiện hôm nay nhưng chưa đến hạn khi cần đủ 10. Nếu vẫn thiếu, hiện Đã hết từ phù hợp hôm nay. Từ dùng làm đáp án nhiễu không tính là câu hỏi riêng.
+- Câu đã trả lời trong bài bỏ dở vẫn tính vào giới hạn lặp. Câu chưa trả lời, yêu cầu lặp và việc mở lại bài đang làm không tăng số lần. Bài bỏ dở không cập nhật rank, thống kê bài hoàn thành hay thưởng. Đáp án tương tác tính theo ngày Server ghi nhận. Lượt chấm xong tính vào ngày nộp.
+- Thống kê Hôm nay gồm bài hoàn thành, từ duy nhất đã đánh giá trong bài hoàn thành, từ có lần ôn lại trong bài hoàn thành và tỉ lệ đúng lần đầu. Tỉ lệ dùng các câu đánh giá độc lập ở lần xuất hiện đầu tiên, loại dạng Ghi nhớ. Giữ nguyên ngưỡng 8/10 và tối đa 30 phút thưởng/ngày.
