@@ -103,3 +103,9 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Nền/thẻ và nút phẳng dùng các dải màu tĩnh; không dùng ảnh chụp nền hoặc blur lúc chạy. Nút học vẫn 2D. Cài đặt giữ viền tương tác, dấu điều hướng, stepper/dropdown và cụm đồng hồ 2×2.
 - Đối chiếu mã: hàm dựng nút kính 3D, nét chữ khắc, hàm dựng 3D dự phòng và các tệp tài nguyên bảo toàn; cả hai bộ tái tạo 9-patch `--check`, `sync-core.py --check` và `git diff --check` đạt. Mô hình màu ở các điểm gradient trên sáu biến thể: chữ nút chính tối thiểu 4,88:1, nút nhẹ 4,54:1, viền Cài đặt 3,42:1. Không phải phép đo ảnh trên thiết bị.
 - Build SDK 34 cho app và bản xem. APK xem 14 giữ package/chữ ký thử của v12, một Activity, không xin quyền, không đổi mã/phiên bản app chính. Chưa kiểm chứng nhìn/chạm trên thiết bị thật, không merge, Actions hoặc OTA.
+
+## Android · Khung nghĩa riêng và nộp bằng Enter
+
+- Ba ảnh v14 xác nhận nghĩa dài bị cắt ở hàng B, nhãn PIN lệch trái và cấu hình thời lượng bị dư. Cả app/bản xem tách khung nghĩa tự giãn khỏi dãy A/B/C 48 dp; giữ giá trị gửi đi và hỗ trợ hình đời cũ. Canh giữa nhãn/giá trị PIN. Bỏ cấu hình Thời lượng mặc định, màn cấp giờ vẫn bắt đầu ở 30 phút và cho chỉnh 1–60 phút theo từng lượt.
+- Mười hai kiểm tra phân luồng Enter/Hoàn tất đạt, gồm bàn phím số, sự kiện nhấn/nhả, hủy và phím không liên quan. Kiểm tra cấu trúc hai giao diện dùng cùng khung, Enter đi cùng thao tác nộp, và thân hàm gửi đáp án không thay đổi. `sync-core.py --check` và `git diff --check` đạt.
+- Build local SDK 34 app chính và APK xem 15; xác minh package/chữ ký với v14, một Activity, không xin quyền. Chưa xác nhận trực tiếp bàn phím và xuống dòng trên thiết bị thật. Không merge, Actions hoặc OTA.

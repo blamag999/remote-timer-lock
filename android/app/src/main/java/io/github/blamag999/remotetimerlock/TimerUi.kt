@@ -8,10 +8,13 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.provider.Settings
 import android.view.View
+import android.view.KeyEvent
+import android.view.inputmethod.EditorInfo
 import android.view.Gravity
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.widget.Button
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
 
@@ -318,25 +321,74 @@ internal fun Context.flatIcon(icon: Int, label: String, action: () -> Unit) =
         foreground = getDrawable(icon)?.mutate()?.apply { setTint(ink) }
     }
 
-internal fun Context.studyAnswerRow(label: String, marker: String? = null, action: () -> Unit): View {
-    if (marker == null) return studyButton(label, action = action).apply {
+internal const val DEFAULT_GRANT_MINUTES = 30
+
+/** Keep IME Done and the physical Enter keys on the same validated submit path. */
+internal enum class EnterHandling { IGNORE, CONSUME, CONFIRM }
+
+internal fun enterHandling(imeAction: Int, keyCode: Int?, keyAction: Int?, canceled: Boolean): EnterHandling {
+    if (keyCode == null) {
+        return if (imeAction == EditorInfo.IME_ACTION_DONE) EnterHandling.CONFIRM else EnterHandling.IGNORE
+    }
+    if (keyCode != KeyEvent.KEYCODE_ENTER && keyCode != KeyEvent.KEYCODE_NUMPAD_ENTER) return EnterHandling.IGNORE
+    return if (keyAction == KeyEvent.ACTION_UP && !canceled) EnterHandling.CONFIRM else EnterHandling.CONSUME
+}
+
+internal fun EditText.confirmOnEnter(confirm: () -> Unit) {
+    imeOptions = EditorInfo.IME_ACTION_DONE
+    fun handle(action: Int, event: KeyEvent?): Boolean {
+        val result = enterHandling(action, event?.keyCode, event?.action, event?.isCanceled == true)
+        if (result == EnterHandling.CONFIRM && isEnabled) confirm()
+        return result != EnterHandling.IGNORE
+    }
+    // Dispatch hardware on key-up only. A consumed key is not passed to the editor.
+    setOnKeyListener { _, _, event -> handle(EditorInfo.IME_NULL, event) }
+    setOnEditorActionListener { _, action, event -> handle(action, event) }
+}
+
+internal fun Context.studyAnswerRow(label: String, action: () -> Unit): View =
+    studyButton(label, action = action).apply {
         gravity = Gravity.START or Gravity.CENTER_VERTICAL
         textSize = if (tabletLayout) 19f else 17f
     }
-    // A/B/C stays a single square tap target. Only the separate answer text can grow.
+
+/** Descriptions take their natural height; the three letter targets are separate and equal. */
+internal fun Context.studyMeaningChoices(labels: List<String>, choose: (Int) -> Unit): View {
+    require(labels.size == 3)
     return LinearLayout(this).apply {
-        gravity = Gravity.TOP
-        addView(flatAction(marker, action = action).apply {
-            textSize = if (tabletLayout) 20f else 17f
-            setPadding(0, 0, 0, 0)
-            contentDescription = "$marker. $label"
-            setAutoSizeTextTypeUniformWithConfiguration(12, 20, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
-        }, LinearLayout.LayoutParams(dp(48), dp(48)))
-        addView(textLabel(label, if (tabletLayout) 19f else 17f).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            minHeight = dp(48)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(12) })
+        orientation = LinearLayout.VERTICAL
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(tint, 12)
+            setPaddingRelative(dp(12), dp(9), dp(12), dp(9))
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        }
+        labels.forEachIndexed { index, meaning ->
+            val marker = 'A' + index
+            val option = android.text.SpannableString("$marker. $meaning").apply {
+                setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, 2, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(android.text.style.LeadingMarginSpan.Standard(0, dp(22)), 0, length,
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            panel.addView(textLabel("", if (tabletLayout) 18f else 17f).apply {
+                text = option
+                gravity = Gravity.START
+                setPaddingRelative(0, dp(5), 0, dp(5))
+                setLineSpacing(dp(2).toFloat(), 1f)
+            }, LinearLayout.LayoutParams(-1, -2))
+        }
+        addView(panel, LinearLayout.LayoutParams(-1, -2))
+        val buttons = LinearLayout(context).apply { gravity = Gravity.CENTER }
+        labels.forEachIndexed { index, meaning ->
+            val marker = ('A' + index).toString()
+            buttons.addView(flatAction(marker) { choose(index) }.apply {
+                textSize = if (tabletLayout) 20f else 17f
+                setPadding(0, 0, 0, 0)
+                contentDescription = "$marker. $meaning"
+                setAutoSizeTextTypeUniformWithConfiguration(12, 20, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+            }, LinearLayout.LayoutParams(dp(48), dp(48)).apply { if (index > 0) marginStart = dp(10) })
+        }
+        addView(buttons, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
     }
 }
 

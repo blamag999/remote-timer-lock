@@ -91,7 +91,7 @@ class GlassPreviewActivity : Activity() {
     private var section = 0
     private var settingsDropdowns: SettingsDropdowns? = null
     private var advanced = false
-    private var parentMinutes = 30
+    private var parentMinutes = DEFAULT_GRANT_MINUTES
     private var balance = 15
     private var earned = 15
     private var runningSeconds = 0
@@ -113,7 +113,6 @@ class GlassPreviewActivity : Activity() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        parentMinutes = preferences().getInt("grant_default_minutes", 30).coerceIn(1, 60)
         show(Page.MENU)
     }
 
@@ -266,14 +265,23 @@ class GlassPreviewActivity : Activity() {
         text("Bản xem thử dùng mã 1234.")
         val input = EditText(this).apply {
             hint = "Nhập mã mẫu"
+            isSingleLine = true
+            gravity = Gravity.CENTER
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
             setTextColor(ink)
             setHintTextColor(muted)
         }
         line(input)
-        action("Xác nhận", GlassRole.FORWARD) {
-            if (input.text.toString() == "1234") show(Page.GRANT) else note("Mã mẫu là 1234.")
+        val verifyCode = {
+            if (input.text.toString() == "1234") {
+                getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                    ?.hideSoftInputFromWindow(input.windowToken, 0)
+                parentMinutes = DEFAULT_GRANT_MINUTES
+                show(Page.GRANT)
+            } else note("Mã mẫu là 1234.")
         }
+        action("Xác nhận", GlassRole.FORWARD, verifyCode)
+        input.confirmOnEnter(verifyCode)
     }
     private fun grant() {
         heading("Cho phép sử dụng")
@@ -354,7 +362,8 @@ class GlassPreviewActivity : Activity() {
             Kind.TYPE, Kind.RECALL -> {
                 val edit = EditText(this).apply {
                     hint = if (q.kind == Kind.TYPE) "Nhập từ" else "Nhập lại từ"
-                    inputType = InputType.TYPE_CLASS_TEXT
+                    isSingleLine = true
+                    inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
                     setTextColor(ink)
                     setHintTextColor(muted)
                 }
@@ -381,10 +390,15 @@ class GlassPreviewActivity : Activity() {
                     }, 3_000)
                 }
                 line(edit)
-                action("Nộp", GlassRole.FORWARD) {
-                    if (edit.isEnabled && edit.text.isNotBlank()) submit(q, edit.text.toString().trim())
-                    else note(if (edit.isEnabled) "Nhập từ trước khi nộp." else "Chờ từ ẩn hoặc chọn Đã ghi nhớ.")
+                val submitEntry = {
+                    if (edit.isEnabled && edit.text.isNotBlank()) {
+                        getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                            ?.hideSoftInputFromWindow(edit.windowToken, 0)
+                        submit(q, edit.text.toString().trim())
+                    } else note(if (edit.isEnabled) "Nhập từ trước khi nộp." else "Chờ từ ẩn hoặc chọn Đã ghi nhớ.")
                 }
+                action("Nộp", GlassRole.FORWARD, submitEntry)
+                edit.confirmOnEnter(submitEntry)
             }
             Kind.ORDER -> {
                 val selected = mutableListOf<Int>()
@@ -412,15 +426,9 @@ class GlassPreviewActivity : Activity() {
                     else note("Chọn đủ các chữ.")
                 }
             }
-            else -> {
-                q.choices.forEachIndexed { i, value ->
-                    if (q.kind != Kind.MEANING) action(value) { submit(q, value) }
-                    else {
-                        line(studyAnswerRow(value, ('A' + i).toString()) { submit(q, value) },
-                            contentWidth.coerceAtMost(dp(440)), gap = 8)
-                    }
-                }
-            }
+            Kind.MEANING -> line(studyMeaningChoices(q.choices) { submit(q, q.choices[it]) },
+                contentWidth.coerceAtMost(dp(440)))
+            Kind.IMAGE_WORD -> q.choices.forEach { value -> action(value) { submit(q, value) } }
         }
         action(STUDY_SKIP) { submit(q, "") }
     }
@@ -505,14 +513,7 @@ class GlassPreviewActivity : Activity() {
             line(clockAppearancePanel(canChange = { true }), contentWidth)
         } else {
             category("Điều khiển")
-            settingRow("Cho phép sử dụng") { show(Page.GRANT) }
-            val prefs = preferences()
-            line(settingsGap(), contentWidth, 0)
-            line(settingsStepper("Thời lượng mặc định", prefs.getInt("grant_default_minutes", 30),
-                1..60, 1, " phút", { true }) { minutes ->
-                parentMinutes = minutes
-                prefs.edit().putInt("grant_default_minutes", minutes).apply()
-            }, contentWidth, 0)
+            settingRow("Cho phép sử dụng") { parentMinutes = DEFAULT_GRANT_MINUTES; show(Page.GRANT) }
             category("Kết nối")
             settingRow("Kiểm tra kết nối", "Thiết bị mẫu · TX3", navigation = false) { note("Mô phỏng: đã kết nối.") }
             category("Quản lý")

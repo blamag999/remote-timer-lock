@@ -16,7 +16,6 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.Window
-import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.text.InputFilter
@@ -669,7 +668,6 @@ class ParentActivity : Activity() {
                 gravity = Gravity.CENTER
                 textSize = if (tabletLayout) 24f else 20f
                 minHeight = dp(if (tabletLayout) 64 else 52)
-                imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
                 background = android.graphics.drawable.StateListDrawable().apply {
                     addState(intArrayOf(android.R.attr.state_focused),
                         rounded(cardSurface, 8).apply { setStroke(dp(3), accent) })
@@ -688,15 +686,7 @@ class ParentActivity : Activity() {
             val confirm = button("Xác nhận", true) {
                 answer()?.let { hideKeyboard(field); submit(it) }
             }
-            field.setOnEditorActionListener { _, action, event ->
-                val enter = event?.keyCode == android.view.KeyEvent.KEYCODE_ENTER ||
-                    event?.keyCode == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER
-                if (enter && event?.action == android.view.KeyEvent.ACTION_DOWN) return@setOnEditorActionListener true
-                if (action == android.view.inputmethod.EditorInfo.IME_ACTION_DONE || enter) {
-                    if (confirm.isEnabled) confirm.performClick()
-                    true
-                } else false
-            }
+            field.confirmOnEnter { if (confirm.isEnabled) confirm.performClick() }
             fun refresh() {
                 confirm.isEnabled = answer() != null
                 confirm.alpha = if (confirm.isEnabled) 1f else .45f
@@ -797,15 +787,21 @@ class ParentActivity : Activity() {
                 val values = question.getJSONArray("options")
                 if (values.length() == 3) {
                     val answers = answerStack()
-                    // Rotate repeated legacy choices without changing their submitted IDs.
-                    for (position in 0 until values.length()) {
-                        val i = if (singlePair) (position + index) % values.length() else position
-                        val value = values.getString(i)
-                        val meaning = caption(value).ifBlank { value }
-                        if (StudyIllustrations.supports(value) && caption(value).isBlank()) {
-                            studyImage(value, "Chọn hình ${position + 1}", "", answers) { submit(value) }
-                        } else {
-                            answers.answer(studyAnswerRow(meaning, ('A' + position).toString()) { submit(value) })
+                    // Preserve the display order and original submitted IDs, including legacy rotations.
+                    val ordered = List(3) { position ->
+                        values.getString(if (singlePair) (position + index) % 3 else position)
+                    }
+                    val labels = ordered.map { caption(it).ifBlank { it } }
+                    if (ordered.none { StudyIllustrations.supports(it) && caption(it).isBlank() }) {
+                        answers.answer(studyMeaningChoices(labels) { submit(ordered[it]) })
+                    } else {
+                        // Legacy image-only choices still need their individual image/fallback slots.
+                        ordered.forEachIndexed { position, value ->
+                            if (StudyIllustrations.supports(value) && caption(value).isBlank()) {
+                                studyImage(value, "Chọn hình ${position + 1}", "", answers) { submit(value) }
+                            } else {
+                                answers.answer(studyAnswerRow("${'A' + position}. ${labels[position]}") { submit(value) })
+                            }
                         }
                     }
                     answers.answer(studyButton(STUDY_SKIP) { submit("") })
@@ -1162,7 +1158,7 @@ class ParentActivity : Activity() {
             isSingleLine = true
             inputType = PASSWORD
             transformationMethod = PasswordTransformationMethod.getInstance()
-            imeOptions = EditorInfo.IME_ACTION_DONE
+            gravity = Gravity.CENTER
             textSize = 19f
             setTextColor(ink)
             setHintTextColor(muted)
@@ -1245,21 +1241,7 @@ class ParentActivity : Activity() {
         }
         card.addView(cancelButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
 
-        credential.setOnEditorActionListener { _, actionId, event ->
-            val enterAction = actionId == EditorInfo.IME_ACTION_DONE ||
-                (actionId == EditorInfo.IME_NULL && event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN)
-            if (enterAction) {
-                submitCredential()
-                true
-            } else false
-        }
-        credential.setOnKeyListener { _, keyCode, event ->
-            if ((keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) &&
-                event.action == KeyEvent.ACTION_DOWN) {
-                submitCredential()
-                true
-            } else false
-        }
+        credential.confirmOnEnter { submitCredential() }
 
         val container = FrameLayout(this).apply {
             setPadding(dp(12), dp(12), dp(12), dp(12))
@@ -1303,10 +1285,10 @@ class ParentActivity : Activity() {
         val number = textInput(InputType.TYPE_CLASS_NUMBER).apply {
             contentDescription = "Thời gian sử dụng"
             gravity = Gravity.CENTER
-            setText(prefs.getInt("grant_default_minutes", 30).coerceIn(1, 60).toString())
+            setText(DEFAULT_GRANT_MINUTES.toString())
         }
         fun step(delta: Int) = stepButton(delta, if (delta < 0) "−15 phút" else "+15 phút") {
-            val value = number.text.toString().toIntOrNull()?.coerceIn(1, 60) ?: 30
+            val value = number.text.toString().toIntOrNull()?.coerceIn(1, 60) ?: DEFAULT_GRANT_MINUTES
             number.setText((value + delta).coerceIn(1, 60).toString())
         }
         row.addView(step(-15), dp(60), dp(54))
@@ -1577,17 +1559,15 @@ class ParentActivity : Activity() {
         }
         intervalRow.addView(settingsActionButton("Lưu") { saveInterval() })
 
-        layout = section("Điều khiển")
-        if (isConfigured()) button("Cho phép sử dụng") {
-            if (!authorized || updating) return@button
-            settingsDraft = captureSettingsDraft?.invoke()
-            captureSettingsDraft = null
-            showGrant(fromSettings = true)
+        if (isConfigured()) {
+            layout = section("Điều khiển")
+            button("Cho phép sử dụng") {
+                if (!authorized || updating) return@button
+                settingsDraft = captureSettingsDraft?.invoke()
+                captureSettingsDraft = null
+                showGrant(fromSettings = true)
+            }
         }
-        layout.addView(settingsStepper("Thời lượng mặc định", prefs.getInt("grant_default_minutes", 30),
-            1..60, 1, " phút", { authorized }) { minutes ->
-            prefs.edit().putInt("grant_default_minutes", minutes).apply()
-        }, LinearLayout.LayoutParams(-1, -2))
         layout = page
         showLockAndUpdate(advanced)
         val protection = section("Mã quản lý")

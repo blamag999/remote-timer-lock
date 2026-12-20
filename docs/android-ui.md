@@ -145,7 +145,7 @@ Thay thế quy tắc bố cục/feedback cũ: Thử thách từ vựng / Thử t
 
 ### Điều chỉnh sau RC3 được duyệt riêng cho Chọn nghĩa
 
-Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó cho bài Android tương tác mới. Ba hàng A/B/C cùng bề rộng tối đa 440 dp. Chạm nút A/B/C 48 × 48 dp; nghĩa riêng bên cạnh, không nhét vào nút. Nghĩa dài xuống dòng chỉ tăng chiều cao hàng đó; giữ nút Bỏ qua riêng ở dưới. Bài cũ có một từ và ba mã ảnh dùng chú thích nếu có và gửi lại đúng mã ảnh.
+Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó cho bài Android tương tác mới. Ba nghĩa A/B/C hiển thị đầy đủ trong một khung chỉ đọc tối đa 440 dp, với một hàng nút A/B/C 48 × 48 dp bên dưới. Nghĩa dài xuống dòng chỉ tăng chiều cao hàng đó; giữ nút Bỏ qua riêng ở dưới. Bài cũ có một từ và ba mã ảnh dùng chú thích nếu có và gửi lại đúng mã ảnh.
 
 ### Nút, bảng nội dung và phản hồi sau RC3
 
@@ -157,8 +157,8 @@ Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó 
 ## Tinh gọn cài đặt V6 sau duyệt
 
 - Nút chính 18 sp điện thoại, 22 sp tablet; chữ nội dung theo vai trò, không nhân tỉ lệ theo bề rộng. Bố cục tự động theo bề rộng cửa sổ, có ghi đè Điện thoại/Tablet. Theo hệ thống/Sáng/Tối giữ tương thích lựa chọn cũ.
-- Cài đặt phân biệt tiêu đề nhóm nhỏ, không viền với hàng bấm được có viền 2D; › mở trang, ▾/▴ bung/thu. Cài đặt giữ Giao diện và Hệ thống dưới dạng tab phẳng; Bố cục, Chủ đề và Chế độ mở dropdown ngay trong trang, không bật hộp thoại. Đồng hồ nổi giữ ô xem trước nhỏ và bốn icon góc 2×2 kế bên; Cỡ chữ, Độ mờ và Thời lượng mặc định dùng stepper − / giá trị / +. Hệ thống giữ kết nối cơ bản, quyền, cập nhật thủ công và cấu hình thời lượng cấp mặc định. URL thủ công, tùy chọn mạng, chu kỳ, ngoại lệ và chẩn đoán nằm trong Nâng cao.
-- Logo mẫu 1 là vòng đếm giờ có lỗ khóa. `android/preview/` dùng dữ liệu giả lập, không xin quyền hoặc kết nối TX3. Chọn nghĩa ở app và bản xem dùng nút phẳng A/B/C cùng cỡ, nghĩa nằm ngoài nút. Giữ nguyên logic học.
+- Cài đặt phân biệt tiêu đề nhóm nhỏ, không viền với hàng bấm được có viền 2D; › mở trang, ▾/▴ bung/thu. Cài đặt giữ Giao diện và Hệ thống dưới dạng tab phẳng; Bố cục, Chủ đề và Chế độ mở dropdown ngay trong trang, không bật hộp thoại. Đồng hồ nổi giữ ô xem trước nhỏ và bốn icon góc 2×2 kế bên; Cỡ chữ và Độ mờ dùng stepper − / giá trị / +. Hệ thống giữ kết nối cơ bản, quyền, cập nhật thủ công và lối vào cấp giờ; không có mục Thời lượng mặc định. URL thủ công, tùy chọn mạng, chu kỳ, ngoại lệ và chẩn đoán nằm trong Nâng cao.
+- Logo mẫu 1 là vòng đếm giờ có lỗ khóa. `android/preview/` dùng dữ liệu giả lập, không xin quyền hoặc kết nối TX3. Chọn nghĩa ở app và bản xem dùng khung nghĩa riêng và hàng nút phẳng A/B/C cùng cỡ bên dưới. Giữ nguyên logic học.
 
 ## Thiết kế nút kính trong đã duyệt
 
