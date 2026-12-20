@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` sau `ceae853`; giữ `rc` ở `634dae1`.
-- **Đã làm và quyết định:** Học và Cài đặt dùng 2D. Chọn nghĩa dùng nút A/B/C cùng cỡ, nghĩa ngoài nút; không đổi đáp án gửi đi. Cài đặt bỏ cụm nút kính và steppers dày đặc, dùng hàng tên–giá trị, quyền Bật/Tắt và chỉnh đồng hồ/thời lượng qua hộp thoại. Màn chính giữ kính; bảng kết quả có IPA và loa riêng theo từng từ; “Bỏ qua” thay “Chưa biết” và kết quả chỉ dùng ✓, ×, ↷ cho trạng thái.
+- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` sau `208f1a6`; giữ `rc` ở `634dae1`.
+- **Đã làm và quyết định:** khôi phục stepper cỡ chữ, độ mờ và thời lượng mặc định; Bố cục/Chủ đề/Chế độ mở dropdown trong trang. Thu khung đồng hồ, đặt bốn icon vị trí 2×2 kế bên. App và APK xem dùng chung các điều khiển. Không đổi phần Học, timer, khóa hoặc Server.
 - **Kiểm chứng:** xem [kết quả kiểm chứng](../VERIFICATION.md) và [chuẩn thiết kế](android-design-standard.md).
-- **Việc tiếp theo và trở ngại:** nghiệm thu trực tiếp trên điện thoại/tablet, chữ lớn và TalkBack. APK xem thử có mã riêng, không thay ứng dụng chính; không merge, Actions hay OTA.
+- **Việc tiếp theo và trở ngại:** nghiệm thu tap, xoay, chữ lớn và TalkBack trên máy thật; APK xem 12 cài đè bản xem 11, không thay app chính. Không merge, Actions hay OTA.
 
 
 ## Bắt đầu phiên mới

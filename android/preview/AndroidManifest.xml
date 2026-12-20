@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.blamag999.remotetimerlock.flatpreview"
-    android:versionCode="11" android:versionName="11.0-preview">
+    android:versionCode="12" android:versionName="12.0-preview">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34"/>
     <queries>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>

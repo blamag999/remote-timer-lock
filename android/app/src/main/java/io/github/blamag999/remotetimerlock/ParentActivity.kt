@@ -1415,7 +1415,7 @@ class ParentActivity : Activity() {
                     setMargins(dp(5), 0, dp(5), 0)
                 } else LinearLayout.LayoutParams(-1, -2))
             }
-            val item = settingsTab(group) { selectSettings(this) }
+            val item = settingsTab(group) { settingsBack?.invoke(); selectSettings(this) }
             settingsPages[this] = item
             settingsMenu.addView(item, LinearLayout.LayoutParams(0, -2, 1f).apply {
                 setMargins(dp(4), dp(8), dp(4), dp(12))
@@ -1456,23 +1456,19 @@ class ParentActivity : Activity() {
         root.addView(settingsPane, LinearLayout.LayoutParams(-1, -2))
         val page = root
         layout = section("Giao diện")
+        val dropdowns = SettingsDropdowns(this)
+        settingsBack = dropdowns::close
         fun choice(title: String, key: String, names: List<String>, firstValue: Int = 0) {
             val current = (prefs.getInt(key, firstValue) - firstValue).coerceIn(names.indices)
-            val row = settingsValueRow(title, names[current]) {
-                if (!authorized) return@settingsValueRow
-                pickSettingsValue(title, names, current) { selected ->
-                    if (authorized) {
-                        prefs.edit().putInt(key, firstValue + selected).apply()
-                        settingsDraft = captureSettingsDraft?.invoke()
-                        expanded = "Giao diện"
-                        applyPalette()
-                        LockService.active?.refreshAppearance()
-                        showSettings()
-                    }
-                }
-            }
             if (layout.childCount > 1) layout.addView(settingsDivider())
-            layout.addView(row)
+            layout.addView(dropdowns.row(title, names, current, { authorized }) { selected ->
+                prefs.edit().putInt(key, firstValue + selected).apply()
+                settingsDraft = captureSettingsDraft?.invoke()
+                expanded = "Giao diện"
+                applyPalette()
+                LockService.active?.refreshAppearance()
+                showSettings()
+            })
         }
         choice("Bố cục", DEVICE_LAYOUT, listOf("Tự động", "Điện thoại", "Máy tính bảng"), firstValue = -1)
         choice("Chủ đề", "theme", listOf("Soft Blue", "Indigo", "Warm Neutral"))
@@ -1594,19 +1590,10 @@ class ParentActivity : Activity() {
             captureSettingsDraft = null
             showGrant(fromSettings = true)
         }
-        val durationRow = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        layout.addView(durationRow, LinearLayout.LayoutParams(-1, -2))
-        fun refreshDefaultGrant() {
-            val current = prefs.getInt("grant_default_minutes", 30).coerceIn(1, 60)
-            durationRow.removeAllViews()
-            durationRow.addView(settingsValueRow("Thời lượng mặc định", "$current phút") {
-                editSettingsNumber("Thời lượng mặc định", current, 1..60, { authorized }) { minutes ->
-                    prefs.edit().putInt("grant_default_minutes", minutes).apply()
-                    refreshDefaultGrant()
-                }
-            }, LinearLayout.LayoutParams(-1, -2))
-        }
-        refreshDefaultGrant()
+        layout.addView(settingsStepper("Thời lượng mặc định", prefs.getInt("grant_default_minutes", 30),
+            1..60, 1, " phút", { authorized }) { minutes ->
+            prefs.edit().putInt("grant_default_minutes", minutes).apply()
+        }, LinearLayout.LayoutParams(-1, -2))
         layout = page
         showLockAndUpdate(advanced)
         val protection = section("Mã quản lý")

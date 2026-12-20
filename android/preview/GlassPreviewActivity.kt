@@ -89,6 +89,7 @@ class GlassPreviewActivity : Activity() {
     private var width = 0
     private var page = Page.MENU
     private var section = 0
+    private var settingsDropdowns: SettingsDropdowns? = null
     private var advanced = false
     private var parentMinutes = 30
     private var balance = 15
@@ -125,7 +126,10 @@ class GlassPreviewActivity : Activity() {
     }
 
     @Deprecated("Preview navigation")
-    override fun onBackPressed() = if (page != Page.MENU) show(Page.MENU) else super.onBackPressed()
+    override fun onBackPressed() {
+        if (page == Page.SETTINGS && settingsDropdowns?.close() == true) return
+        if (page != Page.MENU) show(Page.MENU) else super.onBackPressed()
+    }
 
     private fun timeText(seconds: Int) =
         String.format(java.util.Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60)
@@ -181,6 +185,7 @@ class GlassPreviewActivity : Activity() {
         mainHandler.removeCallbacks(ticker)
         clock = null
         page = next
+        settingsDropdowns = null
         build()
         when (next) {
             Page.MENU -> {
@@ -487,14 +492,14 @@ class GlassPreviewActivity : Activity() {
         }, contentWidth, 10)
         if (section == 0) {
             val prefs = preferences()
+            val dropdowns = SettingsDropdowns(this).also { settingsDropdowns = it }
             fun pick(title: String, key: String, labels: List<String>, first: Int = 0) {
                 val current = (prefs.getInt(key, first) - first).coerceIn(labels.indices)
-                settingRow(title, labels[current]) {
-                    pickSettingsValue(title, labels, current) {
-                        prefs.edit().putInt(key, it + first).apply()
-                        show(Page.SETTINGS)
-                    }
-                }
+                line(settingsDivider(), contentWidth, 0)
+                line(dropdowns.row(title, labels, current, { true }) {
+                    prefs.edit().putInt(key, it + first).apply()
+                    show(Page.SETTINGS)
+                }, contentWidth, 0)
             }
             pick("Bố cục", DEVICE_LAYOUT, listOf("Tự động", "Điện thoại", "Máy tính bảng"), -1)
             pick("Chủ đề", "theme", listOf("Soft Blue", "Indigo", "Warm Neutral"))
@@ -505,14 +510,12 @@ class GlassPreviewActivity : Activity() {
             category("Điều khiển")
             settingRow("Cho phép sử dụng") { show(Page.GRANT) }
             val prefs = preferences()
-            val current = prefs.getInt("grant_default_minutes", 30)
-            settingRow("Thời lượng mặc định", "$current phút") {
-                editSettingsNumber("Thời lượng mặc định", current, 1..60, { true }) { minutes ->
-                    parentMinutes = minutes
-                    prefs.edit().putInt("grant_default_minutes", parentMinutes).apply()
-                    show(Page.SETTINGS)
-                }
-            }
+            line(settingsDivider(), contentWidth, 0)
+            line(settingsStepper("Thời lượng mặc định", prefs.getInt("grant_default_minutes", 30),
+                1..60, 1, " phút", { true }) { minutes ->
+                parentMinutes = minutes
+                prefs.edit().putInt("grant_default_minutes", minutes).apply()
+            }, contentWidth, 0)
             category("Kết nối")
             settingRow("Kiểm tra kết nối", "Thiết bị mẫu · TX3") { note("Mô phỏng: đã kết nối.") }
             category("Quản lý")

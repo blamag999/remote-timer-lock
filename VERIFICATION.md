@@ -85,3 +85,9 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Cài đặt: tab và hàng phẳng; vị trí đồng hồ ở danh sách, cỡ chữ/độ mờ/thời lượng mở hộp thoại số; quyền hiện tên và Bật/Tắt. Xem kết quả dùng chung hàng từ, IPA, nghĩa, trạng thái bằng ✓/×/↷ và loa 48 dp; “Bỏ qua” vẫn gửi đáp án trống; app dùng TTS hiện có, bản xem chỉ chọn giọng tiếng Anh cài trên máy không yêu cầu mạng. Đối chiếu kho IPA: 2.890/2.890 mục từ Cambridge và đủ 10 từ mẫu.
 - Build local SDK 34 và xác minh chữ ký thử cho app và APK xem. Preview 11 dùng package riêng, một Activity, không xin quyền; giữ mã app chính và rc. TimerState/Endpoint, PollPacing/WakeRecovery, Spelling, sync-core và git diff check đạt.
 - Chưa chạy giao diện, âm thanh và TalkBack trên thiết bị thật. Bản xem không kết nối TX3, không thay app chính và không phải OTA.
+
+## Android · Dropdown, stepper và cụm đồng hồ gọn
+
+- Hai ảnh v11 cho thấy phần học 2D và trang Cài đặt thiếu stepper/cụm góc. Chỉ đổi Cài đặt trong app và bản xem. Bố cục, Chủ đề, Chế độ dùng một dropdown mở ngay dưới hàng, không có hộp thoại native. Cụm đồng hồ gồm khung xem trước 130 dp và bốn nút vị trí 48 dp dạng 2×2 ở bên cạnh trên màn đủ rộng.
+- Kiểm tra cấu trúc điều khiển dùng chung, chỉ một dropdown mở và có đánh dấu mục chọn. Chín kiểm tra bước tăng/giảm và giới hạn đạt: cỡ chữ 12–32 sp bước 1, độ mờ 10–100% bước 5, thời lượng mặc định 1–60 phút bước 1. `sync-core.py --check` và `git diff --check` đạt.
+- Build SDK 34 thành công cho app và APK xem. Preview 12 cùng package và chứng thư thử của preview 11, một Activity, không xin quyền; không đổi phiên bản app chính. Chưa nghiệm thu chạm, chữ lớn, xoay và TalkBack trên thiết bị thật. Không merge, Actions hay OTA.

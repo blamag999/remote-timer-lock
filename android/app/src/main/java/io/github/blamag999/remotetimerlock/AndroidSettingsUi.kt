@@ -1,19 +1,15 @@
 package io.github.blamag999.remotetimerlock
 
-import android.app.AlertDialog
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.graphics.Typeface
-import android.text.InputFilter
-import android.text.InputType
-import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
-import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.LinearLayout.LayoutParams
+import android.widget.TextView
 
 /** Settings are navigation and choices, not raised primary actions. */
 private fun Context.settingsInk() = ColorStateList(
@@ -37,13 +33,18 @@ internal fun Context.settingsTab(label: String, action: () -> Unit) = Button(thi
 }
 
 internal fun Context.settingsValueRow(title: String, value: String, action: () -> Unit) =
-    LinearLayout(this).apply {
-        orientation = if (resources.configuration.fontScale > 1.35f) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
-        gravity = if (orientation == LinearLayout.VERTICAL) Gravity.START else Gravity.CENTER_VERTICAL
-        minimumHeight = dp(48)
-        background = flatControlSurface(outlined = false)
-        setPadding(dp(12), dp(8), dp(12), dp(8))
-        contentDescription = if (value.isBlank()) title else "$title, $value"
+    SettingsValueRow(this, title, value, action)
+
+internal class SettingsValueRow(context: Context, private val title: String, value: String, action: () -> Unit) :
+    LinearLayout(context) {
+    private val detail: TextView = context.textLabel(value, 15f)
+    init {
+        val compact = resources.configuration.fontScale > 1.35f
+        orientation = if (compact) VERTICAL else HORIZONTAL
+        gravity = if (compact) Gravity.START else Gravity.CENTER_VERTICAL
+        minimumHeight = context.dp(48)
+        background = context.flatControlSurface(outlined = false)
+        setPaddingRelative(context.dp(12), context.dp(8), context.dp(12), context.dp(8))
         isFocusable = true
         setOnClickListener { action() }
         accessibilityDelegate = object : View.AccessibilityDelegate() {
@@ -54,61 +55,149 @@ internal fun Context.settingsValueRow(title: String, value: String, action: () -
                 info.className = Button::class.java.name
             }
         }
-        val small = orientation == LinearLayout.VERTICAL
-        addView(textLabel(title, 16f, true).apply {
+        addView(context.textLabel(title, 16f, true).apply {
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, if (small || value.isBlank()) LinearLayout.LayoutParams(-1, -2) else LinearLayout.LayoutParams(0, -2, 1f))
-        if (value.isNotBlank()) addView(textLabel(value, 15f).apply {
-            gravity = if (small) Gravity.START else Gravity.END
+        }, if (compact || value.isBlank()) LayoutParams(-1, -2) else LayoutParams(0, -2, 1f))
+        if (value.isNotBlank()) addView(detail.apply {
+            gravity = if (compact) Gravity.START else Gravity.END
             setTextColor(muted)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, if (small) LinearLayout.LayoutParams(-1, -2) else LinearLayout.LayoutParams(0, -2, 1f).apply {
-            marginStart = dp(12)
+        }, if (compact) LayoutParams(-1, -2) else LayoutParams(0, -2, 1f).apply {
+            marginStart = context.dp(12)
         })
+        updateValue(value)
     }
 
-private fun Context.settingsDialogContext() = ContextThemeWrapper(this,
-    if (Color.luminance(surface) < .35f) android.R.style.Theme_Material_Dialog_Alert
-    else android.R.style.Theme_Material_Light_Dialog_Alert)
-
-internal fun Context.pickSettingsValue(title: String, labels: List<String>, current: Int, apply: (Int) -> Unit) {
-    AlertDialog.Builder(settingsDialogContext()).setTitle(title)
-        .setSingleChoiceItems(labels.toTypedArray(), current) { dialog, i ->
-            dialog.dismiss()
-            if (i != current) apply(i)
-        }
-        .setNegativeButton("Đóng", null).show()
+    fun updateValue(value: String, expanded: Boolean? = null) {
+        detail.text = when (expanded) { true -> "$value ▴"; false -> "$value ▾"; null -> value }
+        contentDescription = if (value.isBlank()) title else "$title, $value"
+        val state = when (expanded) { true -> "Đã mở"; false -> "Đã thu gọn"; null -> null }
+        if (android.os.Build.VERSION.SDK_INT >= 30) stateDescription = state
+        else if (state != null) contentDescription = "$contentDescription, $state"
+    }
 }
 
-internal fun Context.editSettingsNumber(title: String, value: Int, range: IntRange,
-                                        canChange: () -> Boolean, apply: (Int) -> Unit) {
-    if (!canChange()) return
-    val edit = EditText(settingsDialogContext()).apply {
-        inputType = InputType.TYPE_CLASS_NUMBER
-        filters = arrayOf(InputFilter.LengthFilter(3))
-        setText(value.toString())
-        selectAll()
+/** Non-modal dropdowns open in place, with at most one open on this page. */
+internal class SettingsDropdowns(private val context: Context) {
+    private var closeOpen: (() -> Unit)? = null
+
+    fun close(): Boolean {
+        val close = closeOpen ?: return false
+        closeOpen = null
+        close()
+        return true
     }
-    val content = LinearLayout(edit.context).apply {
-        setPadding(dp(24), 0, dp(24), 0)
-        addView(edit, LinearLayout.LayoutParams(-1, -2))
-    }
-    val dialog = AlertDialog.Builder(edit.context)
-        .setTitle(title).setView(content).setNegativeButton("Hủy", null)
-        .setPositiveButton("Lưu", null).create()
-    dialog.setOnShowListener {
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            if (!canChange()) { dialog.dismiss(); return@setOnClickListener }
-            val entered = edit.text.toString().toIntOrNull()
-            if (entered == null || entered !in range) edit.error = "Nhập từ ${range.first} đến ${range.last}."
-            else {
-                apply(entered)
-                dialog.dismiss()
+
+    fun row(title: String, labels: List<String>, current: Int, canChange: () -> Boolean,
+            apply: (Int) -> Unit): View = with(context) {
+        var selected = current
+        val choices = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPaddingRelative(dp(12), 0, 0, dp(4))
+            visibility = View.GONE
+        }
+        lateinit var header: SettingsValueRow
+        val options = labels.mapIndexed { index, label ->
+            flatAction("", outlined = false) {
+                if (canChange()) {
+                    val changed = index != selected
+                    selected = index
+                    val restoreFocus = choices.hasFocus()
+                    close()
+                    if (restoreFocus) header.requestFocus()
+                    if (changed) apply(index)
+                }
+            }.apply {
+                gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                choices.addView(this, LinearLayout.LayoutParams(-1, -2))
             }
         }
+        fun paint(expanded: Boolean) {
+            header.updateValue(labels[selected], expanded)
+            options.forEachIndexed { i, option ->
+                option.isSelected = i == selected
+                option.text = if (i == selected) "✓  ${labels[i]}" else labels[i]
+                option.contentDescription = if (i == selected) "${labels[i]}, đã chọn" else labels[i]
+            }
+        }
+        header = settingsValueRow(title, labels[selected]) {
+            if (canChange()) {
+                if (choices.visibility == View.VISIBLE) close()
+                else {
+                    close()
+                    choices.visibility = View.VISIBLE
+                    paint(true)
+                    closeOpen = { choices.visibility = View.GONE; paint(false) }
+                }
+            }
+        }
+        paint(false)
+        LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(header, LinearLayout.LayoutParams(-1, -2))
+            addView(choices, LinearLayout.LayoutParams(-1, -2))
+        }
     }
-    dialog.show()
 }
+
+private fun Context.settingsControlIcon(icon: Int, label: String, action: () -> Unit) =
+    flatIcon(icon, label, action).apply {
+        background = flatControlSurface()
+        tooltipText = label
+        foreground?.setTintList(ColorStateList(
+            arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf(android.R.attr.state_selected), intArrayOf()),
+            intArrayOf(muted, accent, ink)
+        ))
+    }
+
+internal fun nextSettingsValue(current: Int, delta: Int, range: IntRange) =
+    (current + delta).coerceIn(range)
+
+internal fun Context.settingsStepper(title: String, initial: Int, range: IntRange, step: Int, unit: String,
+                                     canChange: () -> Boolean, apply: (Int) -> Unit) =
+    LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPaddingRelative(dp(8), dp(4), dp(8), dp(4))
+        var current = initial.coerceIn(range)
+        val label = textLabel(title, 16f, true).apply { gravity = Gravity.START }
+        val amount = textLabel("", 16f, true).apply {
+            gravity = Gravity.CENTER
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+        val controls = LinearLayout(context).apply { gravity = Gravity.CENTER }
+        lateinit var minus: Button
+        lateinit var plus: Button
+        fun refresh() {
+            amount.text = "$current$unit"
+            amount.contentDescription = "$title: $current$unit"
+            minus.isEnabled = current > range.first
+            plus.isEnabled = current < range.last
+        }
+        fun adjust(delta: Int) {
+            if (!canChange()) return
+            val next = nextSettingsValue(current, delta, range)
+            if (next == current) return
+            current = next
+            refresh()
+            apply(next)
+        }
+        minus = settingsControlIcon(R.drawable.ic_glass_minus, "Giảm $title") { adjust(-step) }
+        plus = settingsControlIcon(R.drawable.ic_glass_plus, "Tăng $title") { adjust(step) }
+        controls.addView(minus, LayoutParams(dp(48), dp(48)))
+        controls.addView(amount, LayoutParams(0, -2, 1f))
+        controls.addView(plus, LayoutParams(dp(48), dp(48)))
+        if (resources.configuration.fontScale > 1.35f) {
+            addView(label, LayoutParams(-1, -2))
+            addView(controls, LayoutParams(-1, -2))
+        } else {
+            addView(LinearLayout(context).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                addView(label, LayoutParams(0, -2, 1f))
+                addView(controls, LayoutParams(dp(158), -2))
+            }, LayoutParams(-1, -2))
+        }
+        refresh()
+    }
 
 internal fun Context.settingsDivider() = View(this).apply {
     setBackgroundColor((muted and 0x00FFFFFF) or 0x29000000)
@@ -116,7 +205,7 @@ internal fun Context.settingsDivider() = View(this).apply {
     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
 }
 
-/** One row per setting, with a shared clock preview and values shown at a glance. */
+/** The approved compact clock preview and four icon targets are shared by app and preview. */
 internal fun Context.clockAppearancePanel(canChange: () -> Boolean, appearanceChanged: () -> Unit = {}) =
     LinearLayout(this).apply {
         val ctx = context
@@ -125,57 +214,66 @@ internal fun Context.clockAppearancePanel(canChange: () -> Boolean, appearanceCh
         val corners = listOf(Gravity.TOP or Gravity.START, Gravity.TOP or Gravity.END,
             Gravity.BOTTOM or Gravity.START, Gravity.BOTTOM or Gravity.END)
         val labels = listOf("Trên trái", "Trên phải", "Dưới trái", "Dưới phải")
-        fun currentCorner() = corners.indexOf(prefs.getInt("corner", corners[1])).coerceAtLeast(0)
+        val icons = listOf(R.drawable.ic_clock_top_left, R.drawable.ic_clock_top_right,
+            R.drawable.ic_clock_bottom_left, R.drawable.ic_clock_bottom_right)
         val badge = textLabel("24:59", 18f, true).apply {
             background = rounded(tint, 8)
             setPadding(dp(6), dp(4), dp(6), dp(4))
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         val frame = FrameLayout(ctx).apply {
             background = rounded(surface, 12)
             contentDescription = "Xem trước đồng hồ nổi"
             addView(badge, FrameLayout.LayoutParams(-2, -2))
         }
-        addView(frame, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(4) })
-        val rows = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        addView(rows, LinearLayout.LayoutParams(-1, -2))
-
-        fun refreshPreview() {
-            badge.textSize = prefs.getInt("size", 18).toFloat()
-            badge.alpha = prefs.getInt("opacity", 80) / 100f
-            frame.minimumHeight = maxOf(dp(76), (badge.textSize * 1.4f).toInt() + dp(26))
+        val buttons = mutableListOf<Button>()
+        fun refresh() {
+            val selected = corners.indexOf(prefs.getInt("corner", corners[1])).let { if (it < 0) 1 else it }
+            badge.textSize = prefs.getInt("size", 18).coerceIn(12, 32).toFloat()
+            badge.alpha = prefs.getInt("opacity", 80).coerceIn(10, 100) / 100f
+            frame.minimumHeight = maxOf(dp(100), (badge.textSize * 1.4f).toInt() + dp(24))
             badge.layoutParams = (badge.layoutParams as FrameLayout.LayoutParams).apply {
-                gravity = corners[currentCorner()]
+                gravity = corners[selected]
                 setMargins(dp(6), dp(6), dp(6), dp(6))
             }
+            buttons.forEachIndexed { i, button -> button.isSelected = i == selected }
         }
-
-        fun refreshRows() {
-            rows.removeAllViews()
-            val selected = currentCorner()
-            rows.addView(settingsValueRow("Vị trí", labels[selected]) {
-                if (canChange()) pickSettingsValue("Vị trí", labels, selected) { index ->
+        val grid = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        for (r in 0..1) {
+            val row = LinearLayout(ctx)
+            for (c in 0..1) {
+                val i = r * 2 + c
+                val button = settingsControlIcon(icons[i], labels[i]) {
                     if (canChange()) {
-                        prefs.edit().putInt("corner", corners[index]).apply()
-                        refreshPreview()
-                        refreshRows()
+                        prefs.edit().putInt("corner", corners[i]).apply()
+                        refresh()
                         appearanceChanged()
                     }
                 }
-            })
-            fun number(key: String, title: String, initial: Int, min: Int, max: Int, unit: String) {
-                rows.addView(settingsDivider())
-                rows.addView(settingsValueRow(title, "${prefs.getInt(key, initial)}$unit") {
-                    editSettingsNumber(title, prefs.getInt(key, initial), min..max, canChange) { entered ->
-                        prefs.edit().putInt(key, entered).apply()
-                        refreshPreview()
-                        refreshRows()
-                        appearanceChanged()
-                    }
-                })
+                buttons.add(button)
+                row.addView(button, LayoutParams(dp(48), dp(48)).apply { if (c == 1) marginStart = dp(4) })
             }
-            number("size", "Cỡ chữ", 18, 12, 32, " sp")
-            number("opacity", "Độ mờ", 80, 10, 100, "%")
+            grid.addView(row, LayoutParams(-2, -2).apply { if (r == 1) topMargin = dp(4) })
         }
-        refreshPreview()
-        refreshRows()
+        val stack = resources.configuration.screenWidthDp < 295 || resources.configuration.fontScale > 1.5f
+        val top = LinearLayout(ctx).apply {
+            orientation = if (stack) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            addView(frame, LayoutParams(dp(if (stack) 174 else 130), -2))
+            addView(grid, LayoutParams(-2, -2).apply {
+                if (stack) topMargin = dp(8) else marginStart = dp(10)
+            })
+        }
+        addView(top, LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        fun addStepper(key: String, title: String, init: Int, range: IntRange, step: Int, unit: String) {
+            addView(settingsDivider())
+            addView(settingsStepper(title, prefs.getInt(key, init), range, step, unit, canChange) {
+                prefs.edit().putInt(key, it).apply()
+                refresh()
+                appearanceChanged()
+            })
+        }
+        addStepper("size", "Cỡ chữ", 18, 12..32, 1, " sp")
+        addStepper("opacity", "Độ mờ", 80, 10..100, 5, "%")
+        refresh()
     }

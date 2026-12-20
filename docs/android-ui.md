@@ -157,7 +157,7 @@ Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó 
 ## Tinh gọn cài đặt V6 sau duyệt
 
 - Nút chính 18 sp điện thoại, 22 sp tablet; chữ nội dung theo vai trò, không nhân tỉ lệ theo bề rộng. Bố cục tự động theo bề rộng cửa sổ, có ghi đè Điện thoại/Tablet. Theo hệ thống/Sáng/Tối giữ tương thích lựa chọn cũ.
-- Cài đặt giữ Giao diện và Hệ thống dưới dạng tab phẳng; Bố cục, Chủ đề, Chế độ trình bày hàng tên–giá trị và mở danh sách khi chạm. Đồng hồ nổi dùng khung xem trước gọn, bên dưới là ba hàng Vị trí, Cỡ chữ, Độ mờ mở điều khiển riêng. Hệ thống giữ kết nối cơ bản, quyền, cập nhật thủ công và cấu hình thời lượng cấp mặc định. URL thủ công, tùy chọn mạng, chu kỳ, ngoại lệ và chẩn đoán nằm trong Nâng cao.
+- Cài đặt giữ Giao diện và Hệ thống dưới dạng tab phẳng; Bố cục, Chủ đề và Chế độ mở dropdown ngay trong trang, không bật hộp thoại. Đồng hồ nổi giữ ô xem trước nhỏ và bốn icon góc 2×2 kế bên; Cỡ chữ, Độ mờ và Thời lượng mặc định dùng stepper − / giá trị / +. Hệ thống giữ kết nối cơ bản, quyền, cập nhật thủ công và cấu hình thời lượng cấp mặc định. URL thủ công, tùy chọn mạng, chu kỳ, ngoại lệ và chẩn đoán nằm trong Nâng cao.
 - Logo mẫu 1 là vòng đếm giờ có lỗ khóa. `android/preview/` dùng dữ liệu giả lập, không xin quyền hoặc kết nối TX3. Chọn nghĩa ở app và bản xem dùng nút phẳng A/B/C cùng cỡ, nghĩa nằm ngoài nút. Giữ nguyên logic học.
 
 ## Thiết kế nút kính trong đã duyệt
