@@ -97,3 +97,9 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Ảnh tab Hệ thống cho thấy tiêu đề và thao tác giống chữ tĩnh. Tách tiêu đề nhỏ, không viền khỏi hàng bấm được có viền 2D; › cho điều hướng, ▾/▴ cho bung/thu, không thêm icon trang trí vào lệnh. Cả hai tab và các nút trong Cài đặt giữ trạng thái nhấn, chọn, tiêu điểm và nhãn trợ năng. Giữ stepper, dropdown và cụm vị trí đồng hồ 2×2.
 - Kiểm tra tĩnh cách dùng chung trên app/preview, nhãn trợ năng, phạm vi 48 dp, và viền mặc định trên sáu biến thể màu: tương phản tính được tối thiểu 3,54:1 so với mặt thẻ/nền. Không đo từ ảnh thiết bị; `sync-core.py --check` và `git diff --check` đạt.
 - Build local SDK 34 cho app và APK xem. Preview 13 cùng package/chữ ký thử với v12, một Activity, không xin quyền. Chưa nghiệm thu trên máy thật. Aero là đề xuất riêng, không có trong bản này; không merge, Actions hoặc OTA.
+
+## Android · Bản thử Aero Windows 7
+
+- Nền/thẻ và nút phẳng dùng các dải màu tĩnh; không dùng ảnh chụp nền hoặc blur lúc chạy. Nút học vẫn 2D. Cài đặt giữ viền tương tác, dấu điều hướng, stepper/dropdown và cụm đồng hồ 2×2.
+- Đối chiếu mã: hàm dựng nút kính 3D, nét chữ khắc, hàm dựng 3D dự phòng và các tệp tài nguyên bảo toàn; cả hai bộ tái tạo 9-patch `--check`, `sync-core.py --check` và `git diff --check` đạt. Mô hình màu ở các điểm gradient trên sáu biến thể: chữ nút chính tối thiểu 4,88:1, nút nhẹ 4,54:1, viền Cài đặt 3,42:1. Không phải phép đo ảnh trên thiết bị.
+- Build SDK 34 cho app và bản xem. APK xem 14 giữ package/chữ ký thử của v12, một Activity, không xin quyền, không đổi mã/phiên bản app chính. Chưa kiểm chứng nhìn/chạm trên thiết bị thật, không merge, Actions hoặc OTA.

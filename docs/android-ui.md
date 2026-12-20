@@ -162,6 +162,8 @@ Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó 
 
 ## Thiết kế nút kính trong đã duyệt
 
+Bản thử Aero giữ nguyên các nút kính 3D. Dùng nền chuyển sắc tĩnh và mặt phẳng có viền cho những điều khiển còn lại, theo [chuẩn hiện hành](android-design-standard.md).
+
 > Phạm vi hiện tại: màn chính và luồng cấp giờ. Học và Cài đặt dùng 2D theo [chuẩn thiết kế Android](android-design-standard.md); các mô tả dùng kính ở hai khu vực đó bên dưới là lịch sử.
 
 [Ảnh duyệt nút kính trong](ui-baseline/RTL-android-glass-buttons.png) bổ sung [Preview V6](ui-baseline/RTL-android-preview-v6.html). Áp dụng ảnh duyệt cho vật liệu nút, bảng màu theo chức năng và khung Hôm nay. Dùng V6 để đối chiếu các hình dạng điều khiển, trong đó có cụm vị trí đồng hồ.

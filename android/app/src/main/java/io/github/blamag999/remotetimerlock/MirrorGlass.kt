@@ -29,18 +29,60 @@ private fun mix(first: Int, second: Int, amount: Float): Int {
     )
 }
 
-internal fun glassBackdrop() = GradientDrawable(
-    GradientDrawable.Orientation.TL_BR,
-    intArrayOf(mix(surface, tint, .65f), surface, mix(surface, tint, .34f))
-)
+/** Static Aero color bands: no screen capture, window blur or render-time effects. */
+internal fun glassBackdrop(): GradientDrawable {
+    val light = Color.luminance(surface) >= .35f
+    return GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        intArrayOf(
+            mix(surface, accent, if (light) .18f else .14f),
+            mix(surface, tint, .70f),
+            mix(surface, Color.WHITE, if (light) .52f else .065f),
+            surface,
+            mix(surface, accent, if (light) .105f else .095f)
+        )
+    )
+}
 
-internal fun Context.glassPanel(radius: Int = 20) = GradientDrawable(
-    GradientDrawable.Orientation.TOP_BOTTOM,
-    intArrayOf(cardSurface, mix(cardSurface, tint, .12f), mix(cardSurface, tint, .30f))
-).apply {
-    cornerRadius = dp(radius).toFloat()
-    val bright = Color.luminance(surface) >= .35f
-    setStroke(dp(1), mix(cardSurface, accent, if (bright) .23f else .42f))
+internal fun Context.glassPanel(radius: Int = 20): GradientDrawable {
+    val light = Color.luminance(surface) >= .35f
+    return GradientDrawable(
+        GradientDrawable.Orientation.TOP_BOTTOM,
+        intArrayOf(
+            mix(cardSurface, Color.WHITE, if (light) .65f else .095f),
+            mix(cardSurface, tint, .10f),
+            cardSurface,
+            mix(cardSurface, tint, if (light) .56f else .38f)
+        )
+    ).apply {
+        cornerRadius = dp(radius).toFloat()
+        setStroke(dp(1), mix(cardSurface, accent, if (light) .42f else .56f))
+    }
+}
+
+internal fun aeroLinkInk() = mix(accent, ink, .18f)
+
+/** A planar Aero face, separate from the approved 3D button's 9-patches and lettering. */
+internal fun Context.aeroFlatFace(fill: Int, border: Int?, radius: Int, filled: Boolean = false,
+                                  pressed: Boolean = false, plain: Boolean = false): GradientDrawable {
+    val light = Color.luminance(surface) >= .35f
+    val top = when {
+        plain -> fill
+        filled -> mix(fill, Color.WHITE, if (light) .035f else .095f)
+        else -> mix(fill, Color.WHITE, if (light) .55f else .078f)
+    }
+    val lower = when {
+        plain -> fill
+        filled -> mix(fill, Color.BLACK, if (light) .085f else .035f)
+        else -> mix(fill, tint, if (pressed) .75f else if (light) .45f else .32f)
+    }
+    return GradientDrawable(
+        GradientDrawable.Orientation.TOP_BOTTOM,
+        intArrayOf(top, top, if (pressed && !filled) lower else fill, lower)
+    ).apply {
+        cornerRadius = dp(radius).toFloat()
+        border?.let { setStroke(dp(1), it) }
+    }
 }
 
 internal fun Context.glassControl(role: GlassRole, raised: Boolean, radius: Int = 16,

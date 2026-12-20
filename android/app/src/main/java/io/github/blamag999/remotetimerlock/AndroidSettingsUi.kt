@@ -15,14 +15,16 @@ import android.widget.TextView
 
 /** Only actionable settings controls receive this flat, visible outline. */
 private fun Context.settingsInteractiveSurface(primary: Boolean = false) = StateListDrawable().apply {
-    fun face(fill: Int, border: Int) = rounded(fill, 10).apply { setStroke(dp(1), border) }
     fun blend(channel: (Int) -> Int) = (channel(muted) * 74 + channel(cardSurface) * 26 + 50) / 100
     val border = Color.rgb(blend(Color::red), blend(Color::green), blend(Color::blue))
-    addState(intArrayOf(-android.R.attr.state_enabled), face(surface, (muted and 0x00FFFFFF) or 0x35000000))
-    addState(intArrayOf(android.R.attr.state_focused), face(if (primary) accent else tint, if (primary) onAccent else accent))
-    addState(intArrayOf(android.R.attr.state_pressed), face(if (primary) accent else tint, if (primary) onAccent else accent))
-    addState(intArrayOf(android.R.attr.state_selected), face(tint, accent))
-    addState(intArrayOf(), face(if (primary) accent else cardSurface, if (primary) accent else border))
+    addState(intArrayOf(-android.R.attr.state_enabled),
+        aeroFlatFace(surface, (muted and 0x00FFFFFF) or 0x35000000, 10, plain = true))
+    addState(intArrayOf(android.R.attr.state_focused),
+        aeroFlatFace(if (primary) accent else tint, if (primary) onAccent else accent, 10, primary))
+    addState(intArrayOf(android.R.attr.state_pressed),
+        aeroFlatFace(if (primary) accent else tint, if (primary) onAccent else accent, 10, primary, pressed = true))
+    addState(intArrayOf(android.R.attr.state_selected), aeroFlatFace(tint, accent, 10))
+    addState(intArrayOf(), aeroFlatFace(if (primary) accent else cardSurface, if (primary) accent else border, 10, primary))
 }
 
 internal fun Context.settingsHeading(title: String) = textLabel(title, 14f, true).apply {
@@ -41,7 +43,7 @@ internal fun Context.settingsActionButton(label: String, primary: Boolean = fals
 /** Settings are navigation and choices, not raised primary actions. */
 private fun Context.settingsInk() = ColorStateList(
     arrayOf(intArrayOf(android.R.attr.state_selected), intArrayOf()),
-    intArrayOf(accent, ink)
+    intArrayOf(aeroLinkInk(), ink)
 )
 
 internal fun Context.settingsTab(label: String, action: () -> Unit) = Button(this).apply {
@@ -67,7 +69,7 @@ internal class SettingsValueRow(context: Context, private val title: String, val
     private val detail: TextView = context.textLabel(value, 15f)
     private val cue: TextView = context.textLabel("", 19f, true).apply {
         gravity = Gravity.CENTER
-        setTextColor(accent)
+        setTextColor(aeroLinkInk())
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
     init {
@@ -261,7 +263,7 @@ internal fun Context.clockAppearancePanel(canChange: () -> Boolean, appearanceCh
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         val frame = FrameLayout(ctx).apply {
-            background = rounded(surface, 12)
+            background = glassPanel(12)
             contentDescription = "Xem trước đồng hồ nổi"
             addView(badge, FrameLayout.LayoutParams(-2, -2))
         }

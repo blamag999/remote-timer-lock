@@ -272,16 +272,18 @@ internal fun View.animateModalExit(durationMs: Long = ANIM_DURATION_MS, onEnd: (
 /** Flat controls for study and settings; the glass assets remain on the timer surfaces. */
 internal fun Context.flatControlSurface(filled: Boolean = false, outlined: Boolean = true,
                                         radius: Int = 10): android.graphics.drawable.Drawable {
-    fun face(fill: Int, border: Int? = null) = rounded(fill, radius).apply {
-        border?.let { setStroke(dp(1), it) }
-    }
-    val hairline = (muted and 0x00FFFFFF) or 0x55000000
+    val hairline = (muted and 0x00FFFFFF) or 0x78000000
     return android.graphics.drawable.StateListDrawable().apply {
-        addState(intArrayOf(-android.R.attr.state_enabled), face(surface, if (outlined) hairline else null))
-        addState(intArrayOf(android.R.attr.state_focused), face(if (filled) accent else tint, if (filled) onAccent else accent))
-        addState(intArrayOf(android.R.attr.state_pressed), face(if (filled) accent else tint, if (filled) onAccent else accent))
-        addState(intArrayOf(android.R.attr.state_selected), face(tint, accent))
-        addState(intArrayOf(), face(if (filled) accent else Color.TRANSPARENT, if (outlined && !filled) hairline else null))
+        addState(intArrayOf(-android.R.attr.state_enabled),
+            aeroFlatFace(surface, if (outlined) hairline else null, radius, plain = true))
+        addState(intArrayOf(android.R.attr.state_focused),
+            aeroFlatFace(if (filled) accent else tint, if (filled) onAccent else accent, radius, filled))
+        addState(intArrayOf(android.R.attr.state_pressed),
+            aeroFlatFace(if (filled) accent else tint, if (filled) onAccent else accent, radius, filled, pressed = true))
+        addState(intArrayOf(android.R.attr.state_selected), aeroFlatFace(tint, accent, radius))
+        val idle = if (filled) accent else if (outlined) cardSurface else Color.TRANSPARENT
+        addState(intArrayOf(),
+            aeroFlatFace(idle, if (outlined && !filled) hairline else null, radius, filled, plain = !filled && !outlined))
     }
 }
 
@@ -301,7 +303,7 @@ internal fun Context.flatAction(value: String, primary: Boolean = false, outline
     background = flatControlSurface(primary, outlined)
     setTextColor(android.content.res.ColorStateList(
         arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
-        intArrayOf(muted, if (primary) onAccent else ink)
+        intArrayOf(muted, if (primary) onAccent else if (outlined) ink else aeroLinkInk())
     ))
     setPaddingRelative(dp(12), dp(8), dp(12), dp(8))
     setOnClickListener { action() }

@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` sau `3ca6c53`; giữ `rc` ở `634dae1`.
-- **Đã làm và quyết định:** tiêu đề nhóm Cài đặt nhỏ, không viền; tab, hàng bấm được và nút phụ có mặt phẳng và viền rõ. Dấu › mở màn khác, ▾/▴ bung hoặc thu. Giữ stepper, vị trí đồng hồ 2×2, dropdown, chức năng và phần Học.
+- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` sau `e7e8e30`; giữ `rc` ở `634dae1`.
+- **Đã làm và quyết định:** bản thử Aero kiểu Windows 7 dùng chuyển sắc tĩnh cho nền/thẻ và mặt nút 2D. Giữ nguyên 9-patch, chữ khắc và các nút kính 3D đã duyệt. Cài đặt vẫn tách tiêu đề và vùng bấm; giữ dropdown, stepper, đồng hồ 2×2 và luồng học.
 - **Kiểm chứng:** xem [kết quả kiểm chứng](../VERIFICATION.md) và [chuẩn thiết kế](android-design-standard.md).
-- **Việc tiếp theo và trở ngại:** nghiệm thu trực tiếp trên điện thoại/tablet, gồm chữ lớn và TalkBack. APK xem 13 cập nhật bản xem 12. Aero kiểu Windows 7 mới là đề xuất nền/viền, chưa áp dụng. Không merge, Actions hay OTA.
+- **Việc tiếp theo và trở ngại:** duyệt độ đậm chất Aero trên điện thoại/tablet, kiểm tra chữ lớn và TalkBack. APK xem 14 cập nhật bản xem 12/13, không phải bản phát hành. Không merge, Actions hay OTA.
 
 
 ## Bắt đầu phiên mới

@@ -1406,7 +1406,7 @@ class ParentActivity : Activity() {
         val page = existing ?: LinearLayout(this).apply {
             orientation = if (splitSettings) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
             tag = group
-            background = rounded(cardSurface, 16)
+            background = glassPanel(16)
             divided()
             repeat(if (splitSettings) 2 else 1) {
                 addView(column().apply { divided() }, if (splitSettings) LinearLayout.LayoutParams(0, -2, 1f).apply {
