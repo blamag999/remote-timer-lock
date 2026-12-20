@@ -1,6 +1,6 @@
 # Kho từ vựng dùng chung
 
-[Chuẩn giao diện Android đã duyệt](../docs/android-ui.md) quy định bố cục, câu chữ và luồng tích lũy thưởng cần triển khai. Phạm vi: [improvement-plan.md](../docs/improvement-plan.md).
+[Chuẩn giao diện Android](../docs/android-design-standard.md) quyết định bố cục/tương tác; [hồ sơ Learning](../docs/learning-control-decisions.md) và [UI Copy](../docs/ui-copy.md) giữ nghiệp vụ và câu chữ. Phạm vi: [improvement-plan.md](../docs/improvement-plan.md).
 
 Trong dashboard, chọn thiết bị, mở **Học từ vựng**, bật và lưu. Khi máy khóa, chọn **Học từ vựng** để mở bài.
 

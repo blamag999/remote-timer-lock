@@ -109,3 +109,8 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Ba ảnh v14 xác nhận nghĩa dài bị cắt ở hàng B, nhãn PIN lệch trái và cấu hình thời lượng bị dư. Cả app/bản xem tách khung nghĩa tự giãn khỏi dãy A/B/C 48 dp; giữ giá trị gửi đi và hỗ trợ hình đời cũ. Canh giữa nhãn/giá trị PIN. Bỏ cấu hình Thời lượng mặc định, màn cấp giờ vẫn bắt đầu ở 30 phút và cho chỉnh 1–60 phút theo từng lượt.
 - Mười hai kiểm tra phân luồng Enter/Hoàn tất đạt, gồm bàn phím số, sự kiện nhấn/nhả, hủy và phím không liên quan. Kiểm tra cấu trúc hai giao diện dùng cùng khung, Enter đi cùng thao tác nộp, và thân hàm gửi đáp án không thay đổi. `sync-core.py --check` và `git diff --check` đạt.
 - Build local SDK 34 app chính và APK xem 15; xác minh package/chữ ký với v14, một Activity, không xin quyền. Chưa xác nhận trực tiếp bàn phím và xuống dòng trên thiết bị thật. Không merge, Actions hoặc OTA.
+
+## Tài liệu · Một chuẩn Android hiện hành
+
+- Hợp nhất quy tắc thị giác, luồng và các cổng nghiệm thu tại `docs/android-design-standard.md`. Tệp Android cũ là chỉ mục và liên kết lịch sử; AGENTS, README, Design System, UI Copy và hồ sơ Learning trỏ đúng vai trò.
+- Kiểm tra liên kết tương đối, các quy tắc mấu chốt và diff chỉ Markdown. Không đổi mã, ảnh, mẫu V6 hoặc APK v15; không build lại. Cổng thiết bị thật vẫn mở, gồm phân biệt nút kính trong overlay so với bản xem và loa trong Results khi offline.

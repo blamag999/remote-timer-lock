@@ -53,7 +53,7 @@ Danh mục bắt buộc; mã ổn định, X là giá trị động. Mục [Bỏ
 
 **Bảng kết quả Android:** hiển thị ✓ (Đúng), × (Sai), ↷ (Bỏ qua) thay cho chữ trạng thái, kể cả cạnh số đếm. Chữ chỉ dùng làm nhãn trợ năng và chú thích khi nhấn giữ. Từ, phiên âm IPA, nghĩa và nút loa vẫn hiển thị riêng.
 
-Trong **Cài đặt → Giao diện**, mục **Bố cục** dùng hai nhãn **Điện thoại** và **Máy tính bảng**.
+Trong **Cài đặt → Giao diện**, mục **Bố cục** có **Tự động**, **Điện thoại** và **Máy tính bảng**. Quy tắc hiển thị và trạng thái nút theo [chuẩn Android](android-design-standard.md).
 
 ## Cài đặt
 
@@ -254,6 +254,8 @@ Dùng lại N10 Đã thuộc. Định dạng JSON, CSV, TSV; APKG ngoài chu k�
 | N49 | Nhập lại mã |
 | N50 | Thử thách tiếp |
 | N51 | Thử thách từ vựng |
+
+N42 được giữ trong sổ từ; không thêm nút này vào màn kết quả Android hiện hành.
 
 ## Hạn mức ôn và thống kê ngày
 

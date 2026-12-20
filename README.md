@@ -150,6 +150,6 @@ dotnet build windows/TimerLock.Windows.csproj
 
 Chọn **Điện thoại** hoặc **Máy tính bảng** tại **Cài đặt → Giao diện → Bố cục**. Lần đầu ứng dụng chọn theo chiều rộng nhỏ nhất của thiết bị (từ 600dp dùng bố cục máy tính bảng). Lựa chọn được lưu trên thiết bị và áp dụng cho cùng một bản cài và kênh OTA `android-vX.Y.Z`.
 
-Trên Windows có thể dùng `android/build-offline.ps1`. Thiết kế đích đã duyệt: [phạm vi cải tiến](docs/improvement-plan.md), [Design System đa nền tảng](docs/unified-ui.md), [Android và Learning](docs/android-ui.md). Đây là chuẩn triển khai, không phải mô tả tính năng đã phát hành. Mockup HTML cũ không còn là nguồn chuẩn.
+Trên Windows có thể dùng `android/build-offline.ps1`. Thiết kế đích đã duyệt: [phạm vi cải tiến](docs/improvement-plan.md), [Design System đa nền tảng](docs/unified-ui.md), [Chuẩn Android và Learning](docs/android-design-standard.md). Đây là chuẩn triển khai, không phải mô tả tính năng đã phát hành. Mockup HTML cũ không còn là nguồn chuẩn.
 
 </details>

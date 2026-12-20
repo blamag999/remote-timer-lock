@@ -1,42 +1,83 @@
-# Chuẩn thiết kế Remote Timer Lock Android
+# Chuẩn giao diện và tương tác Remote Timer Lock Android
 
-**Phạm vi:** giao diện Android trên điện thoại và tablet. Đây là nguồn chuẩn hiện hành cho cách trình bày. [Android V6](ui-baseline/RTL-android-preview-v6.html) là bản minh họa luồng, [ảnh kính duyệt](ui-baseline/RTL-android-glass-buttons.png) là tham chiếu vật liệu, không phải yêu cầu chép từng pixel. Khi mâu thuẫn với mô tả thị giác cũ trong [android-ui.md](android-ui.md), dùng tài liệu này. [Quyết định Learning](learning-control-decisions.md) và [từ ngữ UI](ui-copy.md) vẫn quyết định nghiệp vụ và nội dung.
+**Chuẩn hiện hành, chốt 20/12/2026 · mốc ứng viên [v15](https://github.com/blamag999/remote-timer-lock/commit/85077a3437a9d1b819739aab697367df48814390).** Dùng cho điện thoại, máy tính bảng và APK xem thử. Đây là chuẩn triển khai, không phải xác nhận đã nghiệm thu trên thiết bị hay phát hành.
 
-## 1. Chữ, kích thước và bố cục
+## 0. Tài liệu nào quyết định việc gì
 
-| Vai trò | Điện thoại | Tablet |
+| Cần quyết định | Nguồn có hiệu lực |
+|---|---|
+| Bố cục, vật liệu, tương tác và điều kiện nghiệm thu Android | **Tài liệu này** |
+| Câu chữ và tên chức năng | [UI Copy](ui-copy.md) |
+| Khóa, cấp giờ, học, chấm, ví và dữ liệu | [Hồ sơ quyết định Learning/điều khiển](learning-control-decisions.md) |
+| Đối chiếu khung và hình thái đã duyệt | [Android V6](ui-baseline/RTL-android-preview-v6.html), [nút kính](ui-baseline/RTL-android-glass-buttons.png), [bảng icon](ui-baseline/RTL-android-glass-icons.html) |
+| Mốc code, việc còn thiếu và bằng chứng | [Bàn giao](implementation-handoff.md), [Kiểm chứng](../VERIFICATION.md) |
+
+V6 là mốc tham chiếu bố cục; các quyết định đã chốt dưới đây thay chi tiết thị giác cũ nếu mâu thuẫn. Server V5 không phải mẫu Android. Giữ nguyên ảnh và HTML đã duyệt. Không xem ảnh từ các APK cũ hoặc một APK xem thử là hành vi của ứng viên thực. Với yêu cầu mới chỉ để nhận xét/đề xuất, chờ duyệt trước khi sửa chính thức. Khi đã duyệt thay một quy tắc, cập nhật **đúng mục** trong tài liệu này và ghi mốc bàn giao; không tạo thêm một bản chuẩn song song.
+
+## 1. Hệ thống thị giác và bố cục thích ứng
+
+| Thành phần | Điện thoại | Máy tính bảng |
 |---|---:|---:|
-| Tiêu đề màn Sẵn sàng | 28 sp | 32 sp |
-| Thời lượng ở màn cấp giờ | 38 sp | 46 sp |
-| CTA kính (Bắt đầu) | 18 sp | 22 sp |
+| Tiêu đề Sẵn sàng | 28 sp | 32 sp |
+| Thời lượng đã cấp ở Sẵn sàng | 38 sp | 46 sp |
+| Chữ nút kính chính | 18 sp | 22 sp |
 | Đáp án học dạng hàng | 17 sp | 19 sp |
 | Nội dung thường | 16 sp | 17 sp |
+| Vùng chạm tối thiểu | 48 × 48 dp | 48 × 48 dp |
 
-- Chữ dùng sp và tôn trọng cỡ chữ hệ thống. Không nhân chồng tỉ lệ theo thiết bị hoặc ép nhỏ chữ để nhét vào nút. Khi chữ lớn hoặc cửa sổ hẹp, ưu tiên dồn cột, cuộn trang và cho câu chữ xuống dòng.
-- Lấy chiều rộng cửa sổ đang dùng làm mặc định. Cho phép ghi đè Điện thoại/Tablet trong Giao diện, có lựa chọn Tự động. Tablet dùng hai cột cho danh sách kết quả hoặc nhóm Cài đặt khi đủ rộng; màn khóa/Sẵn sàng vẫn một cột. Không kéo nút chính theo toàn bộ bề ngang tablet.
-- Dùng khoảng cách 4/8/12/16/24 dp. Nhóm thao tác cùng bề rộng, không có khoảng trống do phần tử ẩn đột ngột. Các điều khiển có vùng chạm tối thiểu 48×48 dp.
-- Logo là vòng đếm giờ và lỗ khóa, nền xanh lam trầm, nét trắng, một điểm xanh ngọc. Logo phẳng để không tranh với kính của nút; không dùng logo như nút điều khiển.
+- Dùng chiều rộng cửa sổ thực và cỡ chữ hệ thống. Không ép chữ nhỏ hơn để nhét vào nút; ưu tiên xuống dòng, dồn cột và cuộn. Màn khóa/Sẵn sàng luôn một cột. Kết quả và Cài đặt chỉ chia cột khi có đủ chỗ; chữ lớn/nửa màn hình dùng một cột khi cần. Với cụm CTA độc lập: căn giữa, tối đa 80% vùng nội dung, trần 336 dp trên điện thoại và 440 dp ở bố cục tablet. Hàng Cài đặt và khung đọc đáp án dùng bề ngang của nhóm nội dung; không áp độ rộng CTA lên chúng.
+- Dùng lề/khoảng cách 4/8/12/16/24 dp. Các nút cùng vai trò trong một cụm đồng nhất, nhưng **không** ép các đoạn đọc khác độ dài có cùng chiều cao. Chừa thanh hệ thống và vùng bàn phím; cho cuộn thay vì che nút. Không dùng kích thước của màn tablet để kéo giãn bản điện thoại.
+- **Logo mẫu 1:** vòng đếm giờ có lỗ khóa, nét trắng, nền xanh lam trầm và điểm xanh ngọc. Logo phẳng, không là nút.
+- **Màu:** dùng [token chung](../android/app/src/main/java/io/github/blamag999/remotetimerlock/TimerUi.kt) của Soft Blue, Indigo, Warm Neutral, mỗi bảng có Sáng/Tối. Bố cục có Tự động/Điện thoại/Máy tính bảng; Chế độ có Theo hệ thống/Sáng/Tối. Áp dụng ngay, bảo toàn lựa chọn đã lưu, không khởi động lại dịch vụ khóa hoặc làm mất tiến độ.
 
-## 2. Nút, vật liệu và trạng thái
+## 2. Quy tắc nhận biết chỗ bấm và kiểu nút
 
-- Nút kính lớn ở màn khóa/Sẵn sàng/đang dùng và luồng cấp giờ dùng **chữ**, trọng lượng 850 cho động từ chính, phản chiếu mỏng ở mép dưới để chữ vẫn đọc rõ. Canh chữ giữa phần mặt kính, không sát gờ dưới. Nút nhỏ dùng **một icon** và nhãn TalkBack cụ thể. Không lặp dấu +/−, không gắn icon trang trí cạnh nhãn nút.
-- Trên màn kính: xanh lá là Bắt đầu; tím là lối vào học; xanh lam là đi tiếp hoặc cộng; xám là thao tác phụ hoặc trừ. Giữ mặt kính trong và viền nổi, củng cố trạng thái bằng chữ, hình hoặc viền chứ không dùng màu một mình. Các đáp án ngang hàng cùng màu trước khi chọn. Nền Sáng/Tối cùng hệ thống thứ bậc.
-- **Trong Học và Cài đặt dùng 2D**, nét Aero Windows 7 chỉ qua màu chuyển nhẹ và viền phẳng; không có gờ dày, nét khắc hoặc bóng nổi như nút kính 3D; ưu tiên một điểm nhấn đầy màu mỗi nhóm thao tác, còn lại là chữ/viền mảnh. Đáp án ngang hàng dùng chung kiểu. Dùng `TimerUi.kt`, `AndroidSettingsUi.kt` và giữ 9-patch cho màn kính. Không tạo renderer riêng theo từng màn, không thêm blur trực tiếp hoặc bóng lớn; hỗ trợ trạng thái nhấn, được chọn, tiêu điểm, vô hiệu và giảm chuyển động.
-- **Aero Windows 7:** nền chuyển xanh/vệt sáng tĩnh, thẻ có mép sáng và chuyển sắc dịu. Không dùng blur trực tiếp hoặc làm mờ chữ. Giữ nguyên bộ 9-patch, màu theo vai trò, mặt kính và chữ khắc của các nút 3D đã duyệt; thay kiểu nền/viền và nút phẳng, không đổi luồng, hành vi hoặc tùy chọn chủ đề. Cài đặt giữ viền điều khiển rõ và tiêu đề không có mặt nút.
-- Thông báo giữ vùng cố định trong cùng một trạng thái: ví thưởng hai dòng dưới cụm nút, nhập mã hai dòng, Cài đặt ba dòng sau Lưu. Nội dung trống khi không cần; không làm thay đổi tọa độ nút. Thông báo có nhãn vai trò đọc được; lỗi không được che nút hoặc xóa thông tin bắt buộc.
+| Thành phần | Quy tắc |
+|---|---|
+| Nút kính 3D đã duyệt ở màn chính/luồng phụ huynh | Giữ 9-patch, mặt trong, độ nổi, vệt sáng, màu theo vai trò và chữ khắc; không thay bằng nút Aero phẳng khi chỉnh chỗ khác. Nút lớn chỉ có chữ căn giữa mặt kính, đậm 850; nút nhỏ chỉ có một icon. |
+| Nút không thuộc nhóm kính 3D | Aero kiểu Windows 7: chuyển sắc tĩnh nhẹ và viền phẳng. Trong Học/Cài đặt vẫn là 2D, không gờ nổi hoặc bóng đổ dày. Nền/thẻ có sắc kính, không blur lúc chạy hay làm mờ chữ. |
+| Tiêu đề nhóm, thông tin chỉ đọc | Chữ phụ nhỏ, không viền kiểu nút, không nhận chạm. Khung đọc nghĩa và “Hôm nay” không giả làm nút. |
+| Hàng/tab thao tác | Bề mặt và viền nhìn được trước khi chạm. **›** mở trang; **▾/▴** bung/thu ngay trong trang. Đây là dấu hiệu tương tác, không phải icon trang trí cạnh nút chữ. |
+| Điều khiển icon | Tái sử dụng vector đúng vai trò: bánh răng Cài đặt, loa Phát âm, mũi tên/× cho điều hướng/đóng, bốn icon góc đồng hồ, − và + cho tăng/giảm. Một icon, một chức năng, một vùng chạm; không lặp ký tự cạnh icon. |
 
-## 3. Quy tắc theo luồng
+- Theo vai trò trên màn kính: xanh lá **Bắt đầu**, tím lối vào học, xanh lam đi tiếp hoặc cộng, xám thứ cấp hoặc trừ. Không tô mỗi đáp án một màu; các lựa chọn ngang vai trò dùng chung kiểu trước khi chọn. Ưu tiên một nút nổi bật trong một nhóm. Trạng thái chọn/nhấn/tiêu điểm/vô hiệu phải phân biệt được không chỉ bằng màu. Icon có nhãn TalkBack theo đúng hành động.
+- Thông báo ngắn có chỗ sẵn trong **cùng trạng thái**: hai dòng sau cụm ví, hai dòng nhập mã, ba dòng sau Lưu trong Cài đặt. Khi không có thông báo để trống với cùng chiều cao; không đẩy nút hoặc che lỗi bắt buộc. Không thêm khoảng trống dự phòng vào các màn không có trạng thái thay đổi.
 
-- **Khóa/Sẵn sàng/đang dùng:** bánh răng nhỏ ở đầu, nội dung căn giữa. Phụ huynh cấp giờ: Sẵn sàng → thời lượng riêng → Bắt đầu. Có ví: Sẵn sàng → Hôm nay → Thử thách tiếp → chọn phút/Bắt đầu → Mở khóa. Đồng hồ rõ hơn thông tin phụ; không thêm preset vào ví thưởng.
-- **Phụ huynh:** nhập mã và cấp giờ cùng quy tắc vùng trạng thái, biểu tượng và nút. Canh giữa nhãn và nội dung ô nhập mã, giữ mã được che. Enter dùng cùng đường xác nhận. Màn cấp giờ mở ở 30 phút, vẫn chỉnh từng lượt từ 1 đến 60 phút. Không thay mã, quyền hoặc lối xử lý lỗi.
-- **Học:** một đề ở trên, một nhóm đáp án ở dưới. Hình, gợi ý và âm thanh không nhét vào nhãn đáp án. Chọn nghĩa: ba nghĩa có tiền tố A/B/C trong một khung chỉ đọc, giãn chiều cao theo nội dung và xuống dòng đầy đủ. Dãy nút A/B/C phẳng, vuông 48 × 48 dp, nằm riêng phía dưới. TalkBack đọc ký hiệu và nghĩa trên nút, không đọc trùng. Lựa chọn chữ ngắn có thể chia cột, lựa chọn dài chuyển một cột. Chọn hình dùng thẻ gọn 2×2 khi đủ chỗ; tải và hiển thị dùng cùng khung, lỗi có phương án đọc được hoặc báo không tải được.
-- **Nhập/xếp/ghi nhớ:** ô nhập, ô chữ và nút Nộp/Xác nhận là các thành phần riêng. Enter/Hoàn tất gọi cùng thao tác kiểm tra và nộp như chạm nút; không nộp ô trống hoặc chưa sẵn sàng. Khi chữ cần ghi nhớ biến mất, vị trí điều khiển không nhảy. Giữ sáu dạng hiện hành, không tự chuyển tần suất, không loại hỗ trợ bài ghép cặp cũ. Ghi nhớ→nhập là củng cố, không phải bằng chứng độc lập đã thuộc.
-- **Phản hồi/kết quả:** khi trả lời, dùng chữ Đúng, Sai hoặc Bỏ qua. Đáp án đúng và phát âm luôn dễ tìm; chữ Đúng có thể sáng nhẹ khi cho phép hoạt ảnh, không rung hoặc nhuộm đỏ cả trang. Bảng kết quả/xem lại hiện từ tiếng Anh, phiên âm IPA khi có trong kho nội bộ, nghĩa và một nút loa có nhãn theo từng từ. Nút đọc từ tiếng Anh, không đọc nội dung đáp án tiếng Việt. Cả hàng kết quả và số đếm chỉ hiển thị ✓, ×, ↷ cho trạng thái Đúng, Sai, Bỏ qua. Chữ trạng thái dùng làm nhãn trợ năng và chú thích, không đặt cạnh nghĩa từ. Không thêm chỉ số chỉ để trang trí.
-- **Cài đặt:** tiêu đề nhóm là chữ phụ nhỏ, không viền, không nhận chạm. Hàng thao tác có mặt phẳng, viền nhìn thấy khi chưa chạm và vùng chạm tối thiểu 48 dp. Hàng mở màn khác có dấu ›; hàng bung danh sách có ▾/▴. Thông tin chỉ đọc không vẽ giống nút; số giữa stepper chỉ hiển thị, chỉ −/+ nhận chạm. Hai tab phẳng Giao diện và Hệ thống; không dùng kính nổi cho tab, lựa chọn hoặc stepper đồng hồ. Bố cục, Chủ đề và Chế độ là hàng tên–giá trị có mũi tên; chạm bung dropdown ngay dưới hàng, đánh dấu mục đang chọn và áp dụng ngay khi chọn. Chỉ mở một dropdown, không dùng hộp thoại Android. Khi chữ hệ thống lớn, xếp tên và giá trị trên hai dòng. Đồng hồ giữ khung xem trước nhỏ, bên cạnh là bốn icon góc 2×2 (chỉ xếp dọc khi cửa sổ hẹp hoặc chữ rất lớn). Cỡ chữ và Độ mờ chỉnh trực tiếp bằng stepper − / giá trị / +; xem trước cập nhật ngay. Hệ thống dùng hàng phẳng theo nhóm, không có mục Thời lượng mặc định. Chỉ đổi phút ở màn cấp giờ. Nút icon có vùng chạm tối thiểu 48 × 48 dp và vô hiệu khi chạm giới hạn; quyền hiển thị tên và Bật/Tắt, không dùng lưới icon. Hệ thống giữ cấp giờ, kết nối cơ bản, mã quản lý, quyền cần thiết và cập nhật thủ công; URL, Wi-Fi trực tiếp, chu kỳ, ngoại lệ và chẩn đoán ở Nâng cao. Thiết lập lần đầu hoặc lỗi phải dẫn đến đúng mục cần thiết, không giấu bước bắt buộc.
+## 3. Bản đồ tương tác theo màn
 
-## 4. Cổng nghiệm thu
+### Khóa, Sẵn sàng và điều khiển thời lượng
 
-1. Bản xem đầy đủ trước; chạy đúng ứng viên Android khi nghiệm thu thật. APK xem tách package, dữ liệu giả, không xin quyền và không kết nối TX3. Không gọi bản xem là QA overlay thật. Điều hướng “Danh sách màn” là tiện ích của demo, đặt ngoài thẻ và không đóng vai trò nút chính của app.
-2. Đối chiếu 320/360 dp dọc, tablet 600–800+ dp ngang, cửa sổ hẹp, Sáng/Tối, chữ hệ thống mặc định và 150–200%. Thử nhãn tiếng Việt dài, bàn phím, TalkBack và giảm chuyển động. Mốc tương phản tham chiếu 4,5:1 cho chữ thường và 3:1 cho chữ lớn hoặc dấu hiệu UI thiết yếu.
-3. Thử khóa, Sẵn sàng theo cấp giờ/ví, đang chạy, xác thực, sáu dạng bài, ảnh tải/lỗi, kết quả, thiết lập và mất kết nối. So vị trí nút khi trạng thái trống/có nội dung, và hàng chọn ngắn/dài. Chặn phát hành nếu mất nghĩa, mất vùng chạm, hoặc thay đổi cách chấm điểm/thưởng.
-4. Ghi build, thử nghiệm và phần chưa kiểm trong `VERIFICATION.md`. Không tự chạy Actions, merge hoặc OTA. Nếu đổi thiết kế, cập nhật chuẩn này và giải thích điểm đổi; không sửa âm thầm hai mẫu duyệt.
+- **Màn chính:** nội dung căn giữa, bánh răng ở đầu bên phải; không thêm nút trang trí. **Sẵn sàng do phụ huynh cấp**: tiêu đề → thời lượng riêng → **Bắt đầu**. **Sẵn sàng do ví thưởng**: tiêu đề → **Hôm nay** (viền tĩnh, số nổi bật) → **Thử thách tiếp** → chọn phút và **Bắt đầu** → lối **Mở khóa** → vùng thông báo. Không đưa thời lượng của luồng này sang luồng kia. Khi Learning tắt, không hiện học và ví.
+- **Ví thưởng:** bộ − / số phút / + chỉnh 5 phút, không nhập trực tiếp, không preset hay “Dùng tất cả”; số dư không phải tổng **Hôm nay**. Giữ cách giới hạn, cấp và ACK theo hồ sơ nghiệp vụ. Đồng hồ đang dùng nổi bật hơn thông tin phụ; cảnh báo từ 0:59, ở chế độ giảm chuyển động dùng cảnh báo tĩnh.
+- **Nhập mã:** căn giữa cả nhãn gợi ý lẫn mã che trong ô. Enter/Hoàn tất dùng đúng đường xác nhận của nút, không gửi hai lần, không bỏ qua xác thực. **Cho phép sử dụng:** mở ở 30 phút, chỉnh số hoặc −/+15 phút trong khoảng 1–60; đây là thao tác theo lượt, không có cấu hình “Thời lượng mặc định”. Lựa chọn đồng hồ nổi không liên quan đến thời lượng cấp.
+
+### Học từ vựng: một câu, một việc
+
+- Giữ sáu dạng: Từ→hình, Hình→từ, Điền chữ, Ghi nhớ→nhập, Xếp chữ, Chọn nghĩa. Giữ luồng ghép cặp cũ nếu có lượt đang dở; không thêm dạng mới hoặc đổi cách chấm trong bản UI. Giữ số câu và thanh tiến độ; đề ở trên, gợi ý/ảnh/loa tách khỏi nhãn đáp án.
+- **Chọn nghĩa:** một khung **chỉ đọc** chứa các dòng A. … / B. … / C. …, căn trái, giãn theo nội dung, không giới hạn dòng hay cắt nghĩa. Bên dưới là một hàng **A · B · C** gồm ba nút 2D 48 × 48 dp bằng nhau; tiếp theo là **Bỏ qua**. TalkBack đọc ký hiệu kèm nghĩa tại nút, không lặp cả khung. Nút gửi đúng ID/giá trị gốc, không gửi ký hiệu hoặc nghĩa hiển thị thay ID. Dùng câu **river** có nghĩa B dài để kiểm tra.
+- **Chọn hình/từ:** ảnh chọn dùng lưới 2×2 khi đủ chỗ, khung tải và ảnh cùng vị trí; có phương án khi lỗi. Chữ ngắn có thể chia cột; chữ dài dùng một cột và đầy đủ nội dung. Không buộc A/B/C cho mọi dạng.
+- **Điền chữ/Ghi nhớ:** Enter trên bàn phím vật lý hoặc Hoàn tất trên bàn phím mềm thực hiện đúng thao tác của **Nộp/Xác nhận** sau kiểm tra; không nộp ô trống hoặc lúc chưa được nhập. Không thực hiện trên cả nhấn xuống và nhả phím. Ghi nhớ giữ chỗ khi từ biến mất; **Xếp chữ** dùng ô chữ riêng và nút Xác nhận, không đổi thành tự nộp. **Bỏ qua** là hành động rõ ràng, không coi là trả lời đúng.
+
+### Phản hồi và kết quả
+
+- **Ngay sau câu:** hiện chữ **Đúng / Sai / Bỏ qua**, rồi từ, IPA/nghĩa và loa khi có; chỉ nhấn nhẹ trạng thái đúng nếu có hoạt ảnh, không rung hay nhuộm đỏ toàn trang. Giữ **Kế tiếp**; không tự chuyển thời điểm chỉ vì đổi giao diện.
+- **Kết quả/xem lại:** là trang riêng, không nối dài màn câu hỏi. Điểm và thưởng dễ tìm, phân biệt phút Hôm nay và khả dụng; không thêm chỉ số trang trí hay nút ôn lại phần đã bỏ. Mỗi hàng hiện từ tiếng Anh, IPA khi có, nghĩa, loa đặt cạnh từ và trạng thái **✓ / × / ↷**. Số đếm cũng dùng biểu tượng; chữ Đúng/Sai/Bỏ qua chỉ là nhãn trợ năng/chú thích trong bảng. Nút loa đọc từ tiếng Anh, không đọc nghĩa. Danh sách một cột trên điện thoại, hai cột khi đủ rộng.
+
+### Cài đặt
+
+- **Chỉ hai tab Giao diện/Hệ thống.** Mục **Bố cục, Chủ đề, Chế độ** là hàng tên–giá trị có ▾. Chạm bung ngay dưới hàng, chỉ mở một danh sách, có dấu hiệu đã chọn và áp dụng ngay. Không dùng hộp thoại chọn native cho ba mục này; quyền hệ điều hành và trình cài APK vẫn dùng luồng Android phù hợp.
+- **Đồng hồ nổi:** khung xem trước gọn (khoảng 130 dp ở bố cục ngang), bốn icon góc xếp **2×2 ở bên cạnh**. Chỉ xếp dọc khi cửa sổ quá hẹp hoặc chữ rất lớn. Bấm icon xem đổi góc ngay. **Cỡ chữ** dùng −/+ (12–32 sp, bước 1); **Độ mờ** dùng −/+ (10–100%, bước 5 điểm %). Số giữa chỉ hiển thị; nút ở biên bị vô hiệu. Không biến vị trí thành dropdown hay thay stepper bằng ô nhập/hộp thoại.
+- **Hệ thống:** Cho phép sử dụng, kết nối, Mã quản lý, quyền và cập nhật thủ công. Quyền là hàng tên + Bật/Tắt, không dùng lưới icon. URL, kết nối LAN trực tiếp, chu kỳ, ngoại lệ, tạm dừng media và chẩn đoán ở **Nâng cao**; không giấu phần bắt buộc đối với lần đầu hoặc khi lỗi. Không thêm mục Cài đặt Learning hoặc Thời lượng mặc định.
+
+## 4. Checklist phải ghi khi bàn giao
+
+| Kiểm tra | Bằng chứng cần có |
+|---|---|
+| **Bố cục** | 320/360 dp dọc, tablet ngang từ 600–800+ dp, xoay/cửa sổ hẹp, Sáng/Tối, mặc định và chữ 150–200%. Chữ Việt dài và thao tác vẫn đọc/bấm được; chữ thường ≥4,5:1, UI thiết yếu/chữ lớn ≥3:1. |
+| **Màn chính** | Thử khóa, hai trạng thái Sẵn sàng riêng, đang dùng và hết giờ trên đúng ứng viên; rà kiểu nút 3D, vị trí nút khi thông báo hiện/ẩn và hành vi mất kết nối. |
+| **Nhập và chọn** | Mã che và căn giữa; Enter/Hoàn tất đúng một lần, không gửi ô trống. Câu river: nghĩa B đọc đủ, A/B/C bằng nhau và dưới khung; ảnh thành công/lỗi không làm mất khả năng trả lời. |
+| **Cài đặt** | Phân biệt tiêu đề/nút ngay khi mở trang. Dropdown bung trong trang, chỉ một danh sách mở. Đủ bốn vị trí đồng hồ, hai stepper, tự xem thay đổi; không còn Thời lượng mặc định. |
+| **Kết quả và trợ năng** | Từ/IPA/nghĩa/loa đúng hàng; ký hiệu và nhãn TalkBack đúng. Trên app thật, thử loa với giọng tiếng Anh cục bộ khi ngắt mạng và ghi riêng hành vi khi thiếu giọng; âm thanh bản xem không chứng minh app thật. Thử bàn phím cứng, TalkBack và giảm chuyển động. |
+| **Giới hạn bản xem/phát hành** | APK xem tách package, dữ liệu giả, không xin quyền, không kết nối TX3. Chỉ bản xem có “Danh sách màn” ngoài thẻ. Ghi phần đã build/test và phần chưa thử thật; ảnh Android chỉ chụp khi được yêu cầu. Không tự chạy Actions, merge hay OTA. |
+
+Nếu một kiểm tra không chạy được, ghi **chưa xác minh** trong [VERIFICATION.md](../VERIFICATION.md). Không coi build hoặc APK xem là thay thế cho nghiệm thu thiết bị, và không đặt lại các quyết định đã chốt để làm cho ảnh/test khớp.

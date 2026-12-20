@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` sau `4a52f11`; giữ `rc` ở `634dae1`.
-- **Đã làm và quyết định:** canh giữa ô mã; khung nghĩa có chiều cao tự nhiên, A/B/C riêng bên dưới; Enter/Hoàn tất đi cùng đường kiểm tra và nộp như nút. Bỏ Thời lượng mặc định ở Hệ thống; cấp giờ mở ở 30 phút và vẫn chỉnh từng lượt. Giữ Aero, nút 3D, đồng hồ và nghiệp vụ học.
-- **Kiểm chứng:** xem [kết quả kiểm chứng](../VERIFICATION.md) và [chuẩn thiết kế](android-design-standard.md).
-- **Việc tiếp theo và trở ngại:** thử gõ/Enter trên bàn phím mềm và cứng, đáp án dài và chữ lớn trên điện thoại/tablet; giữ các cổng thiết bị Ready/loa. APK xem 15 cập nhật bản xem trước, không merge, Actions hay OTA.
+- **Mốc làm việc:** chuẩn Android tổng hợp trên `task/RTL-ANDROID-READY-GLASS` sau ứng viên v15 `85077a3`; giữ `rc` tại `634dae1`.
+- **Đã làm và quyết định:** chỉ cập nhật tài liệu. [Chuẩn Android](android-design-standard.md) là nơi duy nhất quy định UI, có sơ đồ thao tác và checklist; `android-ui.md` là chỉ mục. AGENTS bắt buộc đọc chuẩn trước khi sửa và đối chiếu trước khi bàn giao. Giữ nguyên mẫu duyệt và mã v15.
+- **Kiểm chứng:** kiểm tra liên kết, hướng dẫn cũ mâu thuẫn và phạm vi chỉ Markdown; xem [kết quả kiểm chứng](../VERIFICATION.md). Không build lại.
+- **Việc tiếp theo và trở ngại:** kiểm tra thiết bị thật với hai trạng thái Sẵn sàng, bố cục hẹp/chữ lớn, Enter và loa kết quả khi offline. Lưu ý mã overlay hiện gọi `studyButton` phẳng cho một số CTA mà bản xem dựng bằng nút kính; đối chiếu trên app thật trước khi xác nhận đạt vật liệu. Không merge, Actions hay OTA.
 
 
 ## Bắt đầu phiên mới

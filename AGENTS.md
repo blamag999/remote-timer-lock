@@ -25,12 +25,12 @@
 
 ## Chuẩn câu chữ UI bắt buộc (Android, Learning, Windows, Server Web)
 - Ngắn, rõ, chuyên nghiệp; ưu tiên nhãn 1–3 từ, câu trạng thái một dòng. Không lặp tiêu đề, trạng thái, đơn vị hoặc hướng dẫn đã thể hiện bằng bố cục.
-- Dùng thuật ngữ nhất quán: Sẵn sàng, Đã khóa, Còn lại, Bắt đầu, Học tiếp, Chưa biết, Hôm nay. Nút dùng động từ trực tiếp; không thêm lời dẫn, khẩu hiệu hoặc văn phong quảng cáo.
+- Dùng thuật ngữ nhất quán: Sẵn sàng, Đã khóa, Còn lại, Bắt đầu, Học tiếp, Bỏ qua, Hôm nay. Nút dùng động từ trực tiếp; không thêm lời dẫn, khẩu hiệu hoặc văn phong quảng cáo.
 - Ưu tiên điều khiển gọn: bộ tăng/giảm thời gian thưởng bước 5 phút thay cho nhiều nút chọn nhanh; không thêm nút Dùng tất cả khi mặc định đã chọn toàn bộ số dư.
 - Không rút gọn làm mất nghĩa, cảnh báo bảo mật, thông tin lỗi hoặc khả năng truy cập. Biểu tượng +/- cần nhãn trợ năng rõ ràng; không dựa riêng vào màu sắc.
 - Rà soát toàn bộ text UI thay đổi trước bàn giao; loại bỏ nội dung dư thừa, kiểm tra xuống dòng trên màn hình nhỏ. Khi đổi câu chữ đã duyệt, đồng bộ tài liệu thiết kế liên quan.
 
-- Nút Android phải căn giữa, chừa lề hai bên và có chiều rộng giới hạn. Cấm kéo nút thao tác hết chiều ngang trang, kể cả nút Quay lại. Các nút trong cùng nhóm phải đồng kích thước sau khi xuống dòng.
+- CTA độc lập Android phải căn giữa, chừa lề hai bên và có chiều rộng giới hạn. Các nút cùng nhóm có cùng kích thước; không ép khung nội dung nhiều dòng bằng chiều cao nút. Hàng Cài đặt không dùng giới hạn bề rộng CTA.
 - Nút ở màn chính Android dùng nền kính bán trong suốt và màu theo vai trò. Trong Học và Cài đặt dùng nút phẳng theo chuẩn thiết kế Android; nội dung Chọn nghĩa nằm ngoài nút A/B/C. Dùng biểu tượng vector trong bảng chuẩn cho chức năng đã có. Giữ nhãn trợ năng và dấu hiệu chọn hoặc tiêu điểm bên cạnh màu.
 
 ## Tối ưu token
@@ -45,8 +45,8 @@
 ## Bản đồ mã nguồn (tránh dò file)
 - Phạm vi cải tiến đã chốt: `docs/improvement-plan.md`. Đọc trước khi triển khai; không mở rộng phạm vi hoặc sửa lõi đang hoạt động nếu không có bằng chứng lỗi hay yêu cầu thưởng bắt buộc.
 - Trước khi sửa UI Android, Windows hoặc Server Web, đọc `docs/unified-ui.md` để đồng nhất Design System. Android tiếp tục tuân theo chuẩn chi tiết đã duyệt; phần Windows/Web và Design System chung đã được duyệt, dùng làm baseline triển khai.
-- Trước khi đổi Android UI, đọc [chuẩn thiết kế Android](docs/android-design-standard.md). Đây là nguồn thị giác hiện hành; hồ sơ Learning và UI Copy vẫn quyết định nghiệp vụ và từ ngữ. Không chỉnh mẫu đã duyệt hoặc phát hành khi chưa được phép.
-- Trước khi sửa giao diện hoặc câu chữ Android, kể cả Learning, đọc và tuân theo `docs/android-ui.md`. Dùng chuẩn này thay cho mockup cũ. Khi thêm nút Android, theo mục Chuẩn cho nút chức năng mới và đối chiếu bảng tương tác `docs/ui-baseline/RTL-android-glass-icons.html`. Khi người dùng duyệt thay đổi, cập nhật cùng tài liệu.
+- **Trước mọi sửa đổi Android UI (kể cả bản xem):** đọc [chuẩn Android](docs/android-design-standard.md) và xác định màn/luồng tác động. Đây là nguồn hiện hành duy nhất cho bố cục, tương tác, vật liệu và checklist. [android-ui.md](docs/android-ui.md) chỉ là chỉ mục; V6 và bảng nút/icon là tham chiếu giữ nguyên, không ghi đè các quyết định mới. Hồ sơ Learning giữ nghiệp vụ; UI Copy giữ câu chữ.
+- Khi có quyết định UI mới được người dùng duyệt, cập nhật đúng mục trong chuẩn Android và ghi mốc bàn giao cùng thay đổi. Trước khi bàn giao, đối chiếu từng mục checklist liên quan, ghi rõ kiểm thử đã chạy/chưa chạy. Không tự thay đổi mẫu duyệt, nghiệp vụ, hoặc phát hành.
 - Trước khi sửa Learning, đọc `learning/README.md` để nắm định hướng và phần còn thiếu. Tài liệu bàn giao phiên làm tiếp Android Learning: `docs/learning-android-handoff.md`. `learning/import_pdf.py` tạo `learning/cambridge.json` từ hai PDF Cambridge và tự giữ ánh xạ từ `learning/illustrations.json`; `learning/young-pos.json` + `learning/young-sense.json` + `learning/pos_tool.py` (từ loại Cambridge), `learning/art_tool.py`, `learning/word_groups.json`, `learning/ATTRIBUTIONS.md` phục vụ rà soát và ghi công hình minh họa trong `learning/art/`.
 - `google/`: `Code.gs` (Web App nhận báo cáo), `test.cjs` (mô phỏng).
 - `server/`: `server.py` (HTTP), `controller.py` (lượt/thống kê), `devices.py` (thiết bị, hồ sơ, ví và dữ liệu học), `test_profiles.py`, `test_palette.py`, `updates.py` & `server-update.py` (OTA), `web/` (`index.html`, `app.js`, `style.css`), `test_server.py`, `test_updates.py`.
