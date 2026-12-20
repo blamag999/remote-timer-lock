@@ -91,3 +91,9 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Hai ảnh v11 cho thấy phần học 2D và trang Cài đặt thiếu stepper/cụm góc. Chỉ đổi Cài đặt trong app và bản xem. Bố cục, Chủ đề, Chế độ dùng một dropdown mở ngay dưới hàng, không có hộp thoại native. Cụm đồng hồ gồm khung xem trước 130 dp và bốn nút vị trí 48 dp dạng 2×2 ở bên cạnh trên màn đủ rộng.
 - Kiểm tra cấu trúc điều khiển dùng chung, chỉ một dropdown mở và có đánh dấu mục chọn. Chín kiểm tra bước tăng/giảm và giới hạn đạt: cỡ chữ 12–32 sp bước 1, độ mờ 10–100% bước 5, thời lượng mặc định 1–60 phút bước 1. `sync-core.py --check` và `git diff --check` đạt.
 - Build SDK 34 thành công cho app và APK xem. Preview 12 cùng package và chứng thư thử của preview 11, một Activity, không xin quyền; không đổi phiên bản app chính. Chưa nghiệm thu chạm, chữ lớn, xoay và TalkBack trên thiết bị thật. Không merge, Actions hay OTA.
+
+## Android · Tiêu đề nhóm khác với hàng bấm được
+
+- Ảnh tab Hệ thống cho thấy tiêu đề và thao tác giống chữ tĩnh. Tách tiêu đề nhỏ, không viền khỏi hàng bấm được có viền 2D; › cho điều hướng, ▾/▴ cho bung/thu, không thêm icon trang trí vào lệnh. Cả hai tab và các nút trong Cài đặt giữ trạng thái nhấn, chọn, tiêu điểm và nhãn trợ năng. Giữ stepper, dropdown và cụm vị trí đồng hồ 2×2.
+- Kiểm tra tĩnh cách dùng chung trên app/preview, nhãn trợ năng, phạm vi 48 dp, và viền mặc định trên sáu biến thể màu: tương phản tính được tối thiểu 3,54:1 so với mặt thẻ/nền. Không đo từ ảnh thiết bị; `sync-core.py --check` và `git diff --check` đạt.
+- Build local SDK 34 cho app và APK xem. Preview 13 cùng package/chữ ký thử với v12, một Activity, không xin quyền. Chưa nghiệm thu trên máy thật. Aero là đề xuất riêng, không có trong bản này; không merge, Actions hoặc OTA.

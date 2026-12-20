@@ -192,7 +192,7 @@ class GlassPreviewActivity : Activity() {
                 line(lockHeader { section = 0; show(Page.SETTINGS) }, contentWidth, 0)
                 heading("Xem giao diện Android")
                 fun pageLink(name: String, description: String, run: () -> Unit) =
-                    line(settingsValueRow(name, description, run), contentWidth, 6)
+                    line(settingsValueRow(name, description, action = run), contentWidth, 6)
                 pageLink("Màn khóa", "Khi hết giờ") { show(Page.LOCKED) }
                 pageLink("Sẵn sàng", "Phụ huynh cấp giờ") { show(Page.PARENT_READY) }
                 pageLink("Sẵn sàng", "Ví thưởng") { if (balance == 0) balance = 15; show(Page.WALLET_READY) }
@@ -483,19 +483,16 @@ class GlassPreviewActivity : Activity() {
             })
         }
         line(tabs, contentWidth)
-        fun settingRow(title: String, value: String = "", invoke: () -> Unit) {
-            line(settingsDivider(), contentWidth, 0)
-            line(settingsValueRow(title, value, invoke), contentWidth, 0)
+        fun settingRow(title: String, value: String = "", navigation: Boolean = true, invoke: () -> Unit) {
+            line(settingsValueRow(title, value, navigation, invoke), contentWidth, 6)
         }
-        fun category(title: String) = line(textLabel(title, 16f, true).apply {
-            setPadding(dp(12), dp(6), dp(12), dp(4))
-        }, contentWidth, 10)
+        fun category(title: String) = line(settingsHeading(title), contentWidth, 14)
         if (section == 0) {
             val prefs = preferences()
             val dropdowns = SettingsDropdowns(this).also { settingsDropdowns = it }
             fun pick(title: String, key: String, labels: List<String>, first: Int = 0) {
                 val current = (prefs.getInt(key, first) - first).coerceIn(labels.indices)
-                line(settingsDivider(), contentWidth, 0)
+                line(settingsGap(), contentWidth, 0)
                 line(dropdowns.row(title, labels, current, { true }) {
                     prefs.edit().putInt(key, it + first).apply()
                     show(Page.SETTINGS)
@@ -510,20 +507,21 @@ class GlassPreviewActivity : Activity() {
             category("Điều khiển")
             settingRow("Cho phép sử dụng") { show(Page.GRANT) }
             val prefs = preferences()
-            line(settingsDivider(), contentWidth, 0)
+            line(settingsGap(), contentWidth, 0)
             line(settingsStepper("Thời lượng mặc định", prefs.getInt("grant_default_minutes", 30),
                 1..60, 1, " phút", { true }) { minutes ->
                 parentMinutes = minutes
                 prefs.edit().putInt("grant_default_minutes", minutes).apply()
             }, contentWidth, 0)
             category("Kết nối")
-            settingRow("Kiểm tra kết nối", "Thiết bị mẫu · TX3") { note("Mô phỏng: đã kết nối.") }
+            settingRow("Kiểm tra kết nối", "Thiết bị mẫu · TX3", navigation = false) { note("Mô phỏng: đã kết nối.") }
             category("Quản lý")
             settingRow("Mã quản lý") { show(Page.PIN) }
-            settingRow("Quyền và cập nhật") { note("Mô phỏng: Trợ năng đã bật. Không có bản cập nhật.") }
-            settingRow(if (advanced) "Thu gọn" else "Nâng cao", if (advanced) "−" else "+") {
-                advanced = !advanced; show(Page.SETTINGS)
-            }
+            settingRow("Quyền và cập nhật", navigation = false) { note("Mô phỏng: Trợ năng đã bật. Không có bản cập nhật.") }
+            line(settingsValueRow("Nâng cao", "") {
+                advanced = !advanced
+                show(Page.SETTINGS)
+            }.apply { updateValue("", expanded = advanced) }, contentWidth, 6)
             if (advanced) {
                 val url = EditText(this).apply { hint = "URL thủ công · dữ liệu mẫu"; setHintTextColor(muted); setTextColor(ink) }
                 line(url, contentWidth)

@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` sau `208f1a6`; giữ `rc` ở `634dae1`.
-- **Đã làm và quyết định:** khôi phục stepper cỡ chữ, độ mờ và thời lượng mặc định; Bố cục/Chủ đề/Chế độ mở dropdown trong trang. Thu khung đồng hồ, đặt bốn icon vị trí 2×2 kế bên. App và APK xem dùng chung các điều khiển. Không đổi phần Học, timer, khóa hoặc Server.
+- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` sau `3ca6c53`; giữ `rc` ở `634dae1`.
+- **Đã làm và quyết định:** tiêu đề nhóm Cài đặt nhỏ, không viền; tab, hàng bấm được và nút phụ có mặt phẳng và viền rõ. Dấu › mở màn khác, ▾/▴ bung hoặc thu. Giữ stepper, vị trí đồng hồ 2×2, dropdown, chức năng và phần Học.
 - **Kiểm chứng:** xem [kết quả kiểm chứng](../VERIFICATION.md) và [chuẩn thiết kế](android-design-standard.md).
-- **Việc tiếp theo và trở ngại:** nghiệm thu tap, xoay, chữ lớn và TalkBack trên máy thật; APK xem 12 cài đè bản xem 11, không thay app chính. Không merge, Actions hay OTA.
+- **Việc tiếp theo và trở ngại:** nghiệm thu trực tiếp trên điện thoại/tablet, gồm chữ lớn và TalkBack. APK xem 13 cập nhật bản xem 12. Aero kiểu Windows 7 mới là đề xuất nền/viền, chưa áp dụng. Không merge, Actions hay OTA.
 
 
 ## Bắt đầu phiên mới

@@ -1051,13 +1051,11 @@ class ParentActivity : Activity() {
                        action: () -> Unit): android.widget.Button {
         val control = when {
             studyPage -> studyButton(value, primary, role = role, action = action)
-            settingsPage -> flatAction(value, primary, outlined = false, action = action).apply {
-                if (!primary) gravity = Gravity.START or Gravity.CENTER_VERTICAL
-            }
+            settingsPage -> settingsActionButton(value, primary, action)
             else -> actionButton(value, primary, role, action)
         }
         layout.addView(control, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(12)
+            topMargin = dp(if (settingsPage) 6 else 12)
         })
         return control
     }
@@ -1427,7 +1425,7 @@ class ParentActivity : Activity() {
         val container = page.getChildAt(if (splitSettings && secondColumn) 1 else 0) as LinearLayout
         return column().apply {
             setPadding(dp(12), dp(10), dp(12), dp(10))
-            addView(textLabel(title, 16f, true).apply { setPadding(dp(8), 0, dp(8), dp(4)) })
+            addView(settingsHeading(title))
             container.addView(this, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         }
     }
@@ -1460,7 +1458,7 @@ class ParentActivity : Activity() {
         settingsBack = dropdowns::close
         fun choice(title: String, key: String, names: List<String>, firstValue: Int = 0) {
             val current = (prefs.getInt(key, firstValue) - firstValue).coerceIn(names.indices)
-            if (layout.childCount > 1) layout.addView(settingsDivider())
+            if (layout.childCount > 1) layout.addView(settingsGap())
             layout.addView(dropdowns.row(title, names, current, { authorized }) { selected ->
                 prefs.edit().putInt(key, firstValue + selected).apply()
                 settingsDraft = captureSettingsDraft?.invoke()
@@ -1484,8 +1482,14 @@ class ParentActivity : Activity() {
         settingsDraft = null
         prefs.getString("device_name", null)?.takeIf { it.isNotBlank() }?.let { label("Thiết bị · $it", bold = true) }
         val advanced = column().apply { visibility = View.GONE }
+        lateinit var advancedToggle: SettingsValueRow
+        advancedToggle = settingsValueRow("Nâng cao", "") {
+            advanced.visibility = if (advanced.visibility == View.GONE) View.VISIBLE else View.GONE
+            advancedToggle.updateValue("", expanded = advanced.visibility == View.VISIBLE)
+        }.apply { updateValue("", expanded = false) }
         fun openAdvanced() {
             advanced.visibility = View.VISIBLE
+            advancedToggle.updateValue("", expanded = true)
             reveal(remote)
         }
         if (isConfigured()) layout = advanced
@@ -1508,21 +1512,21 @@ class ParentActivity : Activity() {
         label("Chỉ bật trên Wi-Fi tin cậy. Nếu WARP chặn LAN, hãy kiểm tra quyền mạng cục bộ. URL HTTP thủ công gửi token dạng rõ.", 14f)
         layout = remote
         val checkStatus = compactStatus()
-        val check = flatAction("Kiểm tra kết nối", outlined = false) {
-            if (!authorized || localOnly.isChecked) return@flatAction
+        val check = settingsActionButton("Kiểm tra kết nối") {
+            if (!authorized || localOnly.isChecked) return@settingsActionButton
             val address = url.text.toString().trim().ifEmpty { "auto" }
             if (address.startsWith("https://")) {
                 checkStatus.text = "Địa chỉ HTTPS được kiểm tra khi lưu."
-                return@flatAction
+                return@settingsActionButton
             }
             val secret = token.text.toString().trim().ifEmpty { previousToken }
             val direct = wifi.isChecked
             if (secret.isBlank() || (address != "auto" && address != previousUrl && token.text.isBlank())) {
                 if (isConfigured()) openAdvanced()
                 checkStatus.text = "Nhập token thiết bị."
-                return@flatAction
+                return@settingsActionButton
             }
-            if (!checkStatus.isEnabled) return@flatAction
+            if (!checkStatus.isEnabled) return@settingsActionButton
             checkStatus.isEnabled = false
             checkStatus.text = "Đang tìm TX3…"
             worker.execute {
@@ -1541,17 +1545,7 @@ class ParentActivity : Activity() {
             }
         }
         layout.addView(check)
-        val advancedToggle = button("Nâng cao") {
-            advanced.visibility = if (advanced.visibility == View.GONE) View.VISIBLE else View.GONE
-        }
-        advancedToggle.accessibilityDelegate = object : View.AccessibilityDelegate() {
-            override fun onInitializeAccessibilityNodeInfo(
-                host: View, info: android.view.accessibility.AccessibilityNodeInfo
-            ) {
-                super.onInitializeAccessibilityNodeInfo(host, info)
-                info.isSelected = advanced.visibility == View.VISIBLE
-            }
-        }
+        layout.addView(advancedToggle, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         layout.addView(advanced)
         layout = advanced
         val pollLabel = label("Chu kỳ liên lạc với máy chủ (giây): ${pollSeconds()}")
@@ -1581,7 +1575,7 @@ class ParentActivity : Activity() {
             LockService.active?.refreshSettings()
             return true
         }
-        intervalRow.addView(flatAction("Lưu", outlined = false) { saveInterval() })
+        intervalRow.addView(settingsActionButton("Lưu") { saveInterval() })
 
         layout = section("Điều khiển")
         if (isConfigured()) button("Cho phép sử dụng") {
@@ -1804,12 +1798,12 @@ class ParentActivity : Activity() {
         layout = section("Cập nhật")
         label("Phiên bản hiện tại: ${apkVersion()}")
         val status = compactStatus()
-        val update = flatAction("Tải và cài đặt", outlined = false) {
-            if (!authorized || updating) return@flatAction
-            val release = availableApk ?: return@flatAction
+        val update = settingsActionButton("Tải và cài đặt") {
+            if (!authorized || updating) return@settingsActionButton
+            val release = availableApk ?: return@settingsActionButton
             if (!packageManager.canRequestPackageInstalls()) {
                 openSystem(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
-                return@flatAction
+                return@settingsActionButton
             }
             updating = true
             status.text = "Đang tải và xác minh APK…"
@@ -1887,7 +1881,7 @@ class ParentActivity : Activity() {
     }
 
     private fun permissionControl(title: String, granted: Boolean, action: () -> Unit): View =
-        settingsValueRow(title, if (granted) "Bật" else "Tắt", action)
+        settingsValueRow(title, if (granted) "Bật" else "Tắt", action = action)
 
     private fun showDeviceAdmin(host: LinearLayout) {
         val manager = getSystemService(DevicePolicyManager::class.java)

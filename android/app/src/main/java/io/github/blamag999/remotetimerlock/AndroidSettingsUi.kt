@@ -2,7 +2,9 @@ package io.github.blamag999.remotetimerlock
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.StateListDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
@@ -10,6 +12,31 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.LinearLayout.LayoutParams
 import android.widget.TextView
+
+/** Only actionable settings controls receive this flat, visible outline. */
+private fun Context.settingsInteractiveSurface(primary: Boolean = false) = StateListDrawable().apply {
+    fun face(fill: Int, border: Int) = rounded(fill, 10).apply { setStroke(dp(1), border) }
+    fun blend(channel: (Int) -> Int) = (channel(muted) * 74 + channel(cardSurface) * 26 + 50) / 100
+    val border = Color.rgb(blend(Color::red), blend(Color::green), blend(Color::blue))
+    addState(intArrayOf(-android.R.attr.state_enabled), face(surface, (muted and 0x00FFFFFF) or 0x35000000))
+    addState(intArrayOf(android.R.attr.state_focused), face(if (primary) accent else tint, if (primary) onAccent else accent))
+    addState(intArrayOf(android.R.attr.state_pressed), face(if (primary) accent else tint, if (primary) onAccent else accent))
+    addState(intArrayOf(android.R.attr.state_selected), face(tint, accent))
+    addState(intArrayOf(), face(if (primary) accent else cardSurface, if (primary) accent else border))
+}
+
+internal fun Context.settingsHeading(title: String) = textLabel(title, 14f, true).apply {
+    setTextColor(muted)
+    isAccessibilityHeading = true
+    setPaddingRelative(dp(8), 0, dp(8), dp(4))
+}
+
+internal fun Context.settingsActionButton(label: String, primary: Boolean = false, action: () -> Unit) =
+    flatAction(label, primary, action = action).apply {
+        background = settingsInteractiveSurface(primary)
+        if (!primary) gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        setPaddingRelative(dp(12), dp(8), dp(12), dp(8))
+    }
 
 /** Settings are navigation and choices, not raised primary actions. */
 private fun Context.settingsInk() = ColorStateList(
@@ -26,25 +53,30 @@ internal fun Context.settingsTab(label: String, action: () -> Unit) = Button(thi
     minHeight = dp(48)
     stateListAnimator = null
     backgroundTintList = null
-    background = flatControlSurface(outlined = false)
+    background = settingsInteractiveSurface()
     setTextColor(settingsInk())
     setPadding(dp(8), dp(6), dp(8), dp(6))
     setOnClickListener { action() }
 }
 
-internal fun Context.settingsValueRow(title: String, value: String, action: () -> Unit) =
-    SettingsValueRow(this, title, value, action)
+internal fun Context.settingsValueRow(title: String, value: String, navigation: Boolean = true, action: () -> Unit) =
+    SettingsValueRow(this, title, value, navigation, action)
 
-internal class SettingsValueRow(context: Context, private val title: String, value: String, action: () -> Unit) :
-    LinearLayout(context) {
+internal class SettingsValueRow(context: Context, private val title: String, value: String,
+                                private val navigation: Boolean, action: () -> Unit) : LinearLayout(context) {
     private val detail: TextView = context.textLabel(value, 15f)
+    private val cue: TextView = context.textLabel("", 19f, true).apply {
+        gravity = Gravity.CENTER
+        setTextColor(accent)
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
     init {
         val compact = resources.configuration.fontScale > 1.35f
-        orientation = if (compact) VERTICAL else HORIZONTAL
-        gravity = if (compact) Gravity.START else Gravity.CENTER_VERTICAL
+        orientation = HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
         minimumHeight = context.dp(48)
-        background = context.flatControlSurface(outlined = false)
-        setPaddingRelative(context.dp(12), context.dp(8), context.dp(12), context.dp(8))
+        background = context.settingsInteractiveSurface()
+        setPaddingRelative(context.dp(12), context.dp(8), context.dp(8), context.dp(8))
         isFocusable = true
         setOnClickListener { action() }
         accessibilityDelegate = object : View.AccessibilityDelegate() {
@@ -55,21 +87,28 @@ internal class SettingsValueRow(context: Context, private val title: String, val
                 info.className = Button::class.java.name
             }
         }
-        addView(context.textLabel(title, 16f, true).apply {
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, if (compact || value.isBlank()) LayoutParams(-1, -2) else LayoutParams(0, -2, 1f))
-        if (value.isNotBlank()) addView(detail.apply {
-            gravity = if (compact) Gravity.START else Gravity.END
-            setTextColor(muted)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, if (compact) LayoutParams(-1, -2) else LayoutParams(0, -2, 1f).apply {
-            marginStart = context.dp(12)
-        })
+        addView(LinearLayout(context).apply {
+            orientation = if (compact) VERTICAL else HORIZONTAL
+            gravity = if (compact) Gravity.START else Gravity.CENTER_VERTICAL
+            addView(context.textLabel(title, 16f).apply {
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, if (compact || value.isBlank()) LayoutParams(-1, -2) else LayoutParams(0, -2, 1.1f))
+            if (value.isNotBlank()) addView(detail.apply {
+                gravity = if (compact) Gravity.START else Gravity.END
+                setTextColor(muted)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, if (compact) LayoutParams(-1, -2) else LayoutParams(0, -2, 1f).apply {
+                marginStart = context.dp(8)
+            })
+        }, LayoutParams(0, -2, 1f))
+        addView(cue, LayoutParams(context.dp(24), -2).apply { marginStart = context.dp(4) })
         updateValue(value)
     }
 
     fun updateValue(value: String, expanded: Boolean? = null) {
-        detail.text = when (expanded) { true -> "$value ▴"; false -> "$value ▾"; null -> value }
+        detail.text = value
+        cue.text = when (expanded) { true -> "▴"; false -> "▾"; null -> if (navigation) "›" else "" }
+        cue.visibility = if (cue.text.isBlank()) View.GONE else View.VISIBLE
         contentDescription = if (value.isBlank()) title else "$title, $value"
         val state = when (expanded) { true -> "Đã mở"; false -> "Đã thu gọn"; null -> null }
         if (android.os.Build.VERSION.SDK_INT >= 30) stateDescription = state
@@ -97,8 +136,8 @@ internal class SettingsDropdowns(private val context: Context) {
             visibility = View.GONE
         }
         lateinit var header: SettingsValueRow
-        val options = labels.mapIndexed { index, label ->
-            flatAction("", outlined = false) {
+        val options = labels.mapIndexed { index, _ ->
+            settingsActionButton("") {
                 if (canChange()) {
                     val changed = index != selected
                     selected = index
@@ -109,7 +148,7 @@ internal class SettingsDropdowns(private val context: Context) {
                 }
             }.apply {
                 gravity = Gravity.START or Gravity.CENTER_VERTICAL
-                choices.addView(this, LinearLayout.LayoutParams(-1, -2))
+                choices.addView(this, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
             }
         }
         fun paint(expanded: Boolean) {
@@ -142,7 +181,7 @@ internal class SettingsDropdowns(private val context: Context) {
 
 private fun Context.settingsControlIcon(icon: Int, label: String, action: () -> Unit) =
     flatIcon(icon, label, action).apply {
-        background = flatControlSurface()
+        background = settingsInteractiveSurface()
         tooltipText = label
         foreground?.setTintList(ColorStateList(
             arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf(android.R.attr.state_selected), intArrayOf()),
@@ -199,9 +238,9 @@ internal fun Context.settingsStepper(title: String, initial: Int, range: IntRang
         refresh()
     }
 
-internal fun Context.settingsDivider() = View(this).apply {
-    setBackgroundColor((muted and 0x00FFFFFF) or 0x29000000)
-    layoutParams = LinearLayout.LayoutParams(-1, dp(1))
+internal fun Context.settingsGap() = View(this).apply {
+    minimumHeight = dp(6)
+    layoutParams = LinearLayout.LayoutParams(-1, dp(6))
     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
 }
 
@@ -266,7 +305,7 @@ internal fun Context.clockAppearancePanel(canChange: () -> Boolean, appearanceCh
         }
         addView(top, LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         fun addStepper(key: String, title: String, init: Int, range: IntRange, step: Int, unit: String) {
-            addView(settingsDivider())
+            addView(settingsGap())
             addView(settingsStepper(title, prefs.getInt(key, init), range, step, unit, canChange) {
                 prefs.edit().putInt(key, it).apply()
                 refresh()
