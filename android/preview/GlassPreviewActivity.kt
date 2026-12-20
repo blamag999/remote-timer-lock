@@ -90,7 +90,6 @@ class GlassPreviewActivity : Activity() {
     private var page = Page.MENU
     private var section = 0
     private var settingsDropdowns: SettingsDropdowns? = null
-    private var advanced = false
     private var parentMinutes = DEFAULT_GRANT_MINUTES
     private var balance = 15
     private var earned = 15
@@ -517,20 +516,24 @@ class GlassPreviewActivity : Activity() {
             settingRow("Cho phép sử dụng") { parentMinutes = DEFAULT_GRANT_MINUTES; show(Page.GRANT) }
             category("Kết nối")
             settingRow("Kiểm tra kết nối", "Thiết bị mẫu · TX3", navigation = false) { note("Mô phỏng: đã kết nối.") }
+            val details = SettingsDisclosure(this, "Nâng cao")
+            val url = EditText(this).apply { hint = "URL thủ công · dữ liệu mẫu"; centerInstruction(); setHintTextColor(muted); setTextColor(ink) }
+            details.body.addView(url)
+            listOf("Chu kỳ liên lạc" to "30 giây", "Ngoại lệ ứng dụng" to "", "Chẩn đoán" to "").forEach { (name, value) ->
+                details.body.addView(settingsGap())
+                details.body.addView(settingsValueRow(name, value) { note("Mô phỏng: $name.") })
+            }
+            line(details, contentWidth, 6)
             category("Quản lý")
             settingRow("Mã quản lý") { show(Page.PIN) }
-            settingRow("Quyền và cập nhật", navigation = false) { note("Mô phỏng: Trợ năng đã bật. Không có bản cập nhật.") }
-            line(settingsValueRow("Nâng cao", "") {
-                advanced = !advanced
-                show(Page.SETTINGS)
-            }.apply { updateValue("", expanded = advanced) }, contentWidth, 6)
-            if (advanced) {
-                val url = EditText(this).apply { hint = "URL thủ công · dữ liệu mẫu"; centerInstruction(); setHintTextColor(muted); setTextColor(ink) }
-                line(url, contentWidth)
-                settingRow("Chu kỳ liên lạc", "30 giây") { note("Mô phỏng: chu kỳ liên lạc 30 giây.") }
-                settingRow("Ngoại lệ ứng dụng") { note("Mô phỏng: chưa có ứng dụng ngoại lệ.") }
-                settingRow("Chẩn đoán") { note("Mô phỏng: kết nối và bộ đếm bình thường.") }
+            val rights = SettingsDisclosure(this, "Quyền và cập nhật")
+            listOf("Quyền điều khiển media" to "Tắt", "Trợ năng" to "Bật",
+                "Chống gỡ cài đặt" to "Bật", "Kiểm tra cập nhật" to "").forEach { (name, value) ->
+                if (rights.body.childCount > 0) rights.body.addView(settingsGap())
+                rights.body.addView(settingsValueRow(name, value) { note("Mô phỏng: $name.") })
             }
+            line(rights, contentWidth, 6)
+
         }
     }
 }

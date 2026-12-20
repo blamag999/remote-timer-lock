@@ -1,6 +1,6 @@
 # Chuẩn giao diện và tương tác Remote Timer Lock Android
 
-**Chuẩn hiện hành, chốt 20/12/2026 · đích Android 2.3.99 (RC9), sau bản xem v15.** Dùng cho điện thoại, máy tính bảng và APK xem thử. Đây là chuẩn triển khai, không phải xác nhận đã nghiệm thu trên thiết bị hay phát hành.
+**Chuẩn hiện hành, bổ sung Cài đặt sau Android RC9 và bản xem v15.** Dùng cho điện thoại, máy tính bảng và APK xem thử. Đây là chuẩn triển khai, không phải xác nhận đã nghiệm thu trên thiết bị hay phát hành.
 
 ## 0. Tài liệu nào quyết định việc gì
 
@@ -12,7 +12,7 @@
 | Đối chiếu khung và hình thái đã duyệt | [Android V6](ui-baseline/RTL-android-preview-v6.html), [nút kính](ui-baseline/RTL-android-glass-buttons.png), [bảng icon](ui-baseline/RTL-android-glass-icons.html) |
 | Mốc code, việc còn thiếu và bằng chứng | [Bàn giao](implementation-handoff.md), [Kiểm chứng](../VERIFICATION.md) |
 
-V6 là mốc tham chiếu bố cục; các quyết định đã chốt dưới đây thay chi tiết thị giác cũ nếu mâu thuẫn. Server V5 không phải mẫu Android. Giữ nguyên ảnh và HTML đã duyệt. Không xem ảnh từ các APK cũ hoặc một APK xem thử là hành vi của ứng viên thực. Với yêu cầu mới chỉ để nhận xét/đề xuất, chờ duyệt trước khi sửa chính thức. Khi đã duyệt thay một quy tắc, cập nhật **đúng mục** trong tài liệu này và ghi mốc bàn giao; không tạo thêm một bản chuẩn song song.
+V6 là mốc tham chiếu bố cục. Theo yêu cầu đã duyệt, cập nhật riêng Cài đặt của V6 theo app xem; giữ nguyên [V6 nguyên bản](https://github.com/blamag999/remote-timer-lock/blob/139195310be30831be8ff3bf9c02434bc39c8807/docs/ui-baseline/RTL-android-preview-v6.html), ảnh duyệt và mọi màn khác. Server V5 không phải mẫu Android. Không xem ảnh từ các APK cũ hoặc một APK xem thử là hành vi của ứng viên thực. Với yêu cầu mới chỉ để nhận xét/đề xuất, chờ duyệt trước khi sửa chính thức. Khi đã duyệt thay một quy tắc, cập nhật **đúng mục** trong tài liệu này và ghi mốc bàn giao; không tạo thêm một bản chuẩn song song.
 
 ## 1. Hệ thống thị giác và bố cục thích ứng
 
@@ -67,9 +67,10 @@ V6 là mốc tham chiếu bố cục; các quyết định đã chốt dưới �
 
 ### Cài đặt
 
-- **Chỉ hai tab Giao diện/Hệ thống.** Mục **Bố cục, Chủ đề, Chế độ** là hàng tên–giá trị có ▾. Chạm bung ngay dưới hàng, chỉ mở một danh sách, có dấu hiệu đã chọn và áp dụng ngay. Không dùng hộp thoại chọn native cho ba mục này; quyền hệ điều hành và trình cài APK vẫn dùng luồng Android phù hợp.
+- **Chỉ hai tab Giao diện/Hệ thống**, cùng bề rộng nội dung. Không lặp tiêu đề ngay bên dưới tab. Mục **Bố cục, Chủ đề, Chế độ** là hàng tên–giá trị có ▾. Chạm bung ngay dưới hàng, chỉ mở một danh sách, có dấu hiệu đã chọn và áp dụng ngay. Không dùng hộp thoại chọn native cho ba mục này; quyền hệ điều hành và trình cài APK vẫn dùng luồng Android phù hợp.
 - **Đồng hồ nổi:** khung xem trước gọn (khoảng 130 dp ở bố cục ngang), bốn icon góc xếp **2×2 ở bên cạnh**. Chỉ xếp dọc khi cửa sổ quá hẹp hoặc chữ rất lớn. Bấm icon xem đổi góc ngay. **Cỡ chữ** dùng −/+ (12–32 sp, bước 1); **Độ mờ** dùng −/+ (10–100%, bước 5 điểm %). Số giữa chỉ hiển thị; nút ở biên bị vô hiệu. Không biến vị trí thành dropdown hay thay stepper bằng ô nhập/hộp thoại.
-- **Hệ thống:** Cho phép sử dụng, kết nối, Mã quản lý, quyền và cập nhật thủ công. Quyền là hàng tên + Bật/Tắt, không dùng lưới icon. URL, kết nối LAN trực tiếp, chu kỳ, ngoại lệ, tạm dừng media và chẩn đoán ở **Nâng cao**; không giấu phần bắt buộc đối với lần đầu hoặc khi lỗi. Không thêm mục Cài đặt Learning hoặc Thời lượng mặc định.
+- **Hệ thống:** Điều khiển (Cho phép sử dụng), Kết nối (Kiểm tra kết nối và Nâng cao), Quản lý (Mã quản lý, Quyền và cập nhật). Trong trạng thái dùng bình thường, gấp các biểu mẫu dài. Các mục mở ngay bên dưới bằng mũi tên, không mở trang chọn native. Quyền là hàng tên + Bật/Tắt, không dùng lưới icon. Token/URL/LAN, chu kỳ, ngoại lệ, tạm dừng media, chẩn đoán và Lưu thay đổi thuộc Nâng cao. Thiết lập lần đầu vẫn thấy Token, quyền và nút hoàn tất; tự mở phần liên quan khi có lỗi. Không thêm mục Cài đặt Learning hoặc Thời lượng mặc định.
+- **Nhập mã quản lý:** lần gõ nhầm đơn lẻ được sửa ngay, không còn buộc chờ 30 giây. Vẫn chặn các lần thử lặp liên tiếp, chỉ xác thực một yêu cầu tại một thời điểm và phải nhập đúng mã. Giữ nguyên hộp thoại, cách xác minh và thông báo không làm xô nút.
 
 ## 4. Checklist phải ghi khi bàn giao
 

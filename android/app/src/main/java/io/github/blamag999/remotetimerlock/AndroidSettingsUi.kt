@@ -118,6 +118,34 @@ internal class SettingsValueRow(context: Context, private val title: String, val
     }
 }
 
+/** Collapsible flat row, shared with the review APK. The content can be built before attachment. */
+internal class SettingsDisclosure(context: Context, title: String, value: String = "", opened: Boolean = false) :
+    LinearLayout(context) {
+    val body = LinearLayout(context).apply {
+        orientation = VERTICAL
+        setPaddingRelative(context.dp(8), context.dp(4), context.dp(8), context.dp(4))
+    }
+    var isExpanded = opened
+        private set
+    private val header = context.settingsValueRow(title, value) { show(!isExpanded) }
+    private val summary = value
+
+    init {
+        orientation = VERTICAL
+        addView(header, LayoutParams(-1, -2))
+        addView(body, LayoutParams(-1, -2))
+        show(opened)
+    }
+
+    fun show(open: Boolean) {
+        val returnFocus = !open && body.hasFocus()
+        isExpanded = open
+        header.updateValue(summary, expanded = open)
+        body.visibility = if (open) View.VISIBLE else View.GONE
+        if (returnFocus) header.requestFocus()
+    }
+}
+
 /** Non-modal dropdowns open in place, with at most one open on this page. */
 internal class SettingsDropdowns(private val context: Context) {
     private var closeOpen: (() -> Unit)? = null

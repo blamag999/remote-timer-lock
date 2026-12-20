@@ -63,9 +63,9 @@ class ParentActivity : Activity() {
     private lateinit var settingsMenu: LinearLayout
     private lateinit var settingsPane: LinearLayout
     private val settingsPages = linkedMapOf<LinearLayout, android.widget.Button>()
-    private var settingsFooter: LinearLayout? = null
     private var selectedSettings: LinearLayout? = null
-    private val splitSettings get() = tabletLayout && resources.configuration.screenWidthDp >= 760
+    private val splitSettings get() = tabletLayout && resources.configuration.screenWidthDp >= 760 &&
+        resources.configuration.fontScale <= 1.35f
 
     private fun column() = ActionColumn(this)
 
@@ -73,15 +73,15 @@ class ParentActivity : Activity() {
         var current: View? = body
         while (current != null && settingsPages.keys.none { it === current }) current = current.parent as? View
         val selected = (current as? LinearLayout) ?: settingsPages.keys.firstOrNull()
+        val tabChanged = selectedSettings != selected
         selectedSettings = selected
         for ((page, item) in settingsPages) {
             page.visibility = if (page == selected) View.VISIBLE else View.GONE
             item.isSelected = page == selected
         }
-        settingsFooter?.visibility = if (selected?.tag == "Hệ thống") View.VISIBLE else View.GONE
         var parent = settingsPane.parent
         while (parent is View && parent !is ScrollView) parent = (parent as View).parent
-        (parent as? ScrollView)?.scrollTo(0, 0)
+        if (tabChanged) (parent as? ScrollView)?.scrollTo(0, 0)
     }
 
     private lateinit var sessionInfo: TextView
@@ -1182,12 +1182,12 @@ class ParentActivity : Activity() {
         }
         card.addView(status)
 
-        var verifying = false
+        var verified = false
         lateinit var confirmButton: android.widget.Button
         fun submitCredential() {
-            if (verifying || isFinishing || isDestroyed || authDialog !== dialog) return
+            if (verified || codeCheckInFlight || isFinishing || isDestroyed || authDialog !== dialog) return
             if (SystemClock.elapsedRealtime() < retryAt) {
-                status.text = "Chờ 30 giây sau lần nhập sai."
+                status.text = "Đã nhập sai nhiều lần. Thử lại sau."
                 return
             }
             val candidate = credential.text.toString()
@@ -1195,10 +1195,10 @@ class ParentActivity : Activity() {
                 status.text = "Vui lòng nhập mã xác nhận."
                 return
             }
-            verifying = true
+            codeCheckInFlight = true
             confirmButton.isEnabled = false
             credential.text.clear()
-            worker.execute {
+            Thread({
                 val matched = runCatching {
                     val bytes = Base64.decode(saved, Base64.NO_WRAP)
                     candidate.length in 1..128 && bytes.size > 16 && MessageDigest.isEqual(
@@ -1207,11 +1207,17 @@ class ParentActivity : Activity() {
                     )
                 }.getOrDefault(false)
                 runOnUiThread {
-                    verifying = false
-                    confirmButton.isEnabled = true
+                    codeCheckInFlight = false
+                    if (matched) {
+                        failedChecks = 0
+                        retryAt = 0L
+                    } else {
+                        failedChecks = (failedChecks + 1).coerceAtMost(5)
+                        retryAt = SystemClock.elapsedRealtime() + managementCodeDelayMs(failedChecks)
+                    }
                     if (isFinishing || isDestroyed || authDialog !== dialog) return@runOnUiThread
                     if (matched) {
-                        retryAt = 0L
+                        verified = true
                         hideKeyboard(credential)
                         card.animateModalExit {
                             if (!isFinishing && !isDestroyed && authDialog === dialog) {
@@ -1221,12 +1227,13 @@ class ParentActivity : Activity() {
                             }
                         }
                     } else {
-                        retryAt = SystemClock.elapsedRealtime() + 30_000L
-                        status.text = "Mã quản lý sai. Chờ 30 giây để thử lại."
+                        confirmButton.isEnabled = true
+                        status.text = if (managementCodeDelayMs(failedChecks) == 0L) "Sai mã"
+                            else "Đã nhập sai nhiều lần. Thử lại sau."
                         credential.requestFocus()
                     }
                 }
-            }
+            }, "management-code-check").start()
         }
 
         confirmButton = actionButton("Xác nhận", true) { submitCredential() }.apply {
@@ -1387,13 +1394,12 @@ class ParentActivity : Activity() {
         }
     }
 
-    private fun section(title: String, open: Boolean = false): LinearLayout {
+    private fun section(title: String, open: Boolean = false, heading: Boolean = true): LinearLayout {
         val group = if (title in listOf("Giao diện", "Đồng hồ nổi")) "Giao diện" else "Hệ thống"
         val existing = settingsPages.keys.firstOrNull { it.tag == group }
         val page = existing ?: LinearLayout(this).apply {
             orientation = if (splitSettings) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
             tag = group
-            background = glassPanel(16)
             divided()
             repeat(if (splitSettings) 2 else 1) {
                 addView(column().apply { divided() }, if (splitSettings) LinearLayout.LayoutParams(0, -2, 1f).apply {
@@ -1403,16 +1409,18 @@ class ParentActivity : Activity() {
             val item = settingsTab(group) { settingsBack?.invoke(); selectSettings(this) }
             settingsPages[this] = item
             settingsMenu.addView(item, LinearLayout.LayoutParams(0, -2, 1f).apply {
-                setMargins(dp(4), dp(8), dp(4), dp(12))
+                topMargin = dp(6)
+                bottomMargin = dp(10)
+                if (settingsMenu.childCount > 0) marginStart = dp(6)
             })
             settingsPane.addView(this)
             if (expanded == group || (open && selectedSettings == null)) selectedSettings = this
         }
-        val secondColumn = title in listOf("Đồng hồ nổi", "Điều khiển", "Quyền")
+        val secondColumn = title in listOf("Đồng hồ nổi", "Quản lý")
         val container = page.getChildAt(if (splitSettings && secondColumn) 1 else 0) as LinearLayout
         return column().apply {
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-            addView(settingsHeading(title))
+            setPadding(0, dp(4), 0, dp(4))
+            if (heading) addView(settingsHeading(title))
             container.addView(this, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         }
     }
@@ -1429,23 +1437,18 @@ class ParentActivity : Activity() {
         val root = layout
         settingsPages.clear()
         selectedSettings = null
-        settingsFooter = null
         settingsMenu = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         settingsPane = column()
         layout = root
         if (!isConfigured()) instruction("Thiết lập lần đầu · Bật trợ năng, nhập token rồi hoàn tất.", 15f)
-        val menuWidth = actionGroupWidth(dp((resources.configuration.screenWidthDp - 32).coerceIn(1, 420)))
-        root.addView(settingsMenu, LinearLayout.LayoutParams(menuWidth, -2).apply {
-            gravity = Gravity.CENTER_HORIZONTAL
-        })
+        root.addView(settingsMenu, LinearLayout.LayoutParams(-1, -2))
         root.addView(settingsPane, LinearLayout.LayoutParams(-1, -2))
-        val page = root
-        layout = section("Giao diện")
+        layout = section("Giao diện", heading = false)
         val dropdowns = SettingsDropdowns(this)
         settingsBack = dropdowns::close
         fun choice(title: String, key: String, names: List<String>, firstValue: Int = 0) {
             val current = (prefs.getInt(key, firstValue) - firstValue).coerceIn(names.indices)
-            if (layout.childCount > 1) layout.addView(settingsGap())
+            if (layout.childCount > 0) layout.addView(settingsGap())
             layout.addView(dropdowns.row(title, names, current, { authorized }) { selected ->
                 prefs.edit().putInt(key, firstValue + selected).apply()
                 settingsDraft = captureSettingsDraft?.invoke()
@@ -1460,23 +1463,28 @@ class ParentActivity : Activity() {
         choice("Chế độ", "mode", listOf("Theo hệ thống", "Sáng", "Tối"), firstValue = AUTO_MODE)
         layout = section("Đồng hồ nổi")
         floatingSettings()
-        layout = page
-        val remote = section("Kết nối", !isConfigured())
+        val configured = isConfigured()
+        if (configured) {
+            layout = section("Điều khiển")
+            layout.addView(settingsValueRow("Cho phép sử dụng", "") {
+                if (authorized && !updating) {
+                    settingsDraft = captureSettingsDraft?.invoke()
+                    captureSettingsDraft = null
+                    showGrant(fromSettings = true)
+                }
+            })
+        }
+        val remote = section("Kết nối", !configured || LockService.active == null)
         layout = remote
         val previousUrl = prefs.getString("url", "").orEmpty()
         val previousToken = prefs.getString("token", "").orEmpty()
         val draft = settingsDraft
         settingsDraft = null
-        prefs.getString("device_name", null)?.takeIf { it.isNotBlank() }?.let { label("Thiết bị · $it", bold = true) }
-        val advanced = column().apply { visibility = View.GONE }
-        lateinit var advancedToggle: SettingsValueRow
-        advancedToggle = settingsValueRow("Nâng cao", "") {
-            advanced.visibility = if (advanced.visibility == View.GONE) View.VISIBLE else View.GONE
-            advancedToggle.updateValue("", expanded = advanced.visibility == View.VISIBLE)
-        }.apply { updateValue("", expanded = false) }
+        val deviceName = prefs.getString("device_name", "").orEmpty()
+        val advancedState = SettingsDisclosure(this, "Nâng cao", opened = draft?.advancedOpen == true)
+        val advanced = advancedState.body
         fun openAdvanced() {
-            advanced.visibility = View.VISIBLE
-            advancedToggle.updateValue("", expanded = true)
+            advancedState.show(true)
             reveal(remote)
         }
         if (isConfigured()) layout = advanced
@@ -1499,7 +1507,11 @@ class ParentActivity : Activity() {
         })
         alignUrl()
         instruction("Nhập URL để dùng HTTPS, Tailscale hoặc server cũ. Giữ URL và để trống token để dùng token đã lưu.", 14f)
-        val localOnly = android.widget.CheckBox(this).apply { setTextColor(ink); text = "Chế độ cục bộ" }
+        val localOnly = android.widget.CheckBox(this).apply {
+            setTextColor(ink)
+            text = "Chế độ cục bộ"
+            isChecked = draft?.localOnly == true
+        }
         if (previousToken.isNotEmpty()) layout.addView(localOnly)
         val wifi = android.widget.CheckBox(this).apply { setTextColor(ink);
             text = "Kết nối LAN trực tiếp"
@@ -1509,22 +1521,25 @@ class ParentActivity : Activity() {
         layout.addView(wifi)
         instruction("Chỉ bật trên Wi-Fi tin cậy. Nếu WARP chặn LAN, hãy kiểm tra quyền mạng cục bộ. URL HTTP thủ công gửi token dạng rõ.", 14f)
         layout = remote
+        layout = advanced
         val checkStatus = compactStatus()
-        val check = settingsActionButton("Kiểm tra kết nối") {
-            if (!authorized || localOnly.isChecked) return@settingsActionButton
+        layout = remote
+        val check = settingsValueRow("Kiểm tra kết nối", deviceName, navigation = false) {
+            if (!authorized || localOnly.isChecked) return@settingsValueRow
+            openAdvanced()
             val address = url.text.toString().trim().ifEmpty { "auto" }
             if (address.startsWith("https://")) {
                 checkStatus.text = "Địa chỉ HTTPS được kiểm tra khi lưu."
-                return@settingsActionButton
+                return@settingsValueRow
             }
             val secret = token.text.toString().trim().ifEmpty { previousToken }
             val direct = wifi.isChecked
             if (secret.isBlank() || (address != "auto" && address != previousUrl && token.text.isBlank())) {
                 if (isConfigured()) openAdvanced()
                 checkStatus.text = "Nhập token thiết bị."
-                return@settingsActionButton
+                return@settingsValueRow
             }
-            if (!checkStatus.isEnabled) return@settingsActionButton
+            if (!checkStatus.isEnabled) return@settingsValueRow
             checkStatus.isEnabled = false
             checkStatus.text = "Đang tìm TX3…"
             worker.execute {
@@ -1543,8 +1558,7 @@ class ParentActivity : Activity() {
             }
         }
         layout.addView(check)
-        layout.addView(advancedToggle, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        layout.addView(advanced)
+
         layout = advanced
         val pollLabel = label("Chu kỳ liên lạc với máy chủ (giây): ${pollSeconds()}")
         label("Chu kỳ mới")
@@ -1575,26 +1589,23 @@ class ParentActivity : Activity() {
         }
         intervalRow.addView(settingsActionButton("Lưu") { saveInterval() })
 
-        if (isConfigured()) {
-            layout = section("Điều khiển")
-            button("Cho phép sử dụng") {
-                if (!authorized || updating) return@button
-                settingsDraft = captureSettingsDraft?.invoke()
-                captureSettingsDraft = null
-                showGrant(fromSettings = true)
-            }
-        }
-        layout = page
-        showLockAndUpdate(advanced)
-        val protection = section("Mã quản lý")
-        layout = protection
+        val management = section("Quản lý")
         val hasCredential = prefs.contains("pin")
+        val protection = SettingsDisclosure(this, "Mã quản lý", opened = !configured || draft?.codeOpen == true)
+        val accessState = SettingsDisclosure(this, "Quyền và cập nhật",
+            opened = !configured || LockService.active == null || draft?.accessOpen == true)
+        management.addView(protection)
+        management.addView(settingsGap())
+        management.addView(accessState)
+        layout = protection.body
         val code = field("Mã mới", PASSWORD, draft?.code.orEmpty(), 260)
         code.filters = arrayOf(InputFilter.LengthFilter(32))
-        val repeatCode = field("Nhập lại mã", PASSWORD, "", 260)
+        val repeatCode = field("Nhập lại mã", PASSWORD, draft?.repeatCode.orEmpty(), 260)
         repeatCode.filters = arrayOf(InputFilter.LengthFilter(32))
         captureSettingsDraft = {
-            SettingsDraft(url.text.toString(), token.text.toString(), interval.text.toString(), code.text.toString(), wifi.isChecked)
+            SettingsDraft(url.text.toString(), token.text.toString(), interval.text.toString(), code.text.toString(),
+                repeatCode.text.toString(), wifi.isChecked, localOnly.isChecked, advancedState.isExpanded, protection.isExpanded,
+                accessState.isExpanded)
         }
         instruction(if (hasCredential) "8–32 ký tự. Bỏ trống để giữ mã hiện tại."
             else "8–32 ký tự. Có thể bỏ trống.", 14f)
@@ -1613,8 +1624,8 @@ class ParentActivity : Activity() {
             if (saved) { code.text.clear(); repeatCode.text.clear() }
             codeStatus.text = if (saved) "Đã lưu mã xác nhận." else "Không lưu được mã."
         }
-        settingsFooter = column().also { settingsPane.addView(it) }
-        layout = requireNotNull(settingsFooter)
+        showLockAndUpdate(advanced, accessState.body)
+        layout = if (configured) advanced else remote
         val status = fixedStatusLabel(lines = 3).apply { setPadding(0, dp(7), 0, dp(7)) }
         code.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -1656,11 +1667,13 @@ class ParentActivity : Activity() {
             }
             val value = if (isConfigured()) "" else code.text.toString()
             if (value.isNotEmpty() && (value.length !in 8..32 || value.isBlank())) {
+                protection.show(true)
                 reveal(protection)
                 codeStatus.text = "Nhập mã từ 8 đến 32 ký tự."
                 return@button
             }
             if (value.isNotEmpty() && value != repeatCode.text.toString()) {
+                protection.show(true)
                 reveal(protection); codeStatus.text = "Sai mã"; return@button
             }
             if (interval.text.isNotEmpty() && !saveInterval()) { openAdvanced(); return@button }
@@ -1722,6 +1735,9 @@ class ParentActivity : Activity() {
             }
         }
         layout.addView(status)
+        remote.addView(settingsGap())
+        remote.addView(advancedState)
+        if (LockService.active?.pairingError?.isNotBlank() == true) openAdvanced()
         layout = root
         button("Quay lại") { finish() }
         selectSettings(selectedSettings ?: settingsPages.keys.firstOrNull())
@@ -1729,11 +1745,11 @@ class ParentActivity : Activity() {
         layout = root
     }
 
-    private fun showLockAndUpdate(advanced: LinearLayout) {
+    private fun showLockAndUpdate(advanced: LinearLayout, permissions: LinearLayout) {
         val page = layout
         layout = advanced
         val exceptions = prefs.getStringSet("lock_exceptions", emptySet()).orEmpty()
-        instruction("Chọn ứng dụng ngoại lệ")
+        layout.addView(settingsHeading("Ngoại lệ ứng dụng"))
         button("Mở danh sách") {
             if (!authorized) return@button
             val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
@@ -1771,12 +1787,14 @@ class ParentActivity : Activity() {
                 if (authorized) prefs.edit().putBoolean("pause_media", enabled).apply()
             }
         })
-        layout = section("Quyền", LockService.active == null)
+        layout = permissions
+        layout.addView(settingsHeading("Quyền"))
         val permissionRow = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         layout.addView(permissionRow)
         val media = getSystemService(android.app.NotificationManager::class.java)
             .isNotificationListenerAccessGranted(ComponentName(this, MediaPauseAccess::class.java))
         fun permission(title: String, granted: Boolean, action: () -> Unit) {
+            if (permissionRow.childCount > 0) permissionRow.addView(settingsGap())
             permissionRow.addView(permissionControl(title, granted, action),
                 LinearLayout.LayoutParams(-1, -2))
         }
@@ -1786,12 +1804,14 @@ class ParentActivity : Activity() {
         permission("Trợ năng", LockService.active != null) {
             openSystem(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
+        permissionRow.addView(settingsGap())
         showDeviceAdmin(permissionRow)
         layout = advanced
-        label("Chẩn đoán", 16f, true)
+        layout.addView(settingsHeading("Chẩn đoán"))
         showServiceStatus()
-        layout = page
-        layout = section("Cập nhật")
+        layout = permissions
+        layout.addView(settingsGap())
+        layout.addView(settingsHeading("Cập nhật"))
         label("Phiên bản hiện tại: ${apkVersion()}")
         val status = compactStatus()
         val update = settingsActionButton("Tải và cài đặt") {
@@ -1828,7 +1848,7 @@ class ParentActivity : Activity() {
                 }
             }
         }
-        update.visibility = if (availableApk == null) android.view.View.INVISIBLE else android.view.View.VISIBLE
+        update.visibility = if (availableApk == null) android.view.View.GONE else android.view.View.VISIBLE
         button("Kiểm tra cập nhật", role = GlassRole.FORWARD) {
             if (!authorized || updating) return@button
             updating = true
@@ -1840,7 +1860,7 @@ class ParentActivity : Activity() {
                     if (isFinishing || isDestroyed || !authorized || !status.isAttachedToWindow) return@runOnUiThread
                     if (result.isFailure) recordError("ota_check")
                     availableApk = result.getOrNull()
-                    update.visibility = if (availableApk == null) android.view.View.INVISIBLE else android.view.View.VISIBLE
+                    update.visibility = if (availableApk == null) android.view.View.GONE else android.view.View.VISIBLE
                     status.text = when {
                         result.isFailure -> "Không kiểm tra được bản cập nhật."
                         availableApk == null -> "Chưa có APK mới."
@@ -1861,7 +1881,10 @@ class ParentActivity : Activity() {
         showSettings()
     }
 
-    private data class SettingsDraft(val url: String, val token: String, val interval: String, val code: String, val wifi: Boolean)
+    private data class SettingsDraft(
+        val url: String, val token: String, val interval: String, val code: String, val repeatCode: String,
+        val wifi: Boolean, val localOnly: Boolean, val advancedOpen: Boolean, val codeOpen: Boolean, val accessOpen: Boolean,
+    )
 
     private fun openSystem(intent: Intent) {
         leavingForSettings = true
@@ -1919,6 +1942,8 @@ class ParentActivity : Activity() {
         internal const val GRANT = "grant"
         internal const val STUDY = "study"
         private const val PASSWORD = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        private var codeCheckInFlight = false
+        private var failedChecks = 0
         private var retryAt = 0L
     }
 }

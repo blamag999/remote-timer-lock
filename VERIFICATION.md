@@ -121,3 +121,9 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Hai CTA overlay dùng lại nút kính 3D chung; đối chiếu chỉ thay bộ dựng, callback không đổi. Tệp kính đã duyệt và hàm dựng 9-patch giữ nguyên so với ứng viên; hai bộ kiểm tra ảnh `--check` đạt. Giữ nội dung và tương tác v15.
 - Android: build SDK 34 app và preview, TimerState/Endpoint, PollPacing/WakeRecovery, Spelling và 12 tình huống Enter đạt. Server: 52/52 test đạt. Version guard xác nhận RC9/2.3.99; không có diff Server/Windows/workflow/metadata phiên bản so với RC Server 9. `sync-core.py --check`, `git diff --check` đạt.
 - APK local là bản ký thử, không dùng để cài đè APK chính thức. Chưa có Android OTA 2.3.99; chưa kiểm tra nền, overlay, bàn phím và loa offline trên máy thật. Không chạy GitHub Actions hoặc phát hành.
+
+## Android sau RC9 · Cài đặt gọn theo bản xem
+
+- Đã build kiểm tra app chính bằng SDK 34, xác minh APK ký thử và metadata 2.3.99 / code 23. Đây không phải APK nâng cấp. 7 kiểm tra nhịp thử mã, `scripts/rc-version.sh`, `sync-core.py --check` và `git diff --check` đạt.
+- V6 chạy Chromium tại 320, 390 và 820 px: kiểm tra hai tab, chỉ một dropdown mở, đổi chủ đề/chế độ, bốn góc đồng hồ, hai stepper, nhóm ẩn/mở và trạng thái lưu; Enter cho phép sửa hai lần gõ nhầm, nhiều lần sai kích hoạt giới hạn. Không lỗi JavaScript hoặc cuộn ngang trong kịch bản.
+- Chưa thử APK trên thiết bị thật (bao gồm lần đầu/cấp quyền, bàn phím, TalkBack và lỗi ghép nối thực). Không đổi version, không chạy GitHub Actions hoặc OTA.

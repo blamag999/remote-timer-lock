@@ -110,6 +110,8 @@ Trong **Cài đặt → Giao diện**, mục **Bố cục** có **Tự động**
 | S48 | Lưu |
 | S49 | Đóng |
 
+Trên Android, dùng **Sai mã** nếu có thể nhập lại ngay; sau nhiều lần sai liên tiếp dùng **Đã nhập sai nhiều lần. Thử lại sau.**
+
 ## Dashboard
 
 | Mã | Text chuẩn |

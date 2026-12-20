@@ -2,11 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** Android 2.3.99 RC9 vào `rc`, lấy thiết kế sau v15 và chuẩn tại `2a23055`; giữ phiên bản Server RC9 đã phát hành tại `634dae1`.
-- **Đã làm và quyết định:** app chính dùng nền xanh lam có vân Aero 7, hướng dẫn và nhãn gợi ý căn giữa; tích hợp toàn bộ bố cục v15. Overlay Khóa/Sẵn sàng gọi lại nút 3D đã duyệt; trong Học/Cài đặt vẫn 2D. Không đổi nghiệp vụ, Windows hoặc Server.
-- **Kiểm chứng:** xem [VERIFICATION.md](../VERIFICATION.md), [chuẩn Android](android-design-standard.md). Kiểm tra đúng package/chứng thư của APK chính thức trước khi nâng cấp.
-- **Việc tiếp theo và trở ngại:** nghiệm thu hai trạng thái Sẵn sàng, Enter và loa kết quả offline trên thiết bị thật. Gói local dùng khóa thử, không cài đè bản chính thức. Chưa chạy Actions/chưa có OTA Android; để đóng gói và phát hành dùng `01 - TEST`, nhánh `rc`, chọn duy nhất `android` khi được phép.
-
+- **Mốc làm việc:** cập nhật Cài đặt Android trên `rc` từ `1391953`, sau bản APK 2.3.99 RC9 đã phát hành.
+- **Đã làm và quyết định:** app chính và V6 có hai tab, các mục Hệ thống thu gọn theo app xem; giữ V6 nguyên bản, nút kính 3D và các màn đã đạt. Bỏ chờ 30 giây cho lỗi nhập mã đơn lẻ, vẫn giới hạn nhiều lần sai liên tiếp.
+- **Kiểm chứng:** xem [VERIFICATION.md](../VERIFICATION.md) và [chuẩn Android](android-design-standard.md).
+- **Việc tiếp theo và trở ngại:** nghiệm thu trên điện thoại/tablet; cần mốc phiên bản mới trước khi đóng gói OTA, không dùng lại tag Android RC9 đã phát hành. Không chạy Actions hay phát hành; không thay Server, Windows hoặc kho từ.
 
 ## Bắt đầu phiên mới
 
