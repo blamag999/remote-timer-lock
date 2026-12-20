@@ -78,3 +78,10 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Phản hồi ảnh điện thoại: ba cột nút kính trong Cài đặt làm chữ tràn; tab/hàng phẳng và danh sách chọn thay phần này ở app/preview. Clock dùng khung gọn và lưới góc 2×2; vẫn chỉnh số trực tiếp được. Kiểm tra cấu trúc cùng khối cài đặt app/preview và chế độ xếp dọc khi chữ lớn.
 - Ảnh các màn demo cho thấy điều hướng demo lấn hành động chính và tạo khoảng trống. Đưa điều hướng ra ngoài thẻ, chỉ dành dòng thông báo ở màn có thông báo, gọn tiêu đề/tiến độ và ô Chọn hình, thêm nghĩa mẫu trong phản hồi. Không sửa mẫu duyệt hoặc lưu ảnh người dùng vào repo.
 - Build cuối cùng SDK 34, xác minh chữ ký app chính và preview cùng khóa thử preview trước. Preview version code 10: một Activity, không quyền, đủ sáu dạng mô phỏng và một câu Chọn nghĩa dài. Chưa thử chạy trên thiết bị thật; các ảnh điện thoại được dùng để chẩn đoán phiên trước, không phải bằng chứng cho bản mới.
+
+## Android · Học 2D, Cài đặt theo hàng và âm thanh kết quả
+
+- Đối chiếu bảy ảnh phiên trước: bỏ nút kính trong câu hỏi, ô xếp chữ, phản hồi, kết quả và Cài đặt; không thay tài nguyên kính ở màn chính. Chọn nghĩa: nút A/B/C 48 × 48 dp, nghĩa riêng và đọc chung với nút qua nhãn trợ năng; giữ nguyên giá trị đáp án gửi đi. Sáu dạng bài, khóa, API, chấm và thưởng không đổi.
+- Cài đặt: tab và hàng phẳng; vị trí đồng hồ ở danh sách, cỡ chữ/độ mờ/thời lượng mở hộp thoại số; quyền hiện tên và Bật/Tắt. Xem kết quả dùng chung hàng từ, IPA, nghĩa, trạng thái bằng ✓/×/↷ và loa 48 dp; “Bỏ qua” vẫn gửi đáp án trống; app dùng TTS hiện có, bản xem chỉ chọn giọng tiếng Anh cài trên máy không yêu cầu mạng. Đối chiếu kho IPA: 2.890/2.890 mục từ Cambridge và đủ 10 từ mẫu.
+- Build local SDK 34 và xác minh chữ ký thử cho app và APK xem. Preview 11 dùng package riêng, một Activity, không xin quyền; giữ mã app chính và rc. TimerState/Endpoint, PollPacing/WakeRecovery, Spelling, sync-core và git diff check đạt.
+- Chưa chạy giao diện, âm thanh và TalkBack trên thiết bị thật. Bản xem không kết nối TX3, không thay app chính và không phải OTA.

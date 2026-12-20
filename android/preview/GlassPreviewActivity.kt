@@ -26,6 +26,49 @@ class GlassPreviewActivity : Activity() {
                                 val choices: List<String> = emptyList())
     private data class Result(val q: Question, val given: String, val right: Boolean)
     private val art = mapOf("clock" to 105, "star" to 112, "sun" to 123, "phone" to 110)
+    private val meanings = mapOf("clock" to "đồng hồ", "sun" to "mặt trời", "river" to "con sông",
+        "book" to "quyển sách", "blue" to "xanh dương", "tree" to "cây", "bird" to "con chim",
+        "bread" to "bánh mì", "phone" to "điện thoại", "fish" to "cá")
+    private val pronunciations by lazy { studyPronunciations() }
+    private var previewSpeech: android.speech.tts.TextToSpeech? = null
+    private var speechReady = false
+    private var pendingSpeech: String? = null
+    private fun english(question: Question) = if (question.kind == Kind.MEANING) question.word else question.answer
+
+    private fun speakOffline(word: String) {
+        fun unavailable() {
+            android.widget.Toast.makeText(this, "Chưa có giọng tiếng Anh ngoại tuyến.", android.widget.Toast.LENGTH_SHORT).show()
+        }
+        fun play(engine: android.speech.tts.TextToSpeech, value: String) {
+            if (engine.speak(value, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, value) !=
+                android.speech.tts.TextToSpeech.SUCCESS) unavailable()
+        }
+        previewSpeech?.let { engine ->
+            if (speechReady) play(engine, word) else pendingSpeech = word
+            return
+        }
+        pendingSpeech = word
+        previewSpeech = android.speech.tts.TextToSpeech(applicationContext) { result ->
+            mainHandler.post {
+                val engine = previewSpeech ?: return@post
+                if (isFinishing || isDestroyed) return@post
+                val voice = if (result == android.speech.tts.TextToSpeech.SUCCESS)
+                    runCatching { engine.voices.orEmpty().filter {
+                        it.locale.language == "en" && !it.isNetworkConnectionRequired
+                    }.maxWithOrNull(compareBy({ it.locale == java.util.Locale.US }, { it.quality }, { it.name })) }.getOrNull()
+                    else null
+                if (voice != null && engine.setVoice(voice) == android.speech.tts.TextToSpeech.SUCCESS) {
+                    speechReady = true
+                    pendingSpeech?.let { if (page == Page.REVIEW) play(engine, it) }
+                } else {
+                    previewSpeech = null
+                    engine.shutdown()
+                    if (page == Page.REVIEW) unavailable()
+                }
+                pendingSpeech = null
+            }
+        }
+    }
     private val questions = listOf(
         Question(Kind.WORD_IMAGE, "clock", "Chọn hình phù hợp", "clock", listOf("star", "clock", "sun", "phone")),
         Question(Kind.IMAGE_WORD, "sun", "Nhìn hình và chọn từ", "sun", listOf("phone", "sun", "clock")),
@@ -75,6 +118,9 @@ class GlassPreviewActivity : Activity() {
 
     override fun onDestroy() {
         mainHandler.removeCallbacks(ticker)
+        val engine = previewSpeech
+        previewSpeech = null
+        engine?.shutdown()
         super.onDestroy()
     }
 
@@ -115,7 +161,9 @@ class GlassPreviewActivity : Activity() {
         line(textLabel(value, size, bold).apply { gravity = Gravity.CENTER }, contentWidth)
     private fun heading(value: String) = text(value, if (tabletLayout) 32f else 28f, true)
     private fun action(label: String, role: GlassRole = GlassRole.NEUTRAL, invoke: () -> Unit) =
-        line(studyButton(label, role = role, action = invoke))
+        line(if (page in setOf(Page.LESSON, Page.FEEDBACK, Page.RESULT, Page.REVIEW))
+            studyButton(label, role = role, action = invoke)
+        else actionButton(label, primary = role != GlassRole.NEUTRAL, role = role, action = invoke))
     private fun note(value: String) { status.text = value }
     private fun stamp() = root.addView(textLabel("Bản xem thử · Dữ liệu giả lập", 13f).apply {
         gravity = Gravity.CENTER
@@ -147,7 +195,7 @@ class GlassPreviewActivity : Activity() {
                 pageLink("Học từ vựng", "Sáu dạng bài") { startLesson() }
                 pageLink("Kết quả và xem lại", "10 câu mẫu") {
                     if (results.isEmpty()) results.addAll(questions.mapIndexed { i, q ->
-                        Result(q, if (i < 8) q.answer else "Chưa biết", i < 8)
+                        Result(q, when { i < 8 -> q.answer; i == 8 -> "clock"; else -> "" }, i < 8)
                     })
                     show(Page.RESULT)
                 }
@@ -287,7 +335,7 @@ class GlassPreviewActivity : Activity() {
                 val tiles = StudyGrid(this, fixedColumns = 2, widthAlreadyLimited = true, minimum = 92)
                 q.choices.forEachIndexed { i, value ->
                     val tile = FrameLayout(this).apply {
-                        background = glassPanel(12)
+                        background = flatControlSurface()
                         addView(illustration(value).apply { adjustViewBounds = false },
                             FrameLayout.LayoutParams(-1, dp(if (tabletLayout) 100 else 88)))
                         isFocusable = true
@@ -369,26 +417,17 @@ class GlassPreviewActivity : Activity() {
                 }
             }
         }
-        action("Chưa biết") { submit(q, "") }
+        action(STUDY_SKIP) { submit(q, "") }
     }
     private fun feedback() {
         val r = results.last()
-        line(textLabel(if (r.given.isEmpty()) "Chưa biết" else if (r.right) "Đúng" else "Sai", 32f, true)
+        line(textLabel(if (r.given.isEmpty()) STUDY_SKIP else if (r.right) "Đúng" else "Sai", 32f, true)
             .apply { gravity = Gravity.CENTER; setTextColor(if (r.right) successInk else if (r.given.isEmpty()) ink else errorInk) },
             contentWidth)
-        val feedbackWords = mapOf(
-            "clock" to ("đồng hồ" to "/klɒk/"), "sun" to ("mặt trời" to "/sʌn/"),
-            "river" to ("con sông" to "/ˈrɪvə/"), "book" to ("quyển sách" to "/bʊk/"),
-            "blue" to ("xanh dương" to "/bluː/"), "tree" to ("cây" to "/triː/"),
-            "bird" to ("con chim" to "/bɜːd/"), "bread" to ("bánh mì" to "/bred/"),
-            "phone" to ("điện thoại" to "/fəʊn/"), "fish" to ("cá" to "/fɪʃ/")
-        )
-        val english = if (r.q.kind == Kind.MEANING) r.q.word else r.q.answer
-        text(english, 26f, true)
-        feedbackWords[english]?.let { (meaning, pronunciation) ->
-            text(pronunciation, 15f)
-            text(meaning, 18f)
-        }
+        val word = english(r.q)
+        text(word, 26f, true)
+        pronunciations[word]?.let { text(it, 15f) }
+        meanings[word]?.let { text(it, 18f) }
         action("Kế tiếp", GlassRole.FORWARD) {
             index++
             if (index == questions.size) {
@@ -405,21 +444,24 @@ class GlassPreviewActivity : Activity() {
         heading("Tổng quan")
         val correct = results.count { it.right }
         text("$correct/${results.size}", 40f, true)
+        val skipped = results.count { it.given.isEmpty() }
+        line(studyMarkCounts(correct, results.size - correct - skipped, skipped))
         text("Hôm nay · $earned/30 phút")
-        action("Xem 10 câu", GlassRole.FORWARD) { show(Page.REVIEW) }
         action("Thử thách tiếp", GlassRole.LEARN) { startLesson() }
-        if (balance > 0) action("Dùng phút thưởng", GlassRole.START) { show(Page.WALLET_READY) }
+        action("Xem 10 câu") { show(Page.REVIEW) }
+        if (balance > 0) action("Dùng phút thưởng") { show(Page.WALLET_READY) }
     }
     private fun review() {
         heading("Xem kết quả")
         val group = StudyGrid(this, fixedColumns = if (tabletLayout && resources.configuration.screenWidthDp >= 760) 2 else 1,
             minimum = 54, widthAlreadyLimited = true)
         results.forEachIndexed { i, r ->
-            group.addView(textLabel("${i + 1}. ${r.q.answer}\n${if (r.given.isEmpty()) "Chưa biết" else if (r.right) "Đúng" else "Sai"}",
-                16f, true).apply {
-                background = glassPanel(12)
-                setPadding(dp(12), dp(8), dp(12), dp(8))
-                setTextColor(if (r.right) successInk else if (r.given.isEmpty()) ink else errorInk)
+            val word = english(r.q)
+            val audio = flatIcon(R.drawable.ic_glass_speaker, "Phát âm $word") { speakOffline(word) }
+            group.addView(studyReviewRow(i + 1, word, pronunciations[word], meanings[word].orEmpty(),
+                r.right, r.given.isEmpty(), audio).apply {
+                background = rounded(surface, 10)
+                setPaddingRelative(dp(10), 0, dp(4), 0)
             })
         }
         line(group, contentWidth)
@@ -436,50 +478,55 @@ class GlassPreviewActivity : Activity() {
             })
         }
         line(tabs, contentWidth)
+        fun settingRow(title: String, value: String = "", invoke: () -> Unit) {
+            line(settingsDivider(), contentWidth, 0)
+            line(settingsValueRow(title, value, invoke), contentWidth, 0)
+        }
+        fun category(title: String) = line(textLabel(title, 16f, true).apply {
+            setPadding(dp(12), dp(6), dp(12), dp(4))
+        }, contentWidth, 10)
         if (section == 0) {
             val prefs = preferences()
             fun pick(title: String, key: String, labels: List<String>, first: Int = 0) {
                 val current = (prefs.getInt(key, first) - first).coerceIn(labels.indices)
-                line(settingsValueRow(title, labels[current]) {
+                settingRow(title, labels[current]) {
                     pickSettingsValue(title, labels, current) {
                         prefs.edit().putInt(key, it + first).apply()
                         show(Page.SETTINGS)
                     }
-                }, contentWidth, 6)
+                }
             }
             pick("Bố cục", DEVICE_LAYOUT, listOf("Tự động", "Điện thoại", "Máy tính bảng"), -1)
             pick("Chủ đề", "theme", listOf("Soft Blue", "Indigo", "Warm Neutral"))
             pick("Chế độ", "mode", listOf("Theo hệ thống", "Sáng", "Tối"), AUTO_MODE)
-            text("Đồng hồ nổi", 20f, true)
+            category("Đồng hồ nổi")
             line(clockAppearancePanel(canChange = { true }), contentWidth)
         } else {
-            action("Cho phép sử dụng", GlassRole.START) { show(Page.GRANT) }
-            text("Kết nối", 20f, true)
-            text("Thiết bị mẫu · TX3")
-            action("Kiểm tra kết nối", GlassRole.FORWARD) { note("Mô phỏng: đã kết nối.") }
-            text("Thời lượng mặc định", bold = true)
-            var defaultTime = preferences().getInt("grant_default_minutes", 30)
-            val controls = LinearLayout(this).apply { gravity = Gravity.CENTER }
-            val value = textLabel("$defaultTime phút", 17f, true).apply { gravity = Gravity.CENTER }
-            fun step(delta: Int) = stepButton(delta, if (delta < 0) "Giảm thời lượng" else "Tăng thời lượng") {
-                defaultTime = (defaultTime + delta).coerceIn(1, 60)
-                parentMinutes = defaultTime
-                preferences().edit().putInt("grant_default_minutes", defaultTime).apply()
-                value.text = "$defaultTime phút"
+            category("Điều khiển")
+            settingRow("Cho phép sử dụng") { show(Page.GRANT) }
+            val prefs = preferences()
+            val current = prefs.getInt("grant_default_minutes", 30)
+            settingRow("Thời lượng mặc định", "$current phút") {
+                editSettingsNumber("Thời lượng mặc định", current, 1..60, { true }) { minutes ->
+                    parentMinutes = minutes
+                    prefs.edit().putInt("grant_default_minutes", parentMinutes).apply()
+                    show(Page.SETTINGS)
+                }
             }
-            controls.addView(step(-5), dp(48), dp(48))
-            controls.addView(value, LinearLayout.LayoutParams(0, -2, 1f))
-            controls.addView(step(5), dp(48), dp(48))
-            line(controls)
-            action("Mã quản lý") { show(Page.PIN) }
-            action("Quyền và cập nhật") { note("Mô phỏng: Trợ năng đã bật. Không có bản cập nhật.") }
-            action(if (advanced) "Thu gọn" else "Nâng cao") { advanced = !advanced; show(Page.SETTINGS) }
+            category("Kết nối")
+            settingRow("Kiểm tra kết nối", "Thiết bị mẫu · TX3") { note("Mô phỏng: đã kết nối.") }
+            category("Quản lý")
+            settingRow("Mã quản lý") { show(Page.PIN) }
+            settingRow("Quyền và cập nhật") { note("Mô phỏng: Trợ năng đã bật. Không có bản cập nhật.") }
+            settingRow(if (advanced) "Thu gọn" else "Nâng cao", if (advanced) "−" else "+") {
+                advanced = !advanced; show(Page.SETTINGS)
+            }
             if (advanced) {
                 val url = EditText(this).apply { hint = "URL thủ công · dữ liệu mẫu"; setHintTextColor(muted); setTextColor(ink) }
                 line(url, contentWidth)
-                text("Chu kỳ liên lạc · 30 giây")
-                action("Ngoại lệ ứng dụng") { note("Mô phỏng: chưa có ứng dụng ngoại lệ.") }
-                action("Chẩn đoán") { note("Mô phỏng: kết nối và bộ đếm bình thường.") }
+                settingRow("Chu kỳ liên lạc", "30 giây") { note("Mô phỏng: chu kỳ liên lạc 30 giây.") }
+                settingRow("Ngoại lệ ứng dụng") { note("Mô phỏng: chưa có ứng dụng ngoại lệ.") }
+                settingRow("Chẩn đoán") { note("Mô phỏng: kết nối và bộ đếm bình thường.") }
             }
         }
     }

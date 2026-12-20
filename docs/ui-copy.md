@@ -39,7 +39,7 @@ Danh mục bắt buộc; mã ổn định, X là giá trị động. Mục [Bỏ
 | L08 | Nhập từ |
 | L09 | Xếp chữ |
 | L10 | Ghép cặp |
-| L11 | Chưa biết |
+| L11 | Bỏ qua |
 | L12 | Xóa |
 | L13 | Xác nhận |
 | L14 | Nghĩa |
@@ -49,9 +49,11 @@ Danh mục bắt buộc; mã ổn định, X là giá trị động. Mục [Bỏ
 | L18 | Không tải được ảnh |
 | L19 | Đạt giới hạn ngày |
 | L20 | Kế tiếp |
+| L21 | +X phút |
+
+**Bảng kết quả Android:** hiển thị ✓ (Đúng), × (Sai), ↷ (Bỏ qua) thay cho chữ trạng thái, kể cả cạnh số đếm. Chữ chỉ dùng làm nhãn trợ năng và chú thích khi nhấn giữ. Từ, phiên âm IPA, nghĩa và nút loa vẫn hiển thị riêng.
 
 Trong **Cài đặt → Giao diện**, mục **Bố cục** dùng hai nhãn **Điện thoại** và **Máy tính bảng**.
-| L20 | +X phút |
 
 ## Cài đặt
 

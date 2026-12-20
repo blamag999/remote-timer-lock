@@ -31,7 +31,7 @@
 - Rà soát toàn bộ text UI thay đổi trước bàn giao; loại bỏ nội dung dư thừa, kiểm tra xuống dòng trên màn hình nhỏ. Khi đổi câu chữ đã duyệt, đồng bộ tài liệu thiết kế liên quan.
 
 - Nút Android phải căn giữa, chừa lề hai bên và có chiều rộng giới hạn. Cấm kéo nút thao tác hết chiều ngang trang, kể cả nút Quay lại. Các nút trong cùng nhóm phải đồng kích thước sau khi xuống dòng.
-- Nút Android dùng chung nền kính 3D bán trong suốt và màu theo vai trò đã duyệt. Dùng biểu tượng vector trong bảng chuẩn cho chức năng đã có. Giữ nhãn trợ năng và dấu hiệu chọn hoặc tiêu điểm bên cạnh màu.
+- Nút ở màn chính Android dùng nền kính bán trong suốt và màu theo vai trò. Trong Học và Cài đặt dùng nút phẳng theo chuẩn thiết kế Android; nội dung Chọn nghĩa nằm ngoài nút A/B/C. Dùng biểu tượng vector trong bảng chuẩn cho chức năng đã có. Giữ nhãn trợ năng và dấu hiệu chọn hoặc tiêu điểm bên cạnh màu.
 
 ## Tối ưu token
 - Tìm vị trí bằng `rg`/tìm kiếm trước khi mở tệp; chỉ đọc đúng khoảng dòng cần sửa, không đọc toàn bộ tệp lớn (>200 dòng) hoặc `README.md` khi bản đồ và lệnh dưới đây đã đủ.

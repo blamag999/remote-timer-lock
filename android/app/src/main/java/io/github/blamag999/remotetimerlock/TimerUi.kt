@@ -269,24 +269,126 @@ internal fun View.animateModalExit(durationMs: Long = ANIM_DURATION_MS, onEnd: (
         .start()
 }
 
-/** A full-width answer with natural height and a single accessible tap target. */
-internal fun Context.studyAnswerRow(label: String, marker: String? = null, action: () -> Unit) =
-    android.widget.FrameLayout(this).apply {
-        addView(studyButton(label, action = action).apply {
-            gravity = Gravity.START or Gravity.CENTER_VERTICAL
-            textSize = if (tabletLayout) 19f else 17f
-            minHeight = dp(if (tabletLayout) 58 else 52)
-            setPaddingRelative(dp(if (marker == null) 14 else 43), dp(8), dp(12), dp(13))
-            contentDescription = if (marker == null) label else "$marker. $label"
-        }, android.widget.FrameLayout.LayoutParams(-1, -2))
-        if (marker != null) addView(textLabel(marker, 14f, true).apply {
-            gravity = Gravity.CENTER
-            setTextColor(muted)
+/** Flat controls for study and settings; the glass assets remain on the timer surfaces. */
+internal fun Context.flatControlSurface(filled: Boolean = false, outlined: Boolean = true,
+                                        radius: Int = 10): android.graphics.drawable.Drawable {
+    fun face(fill: Int, border: Int? = null) = rounded(fill, radius).apply {
+        border?.let { setStroke(dp(1), it) }
+    }
+    val hairline = (muted and 0x00FFFFFF) or 0x55000000
+    return android.graphics.drawable.StateListDrawable().apply {
+        addState(intArrayOf(-android.R.attr.state_enabled), face(surface, if (outlined) hairline else null))
+        addState(intArrayOf(android.R.attr.state_focused), face(if (filled) accent else tint, if (filled) onAccent else accent))
+        addState(intArrayOf(android.R.attr.state_pressed), face(if (filled) accent else tint, if (filled) onAccent else accent))
+        addState(intArrayOf(android.R.attr.state_selected), face(tint, accent))
+        addState(intArrayOf(), face(if (filled) accent else Color.TRANSPARENT, if (outlined && !filled) hairline else null))
+    }
+}
+
+internal fun Context.flatAction(value: String, primary: Boolean = false, outlined: Boolean = true,
+                                action: () -> Unit) = Button(this).apply {
+    text = value
+    isAllCaps = false
+    typeface = Typeface.create(Typeface.DEFAULT, 700, false)
+    textSize = contentSp(16f)
+    minWidth = 0
+    minHeight = dp(48)
+    setSingleLine(false)
+    gravity = Gravity.CENTER
+    stateListAnimator = null
+    elevation = 0f
+    backgroundTintList = null
+    background = flatControlSurface(primary, outlined)
+    setTextColor(android.content.res.ColorStateList(
+        arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
+        intArrayOf(muted, if (primary) onAccent else ink)
+    ))
+    setPaddingRelative(dp(12), dp(8), dp(12), dp(8))
+    setOnClickListener { action() }
+}
+
+internal fun Context.flatIcon(icon: Int, label: String, action: () -> Unit) =
+    flatAction("", outlined = false, action = action).apply {
+        contentDescription = label
+        minWidth = dp(48)
+        setPadding(0, 0, 0, 0)
+        foregroundGravity = Gravity.CENTER
+        foreground = getDrawable(icon)?.mutate()?.apply { setTint(ink) }
+    }
+
+internal fun Context.studyAnswerRow(label: String, marker: String? = null, action: () -> Unit): View {
+    if (marker == null) return studyButton(label, action = action).apply {
+        gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        textSize = if (tabletLayout) 19f else 17f
+    }
+    // A/B/C stays a single square tap target. Only the separate answer text can grow.
+    return LinearLayout(this).apply {
+        gravity = Gravity.TOP
+        addView(flatAction(marker, action = action).apply {
+            textSize = if (tabletLayout) 20f else 17f
+            setPadding(0, 0, 0, 0)
+            contentDescription = "$marker. $label"
+            setAutoSizeTextTypeUniformWithConfiguration(12, 20, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+        }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        addView(textLabel(label, if (tabletLayout) 19f else 17f).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            minHeight = dp(48)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, android.widget.FrameLayout.LayoutParams(dp(25), dp(24), Gravity.TOP or Gravity.START).apply {
-            marginStart = dp(10)
-            topMargin = dp(12)
-        })
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(12) })
+    }
+}
+
+internal fun Context.studyPronunciations(): Map<String, String> =
+    resources.openRawResource(R.raw.study_pronunciation).bufferedReader(Charsets.UTF_8).useLines { lines ->
+        lines.filter { '\t' in it }.associate { it.substringBefore('\t') to it.substringAfter('\t') }
+    }
+
+internal const val STUDY_SKIP = "Bỏ qua"
+
+internal enum class StudyMark(val symbol: String, val label: String) {
+    CORRECT("✓", "Đúng"), INCORRECT("×", "Sai"), SKIPPED("↷", STUDY_SKIP);
+
+    fun color() = when (this) {
+        CORRECT -> successInk
+        INCORRECT -> errorInk
+        SKIPPED -> muted
+    }
+}
+
+internal fun Context.studyMarkCounts(correct: Int, incorrect: Int, skipped: Int) =
+    LinearLayout(this).apply {
+        for ((mark, count) in StudyMark.values().zip(listOf(correct, incorrect, skipped))) {
+            addView(textLabel("${mark.symbol} $count", 20f, true).apply {
+                gravity = Gravity.CENTER
+                setTextColor(mark.color())
+                setPadding(0, dp(8), 0, dp(8))
+                contentDescription = "${mark.label}: $count"
+                tooltipText = mark.label
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+        }
+    }
+
+internal fun Context.studyReviewRow(index: Int, word: String, ipa: String?, meaning: String,
+                                    correct: Boolean?, unknown: Boolean, audio: View) =
+    LinearLayout(this).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        val details = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPaddingRelative(0, dp(8), dp(6), dp(8))
+            addView(textLabel("$index. $word", 16f, true))
+            ipa?.takeIf { it.isNotBlank() }?.let { addView(textLabel(it, 15f).apply { setTextColor(muted) }) }
+            if (meaning.isNotBlank()) addView(textLabel(meaning, 14f).apply { setTextColor(muted) })
+        }
+        addView(details, LinearLayout.LayoutParams(0, -2, 1f))
+        if (correct != null) {
+            val mark = if (unknown) StudyMark.SKIPPED else if (correct) StudyMark.CORRECT else StudyMark.INCORRECT
+            addView(textLabel(mark.symbol, 20f, true).apply {
+                contentDescription = mark.label
+                tooltipText = mark.label
+                setTextColor(mark.color())
+            })
+        }
+        addView(audio, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginStart = dp(4) })
     }
 
 /** Reserve the same line height before, during, and after a transient status. */
@@ -318,19 +420,22 @@ internal fun Context.readyDurationLabel(minutes: Int) =
     }
 
 internal fun Context.rewardStepper(host: android.widget.LinearLayout, maximum: Int,
-                                   matchHostWidth: Boolean = false, start: (Int) -> Unit) {
+                                   matchHostWidth: Boolean = false, flat: Boolean = false, start: (Int) -> Unit) {
     var minutes = maximum
     val row = android.widget.LinearLayout(this).apply { gravity = android.view.Gravity.CENTER }
     host.addView(row, android.widget.LinearLayout.LayoutParams(-1, -2))
     val amount = textLabel("$minutes phút", 20f, true).apply { gravity = android.view.Gravity.CENTER }
-    fun step(delta: Int) = stepButton(delta, if (delta < 0) "−5 phút" else "+5 phút") {
-        minutes = (minutes + delta).coerceIn(5, maximum)
-        amount.text = "$minutes phút"
+    fun step(delta: Int): Button {
+        val label = if (delta < 0) "−5 phút" else "+5 phút"
+        val update = { minutes = (minutes + delta).coerceIn(5, maximum); amount.text = "$minutes phút" }
+        return if (flat) flatIcon(if (delta < 0) R.drawable.ic_glass_minus else R.drawable.ic_glass_plus, label, update)
+        else stepButton(delta, label, update)
     }
     row.addView(step(-5), dp(60), dp(54))
     row.addView(amount, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
     row.addView(step(5), dp(60), dp(54))
-    val startButton = actionButton("Bắt đầu", true, GlassRole.START) { start(minutes) }
+    val startButton = if (flat) flatAction("Bắt đầu", true) { start(minutes) }
+    else actionButton("Bắt đầu", true, GlassRole.START) { start(minutes) }
     if (matchHostWidth) {
         host.addView(startButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
     } else {
@@ -390,15 +495,12 @@ internal class StudyGrid(
 internal fun Context.studyButton(value: String, primary: Boolean = false, tile: Boolean = false,
                                  role: GlassRole = if (primary) GlassRole.ACCENT else GlassRole.NEUTRAL,
                                  action: () -> Unit) =
-    actionButton(value, primary, role, action).apply {
-        minWidth = 0
-        val tablet = tabletLayout
-        minHeight = dp(if (tablet) 60 else 48)
-        val maxTileSp = if (tablet) 26 else 21
-        textSize = if (tile) maxTileSp.toFloat() else if (tablet) 22f else 18f
-        gravity = android.view.Gravity.CENTER
-        setSingleLine(false)
-        if (tile) raised(primary, role, compact = true)
-        if (tile) setPadding(0, 0, 0, 0) else setPadding(dp(10), dp(8), dp(10), dp(14))
-        if (tile) setAutoSizeTextTypeUniformWithConfiguration(12, maxTileSp, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+    flatAction(value, primary || role == GlassRole.FORWARD || role == GlassRole.START || role == GlassRole.LEARN,
+        outlined = value !in setOf(STUDY_SKIP, "Xóa", "Quay lại", "Đóng"), action = action).apply {
+        val maxTileSp = if (tabletLayout) 24 else 20
+        textSize = if (tile) maxTileSp.toFloat() else if (tabletLayout) 19f else 17f
+        if (tile) {
+            setPadding(0, 0, 0, 0)
+            setAutoSizeTextTypeUniformWithConfiguration(12, maxTileSp, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+        }
     }

@@ -122,7 +122,7 @@ Kiểm tra nhãn, thứ tự nút, lối vào của phụ huynh, trạng thái c
 Định hướng Minimal EdTech, giữ nghiệp vụ và kiến trúc hiện hành. Các yêu cầu dưới đây bổ sung chuẩn thiết kế, chưa xác nhận đã lập trình.
 
 - Khóa: tiêu đề Timer Lock ít nổi bật, biểu tượng khóa đơn giản; Học từ vựng là nút chính, Mở khóa là nút viền; điều kiện thưởng dưới nút học. Tiến độ ngày chia sáu đoạn 5 phút, có số liệu bằng chữ. Đồng hồ dùng chữ số độ rộng cố định; thống kê ứng dụng thu gọn mặc định, mở rộng khi cần.
-- Learning: giữ vị trí thanh tiến độ, nút Tiếp và phát âm nhất quán. Chọn hình dùng bốn thẻ bằng nhau; chọn từ không cần A/B/C/D; điền chữ nổi bật ô thiếu; ghi nhớ có chỉ báo 3 giây; xếp chữ chạm thêm/trả chữ; ghép cặp bằng chạm hai đối tượng, không bắt buộc kéo. Sau khi trả lời, màn hình phản hồi hiện Đúng, Sai hoặc Chưa biết, kèm từ, phiên âm, nghĩa và nút phát âm. Bấm Kế tiếp để chuyển câu hoặc xem kết quả cuối bài. Ô nhập chính tả có viền rõ, nhấn Enter hoặc Xác nhận để nộp khi đáp án hợp lệ. Bố cục Máy tính bảng dùng khung nội dung rộng hơn, chữ và vùng chạm lớn hơn.
+- Learning: giữ vị trí thanh tiến độ, nút Tiếp và phát âm nhất quán. Chọn hình dùng bốn thẻ bằng nhau; chọn từ không cần A/B/C/D; điền chữ nổi bật ô thiếu; ghi nhớ có chỉ báo 3 giây; xếp chữ chạm thêm/trả chữ; ghép cặp bằng chạm hai đối tượng, không bắt buộc kéo. Sau khi trả lời, màn hình phản hồi hiện Đúng, Sai hoặc Bỏ qua, kèm từ, phiên âm, nghĩa và nút phát âm. Bấm Kế tiếp để chuyển câu hoặc xem kết quả cuối bài. Ô nhập chính tả có viền rõ, nhấn Enter hoặc Xác nhận để nộp khi đáp án hợp lệ. Bố cục Máy tính bảng dùng khung nội dung rộng hơn, chữ và vùng chạm lớn hơn.
 - Kết quả: điểm và phần thưởng nổi bật, phân biệt Tích lũy/Hôm nay; Bắt đầu là nút chính, giữ thứ tự nút đã duyệt. Xem lại câu sai gồm từ, nghĩa, ảnh nếu có và phát âm.
 - Responsive theo chiều rộng khả dụng: khóa một cột giới hạn chiều rộng; chọn hình 2×2; chọn từ có thể chia ảnh/đáp án hai cột; ghép cặp hai cột; kết quả có thể chia hai vùng; cài đặt hai cột khi đủ rộng.
 - Cài đặt tổ chức bốn nhóm Điều khiển (Cấp giờ, Đồng hồ, Khi khóa), Học tập (Learning, bộ từ, tiến độ), Giao diện (Chủ đề, Chế độ hiển thị, Xem trước), Hệ thống (Kết nối, Bảo mật, Quyền truy cập, Chẩn đoán, Cập nhật). Cấu hình Learning do dashboard quản lý; Android chỉ hiển thị thông tin nếu không có quyền chỉnh sửa. Giữ xác thực phụ huynh và đầy đủ mục hiện có.
@@ -141,26 +141,28 @@ Kiểm tra nhãn, thứ tự nút, lối vào của phụ huynh, trạng thái c
 Toàn bộ cải tiến UX và yêu cầu bổ sung trên đã được người dùng duyệt ngày 17/12/2026. Bảng Cài đặt đã thống nhất bốn nhóm; giữ đầy đủ chức năng và quyền xác thực. Không mở rộng nghiệp vụ Learning, không đổi framework. Chuyển sang triển khai và kiểm thử local, kiểm thử thiết bị thật; ghi nhận kết quả và các sai lệch. Không tự chạy workflow, phát hành hoặc OTA khi chưa có yêu cầu. Đây là baseline thiết kế, chưa phải nghiệm thu mã nguồn.
 
 ## Baseline Android Preview V6 — 18/12/2026
-Thay thế quy tắc bố cục/feedback cũ: Thử thách từ vựng / Thử thách tiếp; đáp án lựa chọn gửi ngay, điền chữ/xếp chữ/ghép cặp cần xác nhận; chờ bấm Kế tiếp sau phản hồi đúng, sai hoặc chưa biết. Màn kết quả độc lập, một thẻ điểm/thưởng/số đúng-sai-chưa biết, danh sách 10 từ 2 cột khi đủ rộng và 1 cột trên điện thoại; nút cuối căn giữa. Không thêm tổng quan, thời gian, phần trăm, nút ôn câu sai. Cài đặt hai trang Giao diện (chủ đề, chế độ icon, đồng hồ xem trước, vị trí 2×2, cỡ chữ/độ mờ stepper, mã quản lý) và Hệ thống (kết nối, điều khiển, quyền và chẩn đoán, cập nhật). Không đưa Học tập vào Cài đặt. Giữ nghiệp vụ và quyền hiện hành. Dùng UI Copy đã duyệt; không thêm nhãn.
+Thay thế quy tắc bố cục/feedback cũ: Thử thách từ vựng / Thử thách tiếp; đáp án lựa chọn gửi ngay, điền chữ/xếp chữ/ghép cặp cần xác nhận; chờ bấm Kế tiếp sau phản hồi đúng, sai hoặc bỏ qua. Màn kết quả độc lập, một thẻ điểm/thưởng/số đúng-sai-bỏ qua, danh sách 10 từ 2 cột khi đủ rộng và 1 cột trên điện thoại; nút cuối căn giữa. Không thêm tổng quan, thời gian, phần trăm, nút ôn câu sai. Cài đặt hai trang Giao diện (chủ đề, chế độ icon, đồng hồ xem trước, vị trí 2×2, cỡ chữ/độ mờ stepper, mã quản lý) và Hệ thống (kết nối, điều khiển, quyền và chẩn đoán, cập nhật). Không đưa Học tập vào Cài đặt. Giữ nghiệp vụ và quyền hiện hành. Dùng UI Copy đã duyệt; không thêm nhãn.
 
 ### Điều chỉnh sau RC3 được duyệt riêng cho Chọn nghĩa
 
-Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó cho bài Android tương tác mới. Ba hàng A/B/C cùng bề rộng tối đa 440 dp, chiều cao tự nhiên, ký hiệu ở đầu hàng và toàn hàng có thể chạm. Nghĩa dài xuống dòng chỉ tăng chiều cao hàng đó; giữ nút Chưa biết riêng ở dưới. Bài cũ có một từ và ba mã ảnh dùng chú thích nếu có và gửi lại đúng mã ảnh.
+Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó cho bài Android tương tác mới. Ba hàng A/B/C cùng bề rộng tối đa 440 dp. Chạm nút A/B/C 48 × 48 dp; nghĩa riêng bên cạnh, không nhét vào nút. Nghĩa dài xuống dòng chỉ tăng chiều cao hàng đó; giữ nút Bỏ qua riêng ở dưới. Bài cũ có một từ và ba mã ảnh dùng chú thích nếu có và gửi lại đúng mã ảnh.
 
 ### Nút, bảng nội dung và phản hồi sau RC3
 
 - Nút chính chuyển sắc, có cạnh dưới và hiệu ứng nhấn lún. Nút phụ có viền màu. Nút xếp dọc cùng nhóm theo chiều cao lớn nhất sau khi xuống dòng.
 - Màn hình đồng hồ và từng trang cài đặt dùng nền chung với đường chia theo hướng bố cục. Danh sách kết quả có đường chia cột trên màn hình rộng.
 - Chọn nghĩa có mũi tên đóng, tiến độ bên phải và nút loa 64 dp cạnh từ. Nút loa nhún nhẹ khi mở câu nếu hệ thống bật hoạt ảnh. Phản hồi và danh sách kết quả dùng chung biểu tượng loa với vùng chạm 60 dp và 48 dp. Cả ba dùng hiệu ứng gợn khi chạm.
-- Thay thời gian V6 cho mọi câu. Đúng hiện dấu ✓ xanh lá 0,5 giây, sai hiện dấu × đỏ 1,5 giây, chưa biết hiện dấu hỏi 2 giây. Hiện từ và nghĩa dưới thông báo. Chỉ phóng nhẹ khi hệ thống bật hoạt ảnh.
+- Thay thời gian V6 cho mọi câu. Đúng hiện dấu ✓ xanh lá 0,5 giây, sai hiện dấu × đỏ 1,5 giây, bỏ qua hiện dấu hỏi 2 giây. Hiện từ và nghĩa dưới thông báo. Chỉ phóng nhẹ khi hệ thống bật hoạt ảnh.
 
 ## Tinh gọn cài đặt V6 sau duyệt
 
 - Nút chính 18 sp điện thoại, 22 sp tablet; chữ nội dung theo vai trò, không nhân tỉ lệ theo bề rộng. Bố cục tự động theo bề rộng cửa sổ, có ghi đè Điện thoại/Tablet. Theo hệ thống/Sáng/Tối giữ tương thích lựa chọn cũ.
-- Cài đặt giữ Giao diện và Hệ thống dưới dạng tab phẳng; Bố cục, Chủ đề, Chế độ trình bày hàng tên–giá trị và mở danh sách khi chạm. Đồng hồ nổi dùng khung gọn và xem trước trực tiếp vị trí 2×2, cỡ chữ và độ mờ. Hệ thống giữ kết nối cơ bản, quyền, cập nhật thủ công và cấu hình thời lượng cấp mặc định. URL thủ công, tùy chọn mạng, chu kỳ, ngoại lệ và chẩn đoán nằm trong Nâng cao.
-- Logo mẫu 1 là vòng đếm giờ có lỗ khóa. `android/preview/` dùng dữ liệu giả lập, không xin quyền hoặc kết nối TX3. Hàng Chọn nghĩa gọn là phương án trong bản xem, không thay logic và bố cục học trong app chính.
+- Cài đặt giữ Giao diện và Hệ thống dưới dạng tab phẳng; Bố cục, Chủ đề, Chế độ trình bày hàng tên–giá trị và mở danh sách khi chạm. Đồng hồ nổi dùng khung xem trước gọn, bên dưới là ba hàng Vị trí, Cỡ chữ, Độ mờ mở điều khiển riêng. Hệ thống giữ kết nối cơ bản, quyền, cập nhật thủ công và cấu hình thời lượng cấp mặc định. URL thủ công, tùy chọn mạng, chu kỳ, ngoại lệ và chẩn đoán nằm trong Nâng cao.
+- Logo mẫu 1 là vòng đếm giờ có lỗ khóa. `android/preview/` dùng dữ liệu giả lập, không xin quyền hoặc kết nối TX3. Chọn nghĩa ở app và bản xem dùng nút phẳng A/B/C cùng cỡ, nghĩa nằm ngoài nút. Giữ nguyên logic học.
 
 ## Thiết kế nút kính trong đã duyệt
+
+> Phạm vi hiện tại: màn chính và luồng cấp giờ. Học và Cài đặt dùng 2D theo [chuẩn thiết kế Android](android-design-standard.md); các mô tả dùng kính ở hai khu vực đó bên dưới là lịch sử.
 
 [Ảnh duyệt nút kính trong](ui-baseline/RTL-android-glass-buttons.png) bổ sung [Preview V6](ui-baseline/RTL-android-preview-v6.html). Áp dụng ảnh duyệt cho vật liệu nút, bảng màu theo chức năng và khung Hôm nay. Dùng V6 để đối chiếu các hình dạng điều khiển, trong đó có cụm vị trí đồng hồ.
 
@@ -168,7 +170,7 @@ Quy tắc này thay phần ghép cặp trong V6 và các mô tả trước đó 
 - Nút hành động lớn chỉ có **chữ căn giữa**, độ đậm 850 và phản chiếu mảnh dưới nét. Nút chức năng nhỏ chỉ có **một biểu tượng** căn giữa, vùng chạm tối thiểu 48 dp và nhãn trợ năng. Không thay chữ/số có ý nghĩa của ô ghép chữ hoặc đáp án bằng icon.
 - Nút +/− dùng vector, không lặp ký tự bên cạnh; cộng xanh lam nhạt và trừ xám, cùng kích thước. Các lựa chọn ngang hàng dùng cùng màu trừ lựa chọn đang được đánh dấu, giữ viền/trạng thái không chỉ dựa vào màu.
 - Màn Sẵn sàng theo V6: bánh răng ở đầu bên phải; nếu phụ huynh cấp giờ, hiển thị thời lượng riêng dưới tiêu đề, rồi nút Bắt đầu. Nếu có phút thưởng, giữ Hôm nay ngay dưới tiêu đề, tiếp theo Thử thách tiếp và bộ chọn phút/Bắt đầu. Các nút chính căn giữa, cùng bề rộng. Dành sẵn hai dòng cho phản hồi ví thưởng phía dưới cụm nút; nội dung trống khi không có thông báo. Không để thanh phản hồi đẩy vị trí nút khi hiện/ẩn.
-- Tím dùng cho học từ vựng và phát âm, xanh lá cho Bắt đầu, xanh dương cho Kế tiếp và hành động tiến tới, xám cho Cài đặt và Đóng. Các trạng thái đúng, sai và chưa biết luôn kèm dấu hiệu hình dạng hoặc nhãn chữ.
+- Tím dùng cho học từ vựng và phát âm, xanh lá cho Bắt đầu, xanh dương cho Kế tiếp và hành động tiến tới, xám cho Cài đặt và Đóng. Các trạng thái đúng, sai và bỏ qua luôn kèm dấu hiệu hình dạng hoặc nhãn chữ.
 - Khung Hôm nay chỉ có viền mỏng 1 dp, nền trong, căn giữa. Số **xx/30** lớn và đậm hơn phần chữ cùng dòng. Khung là thông tin tĩnh.
 - Từ **0:59**, đồng hồ đổi pha cảnh báo mỗi giây đến hết giờ. Đồng hồ nổi luân phiên nền đỏ trầm và nền cam có viền vàng, giữ số dễ đọc. Đồng hồ toàn màn hình đổi màu cả số và vòng tiến độ. Khi hệ thống tắt hoạt ảnh, giữ màu cảnh báo tĩnh.
 - Bốn vị trí đồng hồ theo đúng hình học V6. Mỗi nút có hình khung màn hình 24 dp và một ô nhỏ nằm ở góc tương ứng. Bố trí 2×2, vùng chạm tối thiểu 48×48 dp và có nhãn trợ năng theo từng góc.
@@ -182,7 +184,7 @@ Dùng [bảng nút và biểu tượng tương tác](ui-baseline/RTL-android-gla
 | Màn hình | Biểu tượng và ý nghĩa |
 | --- | --- |
 | Màn hình chính và đồng hồ | Khóa (Đã khóa), cuốn sách (Thử thách từ vựng), bánh răng (Cài đặt), đồng hồ màu cam (Sắp hết giờ) |
-| Câu hỏi và phản hồi | Mũi tên trái (Quay lại), loa (Phát âm), dấu ✓ (Đúng), dấu × trong huy hiệu (Sai), dấu ? (Chưa biết), mũi tên phải (Kế tiếp), dấu × trung tính (Đóng) |
+| Câu hỏi và phản hồi | Mũi tên trái (Quay lại), loa (Phát âm), dấu ✓ (Đúng), dấu × trong huy hiệu (Sai), dấu ? (Bỏ qua), mũi tên phải (Kế tiếp), dấu × trung tính (Đóng) |
 | Giao diện | Mặt trời (Sáng), mặt trăng (Tối) |
 | Đồng hồ nổi | Màn hình có dấu ở góc Trên trái, Trên phải, Dưới trái và Dưới phải. Dấu cộng và trừ dùng cho cỡ chữ, độ mờ và các bước tăng giảm thời gian |
 | Hệ thống | Trợ năng, Media, Bảo mật, tải xuống (Cập nhật) và thùng rác (Xóa mục đã chọn) |

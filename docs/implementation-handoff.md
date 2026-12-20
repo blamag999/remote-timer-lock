@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` sau `e8b9aac`; giữ `rc` tại Server RC9 `634dae1`.
-- **Đã làm và quyết định:** áp dụng hàng đáp án gọn trong app chính, không buộc nhau theo hàng dài; ảnh tải cùng khung; Ghi nhớ giữ chỗ trước/sau; phản hồi bằng chữ, tiến độ có nhãn ngắn. Giữ bố cục V6, logo và thông báo cố định. Theo ảnh điện thoại, thay nút kính trong Cài đặt bằng tab/hàng phẳng, bộ chọn mở danh sách và đồng hồ gọn 2×2. Demo co ô Chọn hình, chuyển điều hướng demo ra ngoài thẻ và bổ sung nghĩa ở phản hồi. Không đổi cách ra đề, gửi đáp án, chấm hoặc thưởng.
-- **Kiểm chứng:** xem [kết quả kiểm chứng](../VERIFICATION.md). Chuẩn cho phiên sau: [thiết kế Android](android-design-standard.md), được dẫn từ AGENTS.
-- **Việc tiếp theo và trở ngại:** nghiệm thu trên thiết bị thật (overlay, chữ lớn, tải/lỗi ảnh và TalkBack). Bản xem tách package; không merge, Actions hoặc OTA.
+- **Mốc làm việc:** ứng viên `task/RTL-ANDROID-READY-GLASS` sau `ceae853`; giữ `rc` ở `634dae1`.
+- **Đã làm và quyết định:** Học và Cài đặt dùng 2D. Chọn nghĩa dùng nút A/B/C cùng cỡ, nghĩa ngoài nút; không đổi đáp án gửi đi. Cài đặt bỏ cụm nút kính và steppers dày đặc, dùng hàng tên–giá trị, quyền Bật/Tắt và chỉnh đồng hồ/thời lượng qua hộp thoại. Màn chính giữ kính; bảng kết quả có IPA và loa riêng theo từng từ; “Bỏ qua” thay “Chưa biết” và kết quả chỉ dùng ✓, ×, ↷ cho trạng thái.
+- **Kiểm chứng:** xem [kết quả kiểm chứng](../VERIFICATION.md) và [chuẩn thiết kế](android-design-standard.md).
+- **Việc tiếp theo và trở ngại:** nghiệm thu trực tiếp trên điện thoại/tablet, chữ lớn và TalkBack. APK xem thử có mã riêng, không thay ứng dụng chính; không merge, Actions hay OTA.
 
 
 ## Bắt đầu phiên mới
