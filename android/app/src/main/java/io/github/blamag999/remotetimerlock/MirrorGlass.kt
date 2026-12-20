@@ -29,19 +29,68 @@ private fun mix(first: Int, second: Int, amount: Float): Int {
     )
 }
 
-/** Static Aero color bands: no screen capture, window blur or render-time effects. */
-internal fun glassBackdrop(): GradientDrawable {
-    val light = Color.luminance(surface) >= .35f
-    return GradientDrawable(
-        GradientDrawable.Orientation.TL_BR,
-        intArrayOf(
-            mix(surface, accent, if (light) .18f else .14f),
-            mix(surface, tint, .70f),
-            mix(surface, Color.WHITE, if (light) .52f else .065f),
-            surface,
-            mix(surface, accent, if (light) .105f else .095f)
-        )
-    )
+/** Blue Aero ribbons, drawn from cached geometry. No blur, wallpaper capture or animation. */
+internal fun glassBackdrop(): Drawable = AeroBlueBackdrop(surface)
+
+private class AeroBlueBackdrop(private val baseColor: Int) : Drawable() {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val upperRibbon = Path()
+    private val lowerRibbon = Path()
+    private var baseTint: Shader? = null
+    private var upperTint: Shader? = null
+    private var lowerTint: Shader? = null
+
+    override fun onBoundsChange(bounds: Rect) {
+        val w = bounds.width().toFloat()
+        val h = bounds.height().toFloat()
+        if (w <= 0f || h <= 0f) return
+        val left = bounds.left.toFloat()
+        val top = bounds.top.toFloat()
+        fun x(part: Float) = left + w * part
+        fun y(part: Float) = top + h * part
+        val light = Color.luminance(baseColor) >= .35f
+        val blue = if (light) 0xFF4E92D8.toInt() else 0xFF487EB7.toInt()
+        baseTint = LinearGradient(x(0f), y(0f), x(1f), y(1f),
+            intArrayOf(mix(baseColor, blue, if (light) .27f else .28f),
+                mix(baseColor, Color.WHITE, if (light) .56f else .045f),
+                mix(baseColor, blue, if (light) .22f else .19f)),
+            floatArrayOf(0f, .53f, 1f), Shader.TileMode.CLAMP)
+        upperRibbon.rewind()
+        upperRibbon.moveTo(x(0f), y(.51f))
+        upperRibbon.cubicTo(x(.35f), y(.12f), x(.71f), y(.44f), x(1f), y(.15f))
+        upperRibbon.lineTo(x(1f), y(.29f))
+        upperRibbon.cubicTo(x(.73f), y(.50f), x(.39f), y(.26f), x(0f), y(.63f))
+        upperRibbon.close()
+        upperTint = LinearGradient(x(0f), y(.43f), x(1f), y(.30f),
+            intArrayOf(Color.WHITE.withAlpha(if (light) 62 else 12),
+                blue.withAlpha(if (light) 11 else 14), Color.WHITE.withAlpha(if (light) 57 else 15)),
+            null, Shader.TileMode.CLAMP)
+        lowerRibbon.rewind()
+        lowerRibbon.moveTo(x(0f), y(.89f))
+        lowerRibbon.cubicTo(x(.26f), y(.65f), x(.68f), y(.99f), x(1f), y(.62f))
+        lowerRibbon.lineTo(x(1f), y(.76f))
+        lowerRibbon.cubicTo(x(.70f), y(1.04f), x(.34f), y(.77f), x(0f), y(.99f))
+        lowerRibbon.close()
+        lowerTint = LinearGradient(x(0f), y(.87f), x(1f), y(.69f),
+            intArrayOf(blue.withAlpha(if (light) 29 else 24),
+                Color.WHITE.withAlpha(if (light) 53 else 14), blue.withAlpha(if (light) 18 else 22)),
+            null, Shader.TileMode.CLAMP)
+    }
+
+    override fun draw(canvas: Canvas) {
+        if (bounds.isEmpty || baseTint == null) return
+        paint.shader = baseTint
+        canvas.drawRect(bounds, paint)
+        paint.shader = upperTint
+        canvas.drawPath(upperRibbon, paint)
+        paint.shader = lowerTint
+        canvas.drawPath(lowerRibbon, paint)
+    }
+
+    override fun setAlpha(alpha: Int) { paint.alpha = alpha; invalidateSelf() }
+    override fun setColorFilter(colorFilter: ColorFilter?) { paint.colorFilter = colorFilter; invalidateSelf() }
+    @Deprecated("Required by Drawable")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }
 
 internal fun Context.glassPanel(radius: Int = 20): GradientDrawable {

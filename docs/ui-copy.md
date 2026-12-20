@@ -50,6 +50,7 @@ Danh mục bắt buộc; mã ổn định, X là giá trị động. Mục [Bỏ
 | L19 | Đạt giới hạn ngày |
 | L20 | Kế tiếp |
 | L21 | +X phút |
+| L22 | Nhập lại từ |
 
 **Bảng kết quả Android:** hiển thị ✓ (Đúng), × (Sai), ↷ (Bỏ qua) thay cho chữ trạng thái, kể cả cạnh số đếm. Chữ chỉ dùng làm nhãn trợ năng và chú thích khi nhấn giữ. Từ, phiên âm IPA, nghĩa và nút loa vẫn hiển thị riêng.
 

@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** chuẩn Android tổng hợp trên `task/RTL-ANDROID-READY-GLASS` sau ứng viên v15 `85077a3`; giữ `rc` tại `634dae1`.
-- **Đã làm và quyết định:** chỉ cập nhật tài liệu. [Chuẩn Android](android-design-standard.md) là nơi duy nhất quy định UI, có sơ đồ thao tác và checklist; `android-ui.md` là chỉ mục. AGENTS bắt buộc đọc chuẩn trước khi sửa và đối chiếu trước khi bàn giao. Giữ nguyên mẫu duyệt và mã v15.
-- **Kiểm chứng:** kiểm tra liên kết, hướng dẫn cũ mâu thuẫn và phạm vi chỉ Markdown; xem [kết quả kiểm chứng](../VERIFICATION.md). Không build lại.
-- **Việc tiếp theo và trở ngại:** kiểm tra thiết bị thật với hai trạng thái Sẵn sàng, bố cục hẹp/chữ lớn, Enter và loa kết quả khi offline. Lưu ý mã overlay hiện gọi `studyButton` phẳng cho một số CTA mà bản xem dựng bằng nút kính; đối chiếu trên app thật trước khi xác nhận đạt vật liệu. Không merge, Actions hay OTA.
+- **Mốc làm việc:** Android 2.3.99 RC9 vào `rc`, lấy thiết kế sau v15 và chuẩn tại `2a23055`; giữ phiên bản Server RC9 đã phát hành tại `634dae1`.
+- **Đã làm và quyết định:** app chính dùng nền xanh lam có vân Aero 7, hướng dẫn và nhãn gợi ý căn giữa; tích hợp toàn bộ bố cục v15. Overlay Khóa/Sẵn sàng gọi lại nút 3D đã duyệt; trong Học/Cài đặt vẫn 2D. Không đổi nghiệp vụ, Windows hoặc Server.
+- **Kiểm chứng:** xem [VERIFICATION.md](../VERIFICATION.md), [chuẩn Android](android-design-standard.md). Kiểm tra đúng package/chứng thư của APK chính thức trước khi nâng cấp.
+- **Việc tiếp theo và trở ngại:** nghiệm thu hai trạng thái Sẵn sàng, Enter và loa kết quả offline trên thiết bị thật. Gói local dùng khóa thử, không cài đè bản chính thức. Chưa chạy Actions/chưa có OTA Android; để đóng gói và phát hành dùng `01 - TEST`, nhánh `rc`, chọn duy nhất `android` khi được phép.
 
 
 ## Bắt đầu phiên mới

@@ -671,7 +671,7 @@ class LockService : AccessibilityService() {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
         } else null
         if (study) {
-            val learning = studyButton(if (studyBalance > 0) "Thử thách tiếp" else "Thử thách từ vựng",
+            val learning = actionButton(if (studyBalance > 0) "Thử thách tiếp" else "Thử thách từ vựng",
                 studyBalance == 0, role = GlassRole.LEARN) {
                 openParent(ParentActivity.STUDY)
             }
@@ -734,7 +734,7 @@ class LockService : AccessibilityService() {
                 topMargin = dp(8)
             })
         }
-        actions.addView(studyButton(if (offered > 0) "Bắt đầu" else "Mở khóa", !study,
+        actions.addView(actionButton(if (offered > 0) "Bắt đầu" else "Mở khóa", !study,
             role = if (offered > 0) GlassRole.START else GlassRole.FORWARD) {
             if (timer.offered > 0) startUsage() else openParent(ParentActivity.GRANT)
         })

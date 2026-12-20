@@ -1,6 +1,6 @@
 # Chuẩn giao diện và tương tác Remote Timer Lock Android
 
-**Chuẩn hiện hành, chốt 20/12/2026 · mốc ứng viên [v15](https://github.com/blamag999/remote-timer-lock/commit/85077a3437a9d1b819739aab697367df48814390).** Dùng cho điện thoại, máy tính bảng và APK xem thử. Đây là chuẩn triển khai, không phải xác nhận đã nghiệm thu trên thiết bị hay phát hành.
+**Chuẩn hiện hành, chốt 20/12/2026 · đích Android 2.3.99 (RC9), sau bản xem v15.** Dùng cho điện thoại, máy tính bảng và APK xem thử. Đây là chuẩn triển khai, không phải xác nhận đã nghiệm thu trên thiết bị hay phát hành.
 
 ## 0. Tài liệu nào quyết định việc gì
 
@@ -32,10 +32,12 @@ V6 là mốc tham chiếu bố cục; các quyết định đã chốt dưới �
 
 ## 2. Quy tắc nhận biết chỗ bấm và kiểu nút
 
+**Mọi ô và đoạn hướng dẫn thao tác phải căn giữa**, kể cả nhãn gợi ý lúc ô nhập còn trống (Nhập mã, Nhập từ, Nhập lại từ, hướng dẫn thiết lập) và gợi ý câu học. Khi xuống dòng, căn giữa từng dòng; không chỉ căn giữa khung. Tiêu đề nhóm, nhãn dữ liệu, danh sách và đoạn nghĩa trong khung A/B/C vẫn căn theo bố cục đọc. Dữ liệu nhập dài như URL có thể căn đầu dòng khi đã có nội dung để dễ chỉnh; gợi ý khi trống vẫn căn giữa.
+
 | Thành phần | Quy tắc |
 |---|---|
 | Nút kính 3D đã duyệt ở màn chính/luồng phụ huynh | Giữ 9-patch, mặt trong, độ nổi, vệt sáng, màu theo vai trò và chữ khắc; không thay bằng nút Aero phẳng khi chỉnh chỗ khác. Nút lớn chỉ có chữ căn giữa mặt kính, đậm 850; nút nhỏ chỉ có một icon. |
-| Nút không thuộc nhóm kính 3D | Aero kiểu Windows 7: chuyển sắc tĩnh nhẹ và viền phẳng. Trong Học/Cài đặt vẫn là 2D, không gờ nổi hoặc bóng đổ dày. Nền/thẻ có sắc kính, không blur lúc chạy hay làm mờ chữ. |
+| Nút không thuộc nhóm kính 3D | Aero kiểu Windows 7: chuyển sắc tĩnh nhẹ và viền phẳng. Trong Học/Cài đặt vẫn là 2D, không gờ nổi hoặc bóng đổ dày. Nền xanh lam có vân sáng cong tĩnh kiểu Aero 7 cho cả ba chủ đề, hạ độ sáng ở chế độ Tối; giữ màu accent riêng của từng chủ đề. Nền/thẻ không blur lúc chạy hay làm mờ chữ. |
 | Tiêu đề nhóm, thông tin chỉ đọc | Chữ phụ nhỏ, không viền kiểu nút, không nhận chạm. Khung đọc nghĩa và “Hôm nay” không giả làm nút. |
 | Hàng/tab thao tác | Bề mặt và viền nhìn được trước khi chạm. **›** mở trang; **▾/▴** bung/thu ngay trong trang. Đây là dấu hiệu tương tác, không phải icon trang trí cạnh nút chữ. |
 | Điều khiển icon | Tái sử dụng vector đúng vai trò: bánh răng Cài đặt, loa Phát âm, mũi tên/× cho điều hướng/đóng, bốn icon góc đồng hồ, − và + cho tăng/giảm. Một icon, một chức năng, một vùng chạm; không lặp ký tự cạnh icon. |
@@ -75,7 +77,7 @@ V6 là mốc tham chiếu bố cục; các quyết định đã chốt dưới �
 |---|---|
 | **Bố cục** | 320/360 dp dọc, tablet ngang từ 600–800+ dp, xoay/cửa sổ hẹp, Sáng/Tối, mặc định và chữ 150–200%. Chữ Việt dài và thao tác vẫn đọc/bấm được; chữ thường ≥4,5:1, UI thiết yếu/chữ lớn ≥3:1. |
 | **Màn chính** | Thử khóa, hai trạng thái Sẵn sàng riêng, đang dùng và hết giờ trên đúng ứng viên; rà kiểu nút 3D, vị trí nút khi thông báo hiện/ẩn và hành vi mất kết nối. |
-| **Nhập và chọn** | Mã che và căn giữa; Enter/Hoàn tất đúng một lần, không gửi ô trống. Câu river: nghĩa B đọc đủ, A/B/C bằng nhau và dưới khung; ảnh thành công/lỗi không làm mất khả năng trả lời. |
+| **Nhập và chọn** | Gợi ý trong ô và đoạn hướng dẫn căn giữa cả khi xuống dòng; mã che và căn giữa; Enter/Hoàn tất đúng một lần, không gửi ô trống. Câu river: nghĩa B đọc đủ, A/B/C bằng nhau và dưới khung; ảnh thành công/lỗi không làm mất khả năng trả lời. |
 | **Cài đặt** | Phân biệt tiêu đề/nút ngay khi mở trang. Dropdown bung trong trang, chỉ một danh sách mở. Đủ bốn vị trí đồng hồ, hai stepper, tự xem thay đổi; không còn Thời lượng mặc định. |
 | **Kết quả và trợ năng** | Từ/IPA/nghĩa/loa đúng hàng; ký hiệu và nhãn TalkBack đúng. Trên app thật, thử loa với giọng tiếng Anh cục bộ khi ngắt mạng và ghi riêng hành vi khi thiếu giọng; âm thanh bản xem không chứng minh app thật. Thử bàn phím cứng, TalkBack và giảm chuyển động. |
 | **Giới hạn bản xem/phát hành** | APK xem tách package, dữ liệu giả, không xin quyền, không kết nối TX3. Chỉ bản xem có “Danh sách màn” ngoài thẻ. Ghi phần đã build/test và phần chưa thử thật; ảnh Android chỉ chụp khi được yêu cầu. Không tự chạy Actions, merge hay OTA. |

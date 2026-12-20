@@ -81,6 +81,10 @@ internal fun Context.textLabel(value: String, size: Float = 16f, bold: Boolean =
         if (bold) setTypeface(typeface, Typeface.BOLD)
     }
 
+/** Instruction copy and short prompts are centered independently of headings, data and options. */
+internal fun TextView.centerInstruction() = apply { gravity = Gravity.CENTER }
+
+
 internal enum class GlassRole(private val tintColor: Long, private val lightText: Long, private val darkText: Long) {
     NEUTRAL(0xFF7688A7, 0xFF374866, 0xFFD7E4FB),
     LEARN(0xFF7F3AEC, 0xFF5423A4, 0xFFDCC5FF),

@@ -114,3 +114,10 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 
 - Hợp nhất quy tắc thị giác, luồng và các cổng nghiệm thu tại `docs/android-design-standard.md`. Tệp Android cũ là chỉ mục và liên kết lịch sử; AGENTS, README, Design System, UI Copy và hồ sơ Learning trỏ đúng vai trò.
 - Kiểm tra liên kết tương đối, các quy tắc mấu chốt và diff chỉ Markdown. Không đổi mã, ảnh, mẫu V6 hoặc APK v15; không build lại. Cổng thiết bị thật vẫn mở, gồm phân biệt nút kính trong overlay so với bản xem và loa trong Results khi offline.
+
+## Android 2.3.99 RC9 · Hướng dẫn căn giữa và nền xanh Aero
+
+- Ảnh Điền chữ cho thấy nhãn “Nhập từ” ở đầu ô. App chính và bản xem dùng căn giữa cho nhãn gợi ý/hướng dẫn; phần nghĩa, tiêu đề nhóm và thông tin chỉ đọc không đổi cách căn. Nền dùng vân xanh lam tĩnh, không blur hoặc lấy hình nền thiết bị.
+- Hai CTA overlay dùng lại nút kính 3D chung; đối chiếu chỉ thay bộ dựng, callback không đổi. Tệp kính đã duyệt và hàm dựng 9-patch giữ nguyên so với ứng viên; hai bộ kiểm tra ảnh `--check` đạt. Giữ nội dung và tương tác v15.
+- Android: build SDK 34 app và preview, TimerState/Endpoint, PollPacing/WakeRecovery, Spelling và 12 tình huống Enter đạt. Server: 52/52 test đạt. Version guard xác nhận RC9/2.3.99; không có diff Server/Windows/workflow/metadata phiên bản so với RC Server 9. `sync-core.py --check`, `git diff --check` đạt.
+- APK local là bản ký thử, không dùng để cài đè APK chính thức. Chưa có Android OTA 2.3.99; chưa kiểm tra nền, overlay, bàn phím và loa offline trên máy thật. Không chạy GitHub Actions hoặc phát hành.

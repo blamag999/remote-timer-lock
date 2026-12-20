@@ -607,7 +607,7 @@ class ParentActivity : Activity() {
         fun showHint() {
             if (image.isNotEmpty()) studyImage(image, "Hình gợi ý", caption(image))
             else question.optString("hint").takeIf { it.isNotBlank() }?.let {
-                label(it, 20f, true).gravity = Gravity.CENTER
+                instruction(it, 20f, true)
             }
         }
         var answered = false
@@ -665,7 +665,8 @@ class ParentActivity : Activity() {
         }
         fun input(pattern: String? = null) {
             val field = textInput(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS).apply {
-                gravity = Gravity.CENTER
+                centerInstruction()
+                hint = if (kind == "recall") "Nhập lại từ" else "Nhập từ"
                 textSize = if (tabletLayout) 24f else 20f
                 minHeight = dp(if (tabletLayout) 64 else 52)
                 background = android.graphics.drawable.StateListDrawable().apply {
@@ -1042,6 +1043,9 @@ class ParentActivity : Activity() {
             layout.addView(it)
         }
 
+    private fun instruction(value: String, size: Float = 14f, bold: Boolean = false): TextView =
+        label(value, size, bold).centerInstruction()
+
     private fun button(value: String, primary: Boolean = false,
                        role: GlassRole = if (primary) GlassRole.ACCENT else GlassRole.NEUTRAL,
                        action: () -> Unit): android.widget.Button {
@@ -1158,7 +1162,7 @@ class ParentActivity : Activity() {
             isSingleLine = true
             inputType = PASSWORD
             transformationMethod = PasswordTransformationMethod.getInstance()
-            gravity = Gravity.CENTER
+            centerInstruction()
             textSize = 19f
             setTextColor(ink)
             setHintTextColor(muted)
@@ -1172,6 +1176,7 @@ class ParentActivity : Activity() {
         card.addView(credential, LinearLayout.LayoutParams(-1, -2))
 
         val status = fixedStatusLabel(size = 16f).apply {
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             setTextColor(errorInk)
             setPadding(0, dp(10), 0, dp(6))
         }
@@ -1294,7 +1299,7 @@ class ParentActivity : Activity() {
         row.addView(step(-15), dp(60), dp(54))
         row.addView(number, LinearLayout.LayoutParams(0, dp(54), 1f))
         row.addView(step(15), dp(60), dp(54))
-        if (fromSettings) label("Xác nhận sẽ thay lượt hiện tại. Thời gian đếm từ khi bấm Bắt đầu.", 14f)
+        if (fromSettings) instruction("Xác nhận sẽ thay lượt hiện tại. Thời gian đếm từ khi bấm Bắt đầu.", 14f)
         val status = compactStatus()
         button("Xác nhận", true) {
             if (!authorized) return@button
@@ -1428,7 +1433,7 @@ class ParentActivity : Activity() {
         settingsMenu = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         settingsPane = column()
         layout = root
-        if (!isConfigured()) label("Thiết lập lần đầu · Bật trợ năng, nhập token rồi hoàn tất.", 15f)
+        if (!isConfigured()) instruction("Thiết lập lần đầu · Bật trợ năng, nhập token rồi hoàn tất.", 15f)
         val menuWidth = actionGroupWidth(dp((resources.configuration.screenWidthDp - 32).coerceIn(1, 420)))
         root.addView(settingsMenu, LinearLayout.LayoutParams(menuWidth, -2).apply {
             gravity = Gravity.CENTER_HORIZONTAL
@@ -1477,12 +1482,23 @@ class ParentActivity : Activity() {
         if (isConfigured()) layout = advanced
         val token = field("Token", PASSWORD, draft?.token.orEmpty(), 300)
         token.filters = arrayOf(InputFilter.LengthFilter(128))
-        label("Nhập token để tìm TX3 khi lưu. Để trống token để giữ cấu hình đã lưu.", 14f)
+        instruction("Nhập token để tìm TX3 khi lưu. Để trống token để giữ cấu hình đã lưu.", 14f)
         layout = advanced
         val url = field("URL thủ công", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI,
             draft?.url ?: previousUrl.takeUnless { it == "auto" }.orEmpty(), 360)
         url.hint = "Tự động tìm trong LAN"
-        label("Nhập URL để dùng HTTPS, Tailscale hoặc server cũ. Giữ URL và để trống token để dùng token đã lưu.", 14f)
+        fun alignUrl() {
+            // Keep the empty prompt centered and make long addresses easy to edit.
+            if (url.text.isNullOrEmpty()) url.centerInstruction()
+            else url.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        }
+        url.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = alignUrl()
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
+        alignUrl()
+        instruction("Nhập URL để dùng HTTPS, Tailscale hoặc server cũ. Giữ URL và để trống token để dùng token đã lưu.", 14f)
         val localOnly = android.widget.CheckBox(this).apply { setTextColor(ink); text = "Chế độ cục bộ" }
         if (previousToken.isNotEmpty()) layout.addView(localOnly)
         val wifi = android.widget.CheckBox(this).apply { setTextColor(ink);
@@ -1491,7 +1507,7 @@ class ParentActivity : Activity() {
                 prefs.getString("direct_wifi_url", null) == previousUrl)
         }
         layout.addView(wifi)
-        label("Chỉ bật trên Wi-Fi tin cậy. Nếu WARP chặn LAN, hãy kiểm tra quyền mạng cục bộ. URL HTTP thủ công gửi token dạng rõ.", 14f)
+        instruction("Chỉ bật trên Wi-Fi tin cậy. Nếu WARP chặn LAN, hãy kiểm tra quyền mạng cục bộ. URL HTTP thủ công gửi token dạng rõ.", 14f)
         layout = remote
         val checkStatus = compactStatus()
         val check = settingsActionButton("Kiểm tra kết nối") {
@@ -1539,7 +1555,7 @@ class ParentActivity : Activity() {
             filters = arrayOf(InputFilter.LengthFilter(3))
         }
         intervalRow.addView(interval, LinearLayout.LayoutParams(dp(76), -2))
-        label("10–120 giây", 14f)
+        instruction("10–120 giây", 14f)
         val pollStatus = compactStatus(1)
         fun saveInterval(): Boolean {
             val seconds = interval.text.toString().toIntOrNull()
@@ -1580,7 +1596,7 @@ class ParentActivity : Activity() {
         captureSettingsDraft = {
             SettingsDraft(url.text.toString(), token.text.toString(), interval.text.toString(), code.text.toString(), wifi.isChecked)
         }
-        label(if (hasCredential) "8–32 ký tự. Bỏ trống để giữ mã hiện tại."
+        instruction(if (hasCredential) "8–32 ký tự. Bỏ trống để giữ mã hiện tại."
             else "8–32 ký tự. Có thể bỏ trống.", 14f)
         val codeStatus = compactStatus(1)
         if (isConfigured()) button(if (hasCredential) "Đổi mã" else "Đặt mã") {
@@ -1717,7 +1733,7 @@ class ParentActivity : Activity() {
         val page = layout
         layout = advanced
         val exceptions = prefs.getStringSet("lock_exceptions", emptySet()).orEmpty()
-        label("Chọn ứng dụng ngoại lệ")
+        instruction("Chọn ứng dụng ngoại lệ")
         button("Mở danh sách") {
             if (!authorized) return@button
             val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)

@@ -266,7 +266,7 @@ class GlassPreviewActivity : Activity() {
         val input = EditText(this).apply {
             hint = "Nhập mã mẫu"
             isSingleLine = true
-            gravity = Gravity.CENTER
+            centerInstruction()
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
             setTextColor(ink)
             setHintTextColor(muted)
@@ -362,6 +362,7 @@ class GlassPreviewActivity : Activity() {
             Kind.TYPE, Kind.RECALL -> {
                 val edit = EditText(this).apply {
                     hint = if (q.kind == Kind.TYPE) "Nhập từ" else "Nhập lại từ"
+                    centerInstruction()
                     isSingleLine = true
                     inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
                     setTextColor(ink)
@@ -524,7 +525,7 @@ class GlassPreviewActivity : Activity() {
                 show(Page.SETTINGS)
             }.apply { updateValue("", expanded = advanced) }, contentWidth, 6)
             if (advanced) {
-                val url = EditText(this).apply { hint = "URL thủ công · dữ liệu mẫu"; setHintTextColor(muted); setTextColor(ink) }
+                val url = EditText(this).apply { hint = "URL thủ công · dữ liệu mẫu"; centerInstruction(); setHintTextColor(muted); setTextColor(ink) }
                 line(url, contentWidth)
                 settingRow("Chu kỳ liên lạc", "30 giây") { note("Mô phỏng: chu kỳ liên lạc 30 giây.") }
                 settingRow("Ngoại lệ ứng dụng") { note("Mô phỏng: chưa có ứng dụng ngoại lệ.") }
