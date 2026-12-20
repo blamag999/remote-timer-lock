@@ -1406,14 +1406,17 @@ def cmd_exclude_hinted(args: argparse.Namespace) -> None:
 
 
 def cmd_sync(_args: argparse.Namespace) -> None:
+    from content_review import apply_review, intended_image, load_review
+
     ill = load_illustrations()
+    review = load_review()
     base = baseline_words()
     rows = load_json(CAMBRIDGE_PATH, [])
 
     # Safety: never modify baseline mappings
     by_word = {r["word"]: r for r in rows}
     for w, img in base.items():
-        if w in by_word and by_word[w].get("image") != img:
+        if w in by_word and by_word[w].get("image") not in (img, intended_image(w, img, review)):
             raise SystemExit(f"Baseline drift detected on {w}: {by_word[w].get('image')} vs {img}")
 
     for row in rows:
@@ -1428,6 +1431,7 @@ def cmd_sync(_args: argparse.Namespace) -> None:
             row.pop("image", None)
             row.pop("part_of_speech", None)
 
+    rows = apply_review(rows)
     out_text = "[\n" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n]\n"
     CAMBRIDGE_PATH.write_text(out_text, encoding="utf8")
     print(f"Synced {CAMBRIDGE_PATH} ({len(out_text.encode('utf8'))} bytes)")
@@ -1446,7 +1450,7 @@ def cmd_sync(_args: argparse.Namespace) -> None:
         "",
         "## Quy định kiểm duyệt nguồn",
         "- **Từ chối ARASAAC**: Toàn bộ kho ARASAAC sử dụng giấy phép **CC BY-NC-SA 4.0** (cấm sử dụng thương mại). Để giữ kho từ vựng sạch về bản quyền, dự án không sử dụng hình từ ARASAAC.",
-        "- **Từ chối nghiêm ngặt**: Hình AI tạo, emoji (Twemoji, OpenMoji, Noto Emoji, Fluent Emoji...), ảnh có watermark, ảnh gắn điều khoản `NC` / `ND`.",
+        "- **Không dùng**: Emoji, ảnh có watermark hoặc có điều khoản `NC` / `ND`. Ảnh tự tạo/AI theo yêu cầu ngày 20/12/2026 được phép khi kiểm duyệt đúng nghĩa, không logo/chữ gợi đáp án và có nguồn gốc ghi riêng trong [content-review.json](content-review.json). Bảng dưới giữ nguồn lịch sử của ảnh cũ; mã mới dùng ảnh độc lập, không ghi đè mã đang lưu đệm.",
         "- **Giấy phép được phép**: `MIT`, `CC0 1.0`, `Public Domain`, `CC BY`, `CC BY-SA`.",
         "",
         "## Thống kê theo nguồn",
@@ -1515,6 +1519,7 @@ def cmd_missing(args: argparse.Namespace) -> None:
 def cmd_audit(_args: argparse.Namespace) -> None:
     sys.path.insert(0, str(REPO_ROOT / "server"))
     from devices import Learning
+    from content_review import apply_review, intended_image, load_review
 
     groups = load_json(GROUPS_PATH, {})
     ill = load_illustrations()
@@ -1523,6 +1528,9 @@ def cmd_audit(_args: argparse.Namespace) -> None:
     rows = load_json(CAMBRIDGE_PATH, [])
 
     errors: list[str] = []
+    review = load_review()
+    if apply_review(json.loads(CAMBRIDGE_PATH.read_text(encoding="utf-8"))) != rows:
+        errors.append("Catalog review overrides are not applied")
     # 1. Check cambridge.json size & Learning.parse
     raw = CAMBRIDGE_PATH.read_bytes()
     if len(raw) > 524_288:
@@ -1537,7 +1545,7 @@ def cmd_audit(_args: argparse.Namespace) -> None:
     row_words = {r["word"] for r in rows}
     base_images = set(base.values())
     for w, img in base.items():
-        if w in row_words and parsed.get(w) != img:
+        if w in row_words and parsed.get(w) != (intended_image(w, img, review) or ""):
             errors.append(f"Baseline mismatch for {w}: expected {img}, got {parsed.get(w)}")
         p = ROOT / img
         if not p.exists():
@@ -1613,13 +1621,22 @@ def cmd_audit(_args: argparse.Namespace) -> None:
                 errors.append(f"Disallowed license for {label}:{w}: {meta.get('license')}")
             if is_forbidden_text(meta.get("source", ""), meta.get("author", ""), meta.get("source_url", "")):
                 errors.append(f"Forbidden marker in {label}:{w}")
-            if label == "entries" and parsed.get(w) != meta.get("image"):
+            if label == "entries" and parsed.get(w) != (intended_image(w, meta.get("image"), review) or ""):
                 errors.append(f"Out of sync with cambridge.json: {w}")
             if label == "catalog":
                 if w in cat_items and meta.get("image") != cat_items[w]["image"]:
                     errors.append(f"Catalog image mismatch for {w}: {meta.get('image')} vs {cat_items[w]['image']}")
                 if meta.get("sha256") != file_hashes.get(meta.get("image", "")):
                     errors.append(f"Catalog SHA256 mismatch for {w} ({meta.get('image')})")
+
+    for w, decision in review["art"].items():
+        if decision.get("image") and (parsed.get(w) != decision["image"]
+                or file_hashes.get(decision["image"]) != decision.get("sha256")
+                or decision.get("source") != "project-original-imagegen"
+                or not decision.get("review_note")):
+            errors.append(f"Invalid replacement or missing provenance for {w}")
+        if decision.get("previous") not in file_hashes:
+            errors.append(f"Missing preserved legacy art for {w}")
 
     near_dups = []
     for i in range(len(dh_list)):
@@ -1633,8 +1650,9 @@ def cmd_audit(_args: argparse.Namespace) -> None:
 
     print(f"cambridge.json size: {len(raw):,} B / 524,288 B")
     print(f"Total PNG files in art/: {len(list(ART_DIR.glob('*.png')))} | Total size: {total_bytes:,} B ({total_bytes / (1024*1024):.2f} MB)")
-    print(f"Young baseline: {len(base_young)} | Added: {len(entries_set)} | Illustrated young total: {len(base_young) + len(entries_set)} | Excluded: {len(excluded_set)}")
+    print(f"Young baseline: {len(base_young)} | Added: {len(entries_set)} | Legacy illustrated mappings: {len(base_young) + len(entries_set)} | Excluded: {len(excluded_set)}")
     print("Sources breakdown (001-030 + 201-824):", json.dumps(by_src, indent=2))
+    print(f"Active illustrations after content review: {len(dh_list)}")
     print(f"Near perceptual duplicates (hamming <= 4): {len(near_dups)} {near_dups[:15]}")
     if errors:
         print(f"AUDIT FAILED with {len(errors)} errors:")

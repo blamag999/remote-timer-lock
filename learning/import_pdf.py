@@ -5,6 +5,8 @@ import re
 import subprocess
 import sys
 
+from content_review import apply_review
+
 ROOT = Path(__file__).parent
 
 
@@ -96,7 +98,7 @@ def catalog(young, preliminary):
                 rows[word].update(image=meta["image"], part_of_speech=meta["part_of_speech"])
     if len(rows) < 2500 or sum(r["level"] != "b1" for r in rows.values()) < 800:
         raise ValueError("Incomplete extraction")
-    return [rows[w] for w in sorted(rows)]
+    return apply_review([rows[w] for w in sorted(rows)])
 
 
 if __name__ == "__main__":

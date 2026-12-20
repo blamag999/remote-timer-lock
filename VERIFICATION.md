@@ -13,3 +13,9 @@
 
 
 - Từ loại & nghĩa tách theo từ loại (tại `2b8d9bb`, chưa sửa UI Android): `python3 -m unittest discover -s server` **35** test OK (gồm `test_senses_match_pos_and_flat_meaning`); `python3 learning/art_tool.py audit` 0 lỗi; `1.190/1.190` từ có `pos`, `130` từ có `senses` (`cambridge.json` `239.841 B`). Baseline Android AAPT2 + Kotlin SDK 34 và `TimerStateCheck` đạt trước khi lập kế hoạch UI Learning; tài liệu bàn giao phiên sau tại `docs/learning-android-handoff.md`. Android chưa kiểm thử trên thiết bị thật, chờ triển khai UI và OTA.
+
+## Rà soát học liệu (nhánh riêng, chưa cập nhật kho chính)
+
+- Đối chiếu bảng ảnh của toàn bộ 688 mục có hình hiện tại. 84 ảnh mới dùng mã riêng và có hash/nguồn gốc; 109 mục chuyển sang bài chữ; tệp ảnh cũ còn nguyên. Danh mục còn 579 mục có hình.
+- Giữ đủ 2.890 ID và phân bộ, 2.888 mục có nghĩa; bổ sung 1.696 nghĩa B1-only và chỉnh 58 nghĩa có sẵn. `spite` là mục trong cụm và `suprising` sai chính tả trong nguồn. Đối chiếu POS theo PDF B1 khi dòng gốc khớp; dùng nghĩa biên soạn tiếng Việt, không tự nhận là dịch chính thức.
+- `content_review.py --check`, `art_tool.py audit` và 36/36 bài kiểm thử Server đạt, gồm mô phỏng nhập lại catalog, xác thực PNG, mới/cũ/từ chữ và tạo lượt. Chưa thử trên thiết bị/TX3 thật hoặc nhập vào main; không đổi Android/RC, không Actions hoặc OTA.

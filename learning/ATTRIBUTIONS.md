@@ -4,7 +4,7 @@ Tài liệu này ghi nhận đầy đủ nguồn, tác giả và giấy phép ch
 
 ## Quy định kiểm duyệt nguồn
 - **Từ chối ARASAAC**: Toàn bộ kho ARASAAC sử dụng giấy phép **CC BY-NC-SA 4.0** (cấm sử dụng thương mại). Để giữ kho từ vựng sạch về bản quyền, dự án không sử dụng hình từ ARASAAC.
-- **Từ chối nghiêm ngặt**: Hình AI tạo, emoji (Twemoji, OpenMoji, Noto Emoji, Fluent Emoji...), ảnh có watermark, ảnh gắn điều khoản `NC` / `ND`.
+- **Không dùng**: Emoji, ảnh có watermark hoặc có điều khoản `NC` / `ND`. Ảnh tự tạo/AI theo yêu cầu ngày 20/12/2026 được phép khi kiểm duyệt đúng nghĩa, không logo/chữ gợi đáp án và có nguồn gốc ghi riêng trong [content-review.json](content-review.json). Bảng dưới giữ nguồn lịch sử của ảnh cũ; mã mới dùng ảnh độc lập, không ghi đè mã đang lưu đệm.
 - **Giấy phép được phép**: `MIT`, `CC0 1.0`, `Public Domain`, `CC BY`, `CC BY-SA`.
 
 ## Thống kê theo nguồn

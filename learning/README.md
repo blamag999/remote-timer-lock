@@ -1,5 +1,7 @@
 # Kho từ vựng dùng chung
 
+**Chuẩn nội dung hiện hành:** [Kiểm duyệt nghĩa và hình minh họa](CONTENT-REVIEW.md). Quyết định mới thay các hạn chế về ảnh tự tạo cũ; danh mục và mã từ giữ tương thích.
+
 > **Chuẩn nghiệp vụ đích:** [learning-control-decisions.md](../docs/learning-control-decisions.md). Các mô tả cũ về tiến độ riêng theo máy/bộ, cấp thưởng trực tiếp, tiêu toàn bộ ví, timeout lượt học hoặc giới hạn cấp phép khác 60 phút chỉ là hiện trạng/lịch sử, không dùng làm yêu cầu triển khai. EDU-06 và quy tắc UI đã duyệt áp dụng theo hồ sơ quyết định.
 
 [Chuẩn giao diện Android đã duyệt](../docs/android-ui.md) quy định bố cục, câu chữ và luồng tích lũy thưởng cần triển khai. Phạm vi: [improvement-plan.md](../docs/improvement-plan.md).
@@ -50,7 +52,7 @@ Bộ thiếu nhi có 1.190 từ, B1 có 2.809 từ. 1.109 từ chung được t�
 - `young-vi.json` lưu nghĩa tiếng Việt biên soạn riêng cho 1.190 từ thiếu nhi. Sửa ở đây trước khi tạo lại kho.
 - **Ảnh nền tảng & nâng cấp (`001–030`, `101–135`)**: `catalog.json` ánh xạ **30** mã `art/001.png`–`art/030.png` (`27` young + `2` B1 riêng `measure`, `pour` + `1` tệp `microscope` `art/025.png`), đã được **nâng cấp trực tiếp** từ hình tự vẽ sang tranh/biểu tượng nguồn mở trực quan (`Art4Apps` 21, `Mulberry` 5, `Wikimedia` 1, `Openclipart` 1, `Flat Color Icons` 1, `Streamline Plump Color` 1) và ghi công tại `catalog_attributions` trong [illustrations.json](illustrations.json) + [ATTRIBUTIONS.md](ATTRIBUTIONS.md). `fluent.json` ánh xạ **35** hình PNG `101–135` từ Fluent Color ([giấy phép MIT](LICENSE-Fluent.txt)). Giữ nguyên toàn bộ mã tệp vì Android lưu đệm theo tên tệp (`study-XXX.png`).
 - **Ảnh bổ sung (`624` ảnh mới, `art/201.png`–`art/824.png`)**: lưu ánh xạ, từ loại và siêu dữ liệu nguồn/tác giả/giấy phép tại [illustrations.json](illustrations.json), phân nhóm tại [word_groups.json](word_groups.json) và bảng ghi công tại [ATTRIBUTIONS.md](ATTRIBUTIONS.md). `import_pdf.py` tự nạp [illustrations.json](illustrations.json) sau `fluent.json` nên tạo lại kho không mất hình đã bổ sung. Tổng kho hiện có **686** từ thiếu nhi có hình (**688** mục trong `cambridge.json`, **689** tệp PNG trong `learning/art/`, tổng **12.450.970 B** / **11,87 MB**).
-- **Chính sách bản quyền & công cụ**: dùng [art_tool.py](art_tool.py) để tìm, tải, chuẩn hóa PNG (`<= 640×640`, `<= 60 KB` thực tế `< 64 KB`), khử trùng lặp và xuất bảng tiếp xúc duyệt trực quan trước khi duyệt. Chỉ nhận nguồn mở cho phép thương mại (`CC0`, `Public Domain`, `MIT`, `CC BY`, `CC BY-SA`); **loại trừ ARASAAC** vì giấy phép `CC BY-NC-SA 4.0` (cấm thương mại), và chặn nghiêm ngặt hình AI tạo, emoji (Twemoji/OpenMoji/Noto/Fluent Emoji) và ảnh có watermark.
+- **Chính sách bản quyền & công cụ**: dùng [art_tool.py](art_tool.py) để tìm, tải, chuẩn hóa PNG (`<= 640×640`, `<= 60 KB` thực tế `< 64 KB`), khử trùng lặp và xuất bảng tiếp xúc duyệt trực quan trước khi duyệt. Chỉ nhận nguồn mở cho phép thương mại (`CC0`, `Public Domain`, `MIT`, `CC BY`, `CC BY-SA`); **loại trừ ARASAAC** vì giấy phép `CC BY-NC-SA 4.0` (cấm thương mại), và không dùng emoji (Twemoji/OpenMoji/Noto/Fluent Emoji) hoặc ảnh có watermark. Từ 20/12/2026 cho phép ảnh tự tạo, kể cả AI, theo [chuẩn kiểm duyệt hình/ nghĩa](CONTENT-REVIEW.md); không nhập ảnh tạo tự động chưa kiểm.
 
 ## Nguồn Cambridge và bàn giao
 

@@ -5,6 +5,7 @@ from pathlib import Path
 import random
 import re
 import struct
+import sys
 import tempfile
 import unittest
 
@@ -164,10 +165,24 @@ class LearningTest(unittest.TestCase):
 
         baseline = {item["word"]: item["image"] for item in json.loads((root / "catalog.json").read_bytes())}
         baseline.update(json.loads((root / "fluent.json").read_bytes()))
+        review = json.loads((root / "content-review.json").read_bytes())["art"]
         self.assertTrue((root / "art/025.png").exists())
         for word, img in baseline.items():
             if word in by_word:
-                self.assertEqual(by_word[word].get("image"), img)
+                self.assertEqual(by_word[word].get("image"), review.get(word, {"image": img})["image"])
+            self.assertTrue((root / img).exists())
+        for word, decision in review.items():
+            old_image = decision["previous"]
+            self.assertTrue((root / old_image).exists())
+            self.assertEqual(by_word[word].get("image"), decision["image"])
+            if decision["image"]:
+                self.assertNotEqual(old_image, decision["image"])
+                path = root / decision["image"]
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), decision["sha256"])
+                self.assertEqual(decision["source"], "project-original-imagegen")
+                self.assertTrue(decision["review_note"])
+            else:
+                self.assertTrue(by_word[word]["meaning"])
 
         seen_paths = set()
         for row in rows:
@@ -213,6 +228,7 @@ class LearningTest(unittest.TestCase):
 
         ill = json.loads((root / "illustrations.json").read_bytes())
         entries = ill["entries"]
+        review = json.loads((root / "content-review.json").read_bytes())["art"]
         excluded = ill["excluded"]
         self.assertFalse(baseline_young & set(entries))
         self.assertFalse(baseline_young & set(excluded))
@@ -239,8 +255,9 @@ class LearningTest(unittest.TestCase):
                 joined = f"{meta['source']} {meta['author']} {meta['source_url']}".lower()
                 self.assertFalse(any(term in joined for term in forbidden), f"Forbidden marker in {label}:{word}: {joined}")
                 if label == "entries":
-                    self.assertEqual(by_word[word].get("image"), meta["image"])
-                    self.assertEqual(by_word[word].get("part_of_speech"), meta["part_of_speech"])
+                    active = review.get(word, {"image": meta["image"]})["image"]
+                    self.assertEqual(by_word[word].get("image"), active)
+                    self.assertEqual(by_word[word].get("part_of_speech"), meta["part_of_speech"] if active else None)
                 else:
                     self.assertEqual(cat_items[word]["image"], meta["image"])
                     disk_sha = hashlib.sha256((root / meta["image"]).read_bytes()).hexdigest()
@@ -248,7 +265,11 @@ class LearningTest(unittest.TestCase):
 
         spec = importlib.util.spec_from_file_location("import_pdf", root / "import_pdf.py")
         import_pdf = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(import_pdf)
+        sys.path.insert(0, str(root))
+        try:
+            spec.loader.exec_module(import_pdf)
+        finally:
+            sys.path.pop(0)
         level_code = {"starters": "S", "movers": "M", "flyers": "F"}
         young_txt = "\n".join(
             f"{row['word']} n {level_code[row['level']]}"
@@ -260,9 +281,28 @@ class LearningTest(unittest.TestCase):
         )
         reimported = {row["word"]: row for row in import_pdf.catalog(young_txt, b1_txt)}
         self.assertEqual(len(reimported), len(by_word))
-        for word in young:
-            self.assertEqual(reimported[word].get("image"), by_word[word].get("image"))
-            self.assertEqual(reimported[word].get("part_of_speech"), by_word[word].get("part_of_speech"))
+        self.assertEqual(reimported, by_word)
+
+    def test_reviewed_meanings_and_picture_examples(self):
+        root = Path(__file__).parents[1] / "learning"
+        rows = {r["word"]: r for r in json.loads((root / "cambridge.json").read_bytes())}
+        study = Learning(root / "cambridge.json")
+        self.assertEqual(len(rows), 2890)
+        self.assertEqual({w for w, row in rows.items() if not row.get("meaning")}, {"spite", "suprising"})
+        self.assertEqual(study.details["initial"], "chữ cái đầu (của tên hoặc một từ)")
+        self.assertEqual(study.details["solve"], "giải; giải quyết")
+        self.assertEqual(study.details["sun"], "mặt trời")
+        self.assertNotEqual(rows["sun"]["image"], "art/123.png")
+        self.assertNotIn("image", rows["dark"])
+        self.assertNotIn("image", rows["player"])
+        for seed in range(30):
+            rstate = random.getstate()
+            try:
+                random.seed(seed)
+                q = study.lesson({}, 100000, "b1")
+                self.assertTrue(all(word in rows for word, _ in q["answers"]))
+            finally:
+                random.setstate(rstate)
 
     def test_cambridge_lesson_stress_and_confusion_groups(self):
         root = Path(__file__).parents[1] / "learning"
@@ -327,7 +367,7 @@ class PartOfSpeechTests(unittest.TestCase):
         pos = json.loads((root / "young-pos.json").read_text(encoding="utf8"))
         vi = json.loads((root / "young-vi.json").read_text(encoding="utf8"))
         self.assertEqual(set(pos), set(vi))
-        self.assertEqual({r["word"]: r["pos"] for r in rows if "pos" in r}, pos)
+        self.assertEqual({r["word"]: r["pos"] for r in rows if r["level"] != "b1" and "pos" in r}, pos)
         learning = Learning(Path(tempfile.mkdtemp()))
         learning.load(json.dumps(rows))
         self.assertEqual(learning.pos["about"], "giới từ")

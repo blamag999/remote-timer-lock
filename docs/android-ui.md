@@ -71,7 +71,7 @@ Thanh trên có Đóng bên trái, tiến độ 3/10 ở giữa, Cài đặt bê
 | Xếp chữ | Chạm lần lượt, có Xóa và Xác nhận |
 | Ghép cặp | Ghép ba từ với ba ảnh |
 
-Chỉ dùng hình học từ nguồn trực tuyến có quyền sử dụng, không dùng ảnh AI hoặc emoji. Thiếu hình thì dùng nghĩa tiếng Việt phù hợp. Sau mỗi câu hiện Chính xác! hoặc Chưa đúng, đáp án dạng Apple · Quả táo, loa và **Tiếp**. Câu cuối dùng **Kết quả**.
+Dùng hình có giấy phép phù hợp hoặc hình tự tạo (kể cả AI) đã duyệt đúng nghĩa; không dùng emoji hay ảnh mơ hồ. Theo [chuẩn học liệu](../learning/CONTENT-REVIEW.md). Thiếu hình thì dùng nghĩa tiếng Việt phù hợp. Sau mỗi câu hiện Chính xác! hoặc Chưa đúng, đáp án dạng Apple · Quả táo, loa và **Tiếp**. Câu cuối dùng **Kết quả**.
 
 ### Kết quả và thưởng
 
