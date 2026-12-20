@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** cập nhật Cài đặt Android trên `rc` từ `1391953`, sau bản APK 2.3.99 RC9 đã phát hành.
-- **Đã làm và quyết định:** app chính và V6 có hai tab, các mục Hệ thống thu gọn theo app xem; giữ V6 nguyên bản, nút kính 3D và các màn đã đạt. Bỏ chờ 30 giây cho lỗi nhập mã đơn lẻ, vẫn giới hạn nhiều lần sai liên tiếp.
-- **Kiểm chứng:** xem [VERIFICATION.md](../VERIFICATION.md) và [chuẩn Android](android-design-standard.md).
-- **Việc tiếp theo và trở ngại:** nghiệm thu trên điện thoại/tablet; cần mốc phiên bản mới trước khi đóng gói OTA, không dùng lại tag Android RC9 đã phát hành. Không chạy Actions hay phát hành; không thay Server, Windows hoặc kho từ.
+- **Mốc làm việc:** Android 2.3.100 (RC10), versionCode 24, trên `rc` từ `e7f145c`; Server giữ 2.3.99.
+- **Đã làm và quyết định:** tăng riêng Android sau lỗi trùng tag RC9; giữ phần Cài đặt gọn và sửa luồng thử lại mã. Workflow kiểm tra tag/release của riêng thành phần được chọn trước khi build. Không đổi kênh OTA.
+- **Kiểm chứng:** xem [VERIFICATION.md](../VERIFICATION.md); tag Android RC10 chưa tồn tại lúc kiểm tra.
+- **Việc tiếp theo và trở ngại:** khi phát hành, chọn `01 - TEST`, nhánh `rc`, chỉ `android`. Chưa chạy Actions, ký gói phát hành, thử thiết bị thật hoặc phát hành OTA. Giữ `2.4.0` cho bản chính thức.
 
 ## Bắt đầu phiên mới
 

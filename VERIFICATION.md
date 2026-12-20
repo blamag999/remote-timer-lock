@@ -127,3 +127,9 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Đã build kiểm tra app chính bằng SDK 34, xác minh APK ký thử và metadata 2.3.99 / code 23. Đây không phải APK nâng cấp. 7 kiểm tra nhịp thử mã, `scripts/rc-version.sh`, `sync-core.py --check` và `git diff --check` đạt.
 - V6 chạy Chromium tại 320, 390 và 820 px: kiểm tra hai tab, chỉ một dropdown mở, đổi chủ đề/chế độ, bốn góc đồng hồ, hai stepper, nhóm ẩn/mở và trạng thái lưu; Enter cho phép sửa hai lần gõ nhầm, nhiều lần sai kích hoạt giới hạn. Không lỗi JavaScript hoặc cuộn ngang trong kịch bản.
 - Chưa thử APK trên thiết bị thật (bao gồm lần đầu/cấp quyền, bàn phím, TalkBack và lỗi ghép nối thực). Không đổi version, không chạy GitHub Actions hoặc OTA.
+
+## Android RC10 · Mã OTA 2.3.100
+
+- Kiểm tra local: AAPT đọc đúng package, versionName `2.3.100` và versionCode `24`; trình kiểm tra suy ra `android-v2.3.100` / RC10 và `server-v2.3.99` / RC9 độc lập. Tag/release Android mới chưa tồn tại trên GitHub lúc kiểm tra.
+- Test giả lập: tag mới qua; trùng tag hoặc release nháp dừng; lỗi API dừng; lệch Gradle/manifest bị chặn mà không ảnh hưởng Server. Cấu trúc YAML vẫn chỉ chạy thủ công, kiểm tra tag trước bước build; `git diff --check` đạt.
+- Chỉ kiểm tra metadata/resources Android, không tạo APK phát hành. Chưa chạy workflow, ký gói phát hành hoặc nghiệm thu OTA trên Android thật.

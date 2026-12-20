@@ -69,8 +69,8 @@ Read and follow `docs/web-ui-standard.md` before any Web UI change. Owner-approv
 
 ## RC & versioning
 - Baseline tính năng mới là `rc`, không lấy `main` thay thế. RC1 lịch sử Server/Android 2.3.90 đã phát hành, không sửa tag/release.
-- RCn dùng 2.3.9n (n=1–9), kể từ RC2; RC2=2.3.92, RC3=2.3.93, bản chính thức 2.4.0 sau nghiệm thu. Server/VERSION, Android versionName và manifest cùng phiên bản; versionCode Android tăng đơn điệu.
-- Workflow RC tự đọc/kiểm tra phiên bản nguồn qua `scripts/rc-version.sh`, suy ra tag, tên gói, số RC. Không ghi cứng phiên bản trong workflow. Chỉ dispatch khi người dùng duyệt sau kiểm thử local; không đổi Latest, không merge/stable/Windows. OTA hiện hành chỉ nhận release immutable không phải prerelease, vì vậy RC dùng cùng cách phát hành RC1 (Latest=false); chỉ kiểm tra cập nhật thủ công trên máy thử.
+- RC dùng nhánh phiên bản 2.3 với số patch = 90 + số RC (RC2 là 2.3.92, RC10 là 2.3.100). Giữ 2.4.0 cho bản chính thức sau nghiệm thu. Server và Android tăng phiên bản độc lập; versionName/versionCode Android phải khớp giữa Gradle và manifest, versionCode tăng đơn điệu.
+- Workflow RC tự đọc/kiểm tra phiên bản nguồn qua `scripts/rc-version.sh`, suy ra tag, tên gói, số RC. Kiểm tra tag/release đã tồn tại của riêng thành phần được chọn trước khi build. Không ghi cứng phiên bản trong workflow. Chỉ dispatch khi người dùng duyệt sau kiểm thử local; không đổi Latest, không merge/stable/Windows. OTA hiện hành chỉ nhận release immutable không phải prerelease, vì vậy RC dùng cùng cách phát hành RC1 (Latest=false); chỉ kiểm tra cập nhật thủ công trên máy thử.
 
 ## Approved UI baselines — mandatory visual acceptance
 
