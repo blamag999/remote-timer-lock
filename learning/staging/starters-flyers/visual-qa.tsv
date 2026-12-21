@@ -429,3 +429,57 @@ shopping	movers	48	6	art/685.png	context-only	Activity rather than the shop buil
 shorts	starters	48	7	art/490.png	picture-candidate	One isolated pair of clearly short trousers.
 shoulder	movers	48	8	art/491.png	context-only	Body part indicated by the child's finger; retain the position cue.
 shout	movers	48	9	art/812.png	context-only	Open mouth and cupped hands could also mean call or cheer.
+shower	movers	49	1	art/347.png	context-only	Shower head signals bathroom sense, not a rain shower.
+silver	flyers	49	2	art/572.png	context-only	A grey reflective swatch cannot prove the metal.
+sing	starters	49	3	art/651.png	context-only	Targets the act, not the person or a shout.
+singer	flyers	49	4	art/677.png	context-only	The stage and microphone alone do not prove the role.
+sister	starters	49	5	art/618.png	context-only	Family relationship is not visible in a portrait.
+sit	starters	49	6	art/768.png	context-only	Ask for the action, not the chair.
+skate	movers	49	7	art/968.png	context-only	This is the roller-skate action, not the boot or ice skating.
+skateboard	starters	49	8	art/652.png	picture-candidate	Board and wheels are the focus; do not pair with the sport.
+skateboarding	starters	49	9	art/969.png	context-only	Targets the sport rather than its board.
+ski	flyers	50	1	art/654.png	picture-candidate	Isolated pair of long narrow skis with poles; equipment sense.
+skip	movers	50	2	art/970.png	context-only	Rope skipping only; not the other meanings.
+skirt	starters	50	3	art/492.png	picture-candidate	Single flared skirt with a clear waistband.
+sky	movers	50	4	art/543.png	context-only	Targets the region above, not the cloud or colour.
+skyscraper	flyers	50	5	art/619.png	context-only	The scene must distinguish it from an ordinary building.
+sledge	flyers	50	6	art/656.png	picture-candidate	Wooden platform and two runners point to a snow sledge.
+sleep	starters	50	7	art/971.png	context-only	Sleeping rather than merely resting or lying down.
+small	starters	50	8	art/769.png	context-only	Contrast indicates size instead of colour.
+smell	flyers	50	9	art/770.png	context-only	Nose cue targets the verb rather than flower or perfume.
+smile	starters	51	1	art/771.png	context-only	Targets the facial expression rather than person or teeth.
+snail	movers	51	2	art/241.png	picture-candidate	Clear spiral shell and a snail body.
+snake	starters	51	3	art/242.png	picture-candidate	Long coiled body and recognizable head.
+snow	movers	51	4	art/544.png	picture-candidate	White falling flakes and snowy ground signal the weather.
+snowball	flyers	51	5	art/657.png	picture-candidate	One compact white ball shown in mittens.
+snowboard	flyers	51	6	art/658.png	picture-candidate	Single broad board with separate bindings; no rider.
+snowboarding	flyers	51	7	art/659.png	context-only	Distinguishes the sport from the equipment or skiing.
+snowman	flyers	51	8	art/660.png	picture-candidate	Stacked snow, carrot nose and winter scarf.
+soap	flyers	51	9	art/348.png	picture-candidate	An isolated bar with bubbles, not a bottle of shampoo.
+sock	starters	52	1	art/493.png	picture-candidate	Single recognizable sock.
+sofa	starters	52	2	art/372.png	picture-candidate	Isolated cushioned sofa.
+son	movers	52	3	art/620.png	context-only	Relationship must be carried by the sentence.
+soup	movers	52	4	art/300.png	picture-candidate	A bowl of vegetables in liquid broth.
+spaceship	flyers	52	5	art/413.png	picture-candidate	Saucer-shaped craft in space distinguishes a spaceship from a launch rocket.
+speak	flyers	52	6	art/773.png	context-only	The scene illustrates speaking, not reading or a language name.
+spider	starters	52	7	art/243.png	picture-candidate	Recognizable spider shape and web.
+spoon	flyers	52	8	art/301.png	picture-candidate	Single oval-bowled utensil.
+spotted	flyers	52	9	art/563.png	context-only	Pattern cue, not the colour or fabric itself.
+square	movers	53	1	art/774.png	picture-candidate	One equal-sided tile with square corners.
+stadium	flyers	53	2	art/621.png	picture-candidate	Sports field, lanes and spectator stands form a stadium.
+stage	flyers	53	3	art/622.png	context-only	The seats/curtains do not themselves identify the performance platform.
+stairs	movers	53	4	art/349.png	picture-candidate	A complete staircase, not just one step.
+stamp	flyers	53	5	art/775.png	context-only	Postal noun sense, not the letter or a rubber stamp.
+stand	starters	53	6	art/776.png	context-only	Upright posture illustrates the verb.
+star	movers	53	7	art/972.png	picture-candidate	A single simple yellow five-point star.
+step	flyers	53	8	art/818.png	context-only	One tread rather than the whole flight.
+stomach	movers	53	9	art/494.png	context-only	Targets the everyday belly sense, not the drawn person's name or feelings.
+stone	flyers	54	1	art/546.png	context-only	Rock is also plausible as a visual answer; use a lexical clue too.
+storm	flyers	54	2	art/573.png	context-only	Distinguish the weather event from its individual features.
+strawberry	flyers	54	3	art/302.png	picture-candidate	Single ripe strawberry with a green calyx and visible seeds.
+stream	flyers	54	4	art/547.png	context-only	Distinguish a small flow of water from a larger river.
+street	starters	54	5	art/414.png	picture-candidate	Houses, sidewalks and a road in one urban view; avoid near road distractors.
+striped	flyers	54	6	art/973.png	context-only	Targets the pattern rather than colours or textile.
+strong	movers	54	7	art/778.png	context-only	Strength is inferred from effort and weight.
+student	flyers	54	8	art/394.png	context-only	Names learner, rather than child or classroom.
+sugar	flyers	54	9	art/303.png	context-only	White grains or cubes are insufficient without a sweetness cue.
