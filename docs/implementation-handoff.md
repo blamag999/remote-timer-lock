@@ -4,8 +4,8 @@
 
 - **Mốc làm việc:** hoàn thiện ba dạng nhập liệu trên `rc` từ `dfaa371`; giữ Xếp chữ, bỏ Ghi nhớ khỏi lượt mới.
 - **Đã làm và quyết định:** bảy dạng/10 câu; giữ lịch sử và lượt dở. TX3 chỉ cấp dạng gõ cả từ cho Android hỗ trợ. Ô nhập tách khỏi đề 16 dp, viền nhẹ, Enter giữ thao tác Xác nhận. Không đổi kho từ, giới hạn lặp, thưởng hoặc khóa.
-- **Kiểm chứng:** xem [VERIFICATION.md](../VERIFICATION.md). Mẫu nghiệm thu dùng tranh mặt trời, từ còn thiếu chữ và nghĩa “dòng sông”.
-- **Việc tiếp theo và trở ngại:** nếu phát hành, cần mã mới cho cả Server và Android, cập nhật Server trước. Không quay lui Server khi còn lượt dùng đề mới đang dở. Chưa chạy Actions hoặc OTA.
+- **Kiểm chứng:** xem [VERIFICATION.md](../VERIFICATION.md). Đã cài APK thử và chụp 9 màn bằng PixelCopy trên Android 9; ba đề Điền chữ đúng bố cục, Xác nhận đổi trạng thái đúng.
+- **Việc tiếp theo và trở ngại:** chờ duyệt các đề xuất cho Xếp chữ, Kết quả và Cho phép sử dụng; chưa kiểm overlay và TX3 thật. Nếu phát hành, cần mã mới cho cả Server và Android, cập nhật Server trước. Không quay lui Server khi còn lượt dùng đề mới đang dở. Chưa chạy Actions hoặc OTA.
 
 ## Bắt đầu phiên mới
 

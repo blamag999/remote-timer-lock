@@ -158,3 +158,10 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Kotlin app và bản xem biên dịch được. APK local SDK 34 ký thử và kiểm tra package/version, không phải bản nâng cấp. Không đổi metadata, kho từ, Windows hoặc workflow.
 - Đối chiếu ba trạng thái giữ ảnh mặt trời, gợi ý “quyển sách” và nghĩa “dòng sông” qua UI Android API 34 với mã app thật: 360×720 dp và 320×440 dp/chữ 150%, đủ 16 dp giữa đề và ô, ô trống khóa Xác nhận, nhập hợp lệ mở nút, màn thấp cuộn tới cuối. Ảnh Robolectric không được tính là ảnh từ APK đã cài.
 - Khi phát hành cần mã mới cho cả Server và Android. Không chạy Actions hoặc OTA.
+
+## Ảnh từ APK đã cài trên máy ảo Android 9
+
+- APK thử ký local từ `4be7b378` đã cài bằng trình cài Android trên emulator x86, API 28, cửa sổ app 360×756 px (mdpi). Bộ kiểm thử nạp dữ liệu mẫu vào đúng màn app; cả chín ảnh lấy từ surface của cửa sổ APK đang chạy bằng PixelCopy, không dùng HTML hay Robolectric. Chụp riêng vùng app để không lấy hộp thoại System UI của emulator; không sửa chính sách screenshot trong mã phát hành.
+- Ba màn Điền chữ (tranh, chữ thiếu, nghĩa Việt) đều cách đề 16 dp; ô 288×52 dp. Xác nhận tắt khi trống, bật sau khi nhập từ mẫu. Không gọi TX3 thật để nộp bài. Đủ ảnh Xếp chữ, Chọn nghĩa, Kết quả, Cài đặt/Giao diện, Cài đặt/Hệ thống và Cho phép sử dụng.
+- Rà ảnh: Xếp chữ còn giống nhau giữa ô hiển thị và nút chọn; Xếp chữ và Chọn nghĩa vẫn đặt cụm ở phía trên. Câu nghĩa dài tự xuống dòng, ba nút A/B/C không bị ép. Kết quả có IPA/nghĩa/loa nhưng cần cuộn mới thấy Đóng. Cho phép sử dụng có khoảng rỗng lớn trước Xác nhận. Hai tab Cài đặt không tràn ngang ở 360 dp. Đây là đề xuất rà soát, chưa sửa các mục mới.
+- Chưa kiểm overlay Khóa/Sẵn sàng, đồng hồ nổi, phát âm offline hoặc lượt học với TX3 thật. Android 2.3.100 công khai không phải APK thử này; rollout cần phiên bản mới cho cả Server và Android. Không chạy Actions hoặc phát hành.
