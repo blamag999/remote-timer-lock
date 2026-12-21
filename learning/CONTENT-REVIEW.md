@@ -8,6 +8,10 @@
 - Nếu hình chỉ gợi một từ khác, một nhóm quá rộng, một nghĩa mơ hồ, ký hiệu cần học trước hoặc phụ thuộc định kiến, dùng bài chữ. Chỉ gỡ hình khỏi danh mục hoạt động, không xóa nghĩa, từ, ID hoặc tệp ảnh cũ. Ảnh thay luôn cấp mã mới để thiết bị không đọc lại ảnh cũ từ cache, và lượt đã tạo vẫn truy cập được mã trước.
 - Viết tiếng Việt tự nhiên, ngắn, đúng từ loại và ngữ cảnh học; không sửa nghĩa thật chỉ để khớp một hình. Nếu nghĩa vẫn có thể mơ hồ, ưu tiên thêm cụm làm rõ hoặc giữ ở bài chữ. Nghĩa B1 mới là bản biên soạn tiếng Việt cho dự án, không phải bản dịch chính thức Cambridge.
 
+## Đợt thử Starters–Flyers · 21/12/2026
+
+Dùng 2D nét rõ làm mặc định, 3D mềm chỉ khi chiều sâu làm rõ nghĩa. Với từ khó, câu tiếng Anh có một chỗ trống là gợi ý chính; ảnh chỉ bổ trợ, không dùng làm đề hoặc phương án nhiễu chỉ có ảnh. Các PNG và câu nháp nằm riêng trong [kho thử](staging/starters-flyers/README.md), chưa thay các quy tắc của kho đang chạy.
+
 ## Phạm vi đợt này
 
 | Hạng mục | Trước | Sau |

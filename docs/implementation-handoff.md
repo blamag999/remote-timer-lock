@@ -2,6 +2,13 @@
 
 ## Trạng thái phiên gần nhất
 
+- **Mốc làm việc:** nhánh `rc`, lô ảnh thử Starters–Flyers 001–030; xem [bảng tiến độ](../learning/staging/starters-flyers/README.md).
+- **Đã làm và quyết định:** rà 269/577 mục, lưu 268 PNG và bảng đối chiếu/câu nháp; loại `hair` chờ vẽ lại. Ảnh ngữ cảnh chỉ bổ trợ câu điền khuyết, không dùng làm đề hoặc đáp án nhiễu chỉ có tranh. Kho đang dùng và mã app không đổi.
+- **Kiểm chứng:** đối chiếu PNG, kích thước và mã băm; 8 bài Learning đạt và kiểm thử 384 lượt Server với catalog thử, không phải nghiệm thu APK. Xem [VERIFICATION.md](../VERIFICATION.md).
+- **Việc tiếp theo và trở ngại:** từ bảng 031, vẽ lại `hair`, chốt các câu nháp rồi thử trên Server và APK; không cập nhật kho chạy thật/OTA. Android vẫn còn các đề xuất Xếp chữ, Kết quả, Cho phép sử dụng và kiểm overlay/TX3 thật.
+
+### Mốc trước: sửa căn nút Cài đặt và A/B/C
+
 - **Mốc làm việc:** chỉnh căn nút Cài đặt và vùng chạm A/B/C trên `rc` sau đợt ảnh Android 9 (`4279692`); giữ luồng bảy dạng câu hỏi.
 - **Đã làm và quyết định:** căn giữa nút chữ trên hai tab Cài đặt; tăng A/B/C lên 56 dp và khe 12 dp khi đủ chỗ. Giữ bảy dạng/10 câu; giữ lịch sử và lượt dở. TX3 chỉ cấp dạng gõ cả từ cho Android hỗ trợ. Ô nhập tách khỏi đề 16 dp, viền nhẹ, Enter giữ thao tác Xác nhận. Không đổi kho từ, giới hạn lặp, thưởng hoặc khóa.
 - **Kiểm chứng:** xem [VERIFICATION.md](../VERIFICATION.md). Đã cài APK thử và chụp 9 màn bằng PixelCopy trên Android 9; ba đề Điền chữ đúng bố cục, Xác nhận đổi trạng thái đúng.

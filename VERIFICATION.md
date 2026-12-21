@@ -171,3 +171,10 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Nút chữ ở Giao diện/Hệ thống căn giữa; hàng tên–giá trị và các lựa chọn trong dropdown vẫn giữ lối đọc từ trái sang phải. Hàng ô nhập chu kỳ và nút Lưu được căn giữa như một nhóm.
 - A/B/C mặc định 56×56 dp, khe 12 dp. Ba nút bằng nhau; giảm khe/bề rộng đến 48 dp trước khi xếp dọc trên vùng quá hẹp. Không đổi nội dung đáp án, nhãn TalkBack hoặc cách chấm.
 - 20 kiểm tra Kotlin cho kích thước ô, ảnh, cột và điểm gãy A/B/C đạt. Biên dịch Kotlin app và tài nguyên AAPT2 SDK 34 đạt; kiểm tra core và diff đạt. Chưa thử thay đổi này trên APK đã cài; không chạy Actions, không phát hành.
+
+
+## Starters–Flyers · lô ảnh thử 001–030
+
+- 269/577 mục được rà trực quan; kiểm tra PNG và đối chiếu nguồn/SHA-256 cho 268 ảnh lưu trên rc. Bản `hair` bị loại; bản `file` vẽ lại đã được rà. Các câu ngữ cảnh còn ở dạng nháp.
+- `python -m unittest test_learning -q`: 8/8. Kiểm thử 384 lượt Server cách ly trên nguồn `53c49fa`: catalog thử tách ảnh ngữ cảnh khỏi trường ảnh trực tiếp, loại ảnh gợi ý khỏi đề/đáp án chỉ có tranh trong cả young và B1; `sun` vẫn sinh đề bằng tranh. Server hiện tại chưa sinh câu tiếng Anh kèm ảnh.
+- Chưa kiểm dạng này trên APK cài đặt, chưa sửa kho chạy thật, không thay Server/Android, không chạy Actions hoặc OTA. Xem [tiêu chí nghiệm thu](learning/staging/starters-flyers/COMPATIBILITY-QA.md).

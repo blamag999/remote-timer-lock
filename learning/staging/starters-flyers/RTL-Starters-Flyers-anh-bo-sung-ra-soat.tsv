@@ -1,0 +1,110 @@
+word	level	meaning	triage	draft_sentence	qa_note
+above	movers	ở phía trên, không nhất thiết chạm	context-candidate	The balloon is ___ the table without touching it.	above / over can both fit: constrain by word bank or hint a + 5 letters.
+across	flyers	ngang qua; ở phía bên kia	context-candidate	—	—
+add	starters	thêm vào	context-candidate	—	—
+animal	starters	động vật	context-candidate	—	—
+apartment	starters	căn hộ	picture-candidate	—	—
+app	movers	ứng dụng trên điện thoại hoặc máy tính	context-candidate	—	—
+around	movers	xung quanh	context-candidate	—	—
+art	flyers	nghệ thuật	context-candidate	—	—
+asleep	movers	đang ngủ	picture-candidate	—	—
+awake	movers	thức giấc	picture-candidate	—	—
+balcony	movers	ban công	picture-candidate	—	—
+band	movers	ban nhạc	picture-candidate	—	—
+bank	flyers	ngân hàng; bờ sông	context-candidate	—	—
+bat	starters	con dơi; gậy đánh bóng	context-candidate	—	—
+behind	starters	ở phía sau	context-candidate	—	—
+below	movers	ở bên dưới	context-candidate	—	—
+between	starters	ở giữa hai vật, người hoặc mốc	context-candidate	There are two apples, one on each side of the pear. The pear is ___ them.	Two clearly visible reference objects.
+bottom	movers	n. đáy; phần dưới cùng; mông; adj. dưới cùng	context-candidate	—	—
+break	movers	n. giờ nghỉ; chỗ vỡ; v. làm vỡ; nghỉ ngơi	context-candidate	—	—
+chat	flyers	trò chuyện	context-candidate	—	—
+cinema	movers	rạp chiếu phim	picture-candidate	—	—
+closed	starters	đã đóng	picture-candidate	—	—
+colour	starters	n. màu sắc; v. tô màu	context-candidate	—	—
+correct	starters	đúng, chính xác; sửa lỗi	context-candidate	—	—
+dark	flyers	tối, thiếu ánh sáng; sẫm màu	context-candidate	—	—
+deep	flyers	sâu	context-candidate	—	—
+down	movers	adv. xuống dưới; prep. xuống, dọc xuống	context-candidate	—	—
+drop	movers	làm rơi; giọt; thả	context-candidate	—	—
+dry	movers	adj. khô; v. làm khô, lau khô	context-candidate	The towel was wet, but now it is completely ___.	Picture adds setting; sentence supplies contrast.
+east	flyers	phía đông	context-candidate	—	—
+fall	movers	ngã, rơi; cú ngã; mùa thu (Anh-Mỹ)	context-candidate	—	—
+fast	flyers	adj. nhanh; adv. nhanh, một cách nhanh chóng	context-candidate	—	—
+fat	movers	béo	hold-review	—	—
+food	starters	thức ăn, đồ ăn	picture-candidate	—	—
+front	flyers	adj. ở phía trước; n. phía trước, mặt trước	context-candidate	—	—
+full	flyers	đầy; no	context-candidate	—	—
+game	starters	trò chơi	context-candidate	—	—
+give	starters	cho, tặng	context-candidate	—	—
+ground	movers	mặt đất; sân	context-candidate	—	—
+grow	movers	lớn lên; trồng	context-candidate	—	—
+hear	flyers	nghe thấy	context-candidate	—	—
+heavy	flyers	nặng	context-candidate	The box weighs 30 kilos. It is too ___ for me to lift.	Weight cue, not size cue.
+high	flyers	cao	context-candidate	—	—
+ill	movers	bị ốm	context-candidate	—	—
+in	starters	trong	context-candidate	—	—
+instrument	flyers	nhạc cụ; dụng cụ	context-candidate	—	—
+internet	movers	mạng toàn cầu	hold-review	—	—
+large	flyers	rộng lớn	hold-review	—	—
+left	flyers	bên trái; phía trái	context-candidate	—	—
+light	flyers	ánh sáng; đèn; nhẹ; sáng màu	context-candidate	—	—
+listen	starters	lắng nghe	context-candidate	Put on your headphones and ___ to the story.	Use listen to, not hear to.
+long	starters	dài	context-candidate	—	—
+look	starters	nhìn; trông có vẻ	context-candidate	—	—
+loud	movers	to (âm thanh)	context-candidate	—	—
+love	starters	yêu, yêu quý; tình yêu	hold-review	—	—
+machine	movers	máy móc	picture-candidate	—	—
+message	movers	tin nhắn	context-candidate	—	—
+middle	flyers	n. giữa, ở giữa; adj. ở giữa	context-candidate	—	—
+near	movers	ở gần	context-candidate	—	—
+news	flyers	tin tức, thông tin về việc mới xảy ra	hold-review	—	—
+newspaper	flyers	báo giấy	picture-candidate	—	—
+noisy	flyers	ồn ào	context-candidate	—	—
+north	flyers	phía bắc	context-candidate	—	—
+off	movers	tắt; rời khỏi hoặc xuống khỏi	context-candidate	—	—
+old	starters	cũ; lớn tuổi	context-candidate	—	—
+on	starters	prep. trên; adv. đang bật; tiếp tục	context-candidate	—	—
+open	starters	adj. đang mở; v. mở	context-candidate	—	—
+opposite	movers	đối diện	context-candidate	—	—
+orange	starters	quả cam; màu cam	picture-candidate	—	—
+out	movers	ra ngoài	context-candidate	—	—
+outside	movers	adv. ở bên ngoài; n. phần bên ngoài; prep. bên ngoài	context-candidate	—	—
+over	flyers	ở phía trên; qua hoặc vượt; đã kết thúc	context-candidate	—	—
+painting	starters	tranh vẽ màu	picture-candidate	—	—
+pair	movers	một đôi, một cặp	picture-candidate	—	—
+people	starters	mọi người; những người	context-candidate	—	—
+plate	movers	cái đĩa	picture-candidate	—	—
+platform	flyers	sân ga	picture-candidate	—	—
+player	movers	người chơi	context-candidate	—	—
+poster	starters	áp phích	picture-candidate	—	—
+question	starters	câu hỏi, điều cần được trả lời	hold-review	—	—
+right	starters	bên phải; đúng; quyền	context-candidate	—	—
+science	flyers	khoa học	context-candidate	—	—
+search	flyers	n. sự tìm kiếm; v. tìm kiếm	context-candidate	—	—
+see	starters	nhìn thấy; hiểu	context-candidate	—	—
+send	movers	gửi	context-candidate	—	—
+shape	movers	hình dạng	context-candidate	—	—
+short	starters	ngắn; thấp (người)	context-candidate	—	—
+sick	movers	ốm; buồn nôn	context-candidate	—	—
+slow	movers	chậm	context-candidate	—	—
+soft	flyers	mềm	context-candidate	—	—
+south	flyers	phía nam	context-candidate	—	—
+space	flyers	không gian	hold-review	—	—
+sport	starters	thể thao, hoạt động thi đấu hoặc rèn luyện	hold-review	—	—
+spring	flyers	mùa xuân; lò xo; suối	context-candidate	—	—
+station	movers	nhà ga	picture-candidate	—	—
+stop	starters	dừng lại; điểm dừng	context-candidate	—	—
+team	flyers	đội	context-candidate	—	—
+text	movers	n. tin nhắn; văn bản; v. nhắn tin	context-candidate	—	—
+theatre	flyers	nhà hát	picture-candidate	—	—
+thin	movers	mỏng; gầy	context-candidate	—	—
+thirsty	movers	khát nước	context-candidate	—	—
+through	flyers	xuyên qua, đi qua bên trong	context-candidate	—	—
+together	flyers	cùng nhau	context-candidate	We don't carry it separately; we carry it ___.	Separately vs together; two people share one load.
+top	movers	n. đỉnh; phần trên; adj. trên cùng	context-candidate	—	—
+ugly	starters	xấu xí	hold-review	—	—
+under	starters	ở bên dưới	context-candidate	—	—
+up	movers	adv. lên trên; prep. lên, dọc lên	context-candidate	—	—
+west	flyers	phía tây	context-candidate	—	—
+wet	movers	ướt	picture-candidate	—	—

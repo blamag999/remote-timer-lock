@@ -1,6 +1,7 @@
 # Kho từ vựng dùng chung
 
 **Chuẩn nội dung hiện hành:** [Kiểm duyệt nghĩa và hình minh họa](CONTENT-REVIEW.md). Quyết định mới thay các hạn chế về ảnh tự tạo cũ; danh mục và mã từ giữ tương thích.
+**Đợt ảnh Starters–Flyers (chưa dùng trong app):** [Tiến độ, ảnh đã rà và điều kiện tích hợp](staging/starters-flyers/README.md).
 
 > **Chuẩn nghiệp vụ đích:** [learning-control-decisions.md](../docs/learning-control-decisions.md). Các mô tả cũ về tiến độ riêng theo máy/bộ, cấp thưởng trực tiếp, tiêu toàn bộ ví, timeout lượt học hoặc giới hạn cấp phép khác 60 phút chỉ là hiện trạng/lịch sử, không dùng làm yêu cầu triển khai. EDU-06 và quy tắc UI đã duyệt áp dụng theo hồ sơ quyết định.
 

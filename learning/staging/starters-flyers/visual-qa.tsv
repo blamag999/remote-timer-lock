@@ -1,0 +1,270 @@
+word	level	sheet	cell	image	status	note
+sun	starters	1	1	art/974.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+book	starters	1	2	art/906.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+inside	movers	1	4	art/821.png	context-only	Use sentence; duck and box are competing interpretations.
+ball	starters	1	5	art/902.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+apple	starters	1	6	art/901.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+banana	starters	1	7	art/903.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+chair	starters	1	8	art/915.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+bridge	flyers	1	9	art/907.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+actor	flyers	2	1	art/579.png	context-only	Stage cues support actor; not sufficient without scene context.
+airport	flyers	2	2	art/799.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+alien	starters	2	3	art/695.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+alphabet	starters	2	4	art/373.png	context-only	ABC is a cue; ask about letters as a set.
+ambulance	flyers	2	5	art/397.png	picture-candidate	Regenerated with blue generic medical marking; emergency vehicle clear.
+angry	starters	2	6	art/696.png	context-only	Frown and brows distinguish mood; target adjective in sentence.
+arm	starters	2	7	art/447.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+armchair	starters	2	8	art/364.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+artist	flyers	2	9	art/580.png	context-only	Depicts a painter, only one type of artist.
+astronaut	flyers	3	1	art/581.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+autumn	flyers	3	2	art/503.png	context-only	Leaf color cues season; use a sentence.
+baby	starters	3	3	art/582.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+back	movers	3	4	art/448.png	context-only	Specify body-part sense, not direction.
+badminton	starters	3	5	art/630.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+bag	starters	3	6	art/700.png	context-only	This example could be called a handbag; use context to disambiguate.
+balloon	starters	3	7	art/631.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+bandage	flyers	3	8	art/449.png	picture-candidate	Clear roll of gauze; avoid pairing with toilet tissue.
+baseball	starters	3	9	art/632.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+basketball	starters	4	1	art/633.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+bath	starters	4	2	art/904.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+bathroom	starters	4	3	art/365.png	picture-candidate	Multiple fixtures and room distinct from isolated bath.
+beach	starters	4	4	art/905.png	picture-candidate	Sand and shoreline are prominent.
+bean	starters	4	5	art/252.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+bear	starters	4	6	art/203.png	context-only	The animal sense only, not the verb.
+beard	movers	4	7	art/450.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+bed	starters	4	8	art/320.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+bedroom	starters	4	9	art/321.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+bee	starters	5	1	art/204.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+beetle	flyers	5	2	art/205.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+belt	flyers	5	3	art/451.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+bicycle	flyers	5	4	art/398.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+big	starters	5	5	art/704.png	context-only	Regenerated with same object at two sizes; the prompt must refer to the larger pumpkin.
+bin	flyers	5	6	art/360.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+bird	starters	5	7	art/206.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+birthday	starters	5	8	art/678.png	context-only	The image could also be named party or cake.
+biscuit	flyers	5	9	art/253.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+black	starters	6	1	art/504.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+blanket	movers	6	2	art/322.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+blonde	movers	6	3	art/452.png	context-only	Color of hair is a clue; prompt hair color specifically.
+blue	starters	6	4	art/505.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+board	starters	6	5	art/444.png	context-only	Shown as classroom chalkboard, not the other senses.
+boat	starters	6	6	art/399.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+body	starters	6	7	art/687.png	context-only	Full figure could be called child; pair with sentence targeting body.
+bookcase	starters	6	8	art/323.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+bookshop	starters	6	9	art/421.png	context-only	Books and storefront establish scene; distinguish library using a sentence.
+boots	starters	7	1	art/453.png	picture-candidate	Pair of tall rain boots clear.
+bottle	movers	7	2	art/366.png	picture-candidate	Bottle with narrow screw cap; no labels.
+bounce	starters	7	3	art/679.png	context-only	Motion trail shows the action but the word may be ball without a sentence.
+bowl	movers	7	4	art/324.png	picture-candidate	Opening and depth show a bowl, not a cup or plate.
+box	starters	7	5	art/325.png	picture-candidate	Lid and three faces make the object clear.
+boy	starters	7	6	art/584.png	context-only	Portrait is a cue, not proof of the word boy.
+bracelet	flyers	7	7	art/454.png	picture-candidate	Bead ring with no long chain; avoid pairing with necklace images of similar scale.
+bread	starters	7	8	art/254.png	picture-candidate	Bread loaf and slice clear.
+breakfast	starters	7	9	art/308.png	context-only	Food does not establish time of meal; supply morning sentence.
+broken	flyers	8	1	art/706.png	context-only	A cracked plate indicates one sense; use a sentence to target the adjective.
+brother	starters	8	2	art/585.png	context-only	Two boys do not prove family relationship.
+brown	starters	8	3	art/506.png	picture-candidate	Dominant brown color unmistakable; don't pair with near browns.
+brush	flyers	8	4	art/908.png	context-only	Depicts a toothbrush; an explicit dental action sentence is needed for the verb.
+build	movers	8	5	art/814.png	context-only	The child is assembling blocks; use an action sentence rather than a still alone.
+building	movers	8	6	art/909.png	picture-candidate	Recognizable standalone building with clear silhouette.
+burger	starters	8	7	art/311.png	picture-candidate	Distinct filling and sesame bun without distracting objects.
+burn	flyers	8	8	art/707.png	context-only	The scene may be named fire or campfire; target the verb in a sentence.
+bus	starters	8	9	art/400.png	picture-candidate	Bus has clear outline and side windows.
+businessman	flyers	9	1	art/586.png	context-only	Suit is not enough to infer job.
+businesswoman	flyers	9	2	art/587.png	context-only	Suit is not enough to infer job.
+butter	flyers	9	3	art/255.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+butterfly	flyers	9	4	art/207.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+cage	movers	9	5	art/708.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+cake	starters	9	6	art/256.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+calendar	flyers	9	7	art/910.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+call	movers	9	8	art/709.png	context-only	Phone and speech marks support phone-call verb.
+camel	flyers	9	9	art/208.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+camera	starters	10	1	art/911.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+camp	flyers	10	2	art/634.png	context-only	Tent and fire may be named instead of the action.
+candy	starters	10	3	art/257.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+car	starters	10	4	art/401.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+card	flyers	10	5	art/635.png	context-only	Greeting-card sense only.
+carrot	starters	10	6	art/258.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+carry	movers	10	7	art/912.png	context-only	Figure holds box while moving; use action sentence.
+castle	flyers	10	8	art/588.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+cat	starters	10	9	art/209.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+catch	starters	11	1	art/691.png	context-only	Ball movement and hands cue but do not prove catching.
+cave	flyers	11	2	art/913.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+cereal	flyers	11	3	art/914.png	context-only	Bowl of breakfast cereal; disambiguate breakfast.
+cheese	movers	11	4	art/260.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+chemist	flyers	11	5	art/589.png	context-only	Medication shelves cue UK pharmacist; use explicit pharmacy context.
+chess	flyers	11	6	art/636.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+chicken	starters	11	7	art/210.png	context-only	Shows animal, not cooked-meat sense.
+child	starters	11	8	art/590.png	context-only	Portrait alone doesn't select child over boy.
+children	starters	11	9	art/822.png	context-only	Multiple figures show plurality; pair with sentence.
+chocolate	starters	12	1	art/261.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+chopsticks	flyers	12	2	art/262.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+circle	movers	12	3	art/710.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+circus	movers	12	4	art/591.png	context-only	Circus tent is a hint, not circus itself.
+city	movers	12	5	art/592.png	context-only	Skyline could also be called town or buildings.
+clap	starters	12	6	art/711.png	context-only	Hands may be interpreted as hands or an action.
+classroom	starters	12	7	art/438.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+clean	starters	12	8	art/712.png	context-only	Depicts wiping, use a sentence targeting clean as a verb.
+climb	movers	12	9	art/916.png	context-only	Movement may also be called hike or reach; target verb in sentence.
+clock	starters	13	1	art/917.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+close	starters	13	2	art/815.png	context-only	Image could be a boy holding or closing a door; use target verb sentence.
+clothes	starters	13	3	art/918.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+cloud	movers	13	4	art/919.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+clown	movers	13	5	art/593.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+coat	movers	13	6	art/455.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+coconut	starters	13	7	art/263.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+coffee	movers	13	8	art/264.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+cold	movers	13	9	art/920.png	context-only	Weather and feeling cues; use adjective sentence.
+comb	flyers	14	1	art/326.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+computer	starters	14	2	art/921.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+concert	flyers	14	3	art/922.png	context-only	Stage could represent band/performance; use context.
+cook	movers	14	4	art/714.png	context-only	Chef and pot cue verb or noun; use cooking sentence.
+cooker	flyers	14	5	art/327.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+costume	flyers	14	6	art/456.png	context-only	Focus on clothing worn for pretend play.
+cough	movers	14	7	art/715.png	context-only	Hand near mouth; distinguish sneeze with text.
+countryside	movers	14	8	art/577.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+cow	starters	14	9	art/211.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+crayon	starters	15	1	art/376.png	picture-candidate	Regenerated as one wax crayon; distinguish from pencil.
+crocodile	starters	15	2	art/212.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+crown	flyers	15	3	art/457.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+cry	movers	15	4	art/716.png	context-only	Teardrops cue verb; use a sentence that targets crying.
+cup	movers	15	5	art/361.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+cupboard	starters	15	6	art/328.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+curly	movers	15	7	art/923.png	context-only	Hair texture must be named in the sentence.
+cushion	flyers	15	8	art/924.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+cut	flyers	15	9	art/717.png	context-only	Scissors and paper cue the action; avoid noun answer.
+cycle	flyers	16	1	art/431.png	context-only	Rider demonstrates the verb; still could be called bicycle.
+dance	movers	16	2	art/637.png	context-only	Could be called ballet; target action in a sentence.
+dentist	movers	16	3	art/925.png	context-only	Treatment setting is a clue, not unique job from image alone.
+desert	flyers	16	4	art/511.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+desk	starters	16	5	art/377.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+dictionary	flyers	16	6	art/378.png	context-only	Book pages alone resemble other books; sentence must mention word meanings.
+dinosaur	flyers	16	7	art/213.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+dirty	starters	16	8	art/926.png	context-only	Stains cue adjective; sentence identifies unclean condition.
+doctor	movers	16	9	art/595.png	context-only	Stethoscope is a hint; use medical care sentence.
+dog	starters	17	1	art/214.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+doll	starters	17	2	art/638.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+dolphin	movers	17	3	art/215.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+donkey	starters	17	4	art/216.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+door	starters	17	5	art/329.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+downstairs	movers	17	6	art/330.png	context-only	Moving down steps; contrast with going upstairs.
+draw	starters	17	7	art/719.png	context-only	Hand actively drawing a flower; sentence to distinguish draw vs write.
+drawing	starters	17	8	art/439.png	context-only	Finished sketch; target noun explicitly.
+dress	starters	17	9	art/459.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+drink	starters	18	1	art/318.png	context-only	Cup and swallowing; target verb, not cup or water.
+drive	starters	18	2	art/402.png	context-only	Road/car may be named instead; add action sentence.
+driver	movers	18	3	art/927.png	context-only	Person behind steering wheel provides context but not sufficient alone.
+drum	flyers	18	4	art/639.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+duck	starters	18	5	art/217.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+eagle	flyers	18	6	art/218.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+ear	starters	18	7	art/460.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+eat	starters	18	8	art/720.png	context-only	Meal picture may be named food; target activity.
+egg	starters	18	9	art/265.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+elbow	flyers	19	1	art/461.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+elephant	starters	19	2	art/219.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+elevator	movers	19	3	art/368.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+email	movers	19	4	art/928.png	context-only	Image shows icon and computer; sentence distinguishes digital message from letter.
+empty	flyers	19	5	art/929.png	context-only	Ask about what is absent; glass is otherwise a competing answer.
+engine	flyers	19	6	art/403.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+engineer	flyers	19	7	art/596.png	context-only	Construction setting cannot by itself establish profession.
+envelope	flyers	19	8	art/930.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+eraser	starters	19	9	art/379.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+exit	flyers	20	1	art/362.png	context-only	A doorway scene needs context for the noun or verb.
+eye	starters	20	2	art/462.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+face	starters	20	3	art/463.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+factory	flyers	20	4	art/931.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+family	starters	20	5	art/597.png	context-only	Photo-like group not by itself enough to identify relationships.
+farm	movers	20	6	art/598.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+farmer	movers	20	7	art/932.png	context-only	Farm and hoe cue occupation; use sentence.
+father	starters	20	8	art/673.png	context-only	Adult and child do not uniquely establish relationship.
+feed	movers	20	9	art/723.png	context-only	Use context indicating giving food to the pet.
+feet	starters	21	1	art/464.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+fetch	flyers	21	2	art/724.png	context-only	Dog returns ball; target movement/bringing in sentence.
+field	movers	21	3	art/514.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+file	flyers	21	4	art/933.png	context-only	New digital-document cue; use a sentence plus lexical cue to distinguish document.
+film	movers	21	5	art/681.png	context-only	Cinema scene could be called theatre; target the thing watched.
+finger	flyers	21	6	art/465.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+fire	flyers	21	7	art/515.png	context-only	Fire with logs is clear; use context if other senses are targeted.
+fish	starters	21	8	art/220.png	context-only	Depicts animal not verb, choose correct sense.
+fishing	starters	21	9	art/682.png	context-only	A rod and line cue activity; use sport/action sentence.
+fix	movers	22	1	art/934.png	context-only	Repairman and fan cue verb; use sentence.
+flag	flyers	22	2	art/935.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+floor	starters	22	3	art/331.png	context-only	Highlight lower surface in sentence; other senses require text.
+flour	flyers	22	4	art/266.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+flower	starters	22	5	art/516.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+fly	starters	22	6	art/250.png	context-only	Depicts verb of bird travelling in air, not insect.
+fog	flyers	22	7	art/567.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+foot	starters	22	8	art/466.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+football	starters	22	9	art/640.png	context-only	Ball and goal cue sport, use a sentence about the game when sport is target.
+forest	movers	23	1	art/517.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+fork	flyers	23	2	art/267.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+fridge	flyers	23	3	art/332.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+friend	starters	23	4	art/600.png	context-only	People together do not prove friendship, use sentence.
+fries	starters	23	5	art/268.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+frightened	movers	23	6	art/725.png	context-only	Expression and shadow cue adjective, use context.
+frog	starters	23	7	art/221.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+fruit	starters	23	8	art/269.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+funfair	movers	23	9	art/601.png	context-only	Ferris wheel alone not unique; add event context.
+garden	starters	24	1	art/333.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+gate	flyers	24	2	art/369.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+giraffe	starters	24	3	art/222.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+girl	starters	24	4	art/602.png	context-only	Portrait alone isn't sufficient to select word.
+glass	movers	24	5	art/334.png	context-only	A drinking glass only, not material; contrast glasses with sentence.
+glasses	starters	24	6	art/467.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+glove	flyers	24	7	art/468.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+glue	flyers	24	8	art/380.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+goal	movers	24	9	art/642.png	context-only	Shows goal frame, not accomplishment or goal scored.
+goat	starters	25	1	art/223.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+gold	flyers	25	2	art/578.png	context-only	Bar supports the metal sense; sentence needs to target material.
+golf	flyers	25	3	art/643.png	context-only	Activity context targets sport, not club or ball.
+grandmother	starters	25	4	art/603.png	context-only	Older adult and child do not define family relationship.
+grape	starters	25	5	art/270.png	context-only	Several grapes; acceptable object-category hint with singular target only in a sentence.
+grass	movers	25	6	art/518.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+green	starters	25	7	art/519.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+grey	starters	25	8	art/561.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+guitar	starters	25	9	art/644.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+gym	flyers	26	1	art/674.png	context-only	Exercise room context; a sports hall is also possible.
+hair	starters	26	2	art/469.png	reject	The disconnected silhouette looks like a wig; redraw attached to a head.
+hand	starters	26	3	art/470.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+handbag	starters	26	4	art/471.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+happy	starters	26	5	art/728.png	context-only	Face shows emotion; sentence targets adjective.
+hat	starters	26	6	art/472.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+head	starters	26	7	art/473.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+headache	movers	26	8	art/474.png	context-only	Temple pressing cues discomfort; use explicit head context.
+helicopter	starters	26	9	art/404.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+helmet	movers	27	1	art/475.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+hill	flyers	27	2	art/521.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+hippo	starters	27	3	art/224.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+hit	starters	27	4	art/732.png	context-only	Racket and ball cue action; sentence is required.
+hockey	starters	27	5	art/645.png	context-only	Hockey equipment scene; sentence targets sport.
+hole	flyers	27	6	art/733.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+home	starters	27	7	art/335.png	context-only	Family arrival scene; distinguish home from house in sentence.
+homework	movers	27	8	art/422.png	context-only	Writing scene by itself could be any schoolwork.
+honey	flyers	27	9	art/271.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+hop	movers	28	1	art/646.png	context-only	One-foot position can also be running; use sentence.
+horse	starters	28	2	art/225.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+hospital	movers	28	3	art/936.png	context-only	Building and ambulance are cues; sentence names context.
+hot	movers	28	4	art/522.png	context-only	Sun, fan and expression are cues; sentence targets temperature.
+hotel	flyers	28	5	art/688.png	context-only	Generic hotel facade; context needs room booking.
+house	starters	28	6	art/937.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+huge	movers	28	7	art/734.png	context-only	Two same-kind objects allow a size comparison; ask about larger object.
+hungry	movers	28	8	art/938.png	context-only	Food and gesture are contextual only.
+husband	flyers	28	9	art/604.png	context-only	Adult pair alone does not identify exact relationship.
+ice	movers	29	1	art/272.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+island	movers	29	2	art/939.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+jacket	starters	29	3	art/476.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+jam	flyers	29	4	art/273.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+jeans	starters	29	5	art/477.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+jellyfish	starters	29	6	art/226.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+journalist	flyers	29	7	art/675.png	context-only	Interview normal context but not sufficient alone.
+juice	starters	29	8	art/274.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+jump	starters	29	9	art/940.png	context-only	Both feet in air; use action sentence.
+jungle	movers	30	1	art/568.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+kangaroo	movers	30	2	art/941.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+key	flyers	30	3	art/370.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+keyboard	starters	30	4	art/381.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+kick	starters	30	5	art/647.png	context-only	Ball contact beside foot; use action sentence.
+king	flyers	30	6	art/605.png	context-only	King costume cues role; simple sentence clarifies.
+kitchen	starters	30	7	art/336.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+kite	starters	30	8	art/648.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
+kitten	movers	30	9	art/227.png	context-only	Young cat distinct but cat remains a possible answer.
