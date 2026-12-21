@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** nhánh `rc`, hoàn thiện UI/UX Android 2.3.100 (`versionCode=24`) sau rà ảnh chụp thật trên nền tích hợp ảnh Starters–Flyers v1 (`577` ảnh trong [kho Cambridge](../learning/cambridge.json)).
-- **Đã làm và quyết định:** triển khai đủ các cải tiến P0/P1/P2 và bổ sung đã duyệt (`TimerUi.kt`, `ParentActivity.kt`, `LockService.kt`, `AndroidSettingsUi.kt`, đồng bộ `docs/android-design-standard.md`), giữ nguyên nút kính 3D ở màn khóa/phụ huynh và nút 2D ở Cài đặt/Học; giữ nguyên tích hợp 577 ảnh Starters–Flyers v1, không đổi API, chấm điểm, thưởng hay metadata phiên bản.
-- **Kiểm chứng:** `:app:assembleDebug`, `sync-core.py --check`, `git diff --check` đạt; đã chụp lại ảnh runtime `PixelCopy` thật trên Android 9 (`360×720 dp`) cho Sáng 100% và chữ 150%. Chưa chụp được overlay `LockService`, Chế độ Tối thực tế, tablet, TalkBack hay TX3 thật. Xem [VERIFICATION.md](../VERIFICATION.md).
-- **Việc tiếp theo và trở ngại:** kiểm overlay `LockService`, Chế độ Tối, kho ảnh Starters–Flyers v1 trên TX3 nguồn `rc` và Android tương ứng trước khi phát hành. Chưa đổi nguồn trên TX3 đang chạy, không chạy Actions/OTA.
+- **Mốc làm việc:** nhánh `rc`, RC11 2.3.101 cho Server và Android (`versionCode=25`); gồm tích hợp Starters–Flyers và chỉnh UI Android đã rà từ bản trước.
+- **Đã làm và quyết định:** Server và Android đã có cơ chế báo hỗ trợ câu kèm ảnh. Giữ nguồn từ vựng mặc định `main`; Server RC11 đọc thêm dữ liệu v1 nếu danh mục đã đồng bộ. Không thay quy tắc chấm/thưởng, lịch học hay cấu hình triển khai.
+- **Kiểm chứng:** kiểm thử Server, gói thử và APK thử trên máy làm việc; xem [VERIFICATION.md](../VERIFICATION.md).
+- **Việc tiếp theo và trở ngại:** phát hành bằng `01 - TEST` trên `rc`, `component=all`. Sau khi gói ký chính thức có trên GitHub, cập nhật Server trước, Android sau và thử trên thiết bị thử nghiệm. Không hạ Server khi còn lượt câu mới làm dở.
 
 ### Mốc trước: sửa căn nút Cài đặt và A/B/C
 
