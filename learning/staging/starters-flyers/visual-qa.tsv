@@ -286,3 +286,38 @@ lion	movers	32	6	art/228.png	picture-candidate	The mane, body and tufted tail ar
 lizard	starters	32	7	art/229.png	picture-candidate	Long tail and four small legs read clearly on the rock.
 lunch	starters	32	8	art/280.png	context-only	A school meal scene does not by itself convey time of day.
 man	starters	32	9	art/606.png	context-only	Portrait could also mean adult, person or a job title without text.
+mango	starters	33	1	art/281.png	picture-candidate	Distinct golden diced mango beside the whole fruit.
+map	movers	33	2	art/382.png	picture-candidate	Folded paper map with an illustrated route and water.
+market	movers	33	3	art/689.png	context-only	Produce stalls could also be a shop or fair.
+mat	starters	33	4	art/338.png	picture-candidate	An isolated flat woven floor mat with fringe.
+meat	starters	33	6	art/282.png	picture-candidate	Raw red meat on a plain plate; do not pair with a near-cut.
+meatballs	starters	33	7	art/312.png	picture-candidate	Several clearly round cooked meatballs.
+mechanic	flyers	33	8	art/607.png	context-only	Repair role needs the sentence; avoid guessing driver or worker.
+medicine	flyers	33	9	art/744.png	context-only	A bottle and spoon could also show syrup.
+mice	starters	34	1	art/230.png	context-only	Plural of mouse; do not pair near-identical rodent silhouettes.
+milk	starters	34	2	art/309.png	picture-candidate	White milk in a plain glass and jug.
+milkshake	movers	34	3	art/313.png	picture-candidate	Strawberry shake with a straw and strawberry.
+mirror	starters	34	4	art/339.png	picture-candidate	Oval handheld mirror with a reflected curl.
+mix	flyers	34	5	art/816.png	context-only	Image shows stirring; target combining two ingredients.
+money	flyers	34	6	art/945.png	picture-candidate	Coins and notes together, no legible denominations.
+monkey	starters	34	7	art/231.png	picture-candidate	Monkey with a long curled tail on a branch.
+monster	starters	34	8	art/746.png	picture-candidate	One clear fictional creature; avoid other monster options.
+moon	movers	34	9	art/526.png	picture-candidate	Cratered moon on a plain dark sky.
+mother	starters	35	1	art/608.png	context-only	Family relationship cannot be inferred from the portrait alone.
+motorbike	starters	35	2	art/405.png	picture-candidate	One motorbike with visible engine and tank.
+motorway	flyers	35	3	art/440.png	context-only	A divided road is visible; the clue narrows the kind of road.
+mountain	movers	35	4	art/527.png	picture-candidate	A single large snow-capped peak.
+mouse	starters	35	5	art/232.png	picture-candidate	One animal with large ears and thin tail; do not pair with mice.
+moustache	movers	35	6	art/480.png	picture-candidate	Clearly defined dark moustache immediately below the nose.
+mouth	starters	35	7	art/481.png	picture-candidate	Close-up of a smiling mouth and teeth.
+museum	flyers	35	8	art/690.png	context-only	The scene can also evoke a dinosaur or exhibition.
+music	starters	35	9	art/135.png	context-only	The scene can mean guitar, singing, or a concert.
+neck	movers	36	1	art/482.png	context-only	Pointing to a body part still needs the body-position clue.
+necklace	flyers	36	2	art/483.png	picture-candidate	Closed strand of beads with a pendant and clasp.
+nest	flyers	36	3	art/233.png	picture-candidate	Twig nest with three eggs on a branch.
+net	movers	36	4	art/748.png	context-only	Mesh tool may be called a racket without a clue.
+noodles	movers	36	5	art/283.png	picture-candidate	Long noodles lifted visibly by chopsticks.
+nose	starters	36	6	art/484.png	context-only	The picture shows a face in profile and the indicated part.
+nurse	movers	36	7	art/609.png	context-only	A healthcare setting alone does not prove the job.
+ocean	flyers	36	8	art/529.png	context-only	A still wide body of water can also mean sea.
+octopus	flyers	36	9	art/251.png	picture-candidate	Orange octopus with visibly curling arms.

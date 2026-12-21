@@ -183,3 +183,8 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 
 - Rà 18 ảnh mới và bản vẽ lại `hair` ở 144 px. Tổng 287/577 mục; 170 ảnh ứng viên hỏi trực tiếp, 117 ảnh chỉ gợi ý kèm câu. Kiểm 19 PNG mới, kích thước 256 × 256, khớp SHA-256 và ánh xạ từ.
 - Chưa nối dữ liệu vào app, chưa nghiệm thu APK, không chạy Actions/OTA. Kế thừa kiểm thử Server của lô trước.
+
+## Starters–Flyers · lô ảnh thử 033–036
+
+- Rà trực quan ở 144 px và kiểm ảnh PNG 256 × 256, SHA-256 và ánh xạ gốc: thêm 35 mục (21 hỏi trực tiếp, 14 chỉ kèm câu). Tổng 322/577 mục (55,8%), không tính ô B1 riêng bỏ trống ở bảng 033.
+- 14 mẫu câu có gợi ý dạng từ vẫn là nháp; không đổi kho đang chạy, chưa kiểm tích hợp trên APK, không chạy Actions/OTA.
