@@ -19,3 +19,9 @@
 - Đối chiếu bảng ảnh của toàn bộ 688 mục có hình hiện tại. 84 ảnh mới dùng mã riêng và có hash/nguồn gốc; 109 mục chuyển sang bài chữ; tệp ảnh cũ còn nguyên. Danh mục còn 579 mục có hình.
 - Giữ đủ 2.890 ID và phân bộ, 2.888 mục có nghĩa; bổ sung 1.696 nghĩa B1-only và chỉnh 58 nghĩa có sẵn. `spite` là mục trong cụm và `suprising` sai chính tả trong nguồn. Đối chiếu POS theo PDF B1 khi dòng gốc khớp; dùng nghĩa biên soạn tiếng Việt, không tự nhận là dịch chính thức.
 - `content_review.py --check`, `art_tool.py audit` và 36/36 bài kiểm thử Server đạt, gồm mô phỏng nhập lại catalog, xác thực PNG, mới/cũ/từ chữ và tạo lượt. Đã hợp nhất vào main sau khi người dùng duyệt; chưa thử trực tiếp trên thiết bị/TX3 thật; không đổi Android/RC, không Actions hoặc OTA.
+
+### Đồng bộ kho main Starters–Flyers v1 · 21/12/2026
+
+- `python learning/content_review.py --check`: danh mục tái tạo khớp; giữ 2.890 ID, nghĩa, cấp độ và thành viên các bộ. 577 PNG v1 khớp byte với nguồn rc. 317 ảnh nhận diện tương thích có mã riêng, kích thước dưới 64 KiB, hash khớp; đối chiếu mẫu nén ở 144 px.
+- Server main: 36/36 kiểm thử. Dùng bộ đọc phát hành Server 2.3.99 thử 96 lượt Young/B1: nhận PNG tương thích, không phát câu hoặc ảnh gợi ý v1. Dùng bộ đọc rc thử 32 lượt Young: nhận được câu và ảnh ngữ cảnh. Không đưa dạng câu mới vào client chưa hỗ trợ.
+- Chỉ cập nhật kho, trình tạo dữ liệu, bài kiểm thử và tài liệu. Không thay mã chạy, không build/phát hành APK, không chạy Actions/OTA, chưa xác nhận lần tải trên TX3 thật.

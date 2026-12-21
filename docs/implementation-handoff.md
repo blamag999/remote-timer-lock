@@ -2,7 +2,7 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** bộ học liệu `ffb0b4e` đã vào `main` sau khi người dùng duyệt; không đổi Android RC.
-- **Đã làm và quyết định:** rà 688 hình; thay 84 hình có mã mới, chuyển 109 mục sang bài chữ, giữ ảnh cũ. Sửa 58 nghĩa và biên soạn 1.696 nghĩa B1-only. Không đổi ID, thuật toán ôn, chấm hoặc ví.
-- **Kiểm chứng:** xem [chuẩn kiểm duyệt](../learning/CONTENT-REVIEW.md) và [VERIFICATION.md](../VERIFICATION.md).
-- **Việc tiếp theo và trở ngại:** TX3 lấy kho theo lịch mặc định 6 giờ; chưa xác nhận vòng tải trên thiết bị thật. Lượt đang làm giữ nội dung cũ. Giữ hai mục `spite`, `suprising` không hiện nghĩa; không chạy Actions hay OTA.
+- **Mốc làm việc:** đồng bộ riêng [kho học liệu](../learning/README.md) lên `main`; không hợp nhất mã `rc`.
+- **Đã làm và quyết định:** lưu 577 ảnh v1 và 260 câu; 317 ảnh nhận diện có PNG tương thích nối vào kho hiện tại. Câu và ảnh ngữ cảnh vẫn tách khỏi ảnh hỏi trực tiếp; giữ đường dẫn ảnh cũ và ID từ.
+- **Kiểm chứng:** xem [VERIFICATION.md](../VERIFICATION.md); thử với bộ đọc Server 2.3.99 và bộ đọc `rc`.
+- **Việc tiếp theo và trở ngại:** TX3 mặc định tải lại theo chu kỳ 6 giờ; chưa xác nhận cấu hình ghi đè hoặc vòng tải trên TX3 thật. Không build hay phát hành APK/OTA cho đợt dữ liệu này.

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -46,6 +47,17 @@ def apply_review(rows):
     by_word = {r["word"]: r for r in rows}
     decisions = load_review()
     b1 = reviewed_b1()
+    v1_path = ROOT / "young-art-v1.json"
+    legacy_path = ROOT / "young-art-main-v1.json"
+    v1 = json.loads(v1_path.read_text(encoding="utf-8")) if v1_path.exists() else {}
+    legacy = json.loads(legacy_path.read_text(encoding="utf-8")) if legacy_path.exists() else {}
+    if set(legacy) - set(v1):
+        raise ValueError("Compatibility map contains words outside reviewed artwork")
+    # Undo only our own previous publication mapping before reapplying the reviewed source.
+    for word, rule in legacy.items():
+        row = by_word[word]
+        if row.get("image") == rule["image"]:
+            row["image"] = rule["previous"]
     if (set(decisions["art"]) | set(decisions["young_meanings"]) | set(b1)) - set(by_word):
         raise ValueError("Review contains words outside the catalog")
     for word, (pos, meaning) in b1.items():
@@ -72,6 +84,22 @@ def apply_review(rows):
             row.pop("part_of_speech", None)
         if not row.get("meaning"):
             raise ValueError(f"Illustrated or text-only conversion needs a meaning: {word}")
+    for word, meta in v1.items():
+        row = by_word[word]
+        if (row["level"] not in ("starters", "movers", "flyers") or not row.get("image")
+                or not re.fullmatch(r"art/20[0-9]{3}\.png", meta["image"])
+                or not (ROOT / meta["image"]).is_file()):
+            raise ValueError(f"Invalid v1 illustration: {word}")
+        row["young_art"] = meta
+        if word in legacy:
+            rule = legacy[word]
+            if ("sentence" in meta or row["image"] != rule["previous"]
+                    or not re.fullmatch(r"art/21[0-9]{3}\.png", rule["image"])):
+                raise ValueError(f"Invalid stable illustration map: {word}")
+            data = (ROOT / rule["image"]).read_bytes()
+            if not 0 < len(data) <= 65536 or hashlib.sha256(data).hexdigest() != rule["sha256"]:
+                raise ValueError(f"Invalid stable illustration payload: {word}")
+            row["image"] = rule["image"]
     images = [row.get("image") for row in rows if row.get("image")]
     if len(images) != len(set(images)):
         raise ValueError("Reused illustration path")

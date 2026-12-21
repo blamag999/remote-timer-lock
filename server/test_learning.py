@@ -166,15 +166,22 @@ class LearningTest(unittest.TestCase):
         baseline = {item["word"]: item["image"] for item in json.loads((root / "catalog.json").read_bytes())}
         baseline.update(json.loads((root / "fluent.json").read_bytes()))
         review = json.loads((root / "content-review.json").read_bytes())["art"]
+        compat = json.loads((root / "young-art-main-v1.json").read_bytes())
         self.assertTrue((root / "art/025.png").exists())
         for word, img in baseline.items():
             if word in by_word:
-                self.assertEqual(by_word[word].get("image"), review.get(word, {"image": img})["image"])
+                reviewed = review.get(word, {"image": img})["image"]
+                if word in compat:
+                    self.assertEqual(compat[word]["previous"], reviewed)
+                self.assertEqual(by_word[word].get("image"), compat.get(word, {"image": reviewed})["image"])
             self.assertTrue((root / img).exists())
         for word, decision in review.items():
             old_image = decision["previous"]
             self.assertTrue((root / old_image).exists())
-            self.assertEqual(by_word[word].get("image"), decision["image"])
+            reviewed = decision["image"]
+            if word in compat:
+                self.assertEqual(compat[word]["previous"], reviewed)
+            self.assertEqual(by_word[word].get("image"), compat.get(word, {"image": reviewed})["image"])
             if decision["image"]:
                 self.assertNotEqual(old_image, decision["image"])
                 path = root / decision["image"]
@@ -184,6 +191,22 @@ class LearningTest(unittest.TestCase):
             else:
                 self.assertTrue(by_word[word]["meaning"])
 
+        v1 = json.loads((root / "young-art-v1.json").read_bytes())
+        self.assertEqual(v1, {row["word"]: row["young_art"] for row in rows if "young_art" in row})
+        self.assertEqual(len(v1), 577)
+        self.assertEqual({w for w, x in v1.items() if "sentence" not in x}, set(compat))
+        self.assertEqual(len(compat), 317)
+        pairs = {}
+        for w, x in v1.items():
+            self.assertTrue((root / x["image"]).is_file())
+            if w in compat:
+                legacy = compat[w]["image"]
+                self.assertEqual(by_word[w]["image"], legacy)
+                self.assertEqual(hashlib.sha256((root / legacy).read_bytes()).hexdigest(), compat[w]["sha256"])
+                pairs[Path(legacy).name] = Path(x["image"]).name
+            else:
+                self.assertNotEqual(by_word[w].get("image"), x["image"])
+                self.assertEqual(x["sentence"].count("___"), 1)
         seen_paths = set()
         for row in rows:
             img = row.get("image")
@@ -207,13 +230,19 @@ class LearningTest(unittest.TestCase):
             self.assertLessEqual(width, 640)
             self.assertLessEqual(height, 640)
             self.assertGreaterEqual(len(data), 1)
-            self.assertLessEqual(len(data), 65_536)
             code = int(path.stem)
-            if code <= 30 or code >= 201:
-                self.assertLessEqual(len(data), 64_000)
+            if 20000 <= code < 21000:
+                self.assertLessEqual(len(data), 163_840)
+            else:
+                self.assertLessEqual(len(data), 65_536)
+                if code <= 30 or code >= 201:
+                    self.assertLessEqual(len(data), 64_000)
             digest = hashlib.sha256(data).hexdigest()
-            self.assertNotIn(digest, seen_hashes, f"Duplicate PNG bytes for {path.name} and {seen_hashes.get(digest)}")
-            seen_hashes[digest] = path.name
+            if digest in seen_hashes:
+                self.assertEqual(pairs.get(path.name), seen_hashes[digest],
+                                 f"Unexpected duplicate PNG for {path.name}")
+            else:
+                seen_hashes[digest] = path.name
 
     def test_illustrations_metadata_and_reimport(self):
         root = Path(__file__).parents[1] / "learning"
@@ -229,6 +258,7 @@ class LearningTest(unittest.TestCase):
         ill = json.loads((root / "illustrations.json").read_bytes())
         entries = ill["entries"]
         review = json.loads((root / "content-review.json").read_bytes())["art"]
+        compat = json.loads((root / "young-art-main-v1.json").read_bytes())
         excluded = ill["excluded"]
         self.assertFalse(baseline_young & set(entries))
         self.assertFalse(baseline_young & set(excluded))
@@ -256,6 +286,9 @@ class LearningTest(unittest.TestCase):
                 self.assertFalse(any(term in joined for term in forbidden), f"Forbidden marker in {label}:{word}: {joined}")
                 if label == "entries":
                     active = review.get(word, {"image": meta["image"]})["image"]
+                    if word in compat:
+                        self.assertEqual(compat[word]["previous"], active)
+                        active = compat[word]["image"]
                     self.assertEqual(by_word[word].get("image"), active)
                     self.assertEqual(by_word[word].get("part_of_speech"), meta["part_of_speech"] if active else None)
                 else:
