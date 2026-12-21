@@ -321,3 +321,57 @@ nose	starters	36	6	art/484.png	context-only	The picture shows a face in profile 
 nurse	movers	36	7	art/609.png	context-only	A healthcare setting alone does not prove the job.
 ocean	flyers	36	8	art/529.png	context-only	A still wide body of water can also mean sea.
 octopus	flyers	36	9	art/251.png	picture-candidate	Orange octopus with visibly curling arms.
+office	flyers	37	1	art/610.png	context-only	Desks and monitors need the workplace cue.
+olives	flyers	37	2	art/284.png	picture-candidate	Several recognisable green olives, including cut and filled ones.
+onion	starters	37	3	art/285.png	picture-candidate	Golden bulb plus cross-section with clear onion rings.
+oven	flyers	37	4	art/371.png	picture-candidate	Enclosed oven with a visible rack, without burners.
+page	starters	37	5	art/383.png	context-only	Show one leaf of the book, not the whole book.
+paint	starters	37	6	art/384.png	context-only	Target the paint, not the brush or the action.
+pancake	movers	37	7	art/314.png	picture-candidate	A golden pancake on a plate without toppings that obscure its shape.
+panda	movers	37	8	art/234.png	picture-candidate	Clear giant panda markings and bamboo.
+paper	starters	37	9	art/385.png	context-only	Loose writing material; distinguish from a bound page.
+park	starters	38	1	art/569.png	context-only	Noun sense; the scene could otherwise mean a path or garden.
+parrot	movers	38	2	art/235.png	picture-candidate	Vivid parrot with hooked bill and long tail.
+party	movers	38	3	art/946.png	context-only	Scene shows a party, not simply a birthday cake.
+passenger	flyers	38	4	art/947.png	context-only	Names the rider, not the vehicle or driver.
+pasta	movers	38	5	art/315.png	picture-candidate	Distinct short Italian pasta shapes on a plate.
+path	flyers	38	6	art/530.png	context-only	Footpath, not a road or meadow.
+pea	starters	38	7	art/287.png	context-only	Singular seed; more than one is visible in the pod.
+pear	starters	38	8	art/288.png	picture-candidate	The wide base and narrow neck are unmistakable.
+pen	starters	38	9	art/386.png	picture-candidate	Blue capped ballpoint design; unlike wooden pencil.
+pencil	starters	39	1	art/948.png	picture-candidate	Wood and sharpened graphite, with a plain eraser.
+penguin	movers	39	2	art/236.png	picture-candidate	Distinct penguin shape and colour standing on ice.
+pepper	flyers	39	3	art/289.png	context-only	Bell pepper sense, not peppercorns.
+phone	starters	39	4	art/949.png	picture-candidate	Single recognizable touchscreen phone, noun sense.
+photographer	flyers	39	5	art/950.png	context-only	Role distinct from camera or camera user in an arbitrary scene.
+piano	starters	39	6	art/649.png	picture-candidate	Upright body and recognizable row of piano keys.
+picnic	movers	39	7	art/951.png	context-only	Names the outdoor meal, not the food, family or basket.
+picture	starters	39	8	art/952.png	context-only	Target the picture, not frame or landscape.
+pie	starters	39	9	art/290.png	picture-candidate	Pastry crust and exposed fruit filling.
+pilot	flyers	40	1	art/406.png	context-only	Names the person operating the plane.
+pineapple	starters	40	2	art/291.png	picture-candidate	Spiky crown, textured rind and yellow cut wedge.
+pink	starters	40	3	art/531.png	picture-candidate	Dominant pink swatch; avoid similar colour distractors.
+pirate	movers	40	4	art/613.png	picture-candidate	Storybook pirate cues: eyepatch, hat and ship.
+pizza	flyers	40	5	art/292.png	picture-candidate	Round open topping and one triangular slice.
+plane	starters	40	6	art/407.png	picture-candidate	Single passenger plane in flight, aircraft sense.
+planet	flyers	40	7	art/953.png	context-only	A ringed example such as Saturn rather than the planet name.
+plant	movers	40	8	art/532.png	context-only	Noun and living thing, not the pot.
+plastic	flyers	40	9	art/533.png	context-only	Illustration cannot prove what material the containers are.
+play	starters	41	1	art/650.png	context-only	Verb sense, not a play on a stage.
+playground	starters	41	2	art/954.png	picture-candidate	Outdoor slide and swings identify the place.
+pocket	flyers	41	3	art/485.png	picture-candidate	Visible seam and opening with finger indicating the pocket.
+point	starters	41	4	art/809.png	context-only	Verb sense, not an object or a score.
+pond	flyers	41	5	art/534.png	context-only	Small natural body of water, not a lake or pool.
+pool	movers	41	6	art/614.png	context-only	Swimming pool sense only.
+post	flyers	41	7	art/615.png	context-only	Verb sense for sending mail, not the object or place.
+postcard	flyers	41	8	art/387.png	picture-candidate	Scenic face paired with the typical unwritten reverse.
+potato	starters	41	9	art/294.png	picture-candidate	Brown tubers with one showing the familiar cut surface.
+present	movers	42	1	art/956.png	context-only	Gift sense, not the current time.
+prize	flyers	42	2	art/957.png	context-only	Award as a category, not just a trophy.
+pull	flyers	42	3	art/758.png	context-only	Towards you distinguishes pull from push.
+puppy	movers	42	4	art/237.png	picture-candidate	One young dog with puppy proportions; avoid dog as distractor.
+purple	starters	42	5	art/535.png	picture-candidate	Dominant purple swatch; avoid similar colour distractors.
+push	flyers	42	6	art/810.png	context-only	Away from you distinguishes push from pull.
+puzzle	flyers	42	7	art/958.png	context-only	Jigsaw example; other sorts of puzzle are not depicted.
+pyjamas	flyers	42	8	art/486.png	picture-candidate	Matching long-sleeve top and bottoms, shown laid out.
+pyramid	flyers	42	9	art/759.png	picture-candidate	Isolated large Egyptian stone pyramid with recognizable outline.
