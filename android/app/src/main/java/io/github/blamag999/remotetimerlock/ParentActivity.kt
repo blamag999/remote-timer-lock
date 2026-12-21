@@ -429,7 +429,9 @@ class ParentActivity : Activity() {
         }
     }
 
-    private fun studyImage(value: String, description: String, caption: String, host: android.view.ViewGroup = layout, choose: (() -> Unit)? = null) {
+    private fun studyImage(value: String, description: String, caption: String,
+                           host: android.view.ViewGroup = layout, role: StudyImageRole? = null,
+                           choose: (() -> Unit)? = null) {
         if (!StudyIllustrations.supports(value)) {
             if (choose == null) label(value, 38f).gravity = Gravity.CENTER
             else button(value) { choose() }
@@ -440,17 +442,16 @@ class ParentActivity : Activity() {
             contentDescription = if (caption.isBlank()) description else "$description · $caption"
             scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
         }
-        val slot = FrameLayout(this).apply {
-            minimumHeight = height
-            addView(picture, FrameLayout.LayoutParams(-1, height))
-        }
+        val slot = role?.let { StudyMediaFrame(this, it) } ?: FrameLayout(this).apply { minimumHeight = height }
+        val layerHeight = if (role == null) height else -1
+        slot.addView(picture, FrameLayout.LayoutParams(-1, layerHeight))
         host.addView(slot, android.view.ViewGroup.LayoutParams(-1, -2))
         val control = studyButton("Đang tải…") { choose?.invoke() }.apply {
             textSize = 14f
             minHeight = height
             isEnabled = false
         }
-        slot.addView(control, FrameLayout.LayoutParams(-1, height))
+        slot.addView(control, FrameLayout.LayoutParams(-1, layerHeight))
         val page = layout
         val pool = imagePool ?: java.util.concurrent.Executors.newFixedThreadPool(2).also { imagePool = it }
         pool.execute {
@@ -471,8 +472,9 @@ class ParentActivity : Activity() {
                     picture.visibility = View.GONE
                     // Loading and success share one geometry; only a full fallback caption
                     // may need additional height when the actual image is unavailable.
-                    control.layoutParams = FrameLayout.LayoutParams(-1, -2)
+                    control.layoutParams = FrameLayout.LayoutParams(-1, -2, Gravity.CENTER)
                     control.text = caption.ifBlank { "Không tải được ảnh" }
+                    if (slot is StudyMediaFrame) slot.fallback = control
                     control.isEnabled = caption.isNotBlank() && choose != null
                 }
             }
@@ -572,7 +574,9 @@ class ParentActivity : Activity() {
         // Old interactive lessons store three image IDs but grade only the current word.
         val singlePair = rawKind == "pairs" && !question.has("words")
         val kind = if (singlePair) "meaning" else rawKind
-        render("Thử thách từ vựng", if (kind == "meaning") 440 else 680, learning = true, close = { confirmClose(lesson) })
+        val pictureQuestion = kind == "word_image" || kind == "image_word"
+        render("Thử thách từ vựng", if (kind == "meaning") 440 else 680, learning = true,
+            close = { confirmClose(lesson) }, centerQuestion = pictureQuestion)
         val heading = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         val kindTitle = textLabel(when (kind) {
             "word_image" -> "Chọn hình"
@@ -619,14 +623,17 @@ class ParentActivity : Activity() {
             prefs.edit().putString("pending_answer", payload.toString()).apply()
             sendAnswer(payload)
         }
-        fun grid(tiles: Boolean = false, gap: Int = if (tiles) 6 else 12, minimum: Int = 48) =
-            StudyGrid(this, tiles, gap, minimum).also {
+        fun grid(tiles: Boolean = false, gap: Int = if (tiles) 6 else 12, minimum: Int = 48,
+                 pictureChoices: Boolean = false) =
+            StudyGrid(this, tiles, gap, minimum, widthAlreadyLimited = pictureChoices,
+                adaptivePictureColumns = pictureChoices).also {
                 layout.addView(it, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
             }
         fun answerStack() = column().also { answers ->
             val space = resources.configuration.screenWidthDp - if (tabletLayout) 72 else 56
             val maxWidth = if (tabletLayout) 440 else 416
-            layout.addView(answers, LinearLayout.LayoutParams(dp(space.coerceIn(1, maxWidth)), -2).apply {
+            val width = if (pictureQuestion) -1 else dp(space.coerceIn(1, maxWidth))
+            layout.addView(answers, LinearLayout.LayoutParams(width, -2).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
                 topMargin = dp(8)
             })
@@ -643,10 +650,13 @@ class ParentActivity : Activity() {
             val paint = textLabel("", if (tabletLayout) 22f else 18f, true).paint
             val useList = imageCount in 1 until labels.size ||
                 (imageCount == 0 && labels.any { paint.measureText(it) > halfWidth * 1.7f })
-            val host = if (useList) answerStack() else grid(gap = 8, minimum = if (imageCount > 0) 88 else 54)
+            val pictureChoices = pictureQuestion && imageCount > 0
+            val host = if (useList) answerStack() else grid(gap = 8,
+                minimum = if (imageCount > 0) 88 else 54, pictureChoices = pictureChoices)
             labels.forEachIndexed { i, value ->
                 if (StudyIllustrations.supports(value))
-                    studyImage(value, "Chọn hình ${i + 1}", caption(value), host) { submit(value) }
+                    studyImage(value, "Chọn hình ${i + 1}", caption(value), host,
+                        role = if (pictureChoices) StudyImageRole.OPTION else null) { submit(value) }
                 else if (useList) (host as LinearLayout).answer(studyAnswerRow(value) { submit(value) })
                 else host.addView(studyButton(value) { submit(value) })
             }
@@ -702,7 +712,7 @@ class ParentActivity : Activity() {
         when (kind) {
             "word_image", "image_word" -> {
                 if (kind == "word_image") label(question.getString("word"), 34f, true).gravity = Gravity.CENTER
-                else studyImage(image, "Hình cần chọn từ", caption(image))
+                else studyImage(image, "Hình cần chọn từ", caption(image), role = StudyImageRole.PROMPT)
                 options(question.getJSONArray("options"))
             }
             "missing" -> {
@@ -849,7 +859,7 @@ class ParentActivity : Activity() {
                         repaint()
                     }
                     if (StudyIllustrations.supports(value) && caption(value).isBlank()) {
-                        studyImage(value, "Chọn hình ${i + 1}", "", pairs, choose)
+                        studyImage(value, "Chọn hình ${i + 1}", "", pairs, choose = choose)
                     } else {
                         pairs.addView(studyButton("${i + 1}. " + caption(value).ifBlank { value }, action = choose))
                     }
@@ -977,7 +987,8 @@ class ParentActivity : Activity() {
     private var studyPage = false
     private var settingsPage = false
 
-    private fun render(title: String, maxWidth: Int = 480, learning: Boolean = false, close: (() -> Unit)? = null, feedback: Boolean = false) {
+    private fun render(title: String, maxWidth: Int = 480, learning: Boolean = false, close: (() -> Unit)? = null,
+                       feedback: Boolean = false, centerQuestion: Boolean = false) {
         settingsBack = null
         studyPage = learning
         settingsPage = false
@@ -995,10 +1006,14 @@ class ParentActivity : Activity() {
         setContentView(ScrollView(this).apply {
             background = glassBackdrop()
             isFillViewport = true
-            addView(FrameLayout(this@ParentActivity).apply {
-                setPadding(0, dp(26), 0, dp(26))
-                addView(layout, FrameLayout.LayoutParams(dp(width), -2, Gravity.CENTER_HORIZONTAL))
-            })
+            if (centerQuestion) {
+                addView(StudyQuestionViewport(this@ParentActivity, tabletLayout).apply { show(layout) })
+            } else {
+                addView(FrameLayout(this@ParentActivity).apply {
+                    setPadding(0, dp(26), 0, dp(26))
+                    addView(layout, FrameLayout.LayoutParams(dp(width), -2, Gravity.CENTER_HORIZONTAL))
+                })
+            }
         })
         if (feedback) return
         val header = LinearLayout(this).apply {

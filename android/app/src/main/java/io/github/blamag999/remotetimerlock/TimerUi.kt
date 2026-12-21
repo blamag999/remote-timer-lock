@@ -510,7 +510,8 @@ internal class StudyGrid(
     gap: Int = if (tiles) 6 else 12,
     private val minimum: Int = 48,
     private val fixedColumns: Int = 2,
-    private val widthAlreadyLimited: Boolean = false
+    private val widthAlreadyLimited: Boolean = false,
+    private val adaptivePictureColumns: Boolean = false
 ) : android.view.ViewGroup(context) {
     private var columns = 2
     private var cellWidth = 0
@@ -521,8 +522,12 @@ internal class StudyGrid(
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val tile = minOf(width, context.dp(if (tablet) 60 else 48))
-        columns = if (tiles) ((width + spacing) / (tile + spacing)).coerceAtLeast(1) else fixedColumns
         val contentWidth = if (widthAlreadyLimited) width else context.actionGroupWidth(width)
+        columns = when {
+            tiles -> ((width + spacing) / (tile + spacing)).coerceAtLeast(1)
+            adaptivePictureColumns -> studyPictureColumns(contentWidth, spacing, context.dp(96))
+            else -> fixedColumns
+        }
         cellWidth = if (tiles) tile else ((contentWidth - (columns - 1) * spacing) / columns).coerceAtLeast(0)
         val exact = MeasureSpec.makeMeasureSpec(cellWidth, MeasureSpec.EXACTLY)
         cellHeight = context.dp(if (tablet) maxOf(minimum, 60) else minimum)

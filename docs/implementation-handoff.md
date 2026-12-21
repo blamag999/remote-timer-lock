@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** Android 2.3.100 (RC10), versionCode 24, trên `rc` từ `e7f145c`; Server giữ 2.3.99.
-- **Đã làm và quyết định:** tăng riêng Android sau lỗi trùng tag RC9; giữ phần Cài đặt gọn và sửa luồng thử lại mã. Workflow kiểm tra tag/release của riêng thành phần được chọn trước khi build. Không đổi kênh OTA.
-- **Kiểm chứng:** xem [VERIFICATION.md](../VERIFICATION.md); tag Android RC10 chưa tồn tại lúc kiểm tra.
-- **Việc tiếp theo và trở ngại:** khi phát hành, chọn `01 - TEST`, nhánh `rc`, chỉ `android`. Chưa chạy Actions, ký gói phát hành, thử thiết bị thật hoặc phát hành OTA. Giữ `2.4.0` cho bản chính thức.
+- **Mốc làm việc:** Android học từ vựng sau bản đã phát hành 2.3.100 RC10; nhánh `rc` từ `dbc1a81`.
+- **Đã làm và quyết định:** cân giữa Chọn từ/Chọn hình theo vùng thực; phóng ảnh đề, lưới ảnh đáp án đều và giữ phần cuộn. Không đổi dạng khác, bộ dữ liệu, câu chữ hay chấm điểm; chuẩn cập nhật tại [android-design-standard.md](android-design-standard.md).
+- **Kiểm chứng:** xem [VERIFICATION.md](../VERIFICATION.md); APK local ký thử, không cài đè bản phát hành.
+- **Việc tiếp theo và trở ngại:** nghiệm thu bổ sung trên thiết bị thật. Cần tăng bản Android trước OTA mới vì tag `android-v2.3.100` đã tồn tại; không thay tag, không chạy workflow hoặc phát hành.
 
 ## Bắt đầu phiên mới
 
