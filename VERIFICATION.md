@@ -145,3 +145,9 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Đối chiếu danh mục với nguồn đang dùng trên `main`: cùng blob; 2.890 mục, 2.888 có nghĩa và 579 có ảnh. `content_review.py --check` và `art_tool.py audit` đạt, không lỗi tài nguyên.
 - 52/52 bài Server local đạt. `git diff --check` đạt; nội dung Android, Server, Windows và workflow không đổi. Nhánh Remote Online Server và mã PIN không được nhập vào RC.
 - Không chạy Actions/OTA hoặc kiểm tra ứng dụng trên máy thật; không thay đổi `main` và các bản phát hành hiện có.
+
+## Đối chiếu Chọn từ / Chọn hình qua Android API 34
+
+- Nguồn `1825e5f`; biên dịch mã Kotlin của app và tài nguyên AAPT2, kiểm tra metadata APK local 2.3.100 / code 24. Dùng cùng mã và tài nguyên để chạy `ParentActivity` qua Robolectric (native graphics), nạp câu sun và đúng bốn ảnh từ kho đã gom. Đây là ảnh dựng bằng UI Android thật trong kiểm thử, không phải HTML và không phải ảnh từ APK đã cài.
+- Điện thoại 360×720 dp: khung rộng 328 dp, lề ngang 16 dp mỗi bên; ảnh đề cao 200 dp, bốn ô ảnh 148×136 dp. Tablet 820×1.000 dp: khung rộng 520 dp, ảnh đề cao 260 dp, bốn ô 244×182 dp. Hai màn ngắn căn theo chiều dọc; ở 320×390 dp / chữ 150% cả hai cuộn đến đáy. 3 kịch bản, mỗi kịch bản kiểm cả hai dạng; giữ tỷ lệ ảnh, hai cột đồng đều và ảnh đáp án có thao tác chạm.
+- Bố cục đạt các tiêu chí đã duyệt. Màu thẻ trắng và nền lam nhẹ hơn bản HTML; không tuyên bố trùng pixel. Chưa kiểm APK đã cài, thiết bị thật hoặc OTA; không phát hành và không thay mã/chức năng.

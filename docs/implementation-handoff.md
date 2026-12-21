@@ -5,7 +5,7 @@
 - **Mốc làm việc:** gom thay đổi duyệt vào `rc` từ `98cead0`; giữ `main` là mặc định và nguồn kho từ trực tuyến.
 - **Đã làm và quyết định:** đồng bộ riêng `learning/` từ kho đang dùng (`main` tại `fee9bed`), giữ hướng dẫn IPA và thiết kế Android mới của RC. Lưu hồ sơ RC4 trong lịch sử, giữ chuẩn hiện hành. Tách [Remote Online Server](https://github.com/blamag999/remote-timer-lock/tree/feature/remote-online-server) (`60abced`) và [Android Access PIN](https://github.com/blamag999/remote-timer-lock/tree/feature/android-access-pin) (`7786e25`); không nhập hai tính năng này.
 - **Kiểm chứng:** xem [VERIFICATION.md](../VERIFICATION.md). Android, Server, Windows và workflow không đổi so với RC trước khi gom.
-- **Việc tiếp theo và trở ngại:** ảnh nghiệm thu APK Chọn từ/Chọn hình vẫn chưa chụp được; máy ảo không cài xong. Nếu phát hành Android, cần số phiên bản mới vì tag 2.3.100 đã tồn tại. Không chạy Actions/OTA.
+- **Việc tiếp theo và trở ngại:** đã đối chiếu bố cục Chọn từ/Chọn hình với ảnh vẽ từ mã Android thật qua Robolectric API 34; chưa nghiệm thu APK đã cài trên emulator/thiết bị. Nếu phát hành Android, cần số phiên bản mới vì tag 2.3.100 đã tồn tại. Không chạy Actions/OTA.
 
 ## Bắt đầu phiên mới
 
