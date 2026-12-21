@@ -75,6 +75,14 @@ def apply_review(rows):
     images = [row.get("image") for row in rows if row.get("image")]
     if len(images) != len(set(images)):
         raise ValueError("Reused illustration path")
+    artwork = json.loads((ROOT / "young-art-v1.json").read_text(encoding="utf-8"))
+    for word, meta in artwork.items():
+        row = by_word[word]
+        if row["level"] not in ("starters", "movers", "flyers") or not row.get("image"):
+            raise ValueError(f"Invalid Young Learners art target: {word}")
+        if not re.fullmatch(r"art/20[0-9]{3}\.png", meta["image"]) or not (ROOT / meta["image"]).is_file():
+            raise ValueError(f"Missing v1 illustration: {word}")
+        row["young_art"] = meta
     return rows
 
 

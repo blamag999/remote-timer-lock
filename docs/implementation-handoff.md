@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** nhánh `rc`, lô ảnh thử Starters–Flyers 001–065; xem [bảng tiến độ](../learning/staging/starters-flyers/README.md).
-- **Đã làm và quyết định:** rà 577/577 mục (100%), lưu 577 PNG và bảng đối chiếu/câu nháp. Ảnh ngữ cảnh chỉ bổ trợ câu điền khuyết, không dùng làm đề hoặc đáp án nhiễu chỉ có tranh. Kho đang dùng và mã app không đổi.
-- **Kiểm chứng:** rà lô mới ở 144 px, kiểm kích thước PNG, ánh xạ và SHA-256; chưa nghiệm thu APK. Xem [VERIFICATION.md](../VERIFICATION.md).
-- **Việc tiếp theo và trở ngại:** đã đủ ảnh trong phạm vi; chốt các câu nháp rồi thử trên Server và APK; không cập nhật kho chạy thật/OTA. Android vẫn còn các đề xuất Xếp chữ, Kết quả, Cho phép sử dụng và kiểm overlay/TX3 thật.
+- **Mốc làm việc:** nhánh `rc`, tích hợp ảnh Starters–Flyers v1 vào [kho Cambridge](../learning/cambridge.json).
+- **Đã làm và quyết định:** ghép 577 ảnh chính thức, gồm 317 ảnh nhận diện và 260 ảnh kèm câu đã biên tập. Câu tiếng Anh và gợi ý chữ đầu/số chữ là đề chính; ảnh chỉ bổ trợ. Giữ ID từ, tiến độ, 10 từ/lượt, thưởng và ảnh cũ cho lượt đã lưu.
+- **Kiểm chứng:** đối soát 577 ảnh, khả năng nhận câu theo phiên bản app, cách chấm và bảo toàn lượt dở; xem [VERIFICATION.md](../VERIFICATION.md).
+- **Việc tiếp theo và trở ngại:** thử trên TX3 cấu hình nguồn `rc` và Android tương ứng trước khi phát hành. Chưa đổi nguồn trên TX3 đang chạy, chưa phát hành OTA. Android còn các đề xuất Xếp chữ, Kết quả, Cho phép sử dụng và kiểm overlay/TX3 thật.
 
 ### Mốc trước: sửa căn nút Cài đặt và A/B/C
 

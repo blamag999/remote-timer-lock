@@ -190,6 +190,8 @@ class DailyStudyLimit(ValueError):
 
 
 class Learning:
+    YOUNG_ART = re.compile(r"art/20[0-9]{3}\.png")
+
     def __init__(self, cache):
         self.version = ""
         self.cache = cache
@@ -199,6 +201,7 @@ class Learning:
         self.levels = {}
         self.b1 = set()
         self.senses = {}
+        self.young_art = {}
         self.banks = {"young": {}, "b1": {}}
         if cache.exists():
             try:
@@ -213,6 +216,7 @@ class Learning:
             raise ValueError("Invalid vocabulary catalog")
         words = {}
         images = set()
+        young_images = set()
         for item in data:
             word = item["word"]
             if "senses" in item:
@@ -231,7 +235,24 @@ class Learning:
             if "meaning" in item and (not isinstance(item["meaning"], str)
                                       or not 1 <= len(item["meaning"].strip()) <= 120):
                 raise ValueError("Invalid vocabulary meaning")
+            if "young_art" in item:
+                meta = item["young_art"]
+                if (item.get("level") not in ("starters", "movers", "flyers")
+                        or not isinstance(meta, dict)
+                        or set(meta) not in ({"image"}, {"image", "sentence"})
+                        or not isinstance(meta["image"], str) or not Learning.YOUNG_ART.fullmatch(meta["image"])
+                        or meta["image"] in young_images or not item.get("meaning")):
+                    raise ValueError("Invalid Young Learners art")
+                if "sentence" in meta:
+                    sentence = meta["sentence"]
+                    if (not isinstance(sentence, str) or not 8 <= len(sentence) <= 180
+                            or sentence.count("___") != 1 or "_" in sentence.replace("___", "")
+                            or not sentence.isprintable() or re.search(r"\b" + re.escape(word) + r"\b", sentence, re.I)):
+                        raise ValueError("Invalid sentence clue")
+                young_images.add(meta["image"])
             image = item.get("image", "")
+            if isinstance(image, str) and Learning.YOUNG_ART.fullmatch(image):
+                raise ValueError("Reserved Young Learners art path")
             if not image and (extra or item.get("level") in ("starters", "movers", "flyers", "b1", "b2", "c1", "c2")):
                 if image != "" or not re.fullmatch("[a-z]{2,24}", word) or word in words:
                     raise ValueError("Invalid text entry")
@@ -280,6 +301,7 @@ class Learning:
                 memberships.add("b1")
             for name in memberships:
                 banks.setdefault(name, {})[w] = words[w]
+        self.young_art = {r["word"]: r["young_art"] for r in rows if "young_art" in r}
         self.words, self.banks, self.b1 = words, banks, set(banks["b1"])
 
     def update(self, url):
@@ -301,7 +323,7 @@ class Learning:
     def bank(self, name):
         return self.banks.get(name, {}).copy()
 
-    def lesson(self, progress, now, name="young", interactive=False, daily=None, writing_prompts=False):
+    def lesson(self, progress, now, name="young", interactive=False, daily=None, writing_prompts=False, young_art=False):
         day = int((now + 25200) // 86400)
         daily = daily or {"rounds": 0, "words": {}}
         encountered = daily["words"]
@@ -312,6 +334,11 @@ class Learning:
             if word in self.words and row["due"] <= day:
                 pool[word] = self.words[word]
         pool.update({word: self.words[word] for word in repeats if word in self.words})
+        # Apply after merging due words and wrong answers, including shared B1 items.
+        young_art = interactive and young_art
+        art = self.young_art
+        pool = {w: ("" if "sentence" in art[w] else art[w]["image"] if young_art else image)
+                if w in art else image for w, image in pool.items()}
         if interactive:
             pool = {w: image if image.startswith("art/") else "" for w, image in pool.items()
                     if self.details.get(w) or image.startswith("art/")}
@@ -368,6 +395,14 @@ class Learning:
                             and gloss_counts.get(self.details.get(w, "").strip().casefold()) == 1), None)
             if vi_word:
                 writing_modes[vi_word] = "vi"
+            if young_art:
+                context_word = next((w for w in words if w not in pictures and w not in writing_modes
+                                     and "sentence" in art.get(w, {})), None)
+                # With only one available context word, vary the existing Vietnamese prompt.
+                if context_word is None and vi_word and "sentence" in art.get(vi_word, {}):
+                    context_word = vi_word
+                if context_word:
+                    writing_modes[context_word] = "context"
         meaning_words = set()
         distractors = []
         if interactive:
@@ -449,6 +484,9 @@ class Learning:
                 mode = writing_modes.get(word)
                 if mode == "picture":
                     question["prompt_mode"] = mode
+                elif mode == "context":
+                    question = dict(kind=kind, prompt_mode=mode, image=art[word]["image"],
+                                    sentence=art[word]["sentence"], initial=word[0], letters=len(word))
                 elif mode == "vi":
                     # Don't send the expected English word or reveal it via another field.
                     question = dict(kind=kind, prompt_mode=mode, hint=self.details[word].strip())
@@ -1259,11 +1297,15 @@ class DeviceRegistry:
             if action == "start":
                 interactive = body.get("feedback") is True
                 writing_prompts = interactive and body.get("writing_prompts") is True
+                young_art = writing_prompts and body.get("young_art_v1") is True
                 # A downgraded client cannot display a full-word prompt in a saved round.
                 # Never overwrite the draft just because the app can't currently render it.
                 if (lesson and lesson["device"] == key and body.get("new") is not True
-                        and not writing_prompts and any(q.get("prompt_mode") in ("picture", "vi")
-                                                       for q in lesson.get("questions", []))):
+                        and any((not writing_prompts and q.get("prompt_mode") in ("picture", "vi"))
+                                or (not young_art and (q.get("prompt_mode") == "context" or
+                                    any(Learning.YOUNG_ART.fullmatch(path) for path in
+                                        q.get("options", []) + [q.get("image", "")] if isinstance(path, str))))
+                                for q in lesson.get("questions", []))):
                     return 200, dict(message="Cập nhật ứng dụng để tiếp tục lượt học này.")
                 if (not lesson or lesson["device"] != key or body.get("new") is True
                         or lesson.get("interactive", False) != interactive):
@@ -1272,7 +1314,7 @@ class DeviceRegistry:
                     try:
                         lesson = self.study.lesson(profile["progress"], now, profile["bank"],
                                                    interactive, profile["daily_study"],
-                                                   writing_prompts=writing_prompts)
+                                                   writing_prompts=writing_prompts, young_art=young_art)
                     except DailyStudyLimit as error:
                         self.commit_profile(ident, profile)
                         return 200, dict(message=str(error))

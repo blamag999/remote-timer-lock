@@ -43,6 +43,8 @@
 - Đọc `docs/learning-control-decisions.md` và `docs/ui-copy.md` trước mọi thay đổi Learning/UI. Quyết định mới tại đây ưu tiên hơn nội dung cũ mâu thuẫn. Không tự thêm/đổi text; xin duyệt trước. Các mục chưa xác nhận riêng phải xin duyệt trước triển khai. EDU-06 bắt buộc: schema học tập có phiên bản, lịch sử sự kiện, xuất JSON/CSV/TSV và nhập JSON an toàn; không nhập/xuất bí mật hoặc ví. Không tự đổi thuật toán, schema, API hay phạm vi đã chốt; migration và test hồi quy trước mọi thay đổi.
 
 ## Bản đồ mã nguồn (tránh dò file)
+
+- Ảnh/câu Starters–Flyers v1: `learning/young-art-v1.json`, tạo lại `learning/cambridge.json` bằng `learning/content_review.py`; kiểm bằng `server/test_young_art.py`. Không dùng ảnh kèm câu làm ảnh nhận diện. Xem cấu hình RC ở `learning/README.md`.
 - Phạm vi cải tiến đã chốt: `docs/improvement-plan.md`. Đọc trước khi triển khai; không mở rộng phạm vi hoặc sửa lõi đang hoạt động nếu không có bằng chứng lỗi hay yêu cầu thưởng bắt buộc.
 - Trước khi sửa UI Android, Windows hoặc Server Web, đọc `docs/unified-ui.md` để đồng nhất Design System. Android tiếp tục tuân theo chuẩn chi tiết đã duyệt; phần Windows/Web và Design System chung đã được duyệt, dùng làm baseline triển khai.
 - **Trước mọi sửa đổi Android UI (kể cả bản xem):** đọc [chuẩn Android](docs/android-design-standard.md) và xác định màn/luồng tác động. Đây là nguồn hiện hành duy nhất cho bố cục, tương tác, vật liệu và checklist. [android-ui.md](docs/android-ui.md) chỉ là chỉ mục; V6 và bảng nút/icon là tham chiếu giữ nguyên, không ghi đè các quyết định mới. Hồ sơ Learning giữ nghiệp vụ; UI Copy giữ câu chữ.

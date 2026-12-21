@@ -320,7 +320,7 @@ class ParentActivity : Activity() {
     }
 
     private fun showStudy() {
-        studyCall("start", org.json.JSONObject().put("feedback", true).put("writing_prompts", true)) { result ->
+        studyCall("start", org.json.JSONObject().put("feedback", true).put("writing_prompts", true).put("young_art_v1", true)) { result ->
             if (result.has("questions")) {
                 studyAnswers = result.optJSONArray("draft") ?: org.json.JSONArray()
                 studyMarks = result.optJSONArray("marks") ?: org.json.JSONArray()
@@ -732,6 +732,18 @@ class ParentActivity : Activity() {
                 when (question.optString("prompt_mode")) {
                     "picture" -> {
                         studyImage(image, "Hình gợi ý", caption(image), role = StudyImageRole.PROMPT)
+                        input()
+                    }
+                    "context" -> {
+                        instruction(question.optString("sentence"), 22f, true)
+                        val initial = question.optString("initial")
+                        val letters = question.optInt("letters")
+                        if (initial.length == 1 && letters in 2..24) {
+                            instruction(initial + " " + List(letters - 1) { "_" }.joinToString(" "), 17f)
+                        }
+                        if (StudyIllustrations.supports(image)) {
+                            studyImage(image, "Hình gợi ý", "", role = StudyImageRole.PROMPT)
+                        }
                         input()
                     }
                     "vi" -> {

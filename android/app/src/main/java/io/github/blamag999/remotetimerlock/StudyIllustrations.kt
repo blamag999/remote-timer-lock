@@ -9,6 +9,7 @@ import java.net.URL
 
 internal object StudyIllustrations {
     private val pathPattern = Regex("art/[0-9]{3,5}\\.png")
+    private val youngArtPattern = Regex("art/20[0-9]{3}\\.png")
     private val memory = LruCache<String, Bitmap>(32)
 
     fun supports(value: String) = pathPattern.matches(value)
@@ -23,14 +24,17 @@ internal object StudyIllustrations {
             require(bounds.outWidth in 1..640 && bounds.outHeight in 1..640)
             return requireNotNull(BitmapFactory.decodeByteArray(data, 0, data.size))
         }
-        if (file.length() in 1..65536) {
+        val youngArt = youngArtPattern.matches(path)
+        val maxBytes = if (youngArt) 163840 else 65536
+        if (file.length() in 1..maxBytes.toLong()) {
             runCatching { decode(file.readBytes()) }.getOrNull()?.let {
                 memory.put(path, it)
                 return it
             }
         }
         val data = run {
-            val url = URL("https://raw.githubusercontent.com/blamag999/remote-timer-lock/main/learning/$path")
+            val branch = if (youngArt) "rc" else "main"
+            val url = URL("https://raw.githubusercontent.com/blamag999/remote-timer-lock/$branch/learning/$path")
             val connection = url.openConnection() as HttpURLConnection
             try {
                 connection.instanceFollowRedirects = false
@@ -43,7 +47,7 @@ internal object StudyIllustrations {
                     while (true) {
                         val count = it.read(buffer)
                         if (count < 0) break
-                        require(bytes.size() + count <= 65536)
+                        require(bytes.size() + count <= maxBytes)
                         bytes.write(buffer, 0, count)
                     }
                     bytes.toByteArray()

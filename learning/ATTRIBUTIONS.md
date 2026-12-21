@@ -681,3 +681,7 @@ Tài liệu này ghi nhận đầy đủ nguồn, tác giả và giấy phép ch
 | `art/822.png` | `children` | `08_jobs_places` | `openclipart` | @GDJ (Openclipart) | CC0 1.0 | https://openclipart.org/detail/291410/kids-playing-remix |
 | `art/823.png` | `restaurant` | `08_jobs_places` | `openclipart` | @j4p4n (Openclipart) | CC0 1.0 | https://openclipart.org/detail/319684/restaurant-logo |
 | `art/824.png` | `machine` | `10_verbs_adj_other` | `mulberry` | Steve Lee (Mulberry Symbols) | CC BY-SA 4.0 | https://github.com/mulberrysymbols/mulberry-symbols/blob/master/EN/washing_machine.svg |
+
+### Starters–Flyers v1 trên rc
+
+- `art/20000.png`–`art/20576.png`: 577 hình tạo bằng AI, đã rà trực quan theo từ và nghĩa. Xem [SHA-256, nguồn và ô ảnh](staging/starters-flyers/provenance.tsv); thứ tự của mã v1 theo [bảng rà ảnh](staging/starters-flyers/visual-qa.tsv). Không thay thế ghi công của kho hình cũ.

@@ -1,7 +1,10 @@
 # Kho từ vựng dùng chung
 
 **Chuẩn nội dung hiện hành:** [Kiểm duyệt nghĩa và hình minh họa](CONTENT-REVIEW.md). Quyết định mới thay các hạn chế về ảnh tự tạo cũ; danh mục và mã từ giữ tương thích.
-**Đợt ảnh Starters–Flyers (chưa dùng trong app):** [Tiến độ, ảnh đã rà và điều kiện tích hợp](staging/starters-flyers/README.md).
+**Ảnh Starters–Flyers v1 trên nhánh `rc`:** [kho chính thức](cambridge.json), [nguồn biên tập](young-art-v1.json) và [bảng kiểm ảnh](staging/starters-flyers/README.md). 317 ảnh dùng cho dạng nhận diện; 260 ảnh chỉ đi cùng câu tiếng Anh có một chỗ trống, gợi ý chữ đầu và số chữ.
+- TX3 thử nghiệm: đặt `vocabulary_url` trong cấu hình Server thành `https://raw.githubusercontent.com/blamag999/remote-timer-lock/rc/learning/cambridge.json`. Không đổi mặc định `main` hay TX3 đang chạy. Dùng Server và Android chứa thay đổi cùng nhánh để thấy câu/ảnh mới; Android cũ không nhận dạng câu này.
+- `image` là đường dẫn tương thích cũ; TX3 hiểu `young_art` mới và loại cả ảnh cũ của 260 mục khỏi mọi dạng hỏi chỉ bằng tranh. Ảnh mới giữ mã riêng `art/20000.png`–`art/20576.png`; ảnh lưu trong lượt cũ không đổi. Luồng ảnh mới tải từ `rc`, ảnh cũ vẫn từ `main`. Khi chuyển sang stable cần chuyển nguồn ảnh và dữ liệu cùng nhau.
+- Sửa câu ở `young-art-v1.json`, chạy `python learning/content_review.py` để đồng bộ vào kho. Hai bộ Young/B1 dùng cùng ID; không đổi từ chỉ thuộc B1. 109 đề xuất ảnh bổ sung vẫn riêng.
 
 > **Chuẩn nghiệp vụ đích:** [learning-control-decisions.md](../docs/learning-control-decisions.md). Các mô tả cũ về tiến độ riêng theo máy/bộ, cấp thưởng trực tiếp, tiêu toàn bộ ví, timeout lượt học hoặc giới hạn cấp phép khác 60 phút chỉ là hiện trạng/lịch sử, không dùng làm yêu cầu triển khai. EDU-06 và quy tắc UI đã duyệt áp dụng theo hồ sơ quyết định.
 
