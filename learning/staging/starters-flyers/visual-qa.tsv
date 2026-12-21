@@ -483,3 +483,57 @@ striped	flyers	54	6	art/973.png	context-only	Targets the pattern rather than col
 strong	movers	54	7	art/778.png	context-only	Strength is inferred from effort and weight.
 student	flyers	54	8	art/394.png	context-only	Names learner, rather than child or classroom.
 sugar	flyers	54	9	art/303.png	context-only	White grains or cubes are insufficient without a sweetness cue.
+suitcase	flyers	55	1	art/779.png	picture-candidate	Recognizable travel case with telescoping handle.
+summer	flyers	55	2	art/548.png	context-only	Beach weather alone does not distinguish a season.
+sunglasses	flyers	55	3	art/495.png	picture-candidate	Dark lenses and frame identify the object.
+supermarket	movers	55	4	art/623.png	context-only	A grocery aisle does not independently establish store type.
+surprised	movers	55	5	art/780.png	context-only	The facial expression could also mean excited.
+swan	flyers	55	6	art/244.png	picture-candidate	Long curved neck and bill distinguish the bird.
+sweater	movers	55	7	art/575.png	picture-candidate	Knitted texture and long sleeves distinguish the pullover.
+swim	starters	55	8	art/661.png	context-only	Use the verb in a sentence rather than asking for an activity label.
+swimsuit	movers	55	9	art/576.png	picture-candidate	One-piece swimwear has a recognizable shape.
+swing	flyers	56	1	art/662.png	picture-candidate	Seat and ropes clearly show the playground noun.
+table	starters	56	2	art/350.png	picture-candidate	The furniture noun is clearly represented.
+tablet	starters	56	3	art/798.png	picture-candidate	The touchscreen represents the device sense.
+tail	starters	56	4	art/245.png	picture-candidate	The animal's tail is prominent.
+talk	starters	56	5	art/781.png	context-only	The dialogue scene could also be chat or listen.
+tall	movers	56	6	art/782.png	context-only	Comparison alone could mean taller or big.
+taxi	flyers	56	7	art/415.png	picture-candidate	The roof light distinguishes the service vehicle.
+tea	movers	56	8	art/304.png	context-only	A cup of amber liquid alone does not identify its contents.
+teach	movers	56	9	art/428.png	context-only	The scene also depicts learning and listening.
+teacher	starters	57	1	art/395.png	context-only	The classroom scene does not by itself prove the person's role.
+teddy	starters	57	2	art/664.png	picture-candidate	The plush bear matches the British short form for teddy bear.
+teeth	movers	57	3	art/496.png	picture-candidate	Multiple teeth are visible, separate from the singular illustration.
+television	starters	57	4	art/351.png	picture-candidate	Living-room screen and remote identify the set.
+temperature	movers	57	5	art/549.png	context-only	The picture also suggests the measuring instrument or cold weather.
+tennis	starters	57	6	art/665.png	picture-candidate	Rackets, net and court distinguish the sport.
+tent	flyers	57	7	art/666.png	picture-candidate	The pitched camping shelter has a clear outline.
+throw	starters	57	8	art/667.png	context-only	A still could be read as catch or play.
+ticket	movers	57	9	art/416.png	picture-candidate	The admission stub shape and setting identify the item.
+tidy	flyers	58	1	art/786.png	context-only	The scene can also mean sort, clean or put away.
+tiger	starters	58	2	art/246.png	picture-candidate	Stripes and feline form identify the animal.
+tired	movers	58	3	art/787.png	context-only	Slumped posture alone can mean bored or sad.
+toe	flyers	58	4	art/497.png	picture-candidate	Pointing singles out the toe rather than the whole foot.
+tomato	starters	58	5	art/305.png	picture-candidate	Calyx and cut flesh identify the fruit.
+tooth	movers	58	6	art/498.png	picture-candidate	A single molar represents the singular.
+toothache	movers	58	7	art/499.png	context-only	Holding a cheek could also indicate a different pain.
+toothbrush	movers	58	8	art/352.png	picture-candidate	Handle and bristles identify the object.
+toothpaste	movers	58	9	art/353.png	picture-candidate	Tube dispensing paste onto the brush distinguishes the substance.
+torch	flyers	59	1	art/363.png	picture-candidate	The handheld electric light represents the British usage.
+tortoise	flyers	59	2	art/247.png	picture-candidate	High shell and terrestrial feet distinguish the land reptile.
+touch	flyers	59	3	art/790.png	context-only	A still hand could also be pointing or reaching.
+towel	movers	59	4	art/354.png	picture-candidate	Bath setting and folded textured cloth identify the object.
+toy	starters	59	5	art/668.png	context-only	The specific train example needs a sentence for the general class.
+tractor	movers	59	6	art/417.png	picture-candidate	Large rear wheel and field identify the farm vehicle.
+traffic	flyers	59	7	art/436.png	context-only	The picture also contains cars, a queue and a traffic light.
+train	starters	59	8	art/418.png	picture-candidate	The passenger rail vehicle clearly represents the noun.
+trainers	flyers	59	9	art/500.png	picture-candidate	Running shoes match the British plural sense.
+treasure	movers	60	1	art/686.png	picture-candidate	Open chest with coins and jewels depicts treasure.
+tree	starters	60	2	art/550.png	picture-candidate	Trunk, branches and canopy are all visible.
+trousers	starters	60	3	art/501.png	picture-candidate	Two complete long legs distinguish the garment.
+truck	starters	60	4	art/419.png	picture-candidate	A separate large cargo body distinguishes the road vehicle.
+tyre	flyers	60	5	art/437.png	picture-candidate	Rubber tread and missing hub distinguish tyre from wheel.
+umbrella	flyers	60	6	art/975.png	picture-candidate	Open canopy and hooked handle identify the object.
+uniform	flyers	60	7	art/502.png	context-only	Matching clothes need a cue for the institution's required outfit.
+university	flyers	60	8	art/430.png	context-only	Graduation caps could also appear at school.
+upstairs	movers	60	9	art/355.png	context-only	Use the direction sense; the drawing alone could mean stairs or climb.

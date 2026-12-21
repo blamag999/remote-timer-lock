@@ -203,3 +203,9 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 
 - Rà 54 ảnh ở 144 px, đối chiếu từ và nghĩa, kiểm PNG 256 × 256, ánh xạ và SHA-256. Thêm 23 ứng viên hỏi trực tiếp và 31 ảnh chỉ kèm câu; tổng 484/577 (83,9%).
 - Câu điền khuyết còn dạng nháp. Không đổi kho đang chạy, chưa kiểm APK, không chạy Actions/OTA.
+
+
+### Ảnh thử Starters–Flyers · lô 055–060 · 21/12/2026
+
+- Đã so từ, nghĩa và ô của 54 ảnh ở 144 px; kiểm PNG 256 × 256, ánh xạ không trùng và SHA-256. Lô mới: 34 ảnh nhận diện, 20 ảnh kèm câu; tổng 538/577 (93,2%).
+- Câu gợi ý là bản nháp, chưa xác nhận trên APK/Server. Không đổi kho ứng dụng, không chạy Actions/OTA.
