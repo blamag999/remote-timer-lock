@@ -151,3 +151,10 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Nguồn `1825e5f`; biên dịch mã Kotlin của app và tài nguyên AAPT2, kiểm tra metadata APK local 2.3.100 / code 24. Dùng cùng mã và tài nguyên để chạy `ParentActivity` qua Robolectric (native graphics), nạp câu sun và đúng bốn ảnh từ kho đã gom. Đây là ảnh dựng bằng UI Android thật trong kiểm thử, không phải HTML và không phải ảnh từ APK đã cài.
 - Điện thoại 360×720 dp: khung rộng 328 dp, lề ngang 16 dp mỗi bên; ảnh đề cao 200 dp, bốn ô ảnh 148×136 dp. Tablet 820×1.000 dp: khung rộng 520 dp, ảnh đề cao 260 dp, bốn ô 244×182 dp. Hai màn ngắn căn theo chiều dọc; ở 320×390 dp / chữ 150% cả hai cuộn đến đáy. 3 kịch bản, mỗi kịch bản kiểm cả hai dạng; giữ tỷ lệ ảnh, hai cột đồng đều và ảnh đáp án có thao tác chạm.
 - Bố cục đạt các tiêu chí đã duyệt. Màu thẻ trắng và nền lam nhẹ hơn bản HTML; không tuyên bố trùng pixel. Chưa kiểm APK đã cài, thiết bị thật hoặc OTA; không phát hành và không thay mã/chức năng.
+
+## Bảy dạng học · Ba màn Điền chữ
+
+- 54/54 bài Server local đạt: 10 từ duy nhất, bảy dạng mới theo dữ liệu, không sinh Ghi nhớ, giữ Xếp chữ và lượt cũ. Android cũ không nhận hai dạng gõ cả từ; thử hạ phiên bản khi có lượt dở không ghi đè câu trả lời. Hai dạng mới chấm đủ từ, dùng bằng chứng chính tả, giữ ngưỡng thưởng và cách chấm chữ thiếu đã lưu.
+- Kotlin app và bản xem biên dịch được. APK local SDK 34 ký thử và kiểm tra package/version, không phải bản nâng cấp. Không đổi metadata, kho từ, Windows hoặc workflow.
+- Đối chiếu ba trạng thái giữ ảnh mặt trời, gợi ý “quyển sách” và nghĩa “dòng sông” qua UI Android API 34 với mã app thật: 360×720 dp và 320×440 dp/chữ 150%, đủ 16 dp giữa đề và ô, ô trống khóa Xác nhận, nhập hợp lệ mở nút, màn thấp cuộn tới cuối. Ảnh Robolectric không được tính là ảnh từ APK đã cài.
+- Khi phát hành cần mã mới cho cả Server và Android. Không chạy Actions hoặc OTA.

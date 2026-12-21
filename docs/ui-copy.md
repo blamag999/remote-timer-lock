@@ -35,7 +35,7 @@ Danh mục bắt buộc; mã ổn định, X là giá trị động. Mục [Bỏ
 | L04 | Chọn hình |
 | L05 | Chọn từ |
 | L06 | Điền chữ |
-| L07 | Ghi nhớ |
+| L07 | Ghi nhớ (chỉ lượt cũ đang dở) |
 | L08 | Nhập từ |
 | L09 | Xếp chữ |
 | L10 | Ghép cặp |

@@ -18,14 +18,17 @@ Khi máy bị khóa, trẻ có thể tự chọn một lượt học ngắn đ�
 
 ### Một lượt học
 
-Mục tiêu là 10 từ khác nhau, có đủ sáu dạng khi đủ dữ liệu. Chỉ luyện từ đơn, không yêu cầu làm câu.
+Mỗi lượt gồm 10 từ khác nhau, chọn từ bảy dạng theo dữ liệu tại thời điểm tạo lượt. Chỉ luyện từ đơn, không yêu cầu làm câu.
 
 1. Nhìn từ và chọn ảnh đúng.
 2. Nhìn ảnh và chọn từ đúng.
-3. Điền một chữ cái còn thiếu trong từ.
-4. Nhìn từ, chờ từ ẩn rồi gõ lại toàn bộ.
-5. Sắp xếp chữ cái thành từ.
-6. Ghép các cặp từ và ảnh.
+3. Nhìn từ và chọn nghĩa tiếng Việt.
+4. Nhìn tranh rồi gõ cả từ tiếng Anh.
+5. Điền từ có các chữ còn thiếu.
+6. Đọc nghĩa tiếng Việt rồi gõ từ tiếng Anh.
+7. Sắp xếp chữ cái thành từ.
+
+Không tạo câu Ghi nhớ mới; các lượt đã bắt đầu vẫn làm tiếp theo đề đã lưu.
 
 Dùng hình minh họa sinh động, đúng nghĩa, tránh emoji và đáp án mơ hồ. Có nghĩa tiếng Việt để xem lại sau bài. Mục tiêu là lấy nghĩa và ảnh từ nguồn trực tuyến có quyền sử dụng, kiểm tra theo từ loại và ngữ cảnh trước khi đưa vào kho. Bao gồm động từ, tính từ và các từ loại khác ngoài danh từ.
 

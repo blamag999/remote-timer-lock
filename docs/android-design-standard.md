@@ -55,11 +55,11 @@ V6 là mốc tham chiếu bố cục. Theo yêu cầu đã duyệt, cập nhật
 
 ### Học từ vựng: một câu, một việc
 
-- Giữ sáu dạng: Từ→hình, Hình→từ, Điền chữ, Ghi nhớ→nhập, Xếp chữ, Chọn nghĩa. Giữ luồng ghép cặp cũ nếu có lượt đang dở; không thêm dạng mới hoặc đổi cách chấm trong bản UI. Giữ số câu và thanh tiến độ; đề ở trên, gợi ý/ảnh/loa tách khỏi nhãn đáp án.
+- Bảy dạng cho lượt Android mới: Từ→hình, Hình→từ, Chọn nghĩa, nhìn tranh gõ từ, điền từ còn thiếu chữ, nhìn nghĩa tiếng Việt gõ từ tiếng Anh, và Xếp chữ. Vẫn 10 câu, không ép có đủ bảy dạng trong mỗi lượt. Không tạo Ghi nhớ; chỉ giữ giao diện cũ để hoàn thành lượt dở. Giữ số câu và thanh tiến độ; đề ở trên, gợi ý/ảnh/loa tách khỏi nhãn đáp án.
 - **Chọn nghĩa:** một khung **chỉ đọc** chứa các dòng A. … / B. … / C. …, căn trái, giãn theo nội dung, không giới hạn dòng hay cắt nghĩa. Bên dưới là một hàng **A · B · C** gồm ba nút 2D 48 × 48 dp bằng nhau; tiếp theo là **Bỏ qua**. TalkBack đọc ký hiệu kèm nghĩa tại nút, không lặp cả khung. Nút gửi đúng ID/giá trị gốc, không gửi ký hiệu hoặc nghĩa hiển thị thay ID. Dùng câu **river** có nghĩa B dài để kiểm tra.
 - **Chọn từ và Chọn hình:** số câu, đề và đáp án chung một khung giữa màn. Đo bề rộng vùng thật, có lề hai bên; khung tối đa 440 dp trên điện thoại, 520 dp trên tablet. Câu ngắn cân theo chiều dọc, câu dài cuộn được và chừa lề trên/dưới. Mẫu V6 gốc vẫn là tham chiếu lịch sử.
 - **Ảnh trong Chọn từ và Chọn hình:** ảnh đề Chọn từ khoảng 160–200 dp trên điện thoại, 220–260 dp trên tablet, có thể nhỏ hơn nếu khung hẹp. Ảnh đáp án Chọn hình dùng ô bằng nhau, hai cột nếu mỗi ô đủ 96 dp; nếu hẹp hơn dùng một cột. Hàng lẻ căn giữa. Giữ tỷ lệ ảnh, không cắt chủ thể; ảnh tải xong không đổi kích thước ô, nhãn dự phòng được giãn nếu dài. Các lựa chọn chữ dài vẫn dùng một cột và đủ nội dung. Không buộc A/B/C cho mọi dạng.
-- **Điền chữ/Ghi nhớ:** Enter trên bàn phím vật lý hoặc Hoàn tất trên bàn phím mềm thực hiện đúng thao tác của **Nộp/Xác nhận** sau kiểm tra; không nộp ô trống hoặc lúc chưa được nhập. Không thực hiện trên cả nhấn xuống và nhả phím. Ghi nhớ giữ chỗ khi từ biến mất; **Xếp chữ** dùng ô chữ riêng và nút Xác nhận, không đổi thành tự nộp. **Bỏ qua** là hành động rõ ràng, không coi là trả lời đúng.
+- **Ba cách Điền chữ:** tranh hoặc nghĩa chỉ đọc; câu còn thiếu hiển thị ô chữ tĩnh, không viền nút. Cụm đề có khoảng cách 16 dp với ô nhập căn giữa, nền phân biệt, viền trung tính 1 dp và viền màu 2 dp khi focus. Nút **Xác nhận** ngay dưới ô; Enter/Hoàn tất kích hoạt cùng đường nộp và không nộp ô trống. Khung ngắn cân giữa; màn thấp/chữ lớn cuộn tới cuối. Giữ cách chấm chữ thiếu cũ; hai dạng tranh/nghĩa kiểm cả từ. **Xếp chữ** vẫn dùng ô chữ riêng và nút Xác nhận; **Bỏ qua** không tính đúng.
 
 ### Phản hồi và kết quả
 

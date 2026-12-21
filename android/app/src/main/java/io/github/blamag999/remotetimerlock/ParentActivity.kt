@@ -320,7 +320,7 @@ class ParentActivity : Activity() {
     }
 
     private fun showStudy() {
-        studyCall("start", org.json.JSONObject().put("feedback", true)) { result ->
+        studyCall("start", org.json.JSONObject().put("feedback", true).put("writing_prompts", true)) { result ->
             if (result.has("questions")) {
                 studyAnswers = result.optJSONArray("draft") ?: org.json.JSONArray()
                 studyMarks = result.optJSONArray("marks") ?: org.json.JSONArray()
@@ -575,8 +575,9 @@ class ParentActivity : Activity() {
         val singlePair = rawKind == "pairs" && !question.has("words")
         val kind = if (singlePair) "meaning" else rawKind
         val pictureQuestion = kind == "word_image" || kind == "image_word"
+        val writingQuestion = kind == "missing"
         render("Thử thách từ vựng", if (kind == "meaning") 440 else 680, learning = true,
-            close = { confirmClose(lesson) }, centerQuestion = pictureQuestion)
+            close = { confirmClose(lesson) }, centerQuestion = pictureQuestion || writingQuestion)
         val heading = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         val kindTitle = textLabel(when (kind) {
             "word_image" -> "Chọn hình"
@@ -681,15 +682,27 @@ class ParentActivity : Activity() {
                 minHeight = dp(if (tabletLayout) 64 else 52)
                 background = android.graphics.drawable.StateListDrawable().apply {
                     addState(intArrayOf(android.R.attr.state_focused),
-                        rounded(cardSurface, 8).apply { setStroke(dp(3), accent) })
+                        rounded(if (writingQuestion) tint else cardSurface, 8).apply {
+                            setStroke(dp(if (writingQuestion) 2 else 3), accent)
+                        })
                     addState(intArrayOf(),
-                        rounded(cardSurface, 8).apply { setStroke(dp(2), muted) })
+                        rounded(if (writingQuestion) tint else cardSurface, 8).apply {
+                            setStroke(dp(if (writingQuestion) 1 else 2), muted)
+                        })
                 }
                 setPadding(dp(12), dp(10), dp(12), dp(10))
                 if (pattern == null) filters = arrayOf(InputFilter.LengthFilter(24))
             }
-            layout.addView(field, LinearLayout.LayoutParams(dp(minOf(if (tabletLayout) 380 else 260,
-                (resources.configuration.screenWidthDp - 48).coerceAtLeast(1))), -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
+            val fieldWidth = if (writingQuestion) -1 else dp(minOf(if (tabletLayout) 380 else 260,
+                (resources.configuration.screenWidthDp - 48).coerceAtLeast(1)))
+            layout.addView(field, LinearLayout.LayoutParams(fieldWidth, -2).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                if (writingQuestion) {
+                    topMargin = dp(16)
+                    marginStart = dp(8)
+                    marginEnd = dp(8)
+                }
+            })
             fun answer(): String? {
                 val value = field.text.toString()
                 return if (pattern == null) value.takeIf { it.isNotBlank() } else spellingAnswer(pattern, value)
@@ -716,16 +729,28 @@ class ParentActivity : Activity() {
                 options(question.getJSONArray("options"))
             }
             "missing" -> {
-                showHint()
-                val pattern = grid(tiles = true)
-                val original = question.getString("word")
-                spellingHint(original, lesson.getString("id").hashCode() xor index).forEach { ch ->
-                    pattern.addView(studyButton(ch.toString(), tile = true) {}.apply {
-                        isEnabled = false
-                        if (ch == '_') background = rounded(tint, 14)
-                    })
+                when (question.optString("prompt_mode")) {
+                    "picture" -> {
+                        studyImage(image, "Hình gợi ý", caption(image), role = StudyImageRole.PROMPT)
+                        input()
+                    }
+                    "vi" -> {
+                        instruction(question.optString("hint"), 22f, true)
+                        input()
+                    }
+                    else -> {
+                        showHint()
+                        val pattern = grid(tiles = true)
+                        val original = question.getString("word")
+                        spellingHint(original, lesson.getString("id").hashCode() xor index).forEach { ch ->
+                            pattern.addView(textLabel(ch.toString(), 20f, true).apply {
+                                gravity = Gravity.CENTER
+                                background = rounded(surface, 10)
+                            })
+                        }
+                        input(original)
+                    }
                 }
-                input(original)
             }
             "recall" -> {
                 showHint()

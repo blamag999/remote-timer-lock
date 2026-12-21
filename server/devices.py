@@ -301,7 +301,7 @@ class Learning:
     def bank(self, name):
         return self.banks.get(name, {}).copy()
 
-    def lesson(self, progress, now, name="young", interactive=False, daily=None):
+    def lesson(self, progress, now, name="young", interactive=False, daily=None, writing_prompts=False):
         day = int((now + 25200) // 86400)
         daily = daily or {"rounds": 0, "words": {}}
         encountered = daily["words"]
@@ -352,6 +352,22 @@ class Learning:
         picture_kinds = ("word_image", "image_word") if interactive else ("word_image", "image_word", "pairs")
         pictures = [w for w in words if pool[w]][:len(picture_kinds)] if len(illustrated) >= 4 else []
         tasks = list(zip(pictures, picture_kinds))
+        writing_modes = {}
+        if interactive and writing_prompts:
+            # Reserve one picture and one unambiguous Vietnamese clue, if available.
+            picture = next((w for w in words if w not in pictures and pool[w]), None)
+            if picture:
+                writing_modes[picture] = "picture"
+            gloss_counts = {}
+            for w in pool:
+                gloss = self.details.get(w, "").strip().casefold()
+                if gloss:
+                    gloss_counts[gloss] = gloss_counts.get(gloss, 0) + 1
+            vi_word = next((w for w in sorted(words, key=lambda word: bool(pool[word]))
+                            if w not in pictures and w not in writing_modes
+                            and gloss_counts.get(self.details.get(w, "").strip().casefold()) == 1), None)
+            if vi_word:
+                writing_modes[vi_word] = "vi"
         meaning_words = set()
         distractors = []
         if interactive:
@@ -366,7 +382,7 @@ class Learning:
                 if len(meaning_words) == limit:
                     break
                 key = self.details.get(w, "").strip().casefold()
-                if w not in pictures and key in available:
+                if w not in pictures and w not in writing_modes and key in available:
                     meaning_words.add(w)
                     del available[key]
             targets = {self.details.get(w, "").strip().casefold() for w in words}
@@ -377,27 +393,27 @@ class Learning:
                 extras = list(available.values())
             distractors = random.sample(extras, min(2 * len(words), len(extras)))
             adaptive_slots = 0 if small_bank else len(distractors) // 2 - len(meaning_words)
-        text_kinds = ["missing", "letters", "recall"]
+        text_kinds = []
         for word in words:
             if word in pictures:
                 continue
             if word in meaning_words:
                 tasks.append((word, "meaning"))
                 continue
-            kind = "recall"
+            if word in writing_modes:
+                tasks.append((word, "missing"))
+                continue
+            # Old clients still understand missing-letter and letter-order questions.
+            kind = "letters"
             if pool[word] or self.details.get(word):
                 if not text_kinds:
-                    text_kinds = ["missing", "letters", "recall"]
-                    random.shuffle(text_kinds)
-                kind = text_kinds.pop()
-            if progress.get(word, {}).get("level", -1) >= 2 and (pool[word] or self.details.get(word)):
-                kind = random.choice(("letters", "missing"))
+                    text_kinds = ["missing", "letters"]
+                    if any(kind == "letters" for _, kind in tasks):
+                        random.shuffle(text_kinds)
+                kind = text_kinds.pop(0)
             tasks.append((word, kind))
-        if interactive and not progress and not any(kind == "recall" for _, kind in tasks):
-            tasks[-1] = (tasks[-1][0], "recall")
         random.shuffle(tasks)
         questions, answers = [], []
-        reinforced = False
         for word, kind in tasks:
             image = pool[word]
             question = dict(kind=kind, image=image)
@@ -410,11 +426,11 @@ class Learning:
                 others = [w for w in illustrated if w not in excluded]
                 if len(others) < 3:
                     others = [w for w in illustrated if w != word]
-            if (interactive and not image and kind != "meaning" and adaptive_slots > 0
-                    and self.details[word].strip().casefold() in available
-                    and (kind == "recall" and word not in progress and reinforced
-                         or progress.get(word, {}).get("level", 0) >= 2 and not progress[word].get("meaning_correct"))):
-                del available[self.details[word].strip().casefold()]
+            gloss_key = self.details.get(word, "").strip().casefold()
+            if (interactive and not image and kind != "meaning" and word not in writing_modes
+                    and adaptive_slots > 0 and gloss_key in available
+                    and progress.get(word, {}).get("level", 0) >= 2 and not progress[word].get("meaning_correct")):
+                del available[gloss_key]
                 adaptive_slots -= 1
                 kind = "meaning"
             if kind == "meaning":
@@ -430,12 +446,16 @@ class Learning:
                 question["options"] = random.sample([word] + random.sample(
                     others, 3), 4)
             elif kind == "missing":
-                pos = random.randrange(len(word))
-                question["word"] = word[:pos] + "_" + word[pos + 1:]
-                answer = word[pos]
-            elif kind == "recall":
-                reinforced = True
-                question["word"] = word
+                mode = writing_modes.get(word)
+                if mode == "picture":
+                    question["prompt_mode"] = mode
+                elif mode == "vi":
+                    # Don't send the expected English word or reveal it via another field.
+                    question = dict(kind=kind, prompt_mode=mode, hint=self.details[word].strip())
+                else:
+                    pos = random.randrange(len(word))
+                    question["word"] = word[:pos] + "_" + word[pos + 1:]
+                    answer = word[pos]
             elif kind == "letters":
                 shuffled = "".join(random.sample(list(word), len(word)))
                 question["word"] = shuffled if shuffled != word else word[1:] + word[:1]
@@ -1238,13 +1258,21 @@ class DeviceRegistry:
                 profile["lesson"] = lesson
             if action == "start":
                 interactive = body.get("feedback") is True
+                writing_prompts = interactive and body.get("writing_prompts") is True
+                # A downgraded client cannot display a full-word prompt in a saved round.
+                # Never overwrite the draft just because the app can't currently render it.
+                if (lesson and lesson["device"] == key and body.get("new") is not True
+                        and not writing_prompts and any(q.get("prompt_mode") in ("picture", "vi")
+                                                       for q in lesson.get("questions", []))):
+                    return 200, dict(message="Cập nhật ứng dụng để tiếp tục lượt học này.")
                 if (not lesson or lesson["device"] != key or body.get("new") is True
                         or lesson.get("interactive", False) != interactive):
                     self.cancel(profile, day=day)
                     profile["daily_study"] = self.daily_study(profile, day)
                     try:
                         lesson = self.study.lesson(profile["progress"], now, profile["bank"],
-                                                   interactive, profile["daily_study"])
+                                                   interactive, profile["daily_study"],
+                                                   writing_prompts=writing_prompts)
                     except DailyStudyLimit as error:
                         self.commit_profile(ident, profile)
                         return 200, dict(message=str(error))

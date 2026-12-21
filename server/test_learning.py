@@ -32,6 +32,82 @@ class LearningTest(unittest.TestCase):
                         used.add(key)
                 self.assertGreaterEqual(len(used), 9)
 
+    def test_new_rounds_have_seven_supported_forms_and_hide_full_answers(self):
+        study = Learning(Path(__file__).parents[1] / "learning/cambridge.json")
+        seen = set()
+        for bank in ("young", "b1"):
+            for _ in range(15):
+                lesson = study.lesson({}, 100000, bank, interactive=True, writing_prompts=True)
+                self.assertEqual(len(lesson["questions"]), 10)
+                self.assertEqual(len({w for w, _ in lesson["answers"]}), 10)
+                for q, (word, expected) in zip(lesson["questions"], lesson["answers"]):
+                    mode = q.get("prompt_mode")
+                    self.assertNotIn(q["kind"], ("recall", "pairs"))
+                    seen.add(mode or q["kind"])
+                    if mode:
+                        self.assertEqual(q["kind"], "missing")
+                        self.assertEqual(word, expected)
+                        self.assertNotIn("word", q)
+                        if mode == "picture":
+                            self.assertTrue(q["image"].startswith("art/"))
+                        else:
+                            self.assertEqual(mode, "vi")
+                            self.assertNotIn("image", q)
+                            self.assertEqual(q["hint"], study.details[word].strip())
+                    elif q["kind"] == "missing":
+                        self.assertEqual(q["word"].count("_"), 1)
+                        self.assertEqual(word[q["word"].index("_")], expected)
+        self.assertEqual(seen, {"word_image", "image_word", "meaning", "missing", "letters", "picture", "vi"})
+        study.banks["same"] = dict.fromkeys(list(study.bank("young"))[:10], "")
+        study.details.update({word: "Một nghĩa trùng nhau" for word in study.banks["same"]})
+        lesson = study.lesson({}, 100000, "same", interactive=True, writing_prompts=True)
+        self.assertTrue(all(q.get("prompt_mode") != "vi" for q in lesson["questions"]))
+
+    def test_writing_capability_preserves_saved_rounds_and_grades_full_word(self):
+        with tempfile.TemporaryDirectory() as folder:
+            registry = DeviceRegistry(Path(folder) / "state.json", clock=lambda: 100000)
+            registry.study.load((Path(__file__).parents[1] / "learning/cambridge.json").read_bytes())
+            key = registry.create("Tablet", "test-token")["id"]
+            auth, client = "Bearer test-token", "a" * 32
+            call = registry.device_request
+            call(auth, client, True, {})
+            registry.set_learning(key, True)
+            registry.get(key).report = {"stage": "locked", "seen": 100000}
+            ident = registry.profile_request(dict(action="create", name="An"))["id"]
+            registry.profile_request(dict(action="assign", learner_id=ident, device=key))
+
+            old = call(auth, client, False, {"feedback": True}, "start")[1]
+            self.assertTrue(all(q["kind"] != "recall" and "prompt_mode" not in q for q in old["questions"]))
+            draft = registry.profiles[ident]["lesson"]
+            word = draft["answers"][0][0]
+            draft["questions"][0] = dict(kind="recall", word=word)
+            draft["answers"][0][1] = word
+            old_answer = dict(id=old["id"], index=0, value=word)
+            self.assertTrue(call(auth, client, False, old_answer, "answer")[1]["correct"])
+
+            start = dict(feedback=True, writing_prompts=True)
+            resumed = call(auth, client, False, start, "start")[1]
+            self.assertEqual(resumed["id"], old["id"])
+            self.assertEqual(resumed["questions"][0]["kind"], "recall")
+            self.assertEqual(resumed["draft"], [word])
+
+            fresh = call(auth, client, False, dict(start, new=True), "start")[1]
+            self.assertNotEqual(fresh["id"], old["id"])
+            self.assertIn("vi", {q.get("prompt_mode") for q in fresh["questions"]})
+            limited = call(auth, client, False, {"feedback": True}, "start")[1]
+            self.assertNotIn("questions", limited)
+            self.assertEqual(registry.profiles[ident]["lesson"]["id"], fresh["id"])
+            expected = registry.profiles[ident]["lesson"]["answers"]
+            answers = [" "+value.upper()+" " for _, value in expected]
+            for i, answer in enumerate(answers):
+                result = call(auth, client, False, dict(id=fresh["id"], index=i, value=answer), "answer")[1]
+                self.assertTrue(result["correct"])
+            result = call(auth, client, False, dict(id=fresh["id"], answers=answers), "submit")[1]
+            self.assertEqual((result["score"], result["reward"]), (10, 5))
+            for q, (target, _) in zip(fresh["questions"], expected):
+                if q.get("prompt_mode"):
+                    self.assertEqual(registry.profiles[ident]["progress"][target]["spelling"], 1)
+
     def test_cambridge(self):
         study = Learning(Path(__file__).parents[1] / "learning/cambridge.json")
         for bank, count in (("young", 1190), ("b1", 2809)):
@@ -45,10 +121,10 @@ class LearningTest(unittest.TestCase):
                     self.assertIn(word, words)
                     if not words[word]:
                         if word in study.details:
-                            self.assertIn(q["kind"], ("letters", "missing", "recall"))
+                            self.assertIn(q["kind"], ("letters", "missing"))
                             self.assertEqual(q["hint"], study.details[word])
                         else:
-                            self.assertEqual(q["kind"], "recall")
+                            self.assertEqual(q["kind"], "letters")
                     self.assertNotIn("", q.get("options", []))
                     for path in q.get("options", []) + [q.get("image", "")]:
                         if path.startswith("art/"):
@@ -59,7 +135,7 @@ class LearningTest(unittest.TestCase):
             self.assertLessEqual((study.cache.parent / image).stat().st_size, 65536)
         self.assertEqual(study.details["zoo"], "sở thú")
         self.assertEqual(study.details["children"], "những đứa trẻ")
-        self.assertEqual({q["kind"] for q in study.lesson({}, 100000)["questions"]}, set(KINDS))
+        self.assertEqual({q["kind"] for q in study.lesson({}, 100000)["questions"]}, set(KINDS) - {"recall"})
         due = [w for w in young if not young[w]][:10]
         progress = {w: {"due": 0, "level": 1} for w in due}
         lesson = study.lesson(progress, 100000)
@@ -90,7 +166,7 @@ class LearningTest(unittest.TestCase):
             for _ in range(20):
                 lesson = learning.lesson({}, 100000)
                 self.assertEqual(len(set(word for word, _ in lesson["answers"])), 10)
-                self.assertEqual({q["kind"] for q in lesson["questions"]}, set(KINDS))
+                self.assertEqual({q["kind"] for q in lesson["questions"]}, set(KINDS) - {"recall"})
                 self.assertTrue(all(len(set(q["options"])) == len(q["options"])
                                     for q in lesson["questions"] if "options" in q))
                 self.assertLess(len(json.dumps(lesson["questions"])), 16384)

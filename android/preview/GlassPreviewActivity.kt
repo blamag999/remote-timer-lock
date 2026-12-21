@@ -21,7 +21,7 @@ import android.widget.TextView
  */
 class GlassPreviewActivity : Activity() {
     private enum class Page { MENU, LOCKED, PARENT_READY, WALLET_READY, RUNNING, GRANT, PIN, LESSON, FEEDBACK, RESULT, REVIEW, SETTINGS }
-    private enum class Kind { WORD_IMAGE, IMAGE_WORD, MEANING, TYPE, ORDER, RECALL }
+    private enum class Kind { WORD_IMAGE, IMAGE_WORD, MEANING, TYPE, TYPE_PICTURE, TYPE_VI, ORDER }
     private data class Question(val kind: Kind, val word: String, val hint: String, val answer: String,
                                 val choices: List<String> = emptyList())
     private data class Result(val q: Question, val given: String, val right: Boolean)
@@ -76,8 +76,8 @@ class GlassPreviewActivity : Activity() {
             listOf("Ngọn núi", "Dòng nước tự nhiên chảy qua đất liền và có thể đổ ra biển.", "Bầu trời")),
         Question(Kind.TYPE, "b _ _ k", "quyển sách", "book"),
         Question(Kind.ORDER, "xanh dương", "", "blue", listOf("u","b","e","l")),
-        Question(Kind.RECALL, "tree", "cây", "tree"),
-        Question(Kind.TYPE, "b _ r d", "con chim", "bird"),
+        Question(Kind.TYPE_PICTURE, "sun", "", "sun"),
+        Question(Kind.TYPE_VI, "", "con chim", "bird"),
         Question(Kind.MEANING, "bread", "", "bánh mì", listOf("sữa", "nước", "bánh mì")),
         Question(Kind.IMAGE_WORD, "phone", "Nhìn hình và chọn từ", "phone", listOf("sun", "clock", "phone")),
         Question(Kind.ORDER, "cá", "", "fish", listOf("h","f","s","i"))
@@ -321,9 +321,8 @@ class GlassPreviewActivity : Activity() {
             Kind.WORD_IMAGE -> "Chọn hình"
             Kind.IMAGE_WORD -> "Chọn từ"
             Kind.MEANING -> "Chọn nghĩa"
-            Kind.TYPE -> "Điền chữ"
+            Kind.TYPE, Kind.TYPE_PICTURE, Kind.TYPE_VI -> "Điền chữ"
             Kind.ORDER -> "Xếp chữ"
-            Kind.RECALL -> "Ghi nhớ rồi nhập"
         }
         val heading = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         heading.addView(textLabel(title, if (tabletLayout) 21f else 19f, true), LinearLayout.LayoutParams(0, -2, 1f))
@@ -341,7 +340,12 @@ class GlassPreviewActivity : Activity() {
         if (q.hint.isNotEmpty() && q.kind !in setOf(Kind.WORD_IMAGE, Kind.IMAGE_WORD)) text(q.hint, 16f)
         if (q.kind == Kind.IMAGE_WORD) {
             card.addView(illustration(q.word).apply { contentDescription = "Hình gợi ý" }, dp(92), dp(92))
-        } else if (q.kind != Kind.RECALL) text(q.word, 30f, true)
+        } else if (q.kind == Kind.TYPE_PICTURE) {
+            val slot = StudyMediaFrame(this, StudyImageRole.PROMPT)
+            slot.addView(illustration(q.word).apply { contentDescription = "Hình gợi ý" },
+                FrameLayout.LayoutParams(-1, -1))
+            line(slot, contentWidth)
+        } else if (q.word.isNotBlank()) text(q.word, 30f, true)
         when (q.kind) {
             Kind.WORD_IMAGE -> {
                 val tiles = StudyGrid(this, fixedColumns = 2, widthAlreadyLimited = true, minimum = 92)
@@ -358,46 +362,30 @@ class GlassPreviewActivity : Activity() {
                 }
                 line(tiles, contentWidth)
             }
-            Kind.TYPE, Kind.RECALL -> {
+            Kind.TYPE, Kind.TYPE_PICTURE, Kind.TYPE_VI -> {
                 val edit = EditText(this).apply {
-                    hint = if (q.kind == Kind.TYPE) "Nhập từ" else "Nhập lại từ"
+                    hint = "Nhập từ"
                     centerInstruction()
                     isSingleLine = true
                     inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
                     setTextColor(ink)
                     setHintTextColor(muted)
-                }
-                if (q.kind == Kind.RECALL) {
-                    val stage = textLabel(q.word, 30f, true).apply {
-                        gravity = Gravity.CENTER
-                        setLines(1)
+                    minHeight = dp(if (tabletLayout) 64 else 52)
+                    background = android.graphics.drawable.StateListDrawable().apply {
+                        addState(intArrayOf(android.R.attr.state_focused), rounded(tint, 8).apply { setStroke(dp(2), accent) })
+                        addState(intArrayOf(), rounded(tint, 8).apply { setStroke(dp(1), muted) })
                     }
-                    line(stage, contentWidth)
-                    edit.isEnabled = false
-                    val remember = studyButton("Đã ghi nhớ", role = GlassRole.FORWARD) {
-                        stage.text = ""
-                        edit.isEnabled = true
-                        edit.requestFocus()
-                    }
-                    line(remember)
-                    val currentIndex = index
-                    mainHandler.postDelayed({
-                        if (page == Page.LESSON && index == currentIndex && edit.isAttachedToWindow) {
-                            stage.text = ""
-                            edit.isEnabled = true
-                            remember.isEnabled = false
-                        }
-                    }, 3_000)
+                    setPadding(dp(12), dp(10), dp(12), dp(10))
                 }
-                line(edit)
+                line(edit, (contentWidth - dp(16)).coerceAtLeast(1), 16)
                 val submitEntry = {
-                    if (edit.isEnabled && edit.text.isNotBlank()) {
+                    if (edit.text.isNotBlank()) {
                         getSystemService(android.view.inputmethod.InputMethodManager::class.java)
                             ?.hideSoftInputFromWindow(edit.windowToken, 0)
                         submit(q, edit.text.toString().trim())
-                    } else note(if (edit.isEnabled) "Nhập từ trước khi nộp." else "Chờ từ ẩn hoặc chọn Đã ghi nhớ.")
+                    } else note("Nhập từ trước khi nộp.")
                 }
-                action("Nộp", GlassRole.FORWARD, submitEntry)
+                action("Xác nhận", GlassRole.FORWARD, submitEntry)
                 edit.confirmOnEnter(submitEntry)
             }
             Kind.ORDER -> {
