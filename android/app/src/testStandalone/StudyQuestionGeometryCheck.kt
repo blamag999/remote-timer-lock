@@ -20,5 +20,11 @@ fun main() {
     check(studyPictureColumns(200, 8, 96) == 2)
     check(studyPictureColumns(264, 8, 96) == 2)
     check(studyPictureColumns(496, 8, 96) == 2)
-    println("14 Study question sizing and column checks passed.")
+    check(studyLetterRowSize(264, 56, 48, 12) == StudyLetterRowSize(56, 12))
+    check(studyLetterRowSize(192, 56, 48, 12) == StudyLetterRowSize(56, 12))
+    check(studyLetterRowSize(181, 56, 48, 12) == StudyLetterRowSize(52, 12))
+    check(studyLetterRowSize(150, 56, 48, 12) == StudyLetterRowSize(48, 3))
+    check(studyLetterRowSize(144, 56, 48, 12) == StudyLetterRowSize(48, 0))
+    check(studyLetterRowSize(130, 56, 48, 12) == StudyLetterRowSize(56, 12, stacked = true))
+    println("20 Study question sizing, column and answer-target checks passed.")
 }

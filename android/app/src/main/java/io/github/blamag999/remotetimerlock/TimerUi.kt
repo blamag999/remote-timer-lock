@@ -356,6 +356,30 @@ internal fun Context.studyAnswerRow(label: String, action: () -> Unit): View =
         textSize = if (tabletLayout) 19f else 17f
     }
 
+/** A/B/C stay centered and equal; only a very narrow measured row reduces their width. */
+private class StudyLetterRow(context: Context) : LinearLayout(context) {
+    private val edge = context.dp(56)
+
+    init { gravity = Gravity.CENTER }
+
+    override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+        if (MeasureSpec.getMode(widthSpec) != MeasureSpec.UNSPECIFIED) {
+            val size = studyLetterRowSize(
+                MeasureSpec.getSize(widthSpec) - paddingLeft - paddingRight,
+                edge, context.dp(48), context.dp(12)
+            )
+            orientation = if (size.stacked) VERTICAL else HORIZONTAL
+            repeat(childCount) { index ->
+                val params = getChildAt(index).layoutParams as LayoutParams
+                params.width = size.target
+                params.marginStart = if (index == 0 || size.stacked) 0 else size.gap
+                params.topMargin = if (index > 0 && size.stacked) size.gap else 0
+            }
+        }
+        super.onMeasure(widthSpec, heightSpec)
+    }
+}
+
 /** Descriptions take their natural height; the three letter targets are separate and equal. */
 internal fun Context.studyMeaningChoices(labels: List<String>, choose: (Int) -> Unit): View {
     require(labels.size == 3)
@@ -382,7 +406,7 @@ internal fun Context.studyMeaningChoices(labels: List<String>, choose: (Int) -> 
             }, LinearLayout.LayoutParams(-1, -2))
         }
         addView(panel, LinearLayout.LayoutParams(-1, -2))
-        val buttons = LinearLayout(context).apply { gravity = Gravity.CENTER }
+        val buttons = StudyLetterRow(context)
         labels.forEachIndexed { index, meaning ->
             val marker = ('A' + index).toString()
             buttons.addView(flatAction(marker) { choose(index) }.apply {
@@ -390,7 +414,7 @@ internal fun Context.studyMeaningChoices(labels: List<String>, choose: (Int) -> 
                 setPadding(0, 0, 0, 0)
                 contentDescription = "$marker. $meaning"
                 setAutoSizeTextTypeUniformWithConfiguration(12, 20, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
-            }, LinearLayout.LayoutParams(dp(48), dp(48)).apply { if (index > 0) marginStart = dp(10) })
+            }, LinearLayout.LayoutParams(dp(56), dp(56)).apply { if (index > 0) marginStart = dp(12) })
         }
         addView(buttons, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
     }

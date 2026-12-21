@@ -2,8 +2,8 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** hoàn thiện ba dạng nhập liệu trên `rc` từ `dfaa371`; giữ Xếp chữ, bỏ Ghi nhớ khỏi lượt mới.
-- **Đã làm và quyết định:** bảy dạng/10 câu; giữ lịch sử và lượt dở. TX3 chỉ cấp dạng gõ cả từ cho Android hỗ trợ. Ô nhập tách khỏi đề 16 dp, viền nhẹ, Enter giữ thao tác Xác nhận. Không đổi kho từ, giới hạn lặp, thưởng hoặc khóa.
+- **Mốc làm việc:** chỉnh căn nút Cài đặt và vùng chạm A/B/C trên `rc` sau đợt ảnh Android 9 (`4279692`); giữ luồng bảy dạng câu hỏi.
+- **Đã làm và quyết định:** căn giữa nút chữ trên hai tab Cài đặt; tăng A/B/C lên 56 dp và khe 12 dp khi đủ chỗ. Giữ bảy dạng/10 câu; giữ lịch sử và lượt dở. TX3 chỉ cấp dạng gõ cả từ cho Android hỗ trợ. Ô nhập tách khỏi đề 16 dp, viền nhẹ, Enter giữ thao tác Xác nhận. Không đổi kho từ, giới hạn lặp, thưởng hoặc khóa.
 - **Kiểm chứng:** xem [VERIFICATION.md](../VERIFICATION.md). Đã cài APK thử và chụp 9 màn bằng PixelCopy trên Android 9; ba đề Điền chữ đúng bố cục, Xác nhận đổi trạng thái đúng.
 - **Việc tiếp theo và trở ngại:** chờ duyệt các đề xuất cho Xếp chữ, Kết quả và Cho phép sử dụng; chưa kiểm overlay và TX3 thật. Nếu phát hành, cần mã mới cho cả Server và Android, cập nhật Server trước. Không quay lui Server khi còn lượt dùng đề mới đang dở. Chưa chạy Actions hoặc OTA.
 

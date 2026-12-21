@@ -1506,7 +1506,7 @@ class ParentActivity : Activity() {
         val configured = isConfigured()
         if (configured) {
             layout = section("Điều khiển")
-            layout.addView(settingsValueRow("Cho phép sử dụng", "") {
+            layout.addView(settingsValueRow("Cho phép sử dụng", "", navigation = false) {
                 if (authorized && !updating) {
                     settingsDraft = captureSettingsDraft?.invoke()
                     captureSettingsDraft = null
@@ -1602,7 +1602,7 @@ class ParentActivity : Activity() {
         layout = advanced
         val pollLabel = label("Chu kỳ liên lạc với máy chủ (giây): ${pollSeconds()}")
         label("Chu kỳ mới")
-        val intervalRow = LinearLayout(this)
+        val intervalRow = LinearLayout(this).apply { gravity = Gravity.CENTER }
         layout.addView(intervalRow)
         val interval = textInput(InputType.TYPE_CLASS_NUMBER, draft?.interval.orEmpty()).apply {
             contentDescription = "Chu kỳ mới, giây"
@@ -1627,7 +1627,8 @@ class ParentActivity : Activity() {
             LockService.active?.refreshSettings()
             return true
         }
-        intervalRow.addView(settingsActionButton("Lưu") { saveInterval() })
+        intervalRow.addView(settingsActionButton("Lưu") { saveInterval() },
+            LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
 
         val management = section("Quản lý")
         val hasCredential = prefs.contains("pin")

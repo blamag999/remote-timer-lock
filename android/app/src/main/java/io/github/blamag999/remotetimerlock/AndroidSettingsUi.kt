@@ -36,7 +36,7 @@ internal fun Context.settingsHeading(title: String) = textLabel(title, 14f, true
 internal fun Context.settingsActionButton(label: String, primary: Boolean = false, action: () -> Unit) =
     flatAction(label, primary, action = action).apply {
         background = settingsInteractiveSurface(primary)
-        if (!primary) gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        gravity = Gravity.CENTER
         setPaddingRelative(dp(12), dp(8), dp(12), dp(8))
     }
 
@@ -73,12 +73,13 @@ internal class SettingsValueRow(context: Context, private val title: String, val
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
     init {
+        val textOnlyAction = !navigation && value.isBlank()
         val compact = resources.configuration.fontScale > 1.35f
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         minimumHeight = context.dp(48)
         background = context.settingsInteractiveSurface()
-        setPaddingRelative(context.dp(12), context.dp(8), context.dp(8), context.dp(8))
+        setPaddingRelative(context.dp(12), context.dp(8), context.dp(if (textOnlyAction) 12 else 8), context.dp(8))
         isFocusable = true
         setOnClickListener { action() }
         accessibilityDelegate = object : View.AccessibilityDelegate() {
@@ -93,6 +94,7 @@ internal class SettingsValueRow(context: Context, private val title: String, val
             orientation = if (compact) VERTICAL else HORIZONTAL
             gravity = if (compact) Gravity.START else Gravity.CENTER_VERTICAL
             addView(context.textLabel(title, 16f).apply {
+                if (textOnlyAction) gravity = Gravity.CENTER
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, if (compact || value.isBlank()) LayoutParams(-1, -2) else LayoutParams(0, -2, 1.1f))
             if (value.isNotBlank()) addView(detail.apply {

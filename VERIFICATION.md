@@ -165,3 +165,9 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Ba màn Điền chữ (tranh, chữ thiếu, nghĩa Việt) đều cách đề 16 dp; ô 288×52 dp. Xác nhận tắt khi trống, bật sau khi nhập từ mẫu. Không gọi TX3 thật để nộp bài. Đủ ảnh Xếp chữ, Chọn nghĩa, Kết quả, Cài đặt/Giao diện, Cài đặt/Hệ thống và Cho phép sử dụng.
 - Rà ảnh: Xếp chữ còn giống nhau giữa ô hiển thị và nút chọn; Xếp chữ và Chọn nghĩa vẫn đặt cụm ở phía trên. Câu nghĩa dài tự xuống dòng, ba nút A/B/C không bị ép. Kết quả có IPA/nghĩa/loa nhưng cần cuộn mới thấy Đóng. Cho phép sử dụng có khoảng rỗng lớn trước Xác nhận. Hai tab Cài đặt không tràn ngang ở 360 dp. Đây là đề xuất rà soát, chưa sửa các mục mới.
 - Chưa kiểm overlay Khóa/Sẵn sàng, đồng hồ nổi, phát âm offline hoặc lượt học với TX3 thật. Android 2.3.100 công khai không phải APK thử này; rollout cần phiên bản mới cho cả Server và Android. Không chạy Actions hoặc phát hành.
+
+## Sửa căn Cài đặt và vùng chạm A/B/C
+
+- Nút chữ ở Giao diện/Hệ thống căn giữa; hàng tên–giá trị và các lựa chọn trong dropdown vẫn giữ lối đọc từ trái sang phải. Hàng ô nhập chu kỳ và nút Lưu được căn giữa như một nhóm.
+- A/B/C mặc định 56×56 dp, khe 12 dp. Ba nút bằng nhau; giảm khe/bề rộng đến 48 dp trước khi xếp dọc trên vùng quá hẹp. Không đổi nội dung đáp án, nhãn TalkBack hoặc cách chấm.
+- 20 kiểm tra Kotlin cho kích thước ô, ảnh, cột và điểm gãy A/B/C đạt. Biên dịch Kotlin app và tài nguyên AAPT2 SDK 34 đạt; kiểm tra core và diff đạt. Chưa thử thay đổi này trên APK đã cài; không chạy Actions, không phát hành.
