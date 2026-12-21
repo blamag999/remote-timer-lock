@@ -1,5 +1,9 @@
 # Kho từ vựng dùng chung
 
+**Chuẩn nội dung hiện hành:** [Kiểm duyệt nghĩa và hình minh họa](CONTENT-REVIEW.md). Quyết định mới thay các hạn chế về ảnh tự tạo cũ; danh mục và mã từ giữ tương thích.
+
+> **Chuẩn nghiệp vụ đích:** [learning-control-decisions.md](../docs/learning-control-decisions.md). Các mô tả cũ về tiến độ riêng theo máy/bộ, cấp thưởng trực tiếp, tiêu toàn bộ ví, timeout lượt học hoặc giới hạn cấp phép khác 60 phút chỉ là hiện trạng/lịch sử, không dùng làm yêu cầu triển khai. EDU-06 và quy tắc UI đã duyệt áp dụng theo hồ sơ quyết định.
+
 [Chuẩn giao diện Android](../docs/android-design-standard.md) quyết định bố cục/tương tác; [hồ sơ Learning](../docs/learning-control-decisions.md) và [UI Copy](../docs/ui-copy.md) giữ nghiệp vụ và câu chữ. Phạm vi: [improvement-plan.md](../docs/improvement-plan.md).
 
 Trong dashboard, chọn thiết bị, mở **Học từ vựng**, bật và lưu. Khi máy khóa, chọn **Học từ vựng** để mở bài.
@@ -31,30 +35,36 @@ Dùng hình minh họa sinh động, đúng nghĩa, tránh emoji và đáp án m
 
 ## Hiện trạng và thứ tự làm tiếp
 
-Đã có luồng Android và TX3, chọn bộ, thống kê riêng, ôn tập và thưởng cấp lượt trực tiếp trong mã nguồn. Tích lũy số dư theo thiết kế đích chưa triển khai. Chưa phát hành Learning. Số từ dưới đây là kết quả lọc tự động, chưa đối chiếu thủ công toàn bộ.
+Đã có luồng Android và TX3, chọn bộ, thống kê riêng, ôn tập và thưởng cấp lượt trực tiếp trong mã nguồn; tích lũy số dư theo thiết kế đích chưa triển khai. Chưa phát hành Learning. Đã hoàn thiện kho hình minh họa cho bộ Cambridge thiếu nhi (`686/1.190` từ có hình PNG chuẩn hóa; `504` từ trừu tượng, ngữ pháp, số đếm hoặc trùng nghĩa giữ bài tập dạng chữ; toàn bộ 1.190 từ đều đã rà soát). Chưa phát hành OTA hay kiểm tra thực tế trên thiết bị thật.
 
-1. Rà soát các mục PDF xuống dòng, biến thể Anh–Mỹ và từ bị lọc. Dùng ba sách tranh để đối chiếu chủ đề. Giữ Cambridge làm nguồn danh mục, không quay lại kho mẫu.
-2. Mở rộng ảnh có giấy phép cho từ cụ thể, ưu tiên các chủ đề ít ảnh. Xem lại nghĩa đa nghĩa theo ngữ cảnh Cambridge. B1 còn thiếu nghĩa cho các từ riêng.
-3. Với từ có hình, ưu tiên ba dạng chọn và ghép nếu không lấn lượt từ đến hạn. Không ép đủ sáu dạng bằng cách hỏi lại từ chưa đến hạn khi còn từ mới. Với từ chỉ có nghĩa, luân phiên điền chữ, xếp chữ và gõ lại. Khi tải ảnh thất bại, Android hiện nghĩa thay thế.
-4. Kiểm tra trên TX3 và Android thật khi mất mạng, ảnh lỗi, đổi bộ giữa lượt, gửi lại kết quả, có lệnh khóa mới và qua nửa đêm. Xác minh tổng thưởng và thống kê theo từng máy trước khi phát hành.
+1. Rà soát các mục PDF xuống dòng, biến thể Anh–Mỹ và nghĩa đa nghĩa theo ba sách tranh Cambridge khi cần. B1 còn thiếu nghĩa cho các từ riêng.
+2. Khi tải ảnh thất bại trên Android, giữ hiển thị nghĩa thay thế và kiểm tra bố cục trên màn hình thật.
+3. Kiểm tra trên TX3 và Android thật khi mất mạng, ảnh lỗi, đổi bộ giữa lượt, gửi lại kết quả, có lệnh khóa mới và qua nửa đêm. Xác minh tổng thưởng và thống kê theo từng máy trước khi phát hành.
 
-Mã chính nằm ở `server/devices.py` (Learning, advance, DeviceRegistry), `server/server.py` (đồng bộ, API), `server/web/` (quản lý) và `ParentActivity.kt` (bài học). Chạy `python3 -m unittest discover -s server` sau khi sửa.
+Mã chính nằm ở `server/devices.py` (Learning, `CONFUSION_GROUPS`, advance, DeviceRegistry), `server/server.py` (đồng bộ, API), `server/web/` (quản lý) và `ParentActivity.kt` (bài học). Chạy `python3 -m unittest discover -s server -v` và `python3 learning/art_tool.py audit` sau khi sửa.
 
-## Tạo lại kho từ
+## Tạo lại kho từ và hình minh họa
 
-Danh mục [cambridge.json](cambridge.json) là nguồn TX3 đồng bộ mỗi 6 giờ. Chạy `python3 learning/import_pdf.py young.pdf b1.pdf` với Poppler để tạo lại từ trang 23–30 của danh sách 2025 và trang 4–40 của B1 tháng 8/2025. Chỉ nhập từ đơn viết thường a–z dài 2–24 ký tự. Cụm từ, tên riêng và một số biến thể chưa được nhập.
+Danh mục [cambridge.json](cambridge.json) (`326.645 B`) là nguồn TX3 đồng bộ mỗi 6 giờ. Chạy `python3 learning/import_pdf.py young.pdf b1.pdf` với Poppler để tạo lại từ trang 23–30 của danh sách 2025 và trang 4–40 của B1 tháng 8/2025. Chỉ nhập từ đơn viết thường a–z dài 2–24 ký tự.
 
 Bộ thiếu nhi có 1.190 từ, B1 có 2.809 từ. 1.109 từ chung được tính tiến độ riêng.
 
-- `young-vi.json` lưu nghĩa tiếng Việt biên soạn riêng cho 1.190 từ thiếu nhi. Sửa ở đây trước khi tạo lại kho. Trình nhập sẽ báo nếu danh sách từ khác danh sách nghĩa.
-- 64 từ có hình. `catalog.json` cung cấp 29 hình khớp và dữ liệu kiểm thử. `fluent.json` ánh xạ 35 hình PNG 101–135 từ [Microsoft Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) qua `@iconify-json/fluent-color` 1.2.21, [giấy phép MIT](LICENSE-Fluent.txt). Giữ nguyên mã ảnh cũ vì Android lưu đệm theo tên tệp.
-- Hình và nghĩa được TX3/Android tải từ kho đã biên soạn. Chưa có dịch vụ tự tìm hình hoặc dịch từ mới.
+- `young-vi.json` lưu nghĩa tiếng Việt biên soạn riêng cho 1.190 từ thiếu nhi. Sửa ở đây trước khi tạo lại kho.
+- **Ảnh nền tảng & nâng cấp (`001–030`, `101–135`)**: `catalog.json` ánh xạ **30** mã `art/001.png`–`art/030.png` (`27` young + `2` B1 riêng `measure`, `pour` + `1` tệp `microscope` `art/025.png`), đã được **nâng cấp trực tiếp** từ hình tự vẽ sang tranh/biểu tượng nguồn mở trực quan (`Art4Apps` 21, `Mulberry` 5, `Wikimedia` 1, `Openclipart` 1, `Flat Color Icons` 1, `Streamline Plump Color` 1) và ghi công tại `catalog_attributions` trong [illustrations.json](illustrations.json) + [ATTRIBUTIONS.md](ATTRIBUTIONS.md). `fluent.json` ánh xạ **35** hình PNG `101–135` từ Fluent Color ([giấy phép MIT](LICENSE-Fluent.txt)). Giữ nguyên toàn bộ mã tệp vì Android lưu đệm theo tên tệp (`study-XXX.png`).
+- **Ảnh bổ sung (`624` ảnh mới, `art/201.png`–`art/824.png`)**: lưu ánh xạ, từ loại và siêu dữ liệu nguồn/tác giả/giấy phép tại [illustrations.json](illustrations.json), phân nhóm tại [word_groups.json](word_groups.json) và bảng ghi công tại [ATTRIBUTIONS.md](ATTRIBUTIONS.md). `import_pdf.py` tự nạp [illustrations.json](illustrations.json) sau `fluent.json` nên tạo lại kho không mất hình đã bổ sung. Đây là các đợt bổ sung trước soát lại. Bản hiện hành có **579** mục có ảnh; xem [báo cáo rà soát](CONTENT-REVIEW.md) để biết phạm vi và số lượng nguồn.
+- **Chính sách bản quyền & công cụ**: dùng [art_tool.py](art_tool.py) để tìm, tải, chuẩn hóa PNG (`<= 640×640`, `<= 60 KB` thực tế `< 64 KB`), khử trùng lặp và xuất bảng tiếp xúc duyệt trực quan trước khi duyệt. Chỉ nhận nguồn mở cho phép thương mại (`CC0`, `Public Domain`, `MIT`, `CC BY`, `CC BY-SA`); **loại trừ ARASAAC** vì giấy phép `CC BY-NC-SA 4.0` (cấm thương mại), và không dùng emoji (Twemoji/OpenMoji/Noto/Fluent Emoji) hoặc ảnh có watermark. Từ 20/12/2026 cho phép ảnh tự tạo, kể cả AI, theo [chuẩn kiểm duyệt hình/ nghĩa](CONTENT-REVIEW.md); không nhập ảnh tạo tự động chưa kiểm.
 
 ## Nguồn Cambridge và bàn giao
 
 - **Nguồn chính để đối chiếu từ và cấp độ** — [Starters, Movers và Flyers Word List 2025](https://www.cambridgeenglish.org/Images/739104-starters-movers-flyers-word-list-2025.pdf).
 - **Tài liệu tham khảo để đối chiếu nghĩa theo chủ đề** — [Movers Picture Book](https://www.cambridgeenglish.org/images/199238-young-learners-movers-word-list-picture-book.pdf), [Movers Picture Book 2018](https://www.cambridgeenglish.org/images/396159-yle-movers-word-list-picture-book-2018.pdf) và [Flyers Picture Book](https://www.cambridgeenglish.org/images/245852-yle-flyers-word-list-picture-book.pdf). Dùng ảnh tự tạo hoặc ảnh có giấy phép phù hợp và lưu nguồn ảnh.
 - **Nguồn bộ 2** — [B1 Preliminary Vocabulary List](https://www.cambridgeenglish.org/Images/506887-b1-preliminary-vocabulary-list.pdf).
+
+## Từ loại (`young-pos.json`)
+- [young-pos.json](young-pos.json): `từ → [mã từ loại Cambridge]` (n, v, adj, adv, prep, pron, det, conj, excl, int, poss, dis), phủ đủ `1.190` từ Starters/Movers/Flyers, một từ có thể nhiều từ loại (`154` từ). Tạo bằng `python3 learning/pos_tool.py young.pdf` (Poppler); `import_pdf.py` nạp lại thành trường `pos` của `cambridge.json`, tách khỏi `part_of_speech` (chỉ 4 giá trị cho từ có hình).
+- Server trả thêm `pos` (nhãn tiếng Việt) trong bài học và `review_pos` trong kết quả; Android hiện tại bỏ qua. Giao diện Android chưa làm, nghiệm thu chờ OTA.
+- Nghĩa trong `young-vi.json` đã rà theo từ loại: từ nhiều nghĩa ghi các nghĩa phổ biến, cách nhau bằng `;` (ví dụ `bat`: con dơi; cây gậy). Đã sửa `229` mục; chưa đối chiếu với từ điển ngoài, cần người dùng soát tiếp khi phát hiện sai.
+- [young-sense.json](young-sense.json): nghĩa tách theo từ loại cho `130` từ nhiều từ loại (ví dụ `watch`: n. đồng hồ đeo tay; v. xem, theo dõi). Đây là nguồn chính; `pos_tool.py` (không tham số) gộp thành nghĩa phẳng có nhãn trong `young-vi.json` (app cũ vẫn đọc được) và thêm trường `senses` vào `cambridge.json`.
 
 ### Phiên âm trên Android
 

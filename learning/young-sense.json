@@ -1,0 +1,532 @@
+{
+ "after": {
+  "prep": "sau",
+  "adv": "sau đó",
+  "conj": "sau khi"
+ },
+ "amazing": {
+  "adj": "đáng kinh ngạc",
+  "excl": "tuyệt quá!"
+ },
+ "answer": {
+  "n": "câu trả lời",
+  "v": "trả lời"
+ },
+ "back": {
+  "n": "lưng",
+  "adj": "ở phía sau",
+  "adv": "trở lại; về phía sau"
+ },
+ "before": {
+  "prep": "trước",
+  "adv": "trước đây",
+  "conj": "trước khi"
+ },
+ "best": {
+  "adj": "tốt nhất",
+  "adv": "tốt nhất"
+ },
+ "better": {
+  "adj": "tốt hơn",
+  "adv": "tốt hơn"
+ },
+ "bottom": {
+  "n": "đáy; phần dưới cùng; mông",
+  "adj": "dưới cùng"
+ },
+ "break": {
+  "n": "giờ nghỉ; chỗ vỡ",
+  "v": "làm vỡ; nghỉ ngơi"
+ },
+ "brilliant": {
+  "adj": "rất thông minh; rực rỡ",
+  "excl": "tuyệt vời!"
+ },
+ "brush": {
+  "n": "bàn chải; cọ vẽ",
+  "v": "chải; đánh (răng)"
+ },
+ "clean": {
+  "adj": "sạch",
+  "v": "lau dọn, làm sạch"
+ },
+ "cold": {
+  "adj": "lạnh",
+  "n": "cảm lạnh; cái lạnh"
+ },
+ "colour": {
+  "n": "màu sắc",
+  "v": "tô màu"
+ },
+ "comb": {
+  "n": "cái lược",
+  "v": "chải (tóc)"
+ },
+ "cook": {
+  "n": "đầu bếp",
+  "v": "nấu ăn"
+ },
+ "cool": {
+  "adj": "mát mẻ; ngầu",
+  "excl": "tuyệt!"
+ },
+ "cross": {
+  "n": "dấu chéo; chữ thập",
+  "v": "băng qua"
+ },
+ "dance": {
+  "n": "điệu nhảy",
+  "v": "nhảy múa"
+ },
+ "design": {
+  "n": "bản thiết kế; kiểu dáng",
+  "v": "thiết kế"
+ },
+ "down": {
+  "adv": "xuống dưới",
+  "prep": "xuống, dọc xuống"
+ },
+ "downstairs": {
+  "adv": "xuống tầng dưới; ở tầng dưới",
+  "n": "tầng dưới"
+ },
+ "dream": {
+  "n": "giấc mơ",
+  "v": "mơ"
+ },
+ "drink": {
+  "n": "đồ uống",
+  "v": "uống"
+ },
+ "drive": {
+  "v": "lái xe",
+  "n": "chuyến đi xe"
+ },
+ "dry": {
+  "adj": "khô",
+  "v": "làm khô, lau khô"
+ },
+ "early": {
+  "adj": "sớm",
+  "adv": "sớm, từ sớm"
+ },
+ "email": {
+  "n": "thư điện tử",
+  "v": "gửi thư điện tử"
+ },
+ "end": {
+  "n": "phần cuối; kết thúc",
+  "v": "kết thúc"
+ },
+ "enough": {
+  "adj": "đủ",
+  "pron": "đủ, số lượng đủ"
+ },
+ "excellent": {
+  "adj": "xuất sắc",
+  "excl": "tuyệt vời!"
+ },
+ "fall": {
+  "v": "ngã, rơi",
+  "n": "cú ngã; mùa thu (Mỹ)"
+ },
+ "fantastic": {
+  "adj": "tuyệt vời",
+  "excl": "tuyệt vời!"
+ },
+ "far": {
+  "adj": "xa",
+  "adv": "ở xa"
+ },
+ "fast": {
+  "adj": "nhanh",
+  "adv": "nhanh, một cách nhanh chóng"
+ },
+ "film": {
+  "n": "bộ phim",
+  "v": "quay phim"
+ },
+ "fine": {
+  "adj": "ổn; khỏe; đẹp",
+  "excl": "được rồi"
+ },
+ "first": {
+  "adj": "thứ nhất",
+  "adv": "đầu tiên, trước tiên"
+ },
+ "fish": {
+  "n": "con cá",
+  "v": "câu cá"
+ },
+ "fly": {
+  "v": "bay",
+  "n": "con ruồi"
+ },
+ "front": {
+  "adj": "ở phía trước",
+  "n": "phía trước, mặt trước"
+ },
+ "fun": {
+  "adj": "vui",
+  "n": "niềm vui"
+ },
+ "glass": {
+  "adj": "bằng thủy tinh",
+  "n": "cái ly, cốc; thủy tinh"
+ },
+ "glue": {
+  "n": "keo dán",
+  "v": "dán"
+ },
+ "gold": {
+  "adj": "bằng vàng; màu vàng kim",
+  "n": "vàng"
+ },
+ "great": {
+  "adj": "tuyệt; lớn lao",
+  "excl": "tuyệt quá!"
+ },
+ "guess": {
+  "n": "sự đoán",
+  "v": "đoán"
+ },
+ "half": {
+  "adj": "một nửa",
+  "n": "một nửa; nửa giờ"
+ },
+ "hard": {
+  "adj": "cứng; khó",
+  "adv": "chăm chỉ; mạnh"
+ },
+ "home": {
+  "n": "nhà",
+  "adv": "về nhà"
+ },
+ "how": {
+  "int": "như thế nào",
+  "adv": "bao nhiêu"
+ },
+ "inside": {
+  "adv": "ở bên trong",
+  "n": "phần bên trong",
+  "prep": "bên trong"
+ },
+ "kick": {
+  "v": "đá",
+  "n": "cú đá"
+ },
+ "kind": {
+  "n": "loại, kiểu",
+  "adj": "tốt bụng"
+ },
+ "last": {
+  "adj": "cuối cùng; vừa qua",
+  "adv": "cuối cùng; lần cuối"
+ },
+ "late": {
+  "adj": "muộn, trễ",
+  "adv": "muộn, trễ"
+ },
+ "laugh": {
+  "n": "tiếng cười",
+  "v": "cười"
+ },
+ "left": {
+  "adj": "bên trái",
+  "n": "bên trái"
+ },
+ "lift": {
+  "n": "thang máy (Anh)",
+  "v": "nhấc lên, nâng"
+ },
+ "light": {
+  "n": "ánh sáng; đèn",
+  "adj": "nhẹ; sáng màu"
+ },
+ "like": {
+  "v": "thích",
+  "prep": "giống như"
+ },
+ "lots": {
+  "adv": "nhiều",
+  "pron": "nhiều"
+ },
+ "metal": {
+  "adj": "bằng kim loại",
+  "n": "kim loại"
+ },
+ "middle": {
+  "n": "giữa, ở giữa",
+  "adj": "ở giữa"
+ },
+ "near": {
+  "adv": "gần",
+  "prep": "gần"
+ },
+ "next": {
+  "adj": "tiếp theo",
+  "adv": "tiếp theo; sau đó"
+ },
+ "no": {
+  "adv": "không (trả lời)",
+  "det": "không có"
+ },
+ "off": {
+  "adv": "tắt; rời đi",
+  "prep": "rời khỏi, xuống khỏi"
+ },
+ "on": {
+  "prep": "trên",
+  "adv": "đang bật; tiếp tục"
+ },
+ "open": {
+  "adj": "đang mở",
+  "v": "mở"
+ },
+ "orange": {
+  "n": "quả cam; màu cam",
+  "adj": "màu cam"
+ },
+ "outside": {
+  "adv": "ở bên ngoài",
+  "n": "phần bên ngoài",
+  "prep": "bên ngoài"
+ },
+ "over": {
+  "adv": "ở trên; kết thúc",
+  "prep": "ở trên; qua, vượt"
+ },
+ "paint": {
+  "n": "sơn; thuốc vẽ",
+  "v": "sơn; vẽ màu"
+ },
+ "paper": {
+  "n": "giấy; tờ báo",
+  "adj": "bằng giấy"
+ },
+ "past": {
+  "n": "quá khứ",
+  "prep": "đi qua; quá (giờ)"
+ },
+ "phone": {
+  "n": "điện thoại",
+  "v": "gọi điện thoại"
+ },
+ "plant": {
+  "n": "cây; nhà máy",
+  "v": "trồng cây"
+ },
+ "plastic": {
+  "n": "nhựa",
+  "adj": "bằng nhựa"
+ },
+ "race": {
+  "n": "cuộc đua",
+  "v": "chạy đua"
+ },
+ "rain": {
+  "n": "mưa",
+  "v": "mưa, trời mưa"
+ },
+ "ride": {
+  "v": "cưỡi; đi (xe)",
+  "n": "chuyến đi (xe)"
+ },
+ "right": {
+  "adj": "bên phải; đúng",
+  "n": "bên phải; quyền",
+  "dis": "đúng rồi, được rồi"
+ },
+ "round": {
+  "adj": "tròn",
+  "adv": "xung quanh",
+  "prep": "vòng quanh"
+ },
+ "sail": {
+  "n": "cánh buồm",
+  "v": "đi thuyền, đi bằng thuyền buồm"
+ },
+ "score": {
+  "n": "điểm số",
+  "v": "ghi bàn, ghi điểm"
+ },
+ "search": {
+  "n": "sự tìm kiếm",
+  "v": "tìm kiếm"
+ },
+ "second": {
+  "adj": "thứ hai",
+  "adv": "thứ hai, ở vị trí thứ hai"
+ },
+ "shop": {
+  "n": "cửa hàng",
+  "v": "đi mua sắm"
+ },
+ "silver": {
+  "n": "bạc",
+  "adj": "bằng bạc; màu bạc"
+ },
+ "skate": {
+  "n": "giày trượt",
+  "v": "trượt băng, trượt patin"
+ },
+ "ski": {
+  "n": "ván trượt tuyết",
+  "v": "trượt tuyết"
+ },
+ "sledge": {
+  "n": "xe trượt tuyết",
+  "v": "trượt xe trượt tuyết"
+ },
+ "smell": {
+  "n": "mùi",
+  "v": "ngửi; có mùi"
+ },
+ "smile": {
+  "n": "nụ cười",
+  "v": "mỉm cười"
+ },
+ "snow": {
+  "n": "tuyết",
+  "v": "có tuyết rơi"
+ },
+ "so": {
+  "adv": "rất; như vậy",
+  "conj": "vì vậy, nên",
+  "dis": "vậy thì"
+ },
+ "sorry": {
+  "adj": "cảm thấy tiếc; xin lỗi",
+  "int": "xin lỗi"
+ },
+ "sound": {
+  "n": "âm thanh",
+  "v": "nghe có vẻ"
+ },
+ "square": {
+  "n": "hình vuông; quảng trường",
+  "adj": "vuông"
+ },
+ "sweet": {
+  "adj": "ngọt; dễ thương",
+  "n": "viên kẹo"
+ },
+ "swim": {
+  "v": "bơi",
+  "n": "cuộc bơi"
+ },
+ "swing": {
+  "n": "xích đu",
+  "v": "đu đưa"
+ },
+ "taste": {
+  "n": "vị",
+  "v": "nếm; có vị"
+ },
+ "text": {
+  "n": "tin nhắn; văn bản",
+  "v": "nhắn tin"
+ },
+ "than": {
+  "conj": "hơn (so sánh)",
+  "prep": "hơn (so sánh)"
+ },
+ "then": {
+  "adv": "sau đó; khi ấy",
+  "dis": "vậy thì"
+ },
+ "third": {
+  "adj": "thứ ba",
+  "adv": "thứ ba, ở vị trí thứ ba"
+ },
+ "tick": {
+  "n": "dấu tích",
+  "v": "đánh dấu tích; kêu tích tắc"
+ },
+ "tidy": {
+  "adj": "gọn gàng",
+  "v": "dọn dẹp cho gọn"
+ },
+ "today": {
+  "adv": "hôm nay",
+  "n": "ngày hôm nay"
+ },
+ "tomorrow": {
+  "adv": "ngày mai",
+  "n": "ngày mai"
+ },
+ "tonight": {
+  "adv": "tối nay",
+  "n": "tối nay"
+ },
+ "top": {
+  "n": "đỉnh; phần trên",
+  "adj": "trên cùng"
+ },
+ "try": {
+  "n": "lần thử",
+  "v": "thử; cố gắng"
+ },
+ "up": {
+  "adv": "lên trên",
+  "prep": "lên, dọc lên"
+ },
+ "upstairs": {
+  "adv": "lên tầng trên; ở tầng trên",
+  "n": "tầng trên"
+ },
+ "video": {
+  "n": "video, đoạn phim",
+  "v": "quay video"
+ },
+ "walk": {
+  "v": "đi bộ",
+  "n": "cuộc đi dạo"
+ },
+ "wash": {
+  "n": "sự rửa, sự giặt",
+  "v": "rửa, giặt"
+ },
+ "watch": {
+  "n": "đồng hồ đeo tay",
+  "v": "xem, theo dõi"
+ },
+ "water": {
+  "n": "nước",
+  "v": "tưới nước"
+ },
+ "wave": {
+  "v": "vẫy tay",
+  "n": "sóng"
+ },
+ "well": {
+  "adv": "tốt",
+  "adj": "khỏe",
+  "dis": "à, ừ thì"
+ },
+ "when": {
+  "int": "khi nào",
+  "adv": "khi nào",
+  "conj": "khi"
+ },
+ "wish": {
+  "n": "điều ước",
+  "v": "ước"
+ },
+ "work": {
+  "n": "công việc",
+  "v": "làm việc"
+ },
+ "worse": {
+  "adj": "tệ hơn",
+  "adv": "tệ hơn"
+ },
+ "worst": {
+  "adj": "tệ nhất",
+  "adv": "tệ nhất"
+ },
+ "yesterday": {
+  "adv": "hôm qua",
+  "n": "ngày hôm qua"
+ }
+}

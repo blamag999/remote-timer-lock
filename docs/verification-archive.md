@@ -234,3 +234,8 @@ Sau `92c2c5e`, cập nhật nút phát âm. Đã build lại APK, chạy lại k
 - 200 đề ngẫu nhiên trên young và b1, gồm cả hồ sơ có từ đến hạn ôn, đều đủ 10 câu và không lặp lựa chọn giữa các câu Chọn nghĩa.
 - SpellingCheck đạt với từ ngắn, dài, sai từng vị trí, 100 giá trị khởi tạo gợi ý và các mốc 500/1500/2000 ms.
 - TimerStateCheck, PollPacingCheck, 47/47 kiểm thử Server, `scripts/sync-core.py --check`, `scripts/rc-version.sh` và `git diff --check` đạt.
+
+## Android và Server RC4 · 2.3.94
+
+- Hồ sơ lịch sử từ nhánh `docs/rc4-handoff`: [kiểm chứng bản RC4](https://github.com/blamag999/remote-timer-lock/blob/928dedc5b613c751d0d0fe3e9bcaf28b3eb969b2/VERIFICATION.md), [bàn giao và quy tắc tài liệu](https://github.com/blamag999/remote-timer-lock/blob/928dedc5b613c751d0d0fe3e9bcaf28b3eb969b2/docs/implementation-handoff.md).
+- Workflow 50428100490, nguồn `8e512bb5`: phát hành Android code 18 và Server. Hồ sơ RC4 không có Visual PASS trên thiết bị. Không dùng chính sách phiên bản hoặc câu chữ cũ tại mốc này thay cho chuẩn hiện hành.

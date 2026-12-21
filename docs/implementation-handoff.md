@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** Android học từ vựng sau bản đã phát hành 2.3.100 RC10; nhánh `rc` từ `dbc1a81`.
-- **Đã làm và quyết định:** cân giữa Chọn từ/Chọn hình theo vùng thực; phóng ảnh đề, lưới ảnh đáp án đều và giữ phần cuộn. Không đổi dạng khác, bộ dữ liệu, câu chữ hay chấm điểm; chuẩn cập nhật tại [android-design-standard.md](android-design-standard.md).
-- **Kiểm chứng:** xem [VERIFICATION.md](../VERIFICATION.md); APK local ký thử, không cài đè bản phát hành.
-- **Việc tiếp theo và trở ngại:** nghiệm thu bổ sung trên thiết bị thật. Cần tăng bản Android trước OTA mới vì tag `android-v2.3.100` đã tồn tại; không thay tag, không chạy workflow hoặc phát hành.
+- **Mốc làm việc:** gom thay đổi duyệt vào `rc` từ `98cead0`; giữ `main` là mặc định và nguồn kho từ trực tuyến.
+- **Đã làm và quyết định:** đồng bộ riêng `learning/` từ kho đang dùng (`main` tại `fee9bed`), giữ hướng dẫn IPA và thiết kế Android mới của RC. Lưu hồ sơ RC4 trong lịch sử, giữ chuẩn hiện hành. Tách [Remote Online Server](https://github.com/blamag999/remote-timer-lock/tree/feature/remote-online-server) (`60abced`) và [Android Access PIN](https://github.com/blamag999/remote-timer-lock/tree/feature/android-access-pin) (`7786e25`); không nhập hai tính năng này.
+- **Kiểm chứng:** xem [VERIFICATION.md](../VERIFICATION.md). Android, Server, Windows và workflow không đổi so với RC trước khi gom.
+- **Việc tiếp theo và trở ngại:** ảnh nghiệm thu APK Chọn từ/Chọn hình vẫn chưa chụp được; máy ảo không cài xong. Nếu phát hành Android, cần số phiên bản mới vì tag 2.3.100 đã tồn tại. Không chạy Actions/OTA.
 
 ## Bắt đầu phiên mới
 

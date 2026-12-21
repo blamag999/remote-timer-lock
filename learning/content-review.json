@@ -1,0 +1,1535 @@
+{
+  "version": 1,
+  "scope": "Curated visual and translation update; preserve prior URLs and vocabulary IDs.",
+  "art": {
+    "above": {
+      "previous": "art/692.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "across": {
+      "previous": "art/693.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "add": {
+      "previous": "art/694.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "animal": {
+      "previous": "art/201.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "apartment": {
+      "previous": "art/358.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "app": {
+      "previous": "art/126.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "apple": {
+      "previous": "art/001.png",
+      "image": "art/901.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-01",
+      "atlas_sha256": "86897b22805d3313977f6e87e0eee924978ddcae375e96d675df11d11e0c8de4",
+      "tile": 1,
+      "depicts": "red apple with single small leaf, not peach",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "777a0676b0ebfb3da7fa8a7cca51f00125690218b08f7a95f5086d9eb81dd740"
+    },
+    "around": {
+      "previous": "art/697.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "art": {
+      "previous": "art/374.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "asleep": {
+      "previous": "art/698.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "awake": {
+      "previous": "art/699.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "balcony": {
+      "previous": "art/359.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "ball": {
+      "previous": "art/003.png",
+      "image": "art/902.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-01",
+      "atlas_sha256": "86897b22805d3313977f6e87e0eee924978ddcae375e96d675df11d11e0c8de4",
+      "tile": 3,
+      "depicts": "a bright red and blue round rubber ball, not a sports logo",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "aae31db3cc5ffc8d69ba276750a4f5b40037a16e95d2468a7120ed8af9087193"
+    },
+    "banana": {
+      "previous": "art/002.png",
+      "image": "art/903.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-01",
+      "atlas_sha256": "86897b22805d3313977f6e87e0eee924978ddcae375e96d675df11d11e0c8de4",
+      "tile": 2,
+      "depicts": "a bunch of three curved yellow bananas",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "3d183df2730b835807fa6fc2ce6c2338db37df44005e9d78ba646ebce0b1ee42"
+    },
+    "band": {
+      "previous": "art/800.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "bank": {
+      "previous": "art/583.png",
+      "image": null,
+      "review_note": "Giữ các nghĩa phổ biến trong bài chữ, không ép một hình làm nghĩa duy nhất."
+    },
+    "bat": {
+      "previous": "art/202.png",
+      "image": null,
+      "review_note": "Giữ các nghĩa phổ biến trong bài chữ, không ép một hình làm nghĩa duy nhất."
+    },
+    "bath": {
+      "previous": "art/319.png",
+      "image": "art/904.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-06",
+      "atlas_sha256": "59c11655c8f6b7bc0de3e49d122f5180568bde4e2bc18821867f0759a3118a29",
+      "tile": 4,
+      "depicts": "freestanding bathtub containing water and bubbles with two taps, no showerhead and no person",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "2c0a7e56c2f3bacee6699100a2be8f797e589fbdb5bbe3ea681f210034823eed"
+    },
+    "beach": {
+      "previous": "art/101.png",
+      "image": "art/905.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-02",
+      "atlas_sha256": "f37c35642d8c2d3c3cb8e1713095e35a55ae5ae26b97cd5cde4c47692ab1d719",
+      "tile": 15,
+      "depicts": "sandy beach with broad shore and one clear ocean wave meeting sand; no island",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "5400ddac08f1570c643dacd728abd4ae3c4546d6fe5832d113ce6980346ed330"
+    },
+    "behind": {
+      "previous": "art/701.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "below": {
+      "previous": "art/702.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "between": {
+      "previous": "art/703.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "book": {
+      "previous": "art/004.png",
+      "image": "art/906.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-01",
+      "atlas_sha256": "86897b22805d3313977f6e87e0eee924978ddcae375e96d675df11d11e0c8de4",
+      "tile": 4,
+      "depicts": "a thick closed blue book with cream pages visible",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "77e001b385c51981bf04c80f0ff1c6a8a3429b86cd76d2dd6ccce11d1309e9ce"
+    },
+    "bottom": {
+      "previous": "art/801.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "break": {
+      "previous": "art/705.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "bridge": {
+      "previous": "art/021.png",
+      "image": "art/907.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-02",
+      "atlas_sha256": "f37c35642d8c2d3c3cb8e1713095e35a55ae5ae26b97cd5cde4c47692ab1d719",
+      "tile": 5,
+      "depicts": "single bridge spanning a river from one bank to the other, side view",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "feaa220213e798c184a6347ac165a14a40774f62625a6c3951e7ec31abe72f97"
+    },
+    "brush": {
+      "previous": "art/114.png",
+      "image": "art/908.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-03",
+      "atlas_sha256": "7431cf7abe85a5c50c6fe0f50dfad712938be47485b91eaa7f0ffb2ab1c2f74a",
+      "tile": 12,
+      "depicts": "a paintbrush with clearly visible bristles and a dab of paint at its bristle tip",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "a546a700d6e48cf224d8852e91d494403fac6d015b69cb1e93ddce12112605fa"
+    },
+    "building": {
+      "previous": "art/102.png",
+      "image": "art/909.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-02",
+      "atlas_sha256": "f37c35642d8c2d3c3cb8e1713095e35a55ae5ae26b97cd5cde4c47692ab1d719",
+      "tile": 16,
+      "depicts": "rectangular multistory standalone building with grid of windows and flat roof; no shop symbols",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "5079c1ba1711c51cc1d95d7a04306b8240c44154753feec5c0985dabfa3ba6e9"
+    },
+    "calendar": {
+      "previous": "art/103.png",
+      "image": "art/910.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-03",
+      "atlas_sha256": "7431cf7abe85a5c50c6fe0f50dfad712938be47485b91eaa7f0ffb2ab1c2f74a",
+      "tile": 1,
+      "depicts": "a recognizable hanging paper calendar with blank square date grid and bound top, no numbers",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "05b5c783c1fb1aed6bb42d4c813ecc177dac4c8d7b7f8f507e9c2836cd35804b"
+    },
+    "camera": {
+      "previous": "art/104.png",
+      "image": "art/911.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-03",
+      "atlas_sha256": "7431cf7abe85a5c50c6fe0f50dfad712938be47485b91eaa7f0ffb2ab1c2f74a",
+      "tile": 2,
+      "depicts": "compact standalone camera with unmistakable lens",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "d185b8ec2f6e4d214c8cf7548a3a947053d78da1cb5bc618e8304b7f0440501e"
+    },
+    "carry": {
+      "previous": "art/017.png",
+      "image": "art/912.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-02",
+      "atlas_sha256": "f37c35642d8c2d3c3cb8e1713095e35a55ae5ae26b97cd5cde4c47692ab1d719",
+      "tile": 1,
+      "depicts": "child carrying a cardboard box with both arms, standing",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "bf14dcf2ccd9003a492144722d02f179e0d094788c9bf14ad2321f91114b804a"
+    },
+    "cave": {
+      "previous": "art/507.png",
+      "image": "art/913.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-05",
+      "atlas_sha256": "6316b010c87dfae4ba008b0c0afd0d442da88d9eb8b5508eab22f5d620b87675",
+      "tile": 10,
+      "depicts": "mouth of a dark rocky cave with clearly visible opening in a hillside and a stone floor, no animals",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "05d98ac5b801d30d6987a2f7bbd6857f2a9b2b83716d9d9a9f1113b5502fe36e"
+    },
+    "cereal": {
+      "previous": "art/259.png",
+      "image": "art/914.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-05",
+      "atlas_sha256": "6316b010c87dfae4ba008b0c0afd0d442da88d9eb8b5508eab22f5d620b87675",
+      "tile": 1,
+      "depicts": "a bowl of dry breakfast cereal flakes with a spoon, milk being poured, no fruit and no rice",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "01258114c8fef567c6bca3ec037d0eb35bf79e2a47c32691119ecdcd359df9a5"
+    },
+    "chair": {
+      "previous": "art/005.png",
+      "image": "art/915.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-01",
+      "atlas_sha256": "86897b22805d3313977f6e87e0eee924978ddcae375e96d675df11d11e0c8de4",
+      "tile": 5,
+      "depicts": "a single wooden chair with backrest and four legs",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "4e2fcb99ec22e420f1742c525fc0c0842195029b058405969b7a8e4e853852bf"
+    },
+    "chat": {
+      "previous": "art/802.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "cinema": {
+      "previous": "art/819.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "climb": {
+      "previous": "art/016.png",
+      "image": "art/916.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-01",
+      "atlas_sha256": "86897b22805d3313977f6e87e0eee924978ddcae375e96d675df11d11e0c8de4",
+      "tile": 16,
+      "depicts": "child climbing up a wooden ladder, gripping it with hands and one foot higher",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "64d765ac4a2bff7ca0933780f6307f2476c377f92b5b96afc751499aea4e5f6e"
+    },
+    "clock": {
+      "previous": "art/105.png",
+      "image": "art/917.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-03",
+      "atlas_sha256": "7431cf7abe85a5c50c6fe0f50dfad712938be47485b91eaa7f0ffb2ab1c2f74a",
+      "tile": 3,
+      "depicts": "round analog wall clock with hands, hour tick marks, no numerals",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "3bf475b1735954d6620fed49db9883f591594cf316447ceda02a5bb609a1d2af"
+    },
+    "closed": {
+      "previous": "art/713.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "clothes": {
+      "previous": "art/574.png",
+      "image": "art/918.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-05",
+      "atlas_sha256": "6316b010c87dfae4ba008b0c0afd0d442da88d9eb8b5508eab22f5d620b87675",
+      "tile": 8,
+      "depicts": "clearly separate pieces of clothing laid out: trousers, short-sleeve shirt, sweater, not a human wearing them",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "b23054dd45aca0e6218947e0d9d91314def90eee6aab00127dc972f785f87dad"
+    },
+    "cloud": {
+      "previous": "art/106.png",
+      "image": "art/919.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-03",
+      "atlas_sha256": "7431cf7abe85a5c50c6fe0f50dfad712938be47485b91eaa7f0ffb2ab1c2f74a",
+      "tile": 4,
+      "depicts": "single fluffy white cloud against blue, no sun or rain",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "1da8e9dc780997729a73f93ed1a469f966834a52029ed4f266112b2570b1b34a"
+    },
+    "cold": {
+      "previous": "art/508.png",
+      "image": "art/920.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-06",
+      "atlas_sha256": "59c11655c8f6b7bc0de3e49d122f5180568bde4e2bc18821867f0759a3118a29",
+      "tile": 15,
+      "depicts": "person outdoors bundled in coat and scarf visibly shivering in snow, neutral classroom illustration",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "1e2e248084c83e183662cbc70aa2a0911e509cf4ac9dea7afc205b5c047a2577"
+    },
+    "colour": {
+      "previous": "art/509.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "computer": {
+      "previous": "art/375.png",
+      "image": "art/921.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-05",
+      "atlas_sha256": "6316b010c87dfae4ba008b0c0afd0d442da88d9eb8b5508eab22f5d620b87675",
+      "tile": 4,
+      "depicts": "desktop computer with tower, keyboard, mouse, and monitor all clearly visible, no text",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "2e80c20c62a80bf3042b71a6fbc29cefbfd09db36d4355b58c2597a4b6c1c2b6"
+    },
+    "concert": {
+      "previous": "art/680.png",
+      "image": "art/922.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-06",
+      "atlas_sha256": "59c11655c8f6b7bc0de3e49d122f5180568bde4e2bc18821867f0759a3118a29",
+      "tile": 1,
+      "depicts": "live music performance on stage with three musicians visibly playing instruments in front of seated audience silhouettes",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "908960ad577a577b4cbde68957f7334a2f2400b3ab5a738eea4d30ddbda8a1ea"
+    },
+    "correct": {
+      "previous": "art/127.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "curly": {
+      "previous": "art/458.png",
+      "image": "art/923.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-05",
+      "atlas_sha256": "6316b010c87dfae4ba008b0c0afd0d442da88d9eb8b5508eab22f5d620b87675",
+      "tile": 9,
+      "depicts": "close side view of girl's head with prominent round curls covering the hair, focus on hair not face",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "de22bc81077b44a2c132481d15d9b5fe607a33a11c34882cdaf60db087b6f409"
+    },
+    "cushion": {
+      "previous": "art/367.png",
+      "image": "art/924.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-05",
+      "atlas_sha256": "6316b010c87dfae4ba008b0c0afd0d442da88d9eb8b5508eab22f5d620b87675",
+      "tile": 13,
+      "depicts": "square blue couch cushion propped upright on a cropped pale sofa, cushion central and obvious",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "427a26f1ac5af4f7c8310b35b9731259b0c5b2a6b9c900e0530a11e920ad2466"
+    },
+    "dark": {
+      "previous": "art/510.png",
+      "image": null,
+      "review_note": "Không dùng ngoại hình người để minh họa đặc điểm/đánh giá có thể gây hiểu nhầm."
+    },
+    "deep": {
+      "previous": "art/718.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "dentist": {
+      "previous": "art/594.png",
+      "image": "art/925.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-06",
+      "atlas_sha256": "59c11655c8f6b7bc0de3e49d122f5180568bde4e2bc18821867f0759a3118a29",
+      "tile": 8,
+      "depicts": "dentist wearing mask inspecting seated patient's teeth with a small dental mirror; no large tools",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "aa08362c2f5fe83c3da5a621e5a889374a87b30300252788cb9f9cc53119ae45"
+    },
+    "dirty": {
+      "previous": "art/019.png",
+      "image": "art/926.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-02",
+      "atlas_sha256": "f37c35642d8c2d3c3cb8e1713095e35a55ae5ae26b97cd5cde4c47692ab1d719",
+      "tile": 3,
+      "depicts": "one white shirt with obvious patches of brown mud all over",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "391bd7e6d0b2d6d10cfb0f1c2484680b629d65bd8ccffbc6428decbace8c029b"
+    },
+    "down": {
+      "previous": "art/128.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "driver": {
+      "previous": "art/432.png",
+      "image": "art/927.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-05",
+      "atlas_sha256": "6316b010c87dfae4ba008b0c0afd0d442da88d9eb8b5508eab22f5d620b87675",
+      "tile": 5,
+      "depicts": "adult in driver's seat holding a car steering wheel viewed from beside them; driving action clear",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "ed18142c10bd07512c273df80cc0e3f59ade91a1fcdee1ec750418a3172fe7e7"
+    },
+    "drop": {
+      "previous": "art/803.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "dry": {
+      "previous": "art/512.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "east": {
+      "previous": "art/513.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "email": {
+      "previous": "art/133.png",
+      "image": "art/928.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-04",
+      "atlas_sha256": "5a63638ce280a5661ecc6cde90a54ce1c4e5a9edc0b0ef392c295cd408fb7b8e",
+      "tile": 15,
+      "depicts": "email represented by an envelope next to a small blue computer screen, no writing",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "3aeaf2c245a93dc77ecb430d3973163a297186dfee34d111fa984eb2bcfdda9f"
+    },
+    "empty": {
+      "previous": "art/029.png",
+      "image": "art/929.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-02",
+      "atlas_sha256": "f37c35642d8c2d3c3cb8e1713095e35a55ae5ae26b97cd5cde4c47692ab1d719",
+      "tile": 13,
+      "depicts": "open shoebox clearly empty, view looks right inside",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "a7605c3cb55dd7653f7830b06e62d81476cf4e3bc9a0a65409b9725508e440e8"
+    },
+    "envelope": {
+      "previous": "art/023.png",
+      "image": "art/930.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-02",
+      "atlas_sha256": "f37c35642d8c2d3c3cb8e1713095e35a55ae5ae26b97cd5cde4c47692ab1d719",
+      "tile": 7,
+      "depicts": "single closed paper envelope with back flap",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "a28883b7d8498e5867abd76bc868015e4755fb56d319c31aacf134014adc2e78"
+    },
+    "factory": {
+      "previous": "art/022.png",
+      "image": "art/931.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-02",
+      "atlas_sha256": "f37c35642d8c2d3c3cb8e1713095e35a55ae5ae26b97cd5cde4c47692ab1d719",
+      "tile": 6,
+      "depicts": "industrial factory, sawtooth roof and two obvious smokestacks",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "cc8a0c27c47e1a4f88158f4691f5b24db69ef9895a126ed44fe992c37519c05e"
+    },
+    "fall": {
+      "previous": "art/721.png",
+      "image": null,
+      "review_note": "Giữ các nghĩa phổ biến trong bài chữ, không ép một hình làm nghĩa duy nhất."
+    },
+    "farmer": {
+      "previous": "art/599.png",
+      "image": "art/932.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-06",
+      "atlas_sha256": "59c11655c8f6b7bc0de3e49d122f5180568bde4e2bc18821867f0759a3118a29",
+      "tile": 7,
+      "depicts": "person who works on a farm in simple clothes, picking ripe vegetables from a crop row, not a generic gardener with only a flower",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "cb3ea863ea85bde380dd3c505bb241174ac384173a185f344b278d9c4627dcbd"
+    },
+    "fast": {
+      "previous": "art/804.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "fat": {
+      "previous": "art/722.png",
+      "image": null,
+      "review_note": "Không dùng ngoại hình người để minh họa đặc điểm/đánh giá có thể gây hiểu nhầm."
+    },
+    "file": {
+      "previous": "art/115.png",
+      "image": "art/933.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-03",
+      "atlas_sha256": "7431cf7abe85a5c50c6fe0f50dfad712938be47485b91eaa7f0ffb2ab1c2f74a",
+      "tile": 13,
+      "depicts": "a computer file shown as a white document rectangle with a folded corner and subtle horizontal lines",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "07578cd8d67919026c7f3375cd31bb4e1cd8998b24c44cb7d46b1831b23532cd"
+    },
+    "fix": {
+      "previous": "art/805.png",
+      "image": "art/934.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-06",
+      "atlas_sha256": "59c11655c8f6b7bc0de3e49d122f5180568bde4e2bc18821867f0759a3118a29",
+      "tile": 6,
+      "depicts": "hands using a screwdriver to tighten a loose screw on a broken chair leg, zoom into hands and chair",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "fee5fb2d3b87786b8f905be2ab3f33dc673f0cdc3750e07d29bac130830873df"
+    },
+    "flag": {
+      "previous": "art/107.png",
+      "image": "art/935.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-03",
+      "atlas_sha256": "7431cf7abe85a5c50c6fe0f50dfad712938be47485b91eaa7f0ffb2ab1c2f74a",
+      "tile": 5,
+      "depicts": "a single plain red flag on a pole rippling in wind, no emblem",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "ae8175b5683c90602237080de6f6f15f0c68201785bb03554acf3ff090fedf8c"
+    },
+    "food": {
+      "previous": "art/108.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "front": {
+      "previous": "art/726.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "full": {
+      "previous": "art/727.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "game": {
+      "previous": "art/641.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "give": {
+      "previous": "art/806.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "ground": {
+      "previous": "art/520.png",
+      "image": null,
+      "review_note": "Giữ các nghĩa phổ biến trong bài chữ, không ép một hình làm nghĩa duy nhất."
+    },
+    "grow": {
+      "previous": "art/807.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "hear": {
+      "previous": "art/729.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "heavy": {
+      "previous": "art/730.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "high": {
+      "previous": "art/731.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "hospital": {
+      "previous": "art/011.png",
+      "image": "art/936.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-01",
+      "atlas_sha256": "86897b22805d3313977f6e87e0eee924978ddcae375e96d675df11d11e0c8de4",
+      "tile": 11,
+      "depicts": "hospital building with prominent medical cross over entrance, no lettering",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "2d484974baae66d30baa524874020d6c9651ca07298ba672342b8d99ef8ce6ee"
+    },
+    "house": {
+      "previous": "art/006.png",
+      "image": "art/937.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-01",
+      "atlas_sha256": "86897b22805d3313977f6e87e0eee924978ddcae375e96d675df11d11e0c8de4",
+      "tile": 6,
+      "depicts": "detached family home with pitched roof, door, two windows",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "72cb27bd96c9feabd2ba4977153bd4b886ca4749b259947f02db5af4cd9a2f3d"
+    },
+    "hungry": {
+      "previous": "art/020.png",
+      "image": "art/938.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-02",
+      "atlas_sha256": "f37c35642d8c2d3c3cb8e1713095e35a55ae5ae26b97cd5cde4c47692ab1d719",
+      "tile": 4,
+      "depicts": "hungry child with hand on stomach looking at a plate of food, no food being eaten",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "2e80b08f50fd52221b7f523aa38b1758af44cd0dbb01a72b5638b8fdd3015d0f"
+    },
+    "ill": {
+      "previous": "art/735.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "in": {
+      "previous": "art/736.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "instrument": {
+      "previous": "art/683.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "internet": {
+      "previous": "art/423.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "island": {
+      "previous": "art/013.png",
+      "image": "art/939.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-01",
+      "atlas_sha256": "86897b22805d3313977f6e87e0eee924978ddcae375e96d675df11d11e0c8de4",
+      "tile": 13,
+      "depicts": "small island seen from above and surrounded on all sides by blue sea",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "e9160f9fd7e13915ce17326a5087d7df958c2e533cfd1d13c6f3139474a75ad9"
+    },
+    "jump": {
+      "previous": "art/009.png",
+      "image": "art/940.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-01",
+      "atlas_sha256": "86897b22805d3313977f6e87e0eee924978ddcae375e96d675df11d11e0c8de4",
+      "tile": 9,
+      "depicts": "child jumping upward over a low line, feet airborne, arms raised",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "9436e26d86dc2d736a957492e7bcd21bbb108d800955c21e3f9aecc7d7a5c0cb"
+    },
+    "kangaroo": {
+      "previous": "art/015.png",
+      "image": "art/941.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-01",
+      "atlas_sha256": "86897b22805d3313977f6e87e0eee924978ddcae375e96d675df11d11e0c8de4",
+      "tile": 15,
+      "depicts": "a full side-view kangaroo standing with long tail and short front paws",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "503361d9f62f24acfe88fe4c0372293a26a6a2e752a050a2360523c935b3d879"
+    },
+    "lake": {
+      "previous": "art/523.png",
+      "image": "art/942.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-05",
+      "atlas_sha256": "6316b010c87dfae4ba008b0c0afd0d442da88d9eb8b5508eab22f5d620b87675",
+      "tile": 11,
+      "depicts": "calm lake with wooded land enclosing it on all sides, viewed from a hill with clear shores",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "e619c9ec47de54f88e5d31c5210bd1da0ee08a277e401ea60850531d55b71987"
+    },
+    "laptop": {
+      "previous": "art/109.png",
+      "image": "art/943.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-03",
+      "atlas_sha256": "7431cf7abe85a5c50c6fe0f50dfad712938be47485b91eaa7f0ffb2ab1c2f74a",
+      "tile": 7,
+      "depicts": "an open laptop, visible keyboard and screen, no brand",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "c385e3b0246ce88506342a39c19daa5869d0fcf80585731bc0b40c9610e2b3bb"
+    },
+    "large": {
+      "previous": "art/737.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "left": {
+      "previous": "art/739.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "light": {
+      "previous": "art/525.png",
+      "image": null,
+      "review_note": "Giữ các nghĩa phổ biến trong bài chữ, không ép một hình làm nghĩa duy nhất."
+    },
+    "listen": {
+      "previous": "art/740.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "long": {
+      "previous": "art/741.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "look": {
+      "previous": "art/742.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "loud": {
+      "previous": "art/743.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "love": {
+      "previous": "art/132.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "machine": {
+      "previous": "art/824.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "measure": {
+      "previous": "art/028.png",
+      "image": "art/944.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-02",
+      "atlas_sha256": "f37c35642d8c2d3c3cb8e1713095e35a55ae5ae26b97cd5cde4c47692ab1d719",
+      "tile": 12,
+      "depicts": "measuring the length of a pencil with a ruler next to it; ticks but no numbers",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "a6315798963ab05ca6fc8ac2409fad72e6e99b0dfbc3948cf531400e1320a6ee"
+    },
+    "message": {
+      "previous": "art/424.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "middle": {
+      "previous": "art/745.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "money": {
+      "previous": "art/116.png",
+      "image": "art/945.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-03",
+      "atlas_sha256": "7431cf7abe85a5c50c6fe0f50dfad712938be47485b91eaa7f0ffb2ab1c2f74a",
+      "tile": 14,
+      "depicts": "stacked banknotes and golden coins, no numbers",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "7127eee3f874935d00f2bd24b87e2c3106a17bec72c942c1a89e9524096d94c1"
+    },
+    "near": {
+      "previous": "art/747.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "news": {
+      "previous": "art/119.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "newspaper": {
+      "previous": "art/425.png",
+      "image": null,
+      "review_note": "Ảnh có chữ NEWS, tránh gợi đáp án và nhầm newspaper với news."
+    },
+    "noisy": {
+      "previous": "art/749.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "north": {
+      "previous": "art/528.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "off": {
+      "previous": "art/750.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "old": {
+      "previous": "art/808.png",
+      "image": null,
+      "review_note": "Không dùng ngoại hình người để minh họa đặc điểm/đánh giá có thể gây hiểu nhầm."
+    },
+    "on": {
+      "previous": "art/751.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "open": {
+      "previous": "art/752.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "opposite": {
+      "previous": "art/753.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "orange": {
+      "previous": "art/286.png",
+      "image": null,
+      "review_note": "Giữ các nghĩa phổ biến trong bài chữ, không ép một hình làm nghĩa duy nhất."
+    },
+    "out": {
+      "previous": "art/754.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "outside": {
+      "previous": "art/755.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "over": {
+      "previous": "art/756.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "painting": {
+      "previous": "art/426.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "pair": {
+      "previous": "art/757.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "party": {
+      "previous": "art/611.png",
+      "image": "art/946.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-06",
+      "atlas_sha256": "59c11655c8f6b7bc0de3e49d122f5180568bde4e2bc18821867f0759a3118a29",
+      "tile": 14,
+      "depicts": "small group at a cheerful party with balloons and festive hats, no one in foreground and no words",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "d1625b9679f29e901bbb9184e132ff3e9140f766096c7b0b7b1349e4d67b9a39"
+    },
+    "passenger": {
+      "previous": "art/441.png",
+      "image": "art/947.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-05",
+      "atlas_sha256": "6316b010c87dfae4ba008b0c0afd0d442da88d9eb8b5508eab22f5d620b87675",
+      "tile": 6,
+      "depicts": "adult sitting beside a window in a bus seat away from its driver, with a small bag on their lap, no steering wheel",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "dd7d430804a8ec0c19a00388c22c942c4429757580bcb8117150482861695127"
+    },
+    "pencil": {
+      "previous": "art/131.png",
+      "image": "art/948.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-04",
+      "atlas_sha256": "5a63638ce280a5661ecc6cde90a54ce1c4e5a9edc0b0ef392c295cd408fb7b8e",
+      "tile": 13,
+      "depicts": "one sharpened wooden yellow pencil, graphite tip, no brush hairs",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "43421342624198a43719924cf9353b9e75e5dbd757b751b2d072eceff31f536c"
+    },
+    "people": {
+      "previous": "art/122.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "phone": {
+      "previous": "art/110.png",
+      "image": "art/949.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-03",
+      "atlas_sha256": "7431cf7abe85a5c50c6fe0f50dfad712938be47485b91eaa7f0ffb2ab1c2f74a",
+      "tile": 8,
+      "depicts": "standalone modern smartphone, front-facing tall portrait touchscreen, no brand",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "8dbf57199d1b6bfd3d0202cfa7eb48060a3ba685b12c30e5a613f3a0dadccc52"
+    },
+    "photographer": {
+      "previous": "art/612.png",
+      "image": "art/950.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-06",
+      "atlas_sha256": "59c11655c8f6b7bc0de3e49d122f5180568bde4e2bc18821867f0759a3118a29",
+      "tile": 9,
+      "depicts": "adult clearly looking into a camera held up to one eye, camera prominent, no text",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "61e76a4a2c63e92ec6dc24c105f426e700fb9f5e97c2493371ad25a75b42f823"
+    },
+    "picnic": {
+      "previous": "art/316.png",
+      "image": "art/951.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-05",
+      "atlas_sha256": "6316b010c87dfae4ba008b0c0afd0d442da88d9eb8b5508eab22f5d620b87675",
+      "tile": 3,
+      "depicts": "two people seated eating outdoors on a red checkered blanket, with a simple picnic basket beside them",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "53208df1497c61f63bb4bd8ac0dbc9b233edcd0e44cda990a5fd59bfa2d6506b"
+    },
+    "picture": {
+      "previous": "art/129.png",
+      "image": "art/952.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-04",
+      "atlas_sha256": "5a63638ce280a5661ecc6cde90a54ce1c4e5a9edc0b0ef392c295cd408fb7b8e",
+      "tile": 11,
+      "depicts": "a framed landscape picture with mountain and a small tree, held in a picture frame",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "f6356f3b233ebed7f1ef7aff365dce2ebfe6154a4cd6ccf4fee6af3df70a31de"
+    },
+    "planet": {
+      "previous": "art/111.png",
+      "image": "art/953.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-03",
+      "atlas_sha256": "7431cf7abe85a5c50c6fe0f50dfad712938be47485b91eaa7f0ffb2ab1c2f74a",
+      "tile": 9,
+      "depicts": "a large ringed planet like Saturn in simple space",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "821a628cd5e007bb0baa270ba8b64ba45265251d3e5b4f620bd0503b4b6ac70d"
+    },
+    "plate": {
+      "previous": "art/293.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "platform": {
+      "previous": "art/433.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "player": {
+      "previous": "art/684.png",
+      "image": null,
+      "review_note": "Hình người chơi quá nhỏ, chỉ là một biểu tượng khó phân biệt."
+    },
+    "playground": {
+      "previous": "art/676.png",
+      "image": "art/954.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-06",
+      "atlas_sha256": "59c11655c8f6b7bc0de3e49d122f5180568bde4e2bc18821867f0759a3118a29",
+      "tile": 3,
+      "depicts": "school playground featuring slide, swings and climbing equipment, children small in the middle distance",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "bc1661c3f237f8e7a428816e44ca5dab40902e4a9ba3fb32295541f7fd3a8c8d"
+    },
+    "poster": {
+      "previous": "art/442.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "pour": {
+      "previous": "art/027.png",
+      "image": "art/955.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-02",
+      "atlas_sha256": "f37c35642d8c2d3c3cb8e1713095e35a55ae5ae26b97cd5cde4c47692ab1d719",
+      "tile": 11,
+      "depicts": "clear liquid stream pouring out from a pitcher into a glass",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "e76a2dcbefffbbc355af29d04d966832ca245da51a46561eaf8a0622faec9cfb"
+    },
+    "present": {
+      "previous": "art/118.png",
+      "image": "art/956.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-03",
+      "atlas_sha256": "7431cf7abe85a5c50c6fe0f50dfad712938be47485b91eaa7f0ffb2ab1c2f74a",
+      "tile": 16,
+      "depicts": "one wrapped gift box with visible colored ribbon and bow",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "22b70c320457f8689ed7ee38ebbb2ab53b0bbe278185d9471bd8d8e8db54b24b"
+    },
+    "prize": {
+      "previous": "art/121.png",
+      "image": "art/957.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-04",
+      "atlas_sha256": "5a63638ce280a5661ecc6cde90a54ce1c4e5a9edc0b0ef392c295cd408fb7b8e",
+      "tile": 3,
+      "depicts": "gold trophy cup with two handles, no medal",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "7ca4c96a8f52b0d43215be7bd77b8b56aa3a8456b68ca6e79b1c5e8b4ce3a5af"
+    },
+    "puzzle": {
+      "previous": "art/134.png",
+      "image": "art/958.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-04",
+      "atlas_sha256": "5a63638ce280a5661ecc6cde90a54ce1c4e5a9edc0b0ef392c295cd408fb7b8e",
+      "tile": 16,
+      "depicts": "jigsaw puzzle with three interlocking pieces and one separated",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "a0993c15f6351ebd7880c95dc0ca35df225739294b0ca0fd1ff05b4eb4a52333"
+    },
+    "question": {
+      "previous": "art/120.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "race": {
+      "previous": "art/408.png",
+      "image": "art/959.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-06",
+      "atlas_sha256": "59c11655c8f6b7bc0de3e49d122f5180568bde4e2bc18821867f0759a3118a29",
+      "tile": 10,
+      "depicts": "two people running along marked running track in a race towards a finish line, both participants important",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "8bdfe4b006765144f389dcf60857f778cb918b8429b5f36d0a4859e5e3da177a"
+    },
+    "railway": {
+      "previous": "art/434.png",
+      "image": "art/960.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-06",
+      "atlas_sha256": "59c11655c8f6b7bc0de3e49d122f5180568bde4e2bc18821867f0759a3118a29",
+      "tile": 11,
+      "depicts": "close view of two parallel steel rails joined by wooden sleepers stretching into distance, no train",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "acd83b0b6ba61cd69e6ece7f0e888f7b3353b3f60406e7335aa4b9e1eb596b79"
+    },
+    "restaurant": {
+      "previous": "art/823.png",
+      "image": "art/961.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-06",
+      "atlas_sha256": "59c11655c8f6b7bc0de3e49d122f5180568bde4e2bc18821867f0759a3118a29",
+      "tile": 5,
+      "depicts": "interior of a restaurant: tables set for dinner and a small serving station, no writing",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "611e0639048b78d351ed8b6d3607e43359227ecb0814d51f6ccc84f41cae0eb5"
+    },
+    "right": {
+      "previous": "art/760.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "river": {
+      "previous": "art/538.png",
+      "image": "art/962.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-05",
+      "atlas_sha256": "6316b010c87dfae4ba008b0c0afd0d442da88d9eb8b5508eab22f5d620b87675",
+      "tile": 12,
+      "depicts": "one broad gently winding flowing river running through grass toward a distant horizon, no bridge, no beach",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "e81392701ce36c69c4b3eef9a9d6b5c6f4f5f871932c49141c96fe55b50c6e1e"
+    },
+    "robot": {
+      "previous": "art/117.png",
+      "image": "art/963.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-03",
+      "atlas_sha256": "7431cf7abe85a5c50c6fe0f50dfad712938be47485b91eaa7f0ffb2ab1c2f74a",
+      "tile": 15,
+      "depicts": "friendly standing humanoid robot with jointed arms and head antenna",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "9dd95731db572d557a150c66668e8a05b370daff7792bb3111e50ce177592c8e"
+    },
+    "run": {
+      "previous": "art/008.png",
+      "image": "art/964.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-01",
+      "atlas_sha256": "86897b22805d3313977f6e87e0eee924978ddcae375e96d675df11d11e0c8de4",
+      "tile": 8,
+      "depicts": "side view of a child clearly running, both feet briefly off ground, arms pumping",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "277f08d8d56270533ebf0fc80cd4c5f92098b0f1d7d213f860aa505648d3001d"
+    },
+    "salad": {
+      "previous": "art/296.png",
+      "image": "art/965.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-05",
+      "atlas_sha256": "6316b010c87dfae4ba008b0c0afd0d442da88d9eb8b5508eab22f5d620b87675",
+      "tile": 2,
+      "depicts": "a bowl containing a mixed salad of lettuce and sliced tomato, not loose unprepared ingredients",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "be97320640d4acb314e9f788d9cf7bcc186c2aa1219b690f491815dd021a877b"
+    },
+    "science": {
+      "previous": "art/392.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "search": {
+      "previous": "art/764.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "see": {
+      "previous": "art/765.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "send": {
+      "previous": "art/766.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "shape": {
+      "previous": "art/817.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "shelf": {
+      "previous": "art/346.png",
+      "image": "art/966.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-05",
+      "atlas_sha256": "6316b010c87dfae4ba008b0c0afd0d442da88d9eb8b5508eab22f5d620b87675",
+      "tile": 16,
+      "depicts": "one wooden wall shelf mounted on two small brackets, with a single potted plant on it, not a bookcase",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "811238cdffef8edd21f6a5606551ab2e3ce6ef07c9a364c2dd040c14f0cf3452"
+    },
+    "ship": {
+      "previous": "art/446.png",
+      "image": "art/967.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-05",
+      "atlas_sha256": "6316b010c87dfae4ba008b0c0afd0d442da88d9eb8b5508eab22f5d620b87675",
+      "tile": 7,
+      "depicts": "side view of a large ocean container ship showing its huge hull and several containers",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "acf4f7cc45cf2155c571495781621b526ae8d019d2d63d18ae7d596a09da2fa9"
+    },
+    "short": {
+      "previous": "art/811.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "sick": {
+      "previous": "art/767.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "skate": {
+      "previous": "art/018.png",
+      "image": "art/968.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-02",
+      "atlas_sha256": "f37c35642d8c2d3c3cb8e1713095e35a55ae5ae26b97cd5cde4c47692ab1d719",
+      "tile": 2,
+      "depicts": "child skating with inline roller skates visible and no ice",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "6fec7c1acee62c79ec47450f5e7dc89a3de9a6cd11281dda906d0f219c26a3b4"
+    },
+    "skateboarding": {
+      "previous": "art/653.png",
+      "image": "art/969.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-05",
+      "atlas_sha256": "6316b010c87dfae4ba008b0c0afd0d442da88d9eb8b5508eab22f5d620b87675",
+      "tile": 14,
+      "depicts": "child with safety helmet actually riding a skateboard, wheels and board visible side-on",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "7586e65b30d5828571beff66be874a207c779d3844676192c1e9691383efebc1"
+    },
+    "skip": {
+      "previous": "art/655.png",
+      "image": "art/970.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-05",
+      "atlas_sha256": "6316b010c87dfae4ba008b0c0afd0d442da88d9eb8b5508eab22f5d620b87675",
+      "tile": 15,
+      "depicts": "child jumping rope with rope clearly looping overhead and both feet off the ground",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "f5128e5d914cdb59027743ee0ed379b0ea06e5140daeb0860568b0f4f4d67555"
+    },
+    "sleep": {
+      "previous": "art/010.png",
+      "image": "art/971.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-01",
+      "atlas_sha256": "86897b22805d3313977f6e87e0eee924978ddcae375e96d675df11d11e0c8de4",
+      "tile": 10,
+      "depicts": "child asleep in a bed with head on pillow and closed eyes",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "c0c1db1f997541a311e35bc696c14beafae40791e4836b40f1048df85a5ca000"
+    },
+    "slow": {
+      "previous": "art/813.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "soft": {
+      "previous": "art/772.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "south": {
+      "previous": "art/545.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "space": {
+      "previous": "art/672.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "sport": {
+      "previous": "art/125.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "spring": {
+      "previous": "art/564.png",
+      "image": null,
+      "review_note": "Giữ các nghĩa phổ biến trong bài chữ, không ép một hình làm nghĩa duy nhất."
+    },
+    "star": {
+      "previous": "art/112.png",
+      "image": "art/972.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-03",
+      "atlas_sha256": "7431cf7abe85a5c50c6fe0f50dfad712938be47485b91eaa7f0ffb2ab1c2f74a",
+      "tile": 10,
+      "depicts": "clearly one five-point yellow star; no adjacent objects",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "55dddf29cb3851b7dd73759fc64c7a8354fe35d8676cc834febb0d00fde39e5c"
+    },
+    "station": {
+      "previous": "art/435.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "stop": {
+      "previous": "art/777.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "striped": {
+      "previous": "art/030.png",
+      "image": "art/973.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-02",
+      "atlas_sha256": "f37c35642d8c2d3c3cb8e1713095e35a55ae5ae26b97cd5cde4c47692ab1d719",
+      "tile": 14,
+      "depicts": "T-shirt covered in strong wide alternating blue and yellow horizontal stripes",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "f18a930417c77b9980abcb72ecafbc4029fcceae03746d0c4e4423d6fa9b323e"
+    },
+    "sun": {
+      "previous": "art/123.png",
+      "image": "art/974.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-04",
+      "atlas_sha256": "5a63638ce280a5661ecc6cde90a54ce1c4e5a9edc0b0ef392c295cd408fb7b8e",
+      "tile": 5,
+      "depicts": "sun as a bright round yellow disk with short rays all around, no horizon, no water",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "c45afb141a758a681bfc078c51d17a620724c0bd26818bf9ed51c24cb9fe3c6c"
+    },
+    "team": {
+      "previous": "art/663.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "text": {
+      "previous": "art/429.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "theatre": {
+      "previous": "art/820.png",
+      "image": null,
+      "review_note": "Biểu tượng hoặc tình huống không đủ xác định đúng từ; giữ dạng chữ."
+    },
+    "thin": {
+      "previous": "art/783.png",
+      "image": null,
+      "review_note": "Không dùng ngoại hình người để minh họa đặc điểm/đánh giá có thể gây hiểu nhầm."
+    },
+    "thirsty": {
+      "previous": "art/784.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "through": {
+      "previous": "art/785.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "together": {
+      "previous": "art/788.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "top": {
+      "previous": "art/789.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "ugly": {
+      "previous": "art/791.png",
+      "image": null,
+      "review_note": "Không dùng ngoại hình người để minh họa đặc điểm/đánh giá có thể gây hiểu nhầm."
+    },
+    "umbrella": {
+      "previous": "art/007.png",
+      "image": "art/975.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-01",
+      "atlas_sha256": "86897b22805d3313977f6e87e0eee924978ddcae375e96d675df11d11e0c8de4",
+      "tile": 7,
+      "depicts": "a single open umbrella with curved handle",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "8b816a2198bba7c42be102a28a410c8c9016c41a1fdbda7febb1b701013bc27e"
+    },
+    "under": {
+      "previous": "art/792.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "up": {
+      "previous": "art/793.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "video": {
+      "previous": "art/124.png",
+      "image": "art/976.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-04",
+      "atlas_sha256": "5a63638ce280a5661ecc6cde90a54ce1c4e5a9edc0b0ef392c295cd408fb7b8e",
+      "tile": 6,
+      "depicts": "desktop video player screen with a film still and an unmistakable play triangle, no writing",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "0d562a9adbd283a9dd031fa7110c9afc1804b07159b47093a978bfe1a6f14e6d"
+    },
+    "village": {
+      "previous": "art/624.png",
+      "image": "art/977.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-06",
+      "atlas_sha256": "59c11655c8f6b7bc0de3e49d122f5180568bde4e2bc18821867f0759a3118a29",
+      "tile": 12,
+      "depicts": "small rural village of several modest houses clustered along a lane amid fields from an elevated view",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "966b9b4cee25e6b47e2b8d5a4973c12886769add1ec7bf6d59813419a5d02b48"
+    },
+    "violin": {
+      "previous": "art/024.png",
+      "image": "art/978.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-02",
+      "atlas_sha256": "f37c35642d8c2d3c3cb8e1713095e35a55ae5ae26b97cd5cde4c47692ab1d719",
+      "tile": 8,
+      "depicts": "recognizable classical violin with its bow, not a guitar",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "071d7c4d9686cf421a5753007014277c0ec3fe1d69590aec0c0d81ac6fdd83cc"
+    },
+    "waterfall": {
+      "previous": "art/012.png",
+      "image": "art/979.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-01",
+      "atlas_sha256": "86897b22805d3313977f6e87e0eee924978ddcae375e96d675df11d11e0c8de4",
+      "tile": 12,
+      "depicts": "waterfall tumbling vertically from a cliff down to a pool",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "14340c6f8d810b48cae6d751775507b947f8d1eef7f96c3fb8ebcc7db60ec7ce"
+    },
+    "west": {
+      "previous": "art/554.png",
+      "image": null,
+      "review_note": "Không đoán nghĩa của từ nhiều ngữ cảnh qua một biểu tượng hoặc một hình chung."
+    },
+    "wet": {
+      "previous": "art/555.png",
+      "image": null,
+      "review_note": "Tranh cũ mơ hồ, dễ bị xem là một từ khác trong đáp án."
+    },
+    "whale": {
+      "previous": "art/014.png",
+      "image": "art/980.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-01",
+      "atlas_sha256": "86897b22805d3313977f6e87e0eee924978ddcae375e96d675df11d11e0c8de4",
+      "tile": 14,
+      "depicts": "blue whale in water from the side, huge flukes and blowhole spout",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "9ff9b918b9ef7c41f9af07f152fd00feb5b9a4d8cf7c0bd05d0877edf9d45c23"
+    },
+    "whisper": {
+      "previous": "art/026.png",
+      "image": "art/981.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-02",
+      "atlas_sha256": "f37c35642d8c2d3c3cb8e1713095e35a55ae5ae26b97cd5cde4c47692ab1d719",
+      "tile": 10,
+      "depicts": "two children, one cupping a hand while whispering close to the other's ear",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "eacf4310519b68ac78f444f416cefc710e1a492f4c4a9cda7eae89aa289fe90d"
+    },
+    "wifi": {
+      "previous": "art/113.png",
+      "image": "art/982.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-03",
+      "atlas_sha256": "7431cf7abe85a5c50c6fe0f50dfad712938be47485b91eaa7f0ffb2ab1c2f74a",
+      "tile": 11,
+      "depicts": "a standalone classic Wi-Fi icon, three strong arcs above a dot",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "56f7a9ba23c42884743fa74b19cab9fc35432a93fa4b08e1248d4c9f4d1b700b"
+    },
+    "wind": {
+      "previous": "art/566.png",
+      "image": "art/983.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-06",
+      "atlas_sha256": "59c11655c8f6b7bc0de3e49d122f5180568bde4e2bc18821867f0759a3118a29",
+      "tile": 13,
+      "depicts": "tree and grass bending in the same direction with a few leaves blowing, no rain or people",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "7e8cae48a6f3b28f081bc63e5cbfab3b2c23012937f2170aba06a127f1a4a8aa"
+    },
+    "world": {
+      "previous": "art/130.png",
+      "image": "art/984.png",
+      "source": "project-original-imagegen",
+      "atlas": "atlas-04",
+      "atlas_sha256": "5a63638ce280a5661ecc6cde90a54ce1c4e5a9edc0b0ef392c295cd408fb7b8e",
+      "tile": 12,
+      "depicts": "blue-and-green planet Earth with recognizable continents, no stand",
+      "review_note": "Đối chiếu phiên bản tạo với từ và nghĩa đang dạy, xem cả trong bảng ảnh thu nhỏ.",
+      "sha256": "a38f0b931b5842ff5d3ad45b832f99ec57108bbe2d8097dbc6f2b8a10d3aab58"
+    }
+  },
+  "young_meanings": {
+    "above": "ở phía trên, không nhất thiết chạm",
+    "across": "ngang qua; ở phía bên kia",
+    "app": "ứng dụng trên điện thoại hoặc máy tính",
+    "bat": "con dơi; gậy đánh bóng",
+    "behind": "ở phía sau",
+    "between": "ở giữa hai vật, người hoặc mốc",
+    "brush": "cọ vẽ; bàn chải; chải, đánh răng",
+    "carry": "mang, xách hoặc bưng",
+    "cereal": "ngũ cốc; ngũ cốc ăn sáng",
+    "cold": "lạnh; cái lạnh; bệnh cảm lạnh",
+    "concert": "buổi biểu diễn âm nhạc trực tiếp",
+    "correct": "đúng, chính xác; sửa lỗi",
+    "curly": "xoăn (nhất là tóc)",
+    "cushion": "gối tựa, đệm nhỏ",
+    "dark": "tối, thiếu ánh sáng; sẫm màu",
+    "dentist": "nha sĩ, người khám và chữa răng",
+    "dirty": "bẩn, dính chất bẩn",
+    "driver": "tài xế, người lái xe",
+    "empty": "trống, không có gì bên trong",
+    "fall": "ngã, rơi; cú ngã; mùa thu (Anh-Mỹ)",
+    "film": "bộ phim; quay phim",
+    "fix": "sửa, làm cho hoạt động lại",
+    "food": "thức ăn, đồ ăn",
+    "hungry": "đói, muốn ăn",
+    "jungle": "rừng rậm nhiệt đới",
+    "lake": "hồ, vùng nước được đất bao quanh",
+    "left": "bên trái; phía trái",
+    "light": "ánh sáng; đèn; nhẹ; sáng màu",
+    "love": "yêu, yêu quý; tình yêu",
+    "mouth": "miệng",
+    "near": "ở gần",
+    "news": "tin tức, thông tin về việc mới xảy ra",
+    "off": "tắt; rời khỏi hoặc xuống khỏi",
+    "old": "cũ; lớn tuổi",
+    "orange": "quả cam; màu cam",
+    "over": "ở phía trên; qua hoặc vượt; đã kết thúc",
+    "pair": "một đôi, một cặp",
+    "passenger": "hành khách, người đi trên phương tiện nhưng không lái",
+    "people": "mọi người; những người",
+    "phone": "điện thoại; gọi điện thoại",
+    "photographer": "nhiếp ảnh gia, người chụp ảnh",
+    "picnic": "buổi dã ngoại có ăn uống ngoài trời",
+    "present": "món quà",
+    "question": "câu hỏi, điều cần được trả lời",
+    "right": "bên phải; đúng; quyền",
+    "river": "sông, dòng nước chảy tự nhiên",
+    "salad": "món rau trộn",
+    "shelf": "kệ, giá dùng để đặt đồ",
+    "ship": "tàu thủy lớn; vận chuyển, gửi hàng",
+    "skate": "trượt patin, trượt băng; giày trượt",
+    "skip": "nhảy dây; nhảy chân sáo; bỏ qua",
+    "sport": "thể thao, hoạt động thi đấu hoặc rèn luyện",
+    "through": "xuyên qua, đi qua bên trong",
+    "under": "ở bên dưới",
+    "video": "đoạn video; ghi hình",
+    "village": "làng, khu dân cư nhỏ ở nông thôn",
+    "whisper": "nói khẽ, thì thầm",
+    "wind": "gió; cuộn hoặc quấn (nghĩa khác)"
+  }
+}

@@ -139,3 +139,9 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - Build local SDK 34 đạt; xác minh APK ký thử, giữ package, versionName 2.3.100 / code 24. Không phải gói nâng cấp.
 - 14 kiểm tra Kotlin về kích thước ảnh theo chiều rộng thực và ngưỡng một/hai cột đạt. Đối chiếu đường gửi đáp án và dữ liệu nguồn không đổi. `sync-core.py --check` và `git diff --check` đạt.
 - Mô phỏng Chromium 360 dp kiểm tra hai khung cân giữa và ảnh tải được; không phải ảnh APK. Lần chạy máy ảo đầu chưa hoàn tất khởi động Android, chưa đo trên máy ảo hoặc thiết bị thật. Không chạy GitHub Actions hay phát hành OTA.
+
+## Gom nhánh RC · Kho từ và hồ sơ lịch sử
+
+- Đối chiếu danh mục với nguồn đang dùng trên `main`: cùng blob; 2.890 mục, 2.888 có nghĩa và 579 có ảnh. `content_review.py --check` và `art_tool.py audit` đạt, không lỗi tài nguyên.
+- 52/52 bài Server local đạt. `git diff --check` đạt; nội dung Android, Server, Windows và workflow không đổi. Nhánh Remote Online Server và mã PIN không được nhập vào RC.
+- Không chạy Actions/OTA hoặc kiểm tra ứng dụng trên máy thật; không thay đổi `main` và các bản phát hành hiện có.
