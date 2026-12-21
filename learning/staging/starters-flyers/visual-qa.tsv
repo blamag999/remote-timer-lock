@@ -537,3 +537,42 @@ umbrella	flyers	60	6	art/975.png	picture-candidate	Open canopy and hooked handle
 uniform	flyers	60	7	art/502.png	context-only	Matching clothes need a cue for the institution's required outfit.
 university	flyers	60	8	art/430.png	context-only	Graduation caps could also appear at school.
 upstairs	movers	60	9	art/355.png	context-only	Use the direction sense; the drawing alone could mean stairs or climb.
+vegetable	movers	61	1	art/306.png	context-only	Several individual vegetables need a cue for the general category.
+video	movers	61	2	art/976.png	context-only	A still screen can also mean film, playback or a device.
+village	movers	61	3	art/977.png	context-only	The scene needs context to distinguish village from town.
+violin	flyers	61	4	art/978.png	picture-candidate	Strings, bow and proportions identify the instrument.
+volleyball	flyers	61	5	art/669.png	picture-candidate	Raised hands and net depict play without a racket.
+waiter	flyers	61	6	art/625.png	context-only	A food-service role is clearer from the restaurant sentence.
+wake	movers	61	7	art/794.png	context-only	The scene depicts waking rather than simply sitting in bed.
+walk	starters	61	8	art/795.png	context-only	The sentence emphasizes moving on foot.
+wall	starters	61	9	art/356.png	picture-candidate	The broad masonry surface identifies a wall.
+warm	flyers	62	1	art/551.png	context-only	A cozy scene does not identify a temperature adjective unaided.
+wash	movers	62	2	art/796.png	context-only	The direct comparison with rinse requires the soap cue.
+watch	starters	62	3	art/797.png	picture-candidate	The image illustrates the wearable noun, not the verb.
+water	starters	62	4	art/552.png	context-only	A transparent drink is not identifiable by color alone.
+waterfall	movers	62	5	art/979.png	picture-candidate	Falling water over a natural ledge is visually distinct.
+watermelon	starters	62	6	art/307.png	picture-candidate	Striped rind and red cut surface identify the fruit.
+wave	starters	62	7	art/553.png	context-only	The image represents the hand gesture rather than the sea noun.
+weather	movers	62	8	art/565.png	context-only	The scene supports the general concept rather than a specific condition.
+whale	movers	62	9	art/980.png	picture-candidate	Large body and spout identify the animal.
+wheel	flyers	63	1	art/420.png	picture-candidate	A complete rim, hub and spokes distinguish the wheel from its tyre.
+whisper	flyers	63	2	art/981.png	context-only	The sentence makes quiet speech explicit.
+whistle	flyers	63	3	art/670.png	picture-candidate	A small referee whistle clearly represents the object sense.
+white	starters	63	4	art/556.png	context-only	An isolated white object might prompt its shape or object name.
+wife	flyers	63	5	art/626.png	context-only	A picture of a couple cannot establish their relationship.
+wifi	flyers	63	6	art/982.png	context-only	The Wi-Fi icon is supplementary rather than a device label.
+win	flyers	63	7	art/671.png	context-only	A result needs the sentence to separate the verb from winner.
+wind	movers	63	8	art/983.png	context-only	The picture supports the moving-air meaning, not the verb to coil.
+window	starters	63	9	art/357.png	picture-candidate	Glass, frame and divided interior and exterior identify the object.
+wing	flyers	64	1	art/248.png	context-only	The full bird may dominate the highlighted anatomy.
+winner	flyers	64	2	art/627.png	context-only	The sentence identifies the person, not the act or prize.
+winter	flyers	64	3	art/557.png	context-only	Snow can occur outside winter; the sentence carries the season meaning.
+woman	starters	64	4	art/628.png	picture-candidate	An adult female figure represents the singular person.
+wood	flyers	64	5	art/558.png	context-only	The material rather than log, plank or tree is the target.
+wool	flyers	64	6	art/559.png	context-only	A ball of yarn alone could be made of many fibres.
+world	movers	64	7	art/984.png	context-only	The physical picture reads as globe; the sentence carries the wider concept.
+write	starters	64	8	art/396.png	context-only	The picture may also suggest a pencil, drawing or a notebook.
+yellow	starters	64	9	art/560.png	context-only	A color patch alone could also be named by shape.
+yoghurt	flyers	65	1	art/317.png	context-only	The contents could visually resemble cream or custard.
+zebra	starters	65	2	art/249.png	picture-candidate	The black-and-white striped animal is visually distinct.
+zoo	starters	65	3	art/629.png	context-only	An enclosure on its own is not enough to identify a zoo.

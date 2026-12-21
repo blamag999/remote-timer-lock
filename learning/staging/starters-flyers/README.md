@@ -1,9 +1,9 @@
-# Ảnh thử Starters–Movers–Flyers · lô 001–060
+# Ảnh thử Starters–Movers–Flyers · lô 001–065
 
 Đây là **thư mục chờ nghiệm thu trên nhánh rc**, chưa nối vào ứng dụng. Mốc danh mục đối chiếu: `fee9bed7d1a548e1c1fe682bb8396109f1450cf7`.
 
-- **93,2% (538/577 mục đã rà):** 305 ứng viên hỏi trực tiếp bằng tranh và 233 ảnh chỉ hỗ trợ câu điền khuyết. Đã lưu 538 ảnh thử; bản vẽ lại `hair` đã qua rà trực quan, dùng kèm câu.
-- **39 mục chưa rà**, tiếp theo từ bảng 061.
+- **100% (577/577 mục đã rà):** 317 ứng viên hỏi trực tiếp bằng tranh và 260 ảnh chỉ hỗ trợ câu điền khuyết. Đã lưu 577 ảnh thử; bản vẽ lại `hair` đã qua rà trực quan, dùng kèm câu.
+- **Đã hoàn tất rà ảnh trong phạm vi 577.** Cả 260 mục ngữ cảnh đã có ít nhất một câu điền khuyết nháp; chưa tích hợp vào kho đang dùng.
 - **109 từ từng bỏ tranh** đã rà riêng; bảng đề xuất không nhập các mục này vào số 577. B1-only giữ ngoài phạm vi; cần kiểm mục dùng chung nếu tích hợp.
 
 ## Tệp đối chiếu
@@ -11,4 +11,4 @@
 - `young-scope.tsv`: đủ 577 mục (246 Starters, 150 Movers, 181 Flyers). Các tệp `context-*.tsv` chỉ là bản nháp. Câu dễ có nhiều đáp án phải sửa hoặc bổ sung gợi ý chữ đầu/số chữ phù hợp rồi mới nghiệm thu.
 - [Kiểm thử tương thích](COMPATIBILITY-QA.md): tách hoàn toàn ảnh gợi ý khỏi ảnh dùng hỏi trực tiếp. Câu tiếng Anh có một chỗ trống là gợi ý chính; ảnh chỉ hỗ trợ. Đợt này không thay kho đang dùng, Server, Android, ID hay tiến độ học.
 
-Lô sau cập nhật bảng rà, số liệu và chứng cứ cùng ảnh; không chép đè `learning/art/` hoặc `learning/cambridge.json`.
+Khi nghiệm thu tích hợp, không chép đè `learning/art/` hoặc `learning/cambridge.json`.
