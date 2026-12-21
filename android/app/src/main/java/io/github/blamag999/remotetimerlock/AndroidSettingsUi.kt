@@ -288,8 +288,8 @@ internal fun Context.clockAppearancePanel(canChange: () -> Boolean, appearanceCh
         val icons = listOf(R.drawable.ic_clock_top_left, R.drawable.ic_clock_top_right,
             R.drawable.ic_clock_bottom_left, R.drawable.ic_clock_bottom_right)
         val badge = textLabel("24:59", 18f, true).apply {
-            background = rounded(tint, 8)
-            setPadding(dp(6), dp(4), dp(6), dp(4))
+            floatingCounterStyle(this)
+            setPadding(dp(8), dp(4), dp(8), dp(4))
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         val frame = FrameLayout(ctx).apply {

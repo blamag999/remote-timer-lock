@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** nhánh `rc`, tích hợp ảnh Starters–Flyers v1 vào [kho Cambridge](../learning/cambridge.json).
-- **Đã làm và quyết định:** ghép 577 ảnh chính thức, gồm 317 ảnh nhận diện và 260 ảnh kèm câu đã biên tập. Câu tiếng Anh và gợi ý chữ đầu/số chữ là đề chính; ảnh chỉ bổ trợ. Giữ ID từ, tiến độ, 10 từ/lượt, thưởng và ảnh cũ cho lượt đã lưu.
-- **Kiểm chứng:** đối soát 577 ảnh, khả năng nhận câu theo phiên bản app, cách chấm và bảo toàn lượt dở; xem [VERIFICATION.md](../VERIFICATION.md).
-- **Việc tiếp theo và trở ngại:** thử trên TX3 cấu hình nguồn `rc` và Android tương ứng trước khi phát hành. Chưa đổi nguồn trên TX3 đang chạy, chưa phát hành OTA. Android còn các đề xuất Xếp chữ, Kết quả, Cho phép sử dụng và kiểm overlay/TX3 thật.
+- **Mốc làm việc:** nhánh `rc`, hoàn thiện UI/UX Android 2.3.100 (`versionCode=24`) sau rà ảnh chụp thật trên nền tích hợp ảnh Starters–Flyers v1 (`577` ảnh trong [kho Cambridge](../learning/cambridge.json)).
+- **Đã làm và quyết định:** triển khai đủ các cải tiến P0/P1/P2 và bổ sung đã duyệt (`TimerUi.kt`, `ParentActivity.kt`, `LockService.kt`, `AndroidSettingsUi.kt`, đồng bộ `docs/android-design-standard.md`), giữ nguyên nút kính 3D ở màn khóa/phụ huynh và nút 2D ở Cài đặt/Học; giữ nguyên tích hợp 577 ảnh Starters–Flyers v1, không đổi API, chấm điểm, thưởng hay metadata phiên bản.
+- **Kiểm chứng:** `:app:assembleDebug`, `sync-core.py --check`, `git diff --check` đạt; đã chụp lại ảnh runtime `PixelCopy` thật trên Android 9 (`360×720 dp`) cho Sáng 100% và chữ 150%. Chưa chụp được overlay `LockService`, Chế độ Tối thực tế, tablet, TalkBack hay TX3 thật. Xem [VERIFICATION.md](../VERIFICATION.md).
+- **Việc tiếp theo và trở ngại:** kiểm overlay `LockService`, Chế độ Tối, kho ảnh Starters–Flyers v1 trên TX3 nguồn `rc` và Android tương ứng trước khi phát hành. Chưa đổi nguồn trên TX3 đang chạy, không chạy Actions/OTA.
 
 ### Mốc trước: sửa căn nút Cài đặt và A/B/C
 

@@ -613,9 +613,7 @@ class LockService : AccessibilityService() {
     private fun showCounter() {
         val opacity = preferences().getInt("opacity", 80) / 100f
         val label = textLabel("", preferences().getInt("size", 18).toFloat(), true).apply {
-            background = rounded(tint, 9)
-            setTextColor(Color.WHITE)
-            setShadowLayer(dp(2).toFloat(), 0f, dp(1).toFloat(), Color.argb(210, 0, 0, 0))
+            floatingCounterStyle(this)
             setPadding(dp(10), dp(4), dp(10), dp(4))
             alpha = opacity
         }

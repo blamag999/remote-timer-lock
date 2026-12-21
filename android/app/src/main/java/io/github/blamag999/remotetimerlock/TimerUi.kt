@@ -62,6 +62,30 @@ internal fun Context.rounded(color: Int, radius: Int = 12) = GradientDrawable().
     cornerRadius = dp(radius).toFloat()
 }
 
+internal fun Context.themedCheckBox(label: String) = android.widget.CheckBox(this).apply {
+    text = label
+    setTextColor(ink)
+    minHeight = dp(48)
+    gravity = Gravity.CENTER_VERTICAL
+    buttonTintList = android.content.res.ColorStateList(
+        arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+        intArrayOf(accent, muted)
+    )
+}
+
+internal fun Context.inputSurface(radius: Int = 10) = android.graphics.drawable.StateListDrawable().apply {
+    addState(intArrayOf(android.R.attr.state_focused), rounded(tint, radius).apply { setStroke(dp(2), accent) })
+    addState(intArrayOf(), rounded(tint, radius).apply { setStroke(dp(1), muted) })
+}
+
+internal fun Context.floatingCounterStyle(view: TextView) {
+    view.background = rounded(Color.argb(224, 18, 28, 45), 9).apply {
+        setStroke(dp(1), Color.argb(72, 255, 255, 255))
+    }
+    view.setTextColor(Color.WHITE)
+    view.setShadowLayer(0f, 0f, 0f, Color.TRANSPARENT)
+}
+
 internal const val DEVICE_LAYOUT = "device_layout"
 
 internal val Context.tabletLayout: Boolean
@@ -465,10 +489,11 @@ internal fun Context.studyReviewRow(index: Int, word: String, ipa: String?, mean
         if (correct != null) {
             val mark = if (unknown) StudyMark.SKIPPED else if (correct) StudyMark.CORRECT else StudyMark.INCORRECT
             addView(textLabel(mark.symbol, 20f, true).apply {
+                gravity = Gravity.CENTER
                 contentDescription = mark.label
                 tooltipText = mark.label
                 setTextColor(mark.color())
-            })
+            }, LinearLayout.LayoutParams(dp(28), -2))
         }
         addView(audio, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginStart = dp(4) })
     }
@@ -583,7 +608,7 @@ internal fun Context.studyButton(value: String, primary: Boolean = false, tile: 
                                  role: GlassRole = if (primary) GlassRole.ACCENT else GlassRole.NEUTRAL,
                                  action: () -> Unit) =
     flatAction(value, primary || role == GlassRole.FORWARD || role == GlassRole.START || role == GlassRole.LEARN,
-        outlined = value !in setOf(STUDY_SKIP, "Xóa", "Quay lại", "Đóng"), action = action).apply {
+        outlined = value !in setOf(STUDY_SKIP, "Quay lại", "Đóng"), action = action).apply {
         val maxTileSp = if (tabletLayout) 24 else 20
         textSize = if (tile) maxTileSp.toFloat() else if (tabletLayout) 19f else 17f
         if (tile) {
