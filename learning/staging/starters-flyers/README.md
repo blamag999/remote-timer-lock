@@ -1,9 +1,9 @@
-# Ảnh thử Starters–Movers–Flyers · lô 001–042
+# Ảnh thử Starters–Movers–Flyers · lô 001–048
 
 Đây là **thư mục chờ nghiệm thu trên nhánh rc**, chưa nối vào ứng dụng. Mốc danh mục đối chiếu: `fee9bed7d1a548e1c1fe682bb8396109f1450cf7`.
 
-- **65,2% (376/577 mục đã rà):** 218 ứng viên hỏi trực tiếp bằng tranh và 158 ảnh chỉ hỗ trợ câu điền khuyết. Đã lưu 376 ảnh thử; bản vẽ lại `hair` đã qua rà trực quan, dùng kèm câu.
-- **201 mục chưa rà**, tiếp theo từ bảng 043.
+- **74,5% (430/577 mục đã rà):** 248 ứng viên hỏi trực tiếp bằng tranh và 182 ảnh chỉ hỗ trợ câu điền khuyết. Đã lưu 430 ảnh thử; bản vẽ lại `hair` đã qua rà trực quan, dùng kèm câu.
+- **147 mục chưa rà**, tiếp theo từ bảng 049.
 - **109 từ từng bỏ tranh** đã rà riêng; bảng đề xuất không nhập các mục này vào số 577. B1-only giữ ngoài phạm vi; cần kiểm mục dùng chung nếu tích hợp.
 
 ## Tệp đối chiếu

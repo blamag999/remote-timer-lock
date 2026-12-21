@@ -375,3 +375,57 @@ push	flyers	42	6	art/810.png	context-only	Away from you distinguishes push from 
 puzzle	flyers	42	7	art/958.png	context-only	Jigsaw example; other sorts of puzzle are not depicted.
 pyjamas	flyers	42	8	art/486.png	picture-candidate	Matching long-sleeve top and bottoms, shown laid out.
 pyramid	flyers	42	9	art/759.png	picture-candidate	Isolated large Egyptian stone pyramid with recognizable outline.
+queen	flyers	43	1	art/616.png	picture-candidate	Royal crown, throne and robe signal a queen.
+quiz	flyers	43	2	art/388.png	context-only	Picture raises hands, but does not alone distinguish quiz from lesson.
+rabbit	movers	43	3	art/238.png	picture-candidate	Long ears, round tail and isolated rabbit silhouette.
+race	flyers	43	4	art/959.png	context-only	Use the competition noun; not simply running.
+racing	flyers	43	5	art/443.png	context-only	Show the sport or activity rather than one race.
+radio	starters	43	6	art/340.png	picture-candidate	Antenna, grille and dial clearly distinguish radio.
+railway	flyers	43	7	art/960.png	picture-candidate	Parallel rails and sleepers, without a train competing for attention.
+rain	movers	43	8	art/570.png	picture-candidate	Visible falling streaks and puddles identify rain.
+rainbow	movers	43	9	art/536.png	picture-candidate	One multicolour arc above the landscape.
+read	starters	44	1	art/389.png	context-only	Use the action, not the object book.
+red	starters	44	2	art/537.png	picture-candidate	Dominant red swatch, not pink or orange.
+restaurant	flyers	44	3	art/961.png	context-only	Names place rather than waiter or dinner.
+rice	starters	44	4	art/295.png	picture-candidate	Individual cooked white grains in a bowl.
+ride	starters	44	5	art/409.png	context-only	Action on a vehicle, not a picture-only word for bike.
+ring	flyers	44	6	art/487.png	picture-candidate	One isolated gold finger ring with a gemstone.
+river	movers	44	7	art/962.png	picture-candidate	A winding stream of water bounded on two sides.
+road	movers	44	8	art/410.png	picture-candidate	Paved road and visible central road markings.
+robot	starters	44	9	art/963.png	picture-candidate	Metal torso, arms, antenna and wheeled feet.
+rock	movers	45	1	art/539.png	picture-candidate	One isolated angular stone; noun sense.
+rocket	flyers	45	2	art/411.png	picture-candidate	Space rocket silhouette and soft launch plume.
+roof	movers	45	3	art/341.png	picture-candidate	Strong top-down emphasis on the red tiled roof.
+room	starters	45	4	art/342.png	context-only	Names the bounded space, not the furniture.
+round	movers	45	5	art/761.png	context-only	Adjective sense; example contains two circular forms.
+rug	starters	45	6	art/343.png	picture-candidate	Flat area rug with visible fringe in an indoor setting.
+ruler	starters	45	7	art/390.png	picture-candidate	Straight wooden measuring edge with tick marks.
+run	starters	45	8	art/964.png	context-only	Motion in the scene could be jump; use sentence.
+sad	starters	45	9	art/762.png	context-only	Feeling cannot be uniquely inferred from facial expression.
+sail	movers	46	1	art/412.png	context-only	Noun sense for canvas; the image also depicts a boat.
+salad	movers	46	2	art/965.png	picture-candidate	A visible mix of raw vegetables in one bowl.
+salt	flyers	46	3	art/310.png	context-only	White crystals could be sugar without context.
+sand	starters	46	4	art/540.png	context-only	Grain texture alone may not identify the material.
+sandwich	movers	46	5	art/297.png	picture-candidate	Bread enclosing lettuce and cheese.
+sauce	movers	46	6	art/298.png	context-only	Shows the liquid, but not ketchup versus sauce without context.
+sausage	starters	46	7	art/299.png	picture-candidate	Recognizable browned sausages including a cut end.
+scarf	movers	46	8	art/488.png	picture-candidate	One long red knitted scarf with fringe.
+scary	starters	46	9	art/763.png	context-only	Mild scene; adjective describes the shadow rather than the child's feeling.
+school	starters	47	1	art/391.png	context-only	Building could otherwise mean any public building.
+scissors	flyers	47	2	art/393.png	picture-candidate	One pair of rounded craft scissors, no operation pictured.
+screen	flyers	47	3	art/427.png	context-only	The illustrated monitor is a whole object; target its display.
+sea	starters	47	4	art/541.png	context-only	The shoreline alone cannot distinguish sea from ocean.
+seat	movers	47	5	art/344.png	context-only	Target place to sit, not bus, chair or backrest.
+shampoo	flyers	47	6	art/345.png	context-only	Foam in hand could mean liquid soap without the hair clue.
+shark	movers	47	7	art/239.png	picture-candidate	Dorsal fin, pointed snout and recognizable body shape.
+sheep	starters	47	8	art/240.png	picture-candidate	One woolly sheep with clearly visible face.
+shelf	flyers	47	9	art/966.png	picture-candidate	Single wall-mounted shelf supporting simple objects.
+shell	starters	48	1	art/542.png	picture-candidate	Single large spiral seashell; beach shell sense.
+ship	starters	48	2	art/967.png	picture-candidate	Large blue-and-white passenger vessel with multiple decks.
+shirt	starters	48	3	art/489.png	picture-candidate	One blue collared button-front shirt.
+shoe	starters	48	4	art/571.png	picture-candidate	One blue lace-up shoe, singular.
+shop	starters	48	5	art/617.png	context-only	Noun sense; differs from the act of shopping.
+shopping	movers	48	6	art/685.png	context-only	Activity rather than the shop building.
+shorts	starters	48	7	art/490.png	picture-candidate	One isolated pair of clearly short trousers.
+shoulder	movers	48	8	art/491.png	context-only	Body part indicated by the child's finger; retain the position cue.
+shout	movers	48	9	art/812.png	context-only	Open mouth and cupped hands could also mean call or cheer.
