@@ -2,10 +2,10 @@
 
 ## Trạng thái phiên gần nhất
 
-- **Mốc làm việc:** nhánh `rc`, lô ảnh thử Starters–Flyers 001–030; xem [bảng tiến độ](../learning/staging/starters-flyers/README.md).
-- **Đã làm và quyết định:** rà 269/577 mục, lưu 268 PNG và bảng đối chiếu/câu nháp; loại `hair` chờ vẽ lại. Ảnh ngữ cảnh chỉ bổ trợ câu điền khuyết, không dùng làm đề hoặc đáp án nhiễu chỉ có tranh. Kho đang dùng và mã app không đổi.
-- **Kiểm chứng:** đối chiếu PNG, kích thước và mã băm; 8 bài Learning đạt và kiểm thử 384 lượt Server với catalog thử, không phải nghiệm thu APK. Xem [VERIFICATION.md](../VERIFICATION.md).
-- **Việc tiếp theo và trở ngại:** từ bảng 031, vẽ lại `hair`, chốt các câu nháp rồi thử trên Server và APK; không cập nhật kho chạy thật/OTA. Android vẫn còn các đề xuất Xếp chữ, Kết quả, Cho phép sử dụng và kiểm overlay/TX3 thật.
+- **Mốc làm việc:** nhánh `rc`, lô ảnh thử Starters–Flyers 001–032; xem [bảng tiến độ](../learning/staging/starters-flyers/README.md).
+- **Đã làm và quyết định:** rà 287/577 mục, lưu 287 PNG và bảng đối chiếu/câu nháp; bản vẽ lại `hair` đã qua rà, chỉ dùng kèm câu. Ảnh ngữ cảnh chỉ bổ trợ câu điền khuyết, không dùng làm đề hoặc đáp án nhiễu chỉ có tranh. Kho đang dùng và mã app không đổi.
+- **Kiểm chứng:** rà lô mới ở 144 px, kiểm kích thước PNG và SHA-256; kế thừa kiểm thử Server ở lô trước, chưa nghiệm thu APK. Xem [VERIFICATION.md](../VERIFICATION.md).
+- **Việc tiếp theo và trở ngại:** từ bảng 033, chốt các câu nháp rồi thử trên Server và APK; không cập nhật kho chạy thật/OTA. Android vẫn còn các đề xuất Xếp chữ, Kết quả, Cho phép sử dụng và kiểm overlay/TX3 thật.
 
 ### Mốc trước: sửa căn nút Cài đặt và A/B/C
 

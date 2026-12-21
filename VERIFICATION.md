@@ -178,3 +178,8 @@ Bản RC6 Android tiếp nối RC5 (`ab2f2f5`) với nền nút kính 3D trong s
 - 269/577 mục được rà trực quan; kiểm tra PNG và đối chiếu nguồn/SHA-256 cho 268 ảnh lưu trên rc. Bản `hair` bị loại; bản `file` vẽ lại đã được rà. Các câu ngữ cảnh còn ở dạng nháp.
 - `python -m unittest test_learning -q`: 8/8. Kiểm thử 384 lượt Server cách ly trên nguồn `53c49fa`: catalog thử tách ảnh ngữ cảnh khỏi trường ảnh trực tiếp, loại ảnh gợi ý khỏi đề/đáp án chỉ có tranh trong cả young và B1; `sun` vẫn sinh đề bằng tranh. Server hiện tại chưa sinh câu tiếng Anh kèm ảnh.
 - Chưa kiểm dạng này trên APK cài đặt, chưa sửa kho chạy thật, không thay Server/Android, không chạy Actions hoặc OTA. Xem [tiêu chí nghiệm thu](learning/staging/starters-flyers/COMPATIBILITY-QA.md).
+
+## Starters–Flyers · lô ảnh thử 031–032
+
+- Rà 18 ảnh mới và bản vẽ lại `hair` ở 144 px. Tổng 287/577 mục; 170 ảnh ứng viên hỏi trực tiếp, 117 ảnh chỉ gợi ý kèm câu. Kiểm 19 PNG mới, kích thước 256 × 256, khớp SHA-256 và ánh xạ từ.
+- Chưa nối dữ liệu vào app, chưa nghiệm thu APK, không chạy Actions/OTA. Kế thừa kiểm thử Server của lô trước.

@@ -224,7 +224,7 @@ green	starters	25	7	art/519.png	picture-candidate	Correct tile and recognizable 
 grey	starters	25	8	art/561.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
 guitar	starters	25	9	art/644.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
 gym	flyers	26	1	art/674.png	context-only	Exercise room context; a sports hall is also possible.
-hair	starters	26	2	art/469.png	reject	The disconnected silhouette looks like a wig; redraw attached to a head.
+hair	starters	26	2	art/469.png	context-only	Redrawn attached to a head, with the child pointing at the scalp hair; retain a sentence to avoid boy as an answer.
 hand	starters	26	3	art/470.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
 handbag	starters	26	4	art/471.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
 happy	starters	26	5	art/728.png	context-only	Face shows emotion; sentence targets adjective.
@@ -268,3 +268,21 @@ king	flyers	30	6	art/605.png	context-only	King costume cues role; simple sentenc
 kitchen	starters	30	7	art/336.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
 kite	starters	30	8	art/648.png	picture-candidate	Correct tile and recognizable intended object in the small-size review.
 kitten	movers	30	9	art/227.png	context-only	Young cat distinct but cat remains a possible answer.
+kiwi	starters	31	1	art/275.png	picture-candidate	A cut kiwi fruit shows its green center and black seeds.
+knee	flyers	31	2	art/478.png	context-only	Child points to the marked knee; the seated child and leg remain plausible picture-only answers.
+knife	flyers	31	3	art/276.png	picture-candidate	An isolated rounded table knife, without other utensils.
+lake	movers	31	4	art/942.png	picture-candidate	Broad calm water visibly surrounded by land and trees.
+lamp	starters	31	5	art/337.png	picture-candidate	One recognizable, lit table lamp.
+laptop	movers	31	6	art/943.png	picture-candidate	Both screen and attached keyboard are clear.
+laugh	movers	31	7	art/738.png	context-only	Two children appear to laugh; a still image can also suggest smiling.
+leaf	movers	31	8	art/562.png	picture-candidate	One isolated leaf; do not pair with the leaves image.
+leaves	movers	31	9	art/524.png	context-only	Several leaves; teach the plural noun here, not the verb.
+leg	starters	32	1	art/479.png	picture-candidate	Isolated full leg from shorts to shoe; do not pair with knee.
+lemon	starters	32	2	art/277.png	picture-candidate	Yellow lemon shown whole and cut; avoid lime as a near distractor.
+lemonade	starters	32	3	art/278.png	context-only	Glass with a lemon wedge can otherwise mean juice or water.
+library	movers	32	4	art/445.png	context-only	A reader checks out a book, but a shop is plausible without a sentence.
+lime	starters	32	5	art/279.png	picture-candidate	Green lime shown whole and cut; avoid lemon as a near distractor.
+lion	movers	32	6	art/228.png	picture-candidate	The mane, body and tufted tail are visible.
+lizard	starters	32	7	art/229.png	picture-candidate	Long tail and four small legs read clearly on the rock.
+lunch	starters	32	8	art/280.png	context-only	A school meal scene does not by itself convey time of day.
+man	starters	32	9	art/606.png	context-only	Portrait could also mean adult, person or a job title without text.
